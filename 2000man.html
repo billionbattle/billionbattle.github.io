@@ -971,7 +971,8 @@ const metrics = Object.assign({visits:0, starts:0, completes:0, spins:0, replays
 function bump(path){ const ks = path.split('.'); let o = metrics; while(ks.length > 1) o = o[ks.shift()]; o[ks[0]] = (o[ks[0]]||0) + 1; store(MKEY, metrics); showDebug(); if(path !== 'spins') track(path.replace('.', '_')); }
 // ── 回数の計測（公開サイトでだけ動く。名前や資産などの中身は送らない。日ごとの回数を数えるだけ）──
 const FB_DB = 'https://financial-education-board-game-default-rtdb.firebaseio.com', FB_KEY = 'AIzaSyDjqAcRD77FevV3eZDJDDqRvnRtLILSzwQ';
-const TRACK = /\.github\.io$/.test(location.hostname) && !/debug=1|notrack=1/.test(location.search);
+const TRACK = /\.github\.io$/.test(location.hostname) && !/debug=1|notrack=1|seed=/.test(location.search);
+const DEMO_SEED = (new URLSearchParams(location.search).get('seed') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20);   // 録画用：同じseedなら毎回同じおみくじ
 let _tok = null, _tokP = null;
 function fbToken(){
   if(_tok) return Promise.resolve(_tok);
@@ -1016,7 +1017,7 @@ function avatar(look, age){
 // ════════════════════════════════════════════════════════════
 //  おみくじの文（あなたの人生のひとこま。年齢や家族で少し変わる）
 // ════════════════════════════════════════════════════════════
-const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const pickOne = a => a[Math.floor((DEMO_SEED ? 0 : Math.random()) * a.length)];
 const STORY = {
   'job:up':      () => pickOne(['上司に「よくやった」と肩をたたかれた。給料が毎年少しずつ上がっていく。', '後輩ができて、気づけば頼られる側に。給料もじわじわアップ。']),
   'job:flat':    () => pickOne(['同じ席、同じ仕事、同じランチ。給料もだいたい同じ。', '可もなく不可もない毎日。給料はほぼ横ばい。']),
@@ -1093,6 +1094,7 @@ function startLife(){
   const mode = chosenMode === 'daily' ? 'quick' : chosenMode;
   S = newLife(chosen, mode); shownTotal = 0; diary = [];
   if(chosenMode === 'daily') S.daily = dayKey();
+  if(DEMO_SEED) S.seed = 'demo-' + DEMO_SEED;
   popFor(mode);
   bump('starts'); if(chosenMode === 'deep') bump('deep'); if(S.daily) track('daily_start');
   renderWho();
@@ -1315,7 +1317,7 @@ function stickReveal(no){
 // 今日の人生：日付と回数で決まる乱数（全員が同じおみくじを引く）。ふだんはふつうの乱数
 const dayLabel = d => { const [, m, dd] = d.split('-'); return `${+m}/${+dd}`; };
 function hashStr(t){ let h = 2166136261; for(let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-function rngFor(S, stream){ return S.daily ? mulberry32(hashStr(`${S.daily}|${S.pi}|${stream}`)) : Math.random; }
+function rngFor(S, stream){ const k = S.daily || S.seed; return k ? mulberry32(hashStr(`${k}|${S.pi}|${stream}`)) : Math.random; }
 // いちばん効いたもの（事実だけを1行で）
 function mainFactor(out, reels){
   const P = out.parts;
@@ -1637,6 +1639,7 @@ const boardName = (b, d) => b === 'daily' ? `今日の人生 ${dayLabel(d || day
 const boardPath = (b, d) => b === 'daily' ? `daily-${d || dayKey()}` : b;
 function renderRankBox(){
   const R = lastResult, el = $('rankbox');
+  if(DEMO_SEED){ el.innerHTML = '<div class="rkh">デモ用の人生</div><div class="rkmsg">録画用の決まった人生なので、ランキングにはのせられません。</div>'; return; }
   if(R.posted){ el.innerHTML = `<div class="rkh">${R.daily ? '今日のランキング' : '歴代ランキング'}</div><div class="rkdone">${R.rankPos ? `<b class="hl num">${R.rankPos}位</b>に入りました（${boardName(R.board, R.daily)}）` : 'のせました'}</div><button class="btn small" id="rk-see">ランキングを見る</button>`; $('rk-see').onclick = () => openRank(R.board, R.daily); return; }
   const nm = R.name === 'あなた' ? '' : R.name;
   el.innerHTML = `<div class="rkh">${R.daily ? `今日のランキング（${dayLabel(R.daily)}）にのせる` : '歴代ランキングにのせる'}</div>

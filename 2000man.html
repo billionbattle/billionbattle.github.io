@@ -430,6 +430,7 @@ body{min-height:0;overflow:hidden}
   <div class="minirow">
     <button class="btn small" id="open-zukan">ずかん <span id="zcount" class="num"></span></button>
     <button class="btn small" id="open-rank">ランキング</button>
+    <a class="btn small" href="https://billionbattle.github.io/?from=n2k" data-cta="start">本編へ</a>
   </div>
  </section>
  <section class="step" id="st-setup" hidden>
@@ -489,6 +490,11 @@ body{min-height:0;overflow:hidden}
   <div class="rcard" id="rcard"></div>
   <div class="card rankbox" id="rankbox"></div>
   <div class="card lesson" id="lesson"></div>
+  <div class="card cta">
+    <h3>2000万円の、その先へ。<br>ビリオンバトルで、お金を増やす勝負</h3>
+    <a class="btn" href="https://billionbattle.github.io/?start=cpu&amp;from=n2k" data-cta="result">CPUとすぐ遊ぶ（ショート約15分）</a>
+    <div class="sub">株・国債・不動産・未上場株を使って、もっと大きな資産を目指すすごろく。サイコロとカードで3年分、CPUや友だちと競います。</div>
+  </div>
   <div class="minirow"><button class="btn small" id="open-zukan2">称号ずかん</button><button class="btn small" id="open-rank2">ランキング</button><button class="btn small" id="to-top">はじめへ</button></div>
  </div>
  <div class="share">
@@ -1495,10 +1501,10 @@ function finishLife(){
     <div class="epi">その後：${t.epi}</div>
     <div class="memo"><div class="mh"><span>思い出 <span class="st">${stars(S.mem)}</span></span><small>思い出は1万人中 上位${memPct(S.mem, S.mode)}%</small></div>
       <div class="ml">${memList(S)}</div></div>
-    <div class="foot">#2000万円問題ゲーム</div>`;
+    <div class="foot">#2000万円問題ゲーム #ビリバト</div>`;
   drawChart($('rchart'), S.hist, 320, 84, false);
   const L = lessonFor(S, J);
-  $('lesson').innerHTML = `<details><summary>2000万円問題と、この人生のお金のはなし</summary>${aboutHtml()}${reviewHtml(S, J)}<div class="lx"><div class="lxh">${L.h}</div><ul class="pts">${L.pts.map(t => `<li>${t}</li>`).join('')}</ul></div>${taxHtml()}</details>`;
+  $('lesson').innerHTML = `<details><summary>2000万円問題と、この人生のお金のはなし</summary>${aboutHtml()}${reviewHtml(S, J)}<div class="lx"><div class="lxh">${L.h}</div><ul class="pts">${L.pts.map(t => `<li>${t}</li>`).join('')}</ul></div>${taxHtml()}<div class="game">${ICON[L.icon]}<div>${L.game}</div></div></details>`;
   renderRankBox();
   show('s-result');
 }

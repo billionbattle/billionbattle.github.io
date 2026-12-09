@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>2000万円問題</title>
+<meta name="claude:search" content="老後2000万円問題をテーマにした人生シミュレーションのミニゲーム。22歳の新社会人として貯め方を選び、おみくじで仕事・株の相場・生活が決まる43年を進めて、65歳で2000万円に届くかを試す。途中の見直しタイムでは、この先の予想を見ながら貯める割合や置き場所を変えられる。黄色いポップな手描き風イラストで、金融すごろくビリオンバトルへの入口。">
+<meta name="description" content="老後に2000万円必要と言われる時代。22歳から65歳まで、おみくじで進む人生で、あなたは2000万円を貯められる？">
+<meta name="theme-color" content="#ffde59">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ビリオンバトル（ビリバト）">
+<meta property="og:title" content="2000万円問題 — 65歳までに、あなたは貯められる？">
+<meta property="og:description" content="おみくじで仕事・株の相場・生活が決まる43年。貯め方を選んで、途中で見直して、65歳で2000万円を目指す。">
+<meta property="og:url" content="https://billionbattle.github.io/2000man.html">
+<meta property="og:image" content="https://billionbattle.github.io/og-2000man.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://billionbattle.github.io/og-2000man.png">
+<meta name="twitter:title" content="2000万円問題｜ビリバト">
+<meta name="twitter:description" content="22歳から65歳まで。あなたの生き方で、2000万円は貯まる？">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffde59; --paper:#fffdf5; --ink:#1e293b; --ink2:#5b6676; --line:#1e293b;
+  --red:#e8453c; --red2:#ff6b6b; --blue:#3b82f6; --green:#16a34a; --gold:#fde047;
+  --cash:#60a5fa; --invest:#34d399; --other:#cbd5e1; --debt:#f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink);font-family:'M PLUS Rounded 1c',sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background-image:radial-gradient(rgba(30,41,59,.10) 2px,transparent 2px);background-size:22px 22px}
+button,a{font-family:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:440px;margin:0 auto;padding:max(14px, calc(env(safe-area-inset-top, 0px) + 58px)) 16px calc(24px + env(safe-area-inset-bottom))}
+html,body{overflow-x:clip}
+.num{font-family:'Nunito','M PLUS Rounded 1c',sans-serif;font-weight:900;font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+.ico{display:block;filter:drop-shadow(2px 2px 0 var(--line))}
+.ico.flat{filter:none}
+.plus{color:var(--green)} .minus{color:#dc2626}
+
+.card{background:#fff;border:4px solid var(--line);border-radius:20px;box-shadow:5px 5px 0 var(--line);padding:14px}
+.btn{display:block;width:100%;border:4px solid var(--line);border-radius:18px;padding:13px 12px;font-size:18px;font-weight:900;background:#fff;box-shadow:0 6px 0 var(--line);text-align:center;text-decoration:none;transition:transform .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line)}
+.btn.primary{background:var(--red);color:#fff}
+.btn.yellow{background:var(--gold)}
+.btn.small{font-size:14px;padding:10px 8px;border-width:3px;box-shadow:0 4px 0 var(--line)}
+.sub-h{font-size:13px;font-weight:900;margin:2px 0 6px}
+
+/* ── スタート ── */
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 8px}
+.hero .kuji{width:78px;flex-shrink:0}
+.brand{display:inline-block;background:var(--ink);color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;padding:3px 10px;border-radius:999px}
+.logo{font-size:34px;line-height:1.12;font-weight:900;margin-top:6px}
+.lead{font-size:14px;font-weight:700;line-height:1.75;margin-bottom:10px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.how div{background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;font-size:11px;font-weight:900;line-height:1.35}
+.how svg{width:34px;height:34px;margin:0 auto 2px}
+.field{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.field label{font-size:13px;font-weight:900;white-space:nowrap}
+.field input{flex:1;min-width:0;border:3px solid var(--line);border-radius:12px;padding:9px 12px;font-size:16px;font-family:inherit;font-weight:700;background:#fff}
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.look{background:#fff7d6;border:3px solid var(--line);border-radius:14px;padding:4px;aspect-ratio:1/1;min-width:0;width:100%;overflow:hidden}
+.look svg{width:100%;height:100%}
+.look[aria-pressed="true"]{background:#fff;outline:3px solid var(--red);outline-offset:-7px}
+.strats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.strat{display:grid;grid-template-columns:32px 1fr;gap:6px;align-items:center;text-align:left;background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 4px 0 var(--line)}
+.strat svg{width:32px;height:32px}
+.strat .n{font-size:12.5px;font-weight:900;line-height:1.3;letter-spacing:-.02em;white-space:nowrap}
+.strat .d{grid-column:1 / -1;font-size:11px;font-weight:700;color:var(--ink2);line-height:1.45}
+.strat[aria-pressed="true"],.mode[aria-pressed="true"]{background:#fff7cc;outline:3px solid var(--red);outline-offset:-7px;transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mode{background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 4px 0 var(--line);text-align:left}
+.mode .n{font-size:15px;font-weight:900}
+.mode .d{font-size:11px;font-weight:700;color:var(--ink2)}
+.minirow{display:flex;gap:8px;margin-top:12px}
+.minirow > *{flex:1}
+.note{font-size:11px;font-weight:700;color:var(--ink2);line-height:1.6;margin-top:12px;text-align:center}
+
+/* ── プレイ：上部 ── */
+.top{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:8px;margin-bottom:8px}
+.top .me{width:48px;height:48px;background:#fff;border:3px solid var(--line);border-radius:50%;overflow:hidden}
+.top .me svg{width:100%;height:100%;filter:none}
+.top .who{font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .age{font-size:20px;font-weight:900;line-height:1.1}
+.top .age small{font-size:11px;color:var(--ink2);margin-left:4px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:3px solid var(--line);border-radius:999px;padding:1px 10px 1px 4px;font-size:12px;font-weight:900;white-space:nowrap}
+.chip svg{width:22px;height:22px}
+.pips{display:flex;gap:3px;margin-bottom:8px}
+.pips i{flex:1;height:10px;border:2px solid var(--line);border-radius:6px;background:#fff}
+.pips.many{gap:2px}
+.pips.many i{height:8px;border-width:1.5px;border-radius:3px}
+.pips i.done{background:var(--ink)}
+.pips i.now{background:var(--red2)}
+
+/* ── プレイ：お金のパネル ── */
+.money{position:relative}
+.money .row1{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.money .lbl{font-size:11px;font-weight:900;color:var(--ink2)}
+.money .total{font-size:32px;line-height:1.05}
+.money .mem{text-align:right;font-size:12px;font-weight:900;white-space:nowrap}
+.money .mem .st{color:#f59e0b;letter-spacing:1px;font-size:14px}
+.bar{display:flex;height:18px;border:3px solid var(--line);border-radius:10px;overflow:hidden;background:#f1f5f9;margin:8px 0 4px}
+.bar i{display:block;height:100%;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar i+i{border-left:2px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;font-weight:900;color:var(--ink2)}
+.legend b{display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-radius:3px;margin-right:3px;vertical-align:-1px}
+.legend .v{color:var(--ink)}
+.chart{display:block;width:100%;height:70px;margin-top:6px}
+.float{display:inline-block;margin-left:6px;font-size:13px;pointer-events:none;opacity:0}
+.float.go{animation:floatUp 2.6s ease-out both}
+@keyframes floatUp{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+
+/* ── プレイ：おみくじ ── */
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;margin:10px 0 6px}
+.stage .torii{position:absolute;top:-6px;left:50%;width:230px;height:144px;transform:translateX(-50%);opacity:.32;pointer-events:none}
+.stage .box,.stage .hint{position:relative}
+@media (max-height:700px){ .stage .torii{width:190px;height:118px} }
+.stage .box{width:104px;height:138px;transform-origin:50% 90%}
+.stage .box.shake{animation:shake .9s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-16deg)}30%{transform:rotate(14deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}}
+.stage .box .stick{transition:transform .35s cubic-bezier(.3,1.6,.6,1);transform:translateY(26px)}
+.stage .box.out .stick{transform:translateY(-6px)}
+.stage .hint{font-size:12px;font-weight:900;color:var(--ink2);margin-top:4px;text-align:center;line-height:1.5}
+.log{margin-top:14px}
+.log h3{font-size:13px;font-weight:900;margin-bottom:6px}
+.log li{list-style:none;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;line-height:1.35;background:#fff;border:2px solid var(--line);border-radius:10px;padding:5px 8px;margin-bottom:5px}
+.log li .fortune{color:var(--red);white-space:nowrap;width:2.2em}
+.log li .ics{display:flex;gap:2px;flex-shrink:0}
+.log li .ics svg{width:22px;height:22px;filter:none}
+.log li .t{flex:1;min-width:0}
+.log li .t small{font-weight:700;color:var(--ink2)}
+.log li .d{white-space:nowrap}
+
+/* ── おみくじの紙（シート）── */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(30,41,59,.72);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+.slip{width:100%;max-width:400px;background:var(--paper);border:4px solid var(--line);border-radius:10px;box-shadow:6px 6px 0 var(--line);margin:auto 0;transform-origin:50% 0}
+.slip.open{animation:unfold .5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes unfold{0%{transform:scaleY(.08);opacity:.6}60%{transform:scaleY(1.03);opacity:1}100%{transform:scaleY(1)}}
+.slip .head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;border-bottom:4px solid var(--line);background:#fff;border-radius:6px 6px 0 0;padding:8px 12px}
+.slip .head .no{font-size:11px;font-weight:900;color:var(--ink2)}
+.slip .head .ttl{font-size:16px;font-weight:900}
+.slip .head .rank{width:66px;height:66px;border:4px solid var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:24px;font-weight:900;letter-spacing:-1px;transform:rotate(-8deg);background:#fff}
+.slip .head .rank.bad{border-color:#475569;color:#475569}
+.slip .body{padding:6px 12px 12px}
+.line{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:start;padding:7px 0;border-bottom:2px dashed #cbd5e1}
+.line svg{width:42px;height:42px}
+.lh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lab{display:inline-block;background:var(--ink);color:#fff;font-size:11px;font-weight:900;border-radius:6px;padding:1px 7px}
+.what{font-size:15px;font-weight:900}
+.story{font-size:13px;font-weight:700;line-height:1.55;margin-top:2px}
+.eff{font-size:12px;font-weight:700;color:var(--ink2);line-height:1.5;margin-top:1px}
+.eff b{font-weight:900}
+.line.rare .what{background:linear-gradient(90deg,#ff6b6b,#ff9f43,#eab308,#22c55e,#3b82f6,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pend{opacity:0}
+.show{animation:lineIn .35s ease both}
+@keyframes lineIn{0%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:none}}
+.res{margin-top:8px}
+.sum{border:3px solid var(--line);border-radius:12px;background:#fff;padding:7px 10px}
+.sum .ba{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.sum .ba .from{font-size:13px;font-weight:900;color:var(--ink2)}
+.sum .ba .to{font-size:20px}
+.sum .ba .dl{font-size:16px;font-weight:900;background:#fff7d6;border:2px solid var(--line);border-radius:8px;padding:0 6px}
+.brk{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;font-weight:700;color:var(--ink2);margin-top:5px}
+.notes{font-size:12px;font-weight:900;line-height:1.55;margin-top:5px}
+.plain{font-size:13px;font-weight:700;line-height:1.6;margin-top:6px}
+.whybox{margin-top:6px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:12.5px;font-weight:700;line-height:1.65}
+.whybox summary{cursor:pointer;list-style:none;padding:5px 10px;font-weight:900;font-size:12px}
+.whybox summary::-webkit-details-marker{display:none}
+.whybox summary::before{content:'＋';display:inline-block;width:1.2em}
+.whybox[open] summary::before{content:'－'}
+.whybox > div{padding:0 10px 8px}
+.slip .btn{margin-top:10px}
+
+/* ── 分かれ道 ── */
+.choice{width:100%;max-width:400px;margin:auto 0}
+.scene{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:13px;font-weight:700;line-height:1.55;background:#fff7d6;border:3px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:8px}
+.scene svg{width:44px;height:44px;filter:none}
+.choice .q{display:grid;grid-template-columns:50px 1fr;gap:10px;align-items:center;margin-bottom:6px}
+.choice .q svg{width:50px;height:50px}
+.choice .tag{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:900;border:2px solid var(--line);border-radius:999px;padding:1px 9px}
+.choice h2{font-size:17px;font-weight:900;line-height:1.4;margin-top:3px}
+.choice p{font-size:13px;font-weight:700;line-height:1.6;margin-bottom:8px}
+.mini{border:3px solid var(--line);border-radius:12px;background:#f8fafc;padding:6px 10px;margin-bottom:6px}
+.mini .h{font-size:11px;font-weight:900;color:var(--ink2)}
+.mini .v{font-size:18px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 4px 0 var(--line);margin-top:8px}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.opt .o{font-size:16px;font-weight:900}
+.opt .e{font-size:12px;font-weight:700;color:var(--ink2);line-height:1.5;margin-top:1px}
+.res-what{font-size:15px;font-weight:900;line-height:1.6;margin:4px 0 8px}
+
+/* ── 人生の記録 ── */
+.rcard{background:var(--paper);border:5px solid var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--line);padding:14px;text-align:center}
+.rcard .rtop{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:900;color:var(--ink2)}
+.faces{display:grid;grid-template-columns:1fr 110px 1fr;align-items:end;gap:6px;margin:6px 0 2px}
+.face{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900;color:var(--ink2)}
+.face svg{width:58px;height:58px;background:#fff;border:3px solid var(--line);border-radius:50%;filter:none}
+.rcard .medal{width:110px;height:110px}
+.rcard .tname{font-size:23px;font-weight:900;line-height:1.25}
+.rcard .tname small{display:block;font-size:12px;color:var(--ink2)}
+.rcard .new{display:inline-block;font-size:11px;background:var(--red);color:#fff;border:2px solid var(--line);border-radius:999px;padding:0 8px;vertical-align:middle}
+.rcard .assets{margin-top:8px;font-size:12px;font-weight:900;color:var(--ink2)}
+.rcard .big{font-size:38px;line-height:1.05}
+.rcard .rank{display:inline-block;margin-top:6px;background:var(--ink);color:#fff;border-radius:999px;padding:3px 14px;font-size:14px;font-weight:900}
+.rcard .chart{height:84px}
+.rec{list-style:none;text-align:left;margin-top:8px;border-left:4px solid var(--line);padding-left:10px}
+.rec li{display:grid;grid-template-columns:3.2em 26px 1fr;gap:6px;align-items:center;font-size:12.5px;font-weight:900;line-height:1.35;padding:3px 0;position:relative}
+.rec li::before{content:'';position:absolute;left:-17px;top:50%;width:10px;height:10px;margin-top:-5px;border:3px solid var(--line);border-radius:50%;background:#fff}
+.rec li svg{width:26px;height:26px;filter:none}
+.rec .ra{color:var(--ink2);font-size:12px}
+.rcard .epi{margin-top:10px;font-size:13px;font-weight:700;line-height:1.7;background:#fff;border:3px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.rcard .foot{margin-top:8px;font-size:10px;font-weight:700;color:var(--ink2)}
+.lesson{margin-top:14px;padding:0}
+.lesson summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:14px;font-weight:900}
+.lesson summary::-webkit-details-marker{display:none}
+.lesson summary::before{content:'＋';display:inline-block;width:1.3em}
+.lesson details[open] summary::before{content:'－'}
+.lesson p{font-size:14px;font-weight:700;line-height:1.75;padding:0 14px}
+.lesson .game{display:grid;grid-template-columns:30px 1fr;gap:6px;align-items:center;margin:10px 14px 12px;font-size:12px;font-weight:900;background:#eff6ff;border:2px solid var(--line);border-radius:10px;padding:6px 8px}
+.lesson .game svg{width:30px;height:30px;filter:none}
+.lesson .caveat{margin:8px 14px 12px;font-size:11px;font-weight:700;color:var(--ink2)}
+.share{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.cta{margin-top:14px;background:var(--ink);color:#fff}
+.cta h3{font-size:15px;font-weight:900;line-height:1.5;margin-bottom:10px}
+.cta .btn{background:var(--gold);color:var(--ink);border-color:#fff;box-shadow:0 6px 0 #000;font-size:16px}
+.cta .sub{font-size:11px;font-weight:700;color:#e2e8f0;margin-top:8px;line-height:1.55}
+
+/* ── 図鑑・シェア ── */
+.panel{width:100%;max-width:400px;margin:auto 0}
+.panel h2{font-size:18px;font-weight:900;margin:4px 0 6px}
+.zgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
+.z{background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center}
+.z svg{width:54px;height:54px;margin:0 auto}
+.z .n{font-size:10.5px;font-weight:900;line-height:1.3;margin-top:2px;min-height:2.6em}
+.z.locked{background:#f1f5f9;color:#94a3b8}
+.z.locked svg{filter:grayscale(1);opacity:.25}
+.shimg{display:block;width:100%;border:3px solid var(--line);border-radius:12px;margin:6px 0 4px;-webkit-touch-callout:default}
+.shtip{font-size:12px;font-weight:900;color:var(--red);margin-bottom:8px;line-height:1.5}
+.sharebox{white-space:pre-wrap;font-size:13px;font-weight:700;line-height:1.6;background:#fff7d6;border:3px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.panel .btn+.btn{margin-top:8px}
+
+#debug{position:fixed;left:8px;bottom:8px;z-index:99;background:#000;color:#0f0;font:11px/1.4 monospace;padding:6px 8px;border-radius:8px;max-width:94vw;white-space:pre-wrap}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none!important;transition:none!important} .pend{opacity:1} }
+@media (max-height:700px){ .stage .box{width:84px;height:112px} .money .total{font-size:28px} .chart{height:56px} .logo{font-size:30px} }
+
+/* ── アプリ型レイアウト：ページ自体はスクロールさせない。長くなる所（設定・履歴・結果）だけ枠の中でスクロール ── */
+html,body{height:100%}
+body{min-height:0;overflow:hidden}
+.wrap{position:fixed;top:0;bottom:0;left:0;right:0;width:100%;height:auto;max-width:440px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;padding:max(14px, calc(env(safe-area-inset-top, 0px) + 50px)) 16px calc(12px + env(safe-area-inset-bottom, 0px))}
+/* 画面いっぱいに固定：アプリの外枠が足す余白や、ブラウザのバーの出入りに左右されない */
+.wrap > *,.step > *{flex-shrink:0}
+.step{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.step[hidden]{display:none!important}
+.pane{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pane::-webkit-scrollbar{display:none}
+.spacer{flex:1 1 auto;min-height:8px}
+.dock{padding-top:10px}
+.steph{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:0 0 6px}
+.steph h2{font-size:18px;font-weight:900;line-height:1.3}
+.back{border:3px solid var(--line);border-radius:12px;background:#fff;font-size:13px;font-weight:900;padding:7px 10px;box-shadow:0 3px 0 var(--line)}
+#st-setup .card{display:flex;flex-direction:column;padding:12px}
+#st-setup .card > *{flex-shrink:0}
+.strat[aria-pressed="true"],.mode[aria-pressed="true"]{outline-offset:-4px}
+.strat{padding:7px 8px;gap:4px 6px;grid-template-columns:26px 1fr}
+.strat svg{width:26px;height:26px}
+.strat .d{font-size:10.5px;line-height:1.4}
+#st-setup .looks{grid-template-columns:repeat(4,minmax(0,64px));justify-content:space-between}
+#st-setup .sub-h{margin:0 0 5px}
+.mode{padding:6px 10px}
+.mode .n{font-size:14px}
+.mode .d{font-size:10.5px}
+.log.pane{margin-top:10px}
+.rpane{padding:2px 6px 8px 0;margin-right:-6px}
+.wrap > .share{margin-top:0;padding-top:10px}
+.lead{margin-bottom:12px}
+/* ── 2000万円問題 ── */
+.logo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 3px;line-height:1;margin-top:8px}
+.logo .n2k{font-size:60px;letter-spacing:-.03em;line-height:.95}
+.logo .u{font-size:28px;font-weight:900}
+.logo .mon{display:inline-block;margin-top:6px;background:var(--red);color:#fff;border:4px solid var(--line);border-radius:12px;box-shadow:4px 4px 0 var(--line);font-size:30px;font-weight:900;line-height:1.15;padding:0 12px 2px;transform:rotate(-3deg)}
+.tagq{font-weight:900;font-size:15px;margin-top:10px;line-height:1.4}
+.how{grid-template-columns:repeat(4,minmax(0,1fr))}
+.how div{font-size:10.5px;padding:6px 2px}
+.how svg{width:30px;height:30px}
+.sub-h small{font-weight:700;color:var(--ink2);margin-left:4px}
+.bar{position:relative;background:#fff}
+.bar .gt{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed var(--red)}
+.gline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:900;margin:0 0 3px}
+.gline .gl{color:var(--ink2);white-space:nowrap}
+.gline .gl s{display:inline-block;width:14px;border-top:3px dashed var(--red);vertical-align:3px;margin-right:4px}
+.gline .gr{white-space:nowrap}
+.gline .gr.ok{color:var(--green)}
+.goalnote{margin-top:6px;border:3px solid var(--line);border-radius:10px;background:#fff7d6;padding:5px 10px;font-size:13px;font-weight:900;text-align:center}
+.goalnote.hit{background:var(--red);color:#fff;font-size:16px;animation:pop .5s cubic-bezier(.3,1.6,.6,1) both}
+.goalnote.over{background:#dcfce7}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.fcnote{font-size:11.5px!important;color:var(--ink2);margin:6px 0 0!important}
+.fc{margin-top:5px;border-top:2px dashed #cbd5e1;padding-top:5px}
+.fc .fcn{font-size:12px;font-weight:900;color:var(--ink2)}
+.fc .fcn b{font-size:15px;color:var(--ink)}
+.fc .fcn small{font-size:11px;font-weight:700;margin-left:2px}
+.fc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px}
+.fc .fcn small{margin-left:5px}
+.fc .ch{display:flex;gap:6px;align-items:center}
+.fc .cm{width:44px;height:10px;border:2px solid var(--line);border-radius:6px;background:#f1f5f9;overflow:hidden}
+.fc .cm i{display:block;height:100%;background:var(--green)}
+.fc .ch b{font-size:12px;white-space:nowrap}
+.review .opt{padding:6px 11px;margin-top:7px}
+.review{padding:11px 12px}
+.review .scene{margin-bottom:5px;padding:4px 8px;font-size:12.5px;line-height:1.5}
+.review .fcnote{margin-top:4px!important;line-height:1.5!important}
+.review .q{margin-bottom:2px}
+.rvnow{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12px;font-weight:900;color:var(--ink2)}
+.rvnow b{font-size:16px;color:var(--ink)}
+.review .fc{margin-top:4px;padding-top:4px}
+.review .opt .o{font-size:15px}
+.verdict{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 2px}
+.stamp{flex-shrink:0;width:86px;height:86px;letter-spacing:-.02em;border:4px solid var(--red);border-radius:50%;color:var(--red);background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:900;line-height:1.15;transform:rotate(-10deg);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px currentColor;animation:stampIn .45s cubic-bezier(.3,1.5,.6,1) .35s both}
+@keyframes stampIn{0%{opacity:0;transform:scale(1.9) rotate(-10deg)}100%{opacity:1;transform:scale(1) rotate(-10deg)}}
+.verdict.miss .stamp{border-color:#64748b;color:#64748b}
+.verdict .vt{text-align:left;font-size:14px;font-weight:900;line-height:1.5}
+.verdict .vt b{font-size:18px}
+.verdict .vt small{display:block;font-size:12px;color:var(--ink2)}
+.hl{color:var(--red);font-weight:900}
+.minirow .btn.small{font-size:13px;padding:10px 4px}
+.rankbox{margin-top:14px;padding:10px 12px}
+.rkh{font-size:14px;font-weight:900;margin-bottom:6px}
+.rkrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.rkrow input{min-width:0;border:3px solid var(--line);border-radius:12px;padding:8px 10px;font-size:16px;font-family:inherit;font-weight:700}
+.rkrow .btn{width:auto;padding:8px 16px;font-size:15px}
+.rkmsg{font-size:12px;font-weight:700;color:var(--ink2);margin-top:6px;line-height:1.5}
+.rkdone{font-size:15px;font-weight:900;margin-bottom:8px}
+.rktabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
+.rktab{border:3px solid var(--line);border-radius:10px;background:#fff;font-size:14px;font-weight:900;padding:6px}
+.rktab[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rklist{max-height:58vh;overflow-y:auto}
+.rkline{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:2px dashed #e2e8f0}
+.rkline.me{background:#fff7d6;border-radius:8px}
+.rkn{width:30px;height:30px;border:3px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;background:#fff}
+.rkn.top1{background:var(--gold)} .rkn.top2{background:#e2e8f0} .rkn.top3{background:#fdba74}
+.rkw{min-width:0}
+.rkw b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkw small,.rkv small{display:block;font-size:11px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkv{text-align:right}
+.rkv b{font-size:15px;color:var(--red)}
+.goalpic{position:relative;margin:4px 0 12px;min-height:0}
+.goalpic svg{position:absolute;inset:0;width:100%;height:100%}
+.lead{font-size:15px;line-height:1.7}
+.lx{margin:0 14px 10px;background:#fff;border:3px solid var(--line);border-radius:12px;padding:8px 10px}
+.lxh{display:inline-block;background:var(--ink);color:#fff;font-size:12px;font-weight:900;border-radius:6px;padding:1px 8px;margin-bottom:6px}
+.lxn{font-size:12px;font-weight:700;color:var(--ink2);line-height:1.6;margin-top:6px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.figs > div{background:#fff7d6;border:2px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px;font-weight:900;line-height:1.5}
+.figs small{display:block;font-size:10.5px;color:var(--ink2)}
+.figs b{font-size:15px}
+.figs .eq{display:block;font-size:13px}
+.figs .big2{display:block;font-size:19px;line-height:1.25;white-space:nowrap}
+.pts{list-style:none;padding:0;margin:0}
+.pts li{position:relative;padding-left:14px;font-size:13px;font-weight:700;line-height:1.6;margin:3px 0}
+.pts li::before{content:'';position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.pts .stars{color:#f59e0b;letter-spacing:1px}
+.rvrow{display:grid;grid-template-columns:3.2em 1fr;gap:6px;font-size:13px;font-weight:700;line-height:1.5;padding:4px 0;border-bottom:2px dashed #e2e8f0}
+.rvrow .a{color:var(--red);font-weight:900}
+.rvrow small{display:block;font-size:11.5px;color:var(--ink2)}
+.rvend{text-align:right;font-size:13px;font-weight:900;margin-top:5px}
+.story{color:#334155}
+.res-what .hl{font-size:inherit}
+.memo{margin-top:10px;background:#fff;border:3px solid var(--line);border-radius:12px;padding:7px 10px;text-align:left}
+.memo .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:900}
+.memo .st{color:#f59e0b;letter-spacing:1px}
+.memo small{font-size:11px;color:var(--ink2);white-space:nowrap}
+.memo .ml{font-size:12.5px;font-weight:700;line-height:1.6;margin-top:2px}
+.rcap{display:flex;justify-content:flex-end;font-size:10.5px;font-weight:900;color:var(--ink2)}
+.rcap s{display:inline-block;width:14px;border-top:3px dashed var(--red);vertical-align:3px;margin-right:4px}
+#st-title{overflow-y:auto;scrollbar-width:none}
+@media (max-height:700px){ .logo .n2k{font-size:52px} .logo .mon{font-size:26px} }
+@media (max-height:640px){ .lead{font-size:13px;line-height:1.65} .how svg{width:28px;height:28px} .looks{gap:6px} .strat .d{font-size:10.5px} }
+</style>
+</head>
+<body>
+
+<!-- ════════ スタート ════════ -->
+<main class="wrap" id="s-start">
+ <section class="step" id="st-title">
+  <div class="hero">
+    <div>
+      <span class="brand">ビリオンバトル presents</span>
+      <h1 class="logo" aria-label="2000万円問題"><span class="n2k num">2000</span><span class="u">万円</span><span class="mon">問題</span></h1>
+      <div class="tagq">65歳までに、<span style="white-space:nowrap">あなたは貯められる？</span></div>
+    </div>
+    <div class="kuji" id="hero-kuji"></div>
+  </div>
+  <p class="lead">老後に<b class="hl">2000万円</b>必要と言われる時代。<br>22歳の新社会人になって、<b class="hl">43年</b>を生きてみよう。</p>
+  <div class="how" id="how"></div>
+  <div class="spacer goalpic" id="goalpic" aria-hidden="true"></div>
+  <button class="btn primary" id="next">22歳から2000万円を目指す</button>
+  <div class="minirow">
+    <button class="btn small" id="open-zukan">ずかん <span id="zcount" class="num"></span></button>
+    <button class="btn small" id="open-rank">ランキング</button>
+    <a class="btn small" href="https://billionbattle.github.io/?from=n2k" data-cta="start">本編へ</a>
+  </div>
+ </section>
+ <section class="step" id="st-setup" hidden>
+  <div class="steph"><button class="back" id="back" aria-label="はじめに戻る">もどる</button><h2>どんな新社会人？</h2></div>
+  <div class="card pane">
+    <div class="field"><label for="nm">なまえ</label><input id="nm" maxlength="10" placeholder="空欄なら「あなた」" autocomplete="off"></div>
+    <div class="sub-h">見た目</div>
+    <div class="looks" id="looks"></div>
+    <div class="sub-h">最初の貯め方<small>途中で2回見直せます</small></div>
+    <div class="strats" id="strats"></div>
+    <div class="sub-h">おみくじを引く間隔</div>
+    <div class="modes" id="modes" style="margin-bottom:0"></div>
+  </div>
+  <div class="dock"><button class="btn primary" id="go">この人生をはじめる</button></div>
+ </section>
+</main>
+
+<!-- ════════ プレイ ════════ -->
+<main class="wrap hidden" id="s-play">
+  <div class="top"><div class="me" id="me"></div><div><div class="who" id="who"></div><div class="age" id="age"></div></div><span class="chip" id="strat-chip"></span></div>
+  <div class="pips" id="pips"></div>
+  <div class="card money" id="money">
+    <div class="row1">
+      <div><div class="lbl">いまの資産<span class="float num" id="float"></span></div><div class="total num" id="total">0万円</div></div>
+      <div class="mem"><div class="lbl">思い出</div><div class="st" id="mem">★☆☆☆☆</div></div>
+    </div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="gline"><span class="gl"><s></s>目標 2000万円</span><span class="gr num" id="gleft"></span></div>
+    <div class="legend" id="legend"></div>
+    <svg class="chart" id="chart" viewBox="0 0 320 70" preserveAspectRatio="none" role="img" aria-label="資産の推移"></svg>
+  </div>
+  <div class="stage">
+    <svg class="torii" viewBox="0 0 240 150" aria-hidden="true" fill="#ff6b6b" stroke="#1e293b" stroke-width="4" stroke-linejoin="round">
+      <path d="M8 24Q120 6 232 24l-5 13Q120 22 13 37z"/><rect x="36" y="52" width="168" height="11" rx="2"/>
+      <rect x="54" y="34" width="15" height="114"/><rect x="171" y="34" width="15" height="114"/><rect x="112" y="37" width="16" height="16" fill="#fde047"/></svg>
+    <div class="box" id="box"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+  <button class="btn primary" id="draw">おみくじを引く</button>
+  <div class="log pane"><h3 id="logh" hidden>ここまでの人生</h3><ul id="log"></ul></div>
+</main>
+
+<!-- ════════ 人生の記録 ════════ -->
+<main class="wrap hidden" id="s-result">
+ <div class="pane rpane">
+  <div class="rcard" id="rcard"></div>
+  <div class="card rankbox" id="rankbox"></div>
+  <div class="card lesson" id="lesson"></div>
+  <div class="card cta">
+    <h3>2000万円の、その先へ。<br>ビリオンバトルで、お金を増やす勝負</h3>
+    <a class="btn" href="https://billionbattle.github.io/?start=cpu&amp;from=n2k" data-cta="result">CPUとすぐ遊ぶ（ショート約15分）</a>
+    <div class="sub">株・国債・不動産・未上場株を使って、もっと大きな資産を目指すすごろく。サイコロとカードで3年分、CPUや友だちと競います。</div>
+  </div>
+  <div class="minirow"><button class="btn small" id="open-zukan2">称号ずかん</button><button class="btn small" id="open-rank2">ランキング</button><button class="btn small" id="to-top">はじめへ</button></div>
+ </div>
+ <div class="share">
+    <button class="btn yellow" id="share">結果をシェア</button>
+    <button class="btn" id="again">別の人生へ</button>
+ </div>
+</main>
+
+<div class="sheet hidden" id="sheet"></div>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════════
+//  人生通帳（試作）— ビリオンバトルの入口用ミニゲーム
+//  ・お金を賭ける・課金する要素はない。学びは「なぜ？」と最後の記録にそっと置く
+//  ・計算はゲーム用の単純化モデル（単位：万円）
+// ════════════════════════════════════════════════════════════
+const SHARE_URL = 'https://billionbattle.github.io/2000man.html', SHARE_LINK = SHARE_URL + '?from=share';
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ════════════════════════════════════════════════════════════
+//  イラスト（手描きSVG：太い線・ベタ塗り・ずらし影）
+// ════════════════════════════════════════════════════════════
+const C = { ink:'#1e293b', y:'#fde047', r:'#ff6b6b', o:'#ff9f43', b:'#60a5fa', sky:'#bfdbfe', g:'#4ade80', gd:'#16a34a', p:'#c4b5fd', pk:'#fbb6ce', t:'#5eead4', gr:'#cbd5e1', w:'#ffffff', sk:'#ffe0bd', bn:'#d6a46c' };
+const svg = (body, cls='') => `<svg class="ico ${cls}" viewBox="0 0 64 64" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${body}</svg>`;
+const badge = (fill, sym) => `<circle cx="50" cy="48" r="11" fill="${fill}"/><g stroke-width="3.2">${sym}</g>`;
+const SYM = { up:'<path d="M50 54V42M44.5 47.5L50 42l5.5 5.5"/>', down:'<path d="M50 42v12M44.5 48.5L50 54l5.5-5.5"/>', eq:'<path d="M44.5 45.5h11M44.5 50.5h11"/>',
+  right:'<path d="M43.5 48h13M50.5 42.5l6 5.5-6 5.5"/>', plus:'<path d="M50 42.5v11M44.5 48h11"/>', z:'<path d="M45 43.5h10l-10 9h10"/>',
+  star:`<path d="M50 40.5l2.4 4.9 5.4.8-3.9 3.8.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.9-3.8 5.4-.8z" fill="${C.w}" stroke-width="2"/>` };
+const briefcase = (fill=C.o) => `<path d="M21 20v-5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v5"/><rect x="5" y="20" width="44" height="30" rx="6" fill="${fill}"/><path d="M5 32h44"/><rect x="23" y="28" width="8" height="8" rx="2" fill="${C.w}"/>`;
+const chartFrame = `<rect x="5" y="7" width="54" height="48" rx="9" fill="${C.w}"/><path d="M13 46h38" stroke="#94a3b8" stroke-width="2.5"/>`;
+const chartLine = (pts, col) => `<polyline points="${pts}" stroke="${C.ink}" stroke-width="8"/><polyline points="${pts}" stroke="${col}" stroke-width="4.2"/>`;
+const ICON = {
+  // 見直し・目標
+  'ch:review':   svg(`<rect x="12" y="10" width="40" height="48" rx="6" fill="${C.w}"/><rect x="23" y="5" width="18" height="10" rx="3" fill="${C.y}"/><path d="M19 24h26" stroke="${C.r}" stroke-width="3" stroke-dasharray="4 3"/><path d="M19 48l8-7 7 4 11-12" stroke-width="3.5"/><circle cx="45" cy="33" r="3" fill="${C.r}" stroke-width="2.5"/>`),
+  'tt:flag':     svg(`<ellipse cx="22" cy="56" rx="14" ry="4" fill="${C.gr}"/><path d="M18 56V8"/><path d="M18 10h30l-7 10 7 10H18z" fill="${C.r}"/><text x="31" y="24" font-size="9" font-weight="900" text-anchor="middle" fill="#fff" stroke="none" font-family="Nunito">2000</text>`),
+  'tt:stairs':   svg(`<path d="M6 56h12V46h12V36h12V26h12v30z" fill="${C.y}"/><path d="M44 8l6 9h-4v6h-4v-6h-4z" fill="${C.g}" stroke-width="2.5"/>`),
+  // 仕事
+  'job:up':      svg(briefcase() + badge(C.g, SYM.up)),
+  'job:flat':    svg(briefcase() + badge(C.gr, SYM.eq)),
+  'job:jump':    svg(briefcase() + badge(C.b, SYM.right)),
+  'job:side':    svg(`<rect x="8" y="12" width="40" height="27" rx="4" fill="${C.sky}"/><path d="M15 21h16M15 28h10" stroke-width="3"/><path d="M3 44h50l-5 7H8z" fill="${C.gr}"/>` + badge(C.g, SYM.plus)),
+  'job:down':    svg(briefcase() + badge(C.r, SYM.down)),
+  'job:jobless': svg(briefcase(C.gr) + badge(C.w, SYM.z)),
+  'job:unicorn': svg(`<path d="M30 5c11 8 13 22 9 34H21c-4-12-2-26 9-34z" fill="${C.w}"/><circle cx="30" cy="21" r="5" fill="${C.b}"/><path d="M21 31l-9 11 10-2M39 31l9 11-10-2" fill="${C.r}"/><path d="M24 40c0 8 6 15 6 15s6-7 6-15" fill="${C.o}"/>` + badge(C.y, SYM.star)),
+  // 株の相場
+  'mkt:boom':    svg(chartFrame + chartLine('13,42 23,36 33,30 43,21 51,14', '#22c55e') + `<path d="M45 13l7-1-1 7" stroke-width="3.2"/>`),
+  'mkt:normal':  svg(chartFrame + chartLine('13,40 23,37 33,33 43,31 51,26', '#86efac')),
+  'mkt:flat':    svg(chartFrame + chartLine('13,31 23,29 33,32 43,30 51,31', '#94a3b8')),
+  'mkt:recess':  svg(chartFrame + chartLine('13,18 23,24 33,29 43,34 51,39', '#fb923c')),
+  'mkt:crash':   svg(chartFrame + chartLine('13,16 25,20 31,42 39,38 51,44', '#ef4444') + `<path d="M40 9l-6 9h6l-5 9" stroke="${C.ink}" stroke-width="3"/>`),
+  'mkt:bubble':  svg(chartFrame + chartLine('13,44 25,38 35,26 45,15 51,11', '#a855f7') + `<circle cx="20" cy="20" r="5" fill="${C.sky}" stroke-width="2.5"/><circle cx="31" cy="14" r="3.5" fill="${C.sky}" stroke-width="2.5"/>`),
+  // 生活
+  'life:calm':   svg(`<path d="M10 28h34v8a17 17 0 0 1-34 0z" fill="${C.w}"/><path d="M12 31h30" stroke="${C.gd}" stroke-width="3"/><path d="M44 31h3a6 6 0 0 1 0 12h-5"/><ellipse cx="28" cy="54" rx="22" ry="4" fill="${C.gr}"/><path d="M22 21c-3-4 3-6 0-11M32 21c-3-4 3-6 0-11" stroke-width="3"/>`),
+  'life:wedding':svg(`<circle cx="24" cy="38" r="13" stroke-width="8"/><circle cx="24" cy="38" r="13" stroke="${C.y}" stroke-width="3.5"/><circle cx="40" cy="38" r="13" stroke-width="8"/><circle cx="40" cy="38" r="13" stroke="${C.y}" stroke-width="3.5"/><path d="M19 17l5-7 5 7-5 6z" fill="${C.sky}"/>`),
+  'life:baby':   svg(`<path d="M26 7h12v7H26z" fill="${C.p}"/><path d="M29 7c0-4 6-4 6 0" fill="${C.sk}"/><path d="M22 14h20v4l2 6v26a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6V24l2-6z" fill="${C.w}"/><path d="M20 34h24" stroke-width="3"/><path d="M20 34v16a6 6 0 0 0 6 6h12a6 6 0 0 0 6-6V34z" fill="${C.sky}"/><path d="M27 41h6M27 47h6" stroke-width="2.6"/>`),
+  'life:sick':   svg(`<path d="M24 17v-5h16v5"/><rect x="7" y="17" width="50" height="38" rx="7" fill="${C.w}"/><path d="M28 24h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="${C.r}" stroke-width="3"/>`),
+  'life:car':    svg(`<path d="M6 40v-8l6-3 7-11h24l8 11 7 3v8z" fill="${C.b}"/><path d="M22 21h8v8H17zM34 21h8l5 8H34z" fill="${C.sky}" stroke-width="3"/><circle cx="19" cy="42" r="7" fill="${C.ink}"/><circle cx="19" cy="42" r="2.5" fill="${C.gr}" stroke="none"/><circle cx="47" cy="42" r="7" fill="${C.ink}"/><circle cx="47" cy="42" r="2.5" fill="${C.gr}" stroke="none"/>`),
+  'life:care':   svg(`<path d="M18 57V25a9 9 0 0 1 18 0v2" stroke-width="6"/><path d="M18 57V25a9 9 0 0 1 18 0v2" stroke="${C.bn}" stroke-width="2.5"/><path d="M45 29c-4-7-14-3-9 5l9 9 9-9c5-8-5-12-9-5z" fill="${C.r}"/>`),
+  'life:trip':   svg(`<path d="M24 16v-5h16v5"/><rect x="9" y="16" width="46" height="38" rx="7" fill="${C.t}"/><path d="M22 16v38M42 16v38" stroke-width="3"/><circle cx="32" cy="32" r="6" fill="${C.y}" stroke-width="2.6"/><circle cx="18" cy="57" r="3" fill="${C.ink}"/><circle cx="46" cy="57" r="3" fill="${C.ink}"/>`),
+  'life:bonus':  svg(`<rect x="7" y="15" width="50" height="36" rx="5" fill="${C.w}"/><path d="M7 19l25 17 25-17" /><circle cx="44" cy="44" r="11" fill="${C.y}"/><path d="M39 38l5 6 5-6M44 44v8M40 46h8M40 50h8" stroke-width="2.6"/>`),
+  'life:inherit':svg(`<rect x="9" y="27" width="46" height="28" rx="4" fill="${C.r}"/><rect x="6" y="19" width="52" height="10" rx="3" fill="${C.r}"/><path d="M32 19v36" stroke-width="7"/><path d="M32 19v36" stroke="${C.y}" stroke-width="3"/><path d="M32 19c-6-12-16-7-10-1zM32 19c6-12 16-7 10-1z" fill="${C.y}"/>`),
+  // 方針
+  'st:save':     svg(`<ellipse cx="31" cy="37" rx="22" ry="16" fill="${C.pk}"/><path d="M17 26l-3-10 10 5" fill="${C.pk}"/><ellipse cx="53" cy="37" rx="5" ry="6" fill="${C.pk}"/><path d="M52 35v4M55 35v4" stroke-width="2.4"/><circle cx="40" cy="31" r="1.6" fill="${C.ink}" stroke="none"/><path d="M22 52v5M38 52v5" stroke-width="5"/><path d="M26 23h10" stroke-width="3"/><circle cx="31" cy="12" r="7" fill="${C.y}"/>`),
+  'st:index':    svg(`<path d="M15 38h34l-4 19H19z" fill="${C.o}"/><path d="M12 33h40v6H12z" fill="${C.o}"/><path d="M32 33V20" /><path d="M32 22c-2-9-12-11-16-8 3 6 9 9 16 8z" fill="${C.g}"/><path d="M32 18c2-9 12-11 16-8-3 6-9 9-16 8z" fill="${C.g}"/><circle cx="48" cy="45" r="0" />`),
+  'st:yolo':     svg(`<path d="M30 5c11 8 13 22 9 34H21c-4-12-2-26 9-34z" fill="${C.w}"/><circle cx="30" cy="21" r="5" fill="${C.b}"/><path d="M21 31l-9 11 10-2M39 31l9 11-10-2" fill="${C.r}"/><path d="M24 40c0 8 6 15 6 15s6-7 6-15" fill="${C.o}"/>`),
+  'st:fun':      svg(`<path d="M10 56l12-34 20 20z" fill="${C.y}"/><path d="M15 43l9 9M19 32l14 14" stroke-width="2.8"/><path d="M38 10l2 7M52 16l-6 4M56 30l-7-1" stroke="${C.r}" stroke-width="3.5"/><circle cx="46" cy="8" r="3" fill="${C.b}"/><rect x="50" y="22" width="6" height="6" rx="1" fill="${C.g}" transform="rotate(20 53 25)"/>`),
+  // 分かれ道
+  'ch:insurance':svg(`<path d="M32 6l20 7v15c0 14-9 23-20 28C21 51 12 42 12 28V13z" fill="${C.b}"/><path d="M23 30l7 7 12-13" stroke="${C.w}" stroke-width="5"/>`),
+  'ch:revo':     svg(`<rect x="5" y="14" width="50" height="34" rx="6" fill="${C.p}"/><path d="M5 23h50" stroke-width="6"/><rect x="11" y="31" width="10" height="8" rx="2" fill="${C.y}" stroke-width="2.6"/><path d="M42 50a12 12 0 1 0-3-17" stroke-width="3.5"/><path d="M38 28l1 6 6-2" stroke-width="3.2"/>`),
+  'ch:scam':     svg(`<path d="M8 12h44a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H28l-10 9v-9H8a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5z" fill="${C.w}"/><path d="M23 20l7 8 7-8M30 28v10M25 31h10M25 35h10" stroke-width="3"/>` + `<path d="M50 38l10 17H40z" fill="${C.y}"/><path d="M50 44v5" stroke-width="3"/><circle cx="50" cy="52" r="1.3" fill="${C.ink}"/>`),
+  // 称号用
+  'tt:gem':      svg(`<path d="M18 12h28l11 14-25 30L7 26z" fill="${C.sky}"/><path d="M7 26h50M18 12l6 14 8 30 8-30 6-14M24 26l8-14 8 14" stroke-width="2.6"/>`),
+  'tt:ticket':   svg(`<path d="M6 18h52v9a5 5 0 0 0 0 10v9H6v-9a5 5 0 0 0 0-10z" fill="${C.y}"/><path d="M32 22l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="${C.w}" stroke-width="2.6"/>`),
+  'tt:target':   svg(`<circle cx="29" cy="35" r="22" fill="${C.w}"/><circle cx="29" cy="35" r="14" fill="${C.r}"/><circle cx="29" cy="35" r="6" fill="${C.w}"/><path d="M29 35L54 10" stroke-width="3.5"/><path d="M47 9l7 1 1 7" stroke-width="3"/>`),
+  'tt:umbrella': svg(`<path d="M6 32a26 22 0 0 1 52 0c-4-4-9-4-13 0-4-4-9-4-13 0-4-4-9-4-13 0-4-4-9-4-13 0z" fill="${C.g}"/><path d="M32 32v18a5 5 0 0 1-10 0" stroke-width="4"/><path d="M14 6l-3 6M26 4l-3 6M48 6l-3 6" stroke="${C.b}" stroke-width="3"/>`),
+  'tt:house':    svg(`<path d="M7 30L32 9l25 21" fill="${C.r}"/><path d="M12 28v27h40V28" fill="${C.w}"/><path d="M27 55V41h10v14" fill="${C.y}"/><path d="M44 21v-9h6v14" fill="${C.r}"/>`),
+  'tt:coins':    svg(`<ellipse cx="32" cy="48" rx="20" ry="6" fill="${C.y}"/><path d="M12 48v-8M52 48v-8"/><ellipse cx="32" cy="40" rx="20" ry="6" fill="${C.y}"/><path d="M12 40v-8M52 40v-8"/><ellipse cx="32" cy="32" rx="20" ry="6" fill="${C.y}"/><path d="M12 32v-8M52 32v-8"/><ellipse cx="32" cy="24" rx="20" ry="6" fill="${C.y}"/>`),
+  'tt:mug':      svg(`<rect x="10" y="20" width="32" height="36" rx="5" fill="${C.y}"/><path d="M10 26h32" stroke-width="3"/><path d="M42 28h5a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6h-5"/><path d="M8 22c0-8 8-12 13-8 3-5 12-5 14 1 5-3 10 2 7 7z" fill="${C.w}"/><path d="M20 32v18M31 32v18" stroke-width="2.6"/>`),
+  'tt:book':     svg(`<rect x="12" y="6" width="40" height="52" rx="5" fill="${C.b}"/><rect x="19" y="14" width="26" height="12" rx="2" fill="${C.w}" stroke-width="2.6"/><path d="M19 36h26M19 44h18" stroke="${C.w}" stroke-width="3"/>`),
+  'tt:smile':    svg(`<circle cx="32" cy="33" r="23" fill="${C.y}"/><circle cx="24" cy="29" r="2.2" fill="${C.ink}" stroke="none"/><circle cx="40" cy="29" r="2.2" fill="${C.ink}" stroke="none"/><path d="M22 39c5 6 15 6 20 0"/>`),
+};
+ICON['tt:rocket'] = ICON['st:yolo']; ICON['tt:sprout'] = ICON['st:index']; ICON['tt:piggy'] = ICON['st:save']; ICON['tt:popper'] = ICON['st:fun'];
+ICON['tt:shield'] = ICON['ch:insurance']; ICON['tt:card'] = ICON['ch:revo']; ICON['tt:scam'] = ICON['ch:scam']; ICON['tt:crash'] = ICON['mkt:crash'];
+ICON['tt:aid'] = ICON['life:sick']; ICON['tt:gift'] = ICON['life:inherit'];
+// おみくじの箱（筒）
+function kujiBox(no){
+  return `<svg viewBox="0 0 120 160" aria-hidden="true" class="ico" style="width:100%;height:100%" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <g class="stick"><rect x="52" y="6" width="16" height="44" rx="3" fill="#f5e6c8"/><text x="60" y="26" font-size="11" font-weight="900" text-anchor="middle" fill="${C.ink}" stroke="none" font-family="M PLUS Rounded 1c">${no||'？'}</text></g>
+    <path d="M26 34h68l10 12v100H16V46z" fill="${C.r}"/><path d="M16 46h88" /><path d="M26 34l-10 12M94 34l10 12" />
+    <rect x="42" y="62" width="36" height="74" rx="4" fill="#fffdf5"/>
+    ${['お','み','く','じ'].map((ch, i) => `<text x="60" y="${82 + i * 16}" font-size="15" font-weight="900" fill="${C.ink}" stroke="none" text-anchor="middle" font-family="M PLUS Rounded 1c">${ch}</text>`).join('')}
+    <path d="M16 146h88" stroke-width="4"/></svg>`;
+}
+// 称号メダル
+function medal(iconKey){
+  return `<svg viewBox="0 0 120 120" aria-hidden="true" class="ico" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round">
+    <path d="M36 80l-12 32 16-6 10 12 10-34M84 80l12 32-16-6-10 12-10-34" fill="${C.r}"/>
+    <circle cx="60" cy="56" r="46" fill="${C.y}"/><circle cx="60" cy="56" r="36" fill="${C.w}" stroke-width="3"/>
+    <g transform="translate(32 28) scale(.875)">${ICON[iconKey].replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g></svg>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  ゲームデータ
+// ════════════════════════════════════════════════════════════
+const STRATS = {
+  save:  {key:'save',  name:'コツコツ貯金派', d:'手取りの2割を預金。投資はしない', rate:0.20, invest:0,    conc:false},
+  index: {key:'index', name:'つみたて投資派', d:'2割を貯め、その3/4を世界の株につみたて', rate:0.20, invest:0.75, conc:false},
+  yolo:  {key:'yolo',  name:'一発逆転派',     d:'2割を、話題の個別株に全力で投資', rate:0.20, invest:1.0,  conc:true},
+  fun:   {key:'fun',   name:'今を楽しむ派',   d:'貯金は5%。旅や学びの経験で給料が伸びやすい', rate:0.05, invest:0,    conc:false},
+};
+
+// おみくじに書かれる3つの項目（5年ごとの基準値。w: 出やすさ。luck: 運勢への影響。rare: めったに出ない）
+//   once: その区切りで1回だけ起きる出来事（2年ごとのモードでは起きる確率を2/5にして、一生の回数をそろえる）
+const JOB = [
+  {k:'up',      t:'昇給',         d:'給料が毎年4%ずつアップ', w:30, g:0.04, luck:1},
+  {k:'flat',    t:'現状維持',     d:'給料はほぼそのまま',     w:28, g:0.01, luck:0},
+  {k:'jump',    t:'転職成功',     d:'給料が12%アップ',        w:12, g:0.02, jump:0.12, luck:2, once:true},
+  {k:'side',    t:'副業ヒット',   d:'毎年30万円の副収入',     w:8,  g:0.01, side:30, luck:1},
+  {k:'down',    t:'収入ダウン',   d:'給料が10%ダウン',        w:12, g:0,    jump:-0.10, luck:-1, once:true},
+  {k:'jobless', t:'失業・休職',   d:'1年目の収入が半分に',    w:9,  g:0,    half:true, luck:-2, once:true},
+  {k:'unicorn', t:'勤め先が上場', d:'ストックオプションで+2,000万円', w:0.4, g:0.03, bonus:2000, rare:true, luck:3, once:true},
+];
+const MKT = [
+  {k:'boom',   t:'好景気', d:'株が毎年+10%',               w:22,  r:0.10, luck:1},
+  {k:'normal', t:'ふつう', d:'株が毎年+4%',                w:40,  r:0.04, luck:0},
+  {k:'flat',   t:'停滞',   d:'株はほぼ動かない',           w:18,  r:0.00, luck:0},
+  {k:'recess', t:'不況',   d:'株が毎年-8%',                w:12,  r:-0.08, luck:-1},
+  {k:'crash',  t:'暴落',   d:'1年目に株が-30%、そのあと毎年+10%で回復', w:6, r:0.10, first:-0.30, luck:-2, once:true},
+  {k:'bubble', t:'バブル', d:'株が毎年+25%',               w:1.5, r:0.25, rare:true, luck:2},
+];
+const LIFE = [
+  {k:'calm',    t:'平穏',               d:'大きな出費なし',     w:33, cost:0,   luck:0},
+  {k:'wedding', t:'結婚・お祝い',       d:'お祝いと新生活の出費', w:10, cost:100, mem:8, luck:1, once:true},
+  {k:'baby',    t:'子ども誕生',         d:'出産の出費。子育て費と、18年後に大学の学費', w:20, cost:50, mem:10, luck:1, once:true},
+  {k:'sick',    t:'病気・ケガ',         d:'治療費と収入減',     w:12, cost:60,  insured:10, luck:-2, once:true},
+  {k:'car',     t:'車・家電の買い替え', d:'まとまった出費',     w:12, cost:100, luck:-1, once:true},
+  {k:'care',    t:'親の介護',           d:'介護の出費',         w:6,  cost:150, luck:-1, once:true},
+  {k:'trip',    t:'旅行・推し活',       d:'楽しい出費',         w:12, cost:30,  mem:6, luck:1, once:true},
+  {k:'bonus',   t:'臨時ボーナス',       d:'思わぬ収入',         w:6,  cost:-20, luck:1, once:true},
+  {k:'inherit', t:'遺産相続',           d:'親から受け継いだ',   w:0.6, cost:-800, rare:true, luck:2, once:true},
+];
+
+// ── モード：5年ごと（さくっと・9回）／2年ごと（じっくり・22回）──
+//   2年ごとは「1回で起きる出来事」の確率を2/5にし、浮いた分は平穏・ふつうの相場・給料の伸びに回す。
+//   給料の伸び（年平均）と副業の年数、相場の年ごとの割合は5年ごとと同じになるよう調整（一生の期待値をそろえる）
+function deepLists(){
+  const f = 2 / 5;
+  const job = JOB.map(x => ({...x}));
+  const W = JOB.reduce((s, x) => s + x.w, 0);
+  const eg = JOB.reduce((s, x) => s + x.w * x.g, 0);                  // 5年ごとの「年平均の伸び × 重み」
+  job.forEach(x => { if(x.once) x.w = x.w * f; });
+  const evMass = job.filter(x => x.once).reduce((s, x) => s + x.w, 0);
+  const side = job.find(x => x.k === 'side'), up = job.find(x => x.k === 'up'), fl = job.find(x => x.k === 'flat');
+  const rest = W - evMass - side.w;
+  const need = eg - job.filter(x => x.once).reduce((s, x) => s + x.w * x.g, 0) - side.w * side.g;
+  up.w = (need - fl.g * rest) / (up.g - fl.g); fl.w = rest - up.w;   // 伸びの平均が同じになる昇給/据え置きの割合
+  const mkt = MKT.map(x => ({...x}));
+  const crash = mkt.find(x => x.k === 'crash'), normal = mkt.find(x => x.k === 'normal');
+  normal.w += crash.w * (1 - f); crash.w *= f;
+  crash.r = 0.30; crash.d = '1年目に株が-30%、2年目に+30%で回復';     // 2年で「5年分の暴落と回復」と同じ重さになる値
+  const life = LIFE.map(x => ({...x}));
+  const calm = life.find(x => x.k === 'calm');
+  life.forEach(x => { if(x.once){ calm.w += x.w * (1 - f); x.w *= f; } });
+  return { JOB: job, MKT: mkt, LIFE: life, yoloBoom: 0.07 * f, yoloBust: 0.30 * f };
+}
+const MODES = {
+  quick: { key:'quick', step:5, name:'5年ごと', sub:'さくっと9回・1〜2分', JOB, MKT, LIFE, yoloBoom:0.07, yoloBust:0.30,
+           periods:[22,27,32,37,42,47,52,57,62].map((a, i, arr) => ({a, y: (arr[i+1] || 66) - a})), choiceAge:{insurance:27, revo:32, review:[37,52], scam:47} },
+  deep:  { key:'deep',  step:2, name:'2年ごと', sub:'じっくり22回・5分ほど', ...deepLists(),
+           periods:Array.from({length:22}, (_, i) => ({a: 22 + i*2, y: 2})), choiceAge:{insurance:28, revo:32, review:[38,52], scam:48} },
+};
+const FUN_BOOST = 0.01;   // 手取りの5%しか貯めない（＝経験にお金を使う）間は、給料の伸びが年+1%
+const TOTAL_YEARS = 44, GOAL = 2000, EDU_COST = 400, KID_COST = 15;   // 子育て費：22歳まで毎年15万円（貯める分から出る）
+function choiceAt(mode, pi){ const m = MODES[mode], a = m.periods[pi].a; return Object.keys(m.choiceAge).find(k => [].concat(m.choiceAge[k]).includes(a)) || null; }
+
+// 引くたびの豆知識（結果に合わせて1つ。同じ人生で同じものは出さない）。事実は一般的な範囲にとどめる
+const TIPS = {
+  'mkt:crash':   '暴落は歴史上なんども起きています。積み立てを続ける人は、安い時期にも同じ金額で買うので、たくさんの数を買えます（ドル・コスト平均法）。',
+  'mkt:bubble':  '値上がりが続くと「今買わないと損」と感じがち。でも高いときに買うと、下がったときの痛手も大きくなります。',
+  'mkt:boom':    '好景気では株価が上がりやすいですが、ずっと続くとは限りません。',
+  'mkt:normal':  '世界中の会社の株をまとめて買える投資信託もあります。1社ごとの値動きには左右されにくいのが特徴です。',
+  'mkt:flat':    '株価が動かない時期もあります。投資は短い上下より、長い時間で考えるものです。',
+  'mkt:recess':  '不況でも生活費はかかります。すぐ使えるお金（生活防衛資金）を預金で持っておくと、投資を売らずにすみます。目安は生活費の数か月分と言われます。',
+  'job:up':      '給料が増えたら、生活を上げる前に「先に貯める額」を決めておく（先取り貯蓄）と、自然にお金が残ります。',
+  'job:flat':    '給料が増えない時期は、毎月決まって出ていくお金（通信費・保険・サブスク）の見直しが効きます。',
+  'job:jump':    '転職で収入が上がることもあります。資格やスキルにお金や時間を使うのも、立派な「自分への投資」です。',
+  'job:side':    '会社員でも、給料以外の所得が年20万円を超えると確定申告が必要になる場合があります。',
+  'job:down':    '収入が下がっても、固定費を下げれば貯めるペースを守れます。',
+  'job:jobless': '仕事を失ったときは、雇用保険の失業手当（基本手当）を受け取れる場合があります。',
+  'job:unicorn': 'ストックオプションは、自分の会社の株を決められた値段で買える権利。会社が上場して株価が上がると、大きな利益になることがあります。',
+  'life:calm':   '何も起きない時期こそ、貯金と投資がコツコツ積み上がります。',
+  'life:wedding':'結婚や引っ越しなど、人生の大きなイベントにはまとまったお金がかかります。目的別に貯めておくと慌てずにすみます。',
+  'life:baby':   '子育てには、児童手当などの公的な支援もあります。',
+  'life:sick':   '日本は公的医療保険と高額療養費制度で、ひと月の医療費の自己負担に上限があります。民間の保険は、それでも足りない部分（働けない間の収入減など）への備えです。',
+  'life:car':    '車や家電はいつか買い替えが来ます。分かっている出費は、前もって少しずつ積み立てておくと安心です。',
+  'life:care':   '親の介護には介護保険のサービスが使えます。家族で早めに話しておくと、お金の準備もしやすくなります。',
+  'life:trip':   '使うお金も人生の大事な一部。「貯める」と「使う」の割合を先に決めておくのがコツです。',
+  'life:bonus':  '臨時収入は、一部を貯金や投資に回すルールを決めておくと残りやすくなります。',
+  'life:inherit':'相続した財産が一定額を超えると、相続税がかかります。',
+  'yolo:boom':   '1つの銘柄に集中すると、大きく増えることもあります。ただし、その逆も同じくらい起こります。',
+  'yolo:bust':   '1社に集中して投資すると、その会社がつまずいたときの影響がまるごと来ます。',
+  'scam:pay':    '最初だけ配当が出るのは、よくある手口です。新しく集めたお金を配当に回しているだけのことがあります。',
+  'scam:collapse':'「元本保証」なのに「高い配当」をうたう投資話は、詐欺を疑うのが基本です。お金を預ける前に、金融庁に登録された業者かどうかを確認しましょう。',
+  'edu':         '大学の学費は、国公立でも4年で約240万円、私立ならもっとかかります。入学金や一人暮らしの仕送りを合わせると、さらにふくらみます。子どもが小さいうちから少しずつ準備する家庭が多いです。',
+  'reemploy':    '60歳を過ぎると、再雇用などで収入が下がることが多くあります。それまでに備えを作っておくのが大切です。',
+};
+
+// 称号（上から順に判定。図鑑に記録）
+const TITLES = [
+  {id:'oku_yolo', i:'tt:rocket',  n:'一発逆転の億り人',       c:(S,X)=>X.net>=10000 && S.st==='yolo', epi:'65歳。毎朝の株価チェックをやめたら、少しだけ穏やかになった。'},
+  {id:'oku',      i:'tt:gem',     n:'億り人',                 c:(S,X)=>X.net>=10000, epi:'お金の心配は消えた。いまは「何に使うか」で毎晩なやんでいる。'},
+  {id:'unicorn',  i:'tt:ticket',  n:'ストックオプション長者', c:(S)=>S.flags.unicorn, epi:'「あの会社に入ったのは運だった」と、同期会で毎回同じ話をしている。'},
+  {id:'comeback', i:'tt:stairs',  n:'遅咲きの貯め上手',       c:(S,X)=>X.ok && S.st==='fun', epi:'20代は全力で遊んだ。見直してからの貯め方は、だれよりも本気だった。'},
+  {id:'early',    i:'tt:flag',    n:'40代で2000万円',         c:(S,X)=>X.ok && X.reach !== null && X.reach <= 49, epi:'早めに届いたので、50代は少しだけ肩の力を抜いて働けた。'},
+  {id:'just',     i:'tt:flag',    n:'ギリギリ2000万円',       c:(S,X)=>X.ok && X.net < 2300, epi:'65歳の誕生日、残高を3回数えた。ぎりぎり、でも届いた。'},
+  {id:'slipdown', i:'tt:crash',   n:'届いたのに減った人',     c:(S,X)=>!X.ok && X.reach !== null, epi:'一度は2000万円を超えた通帳を、いまも写真に撮って残している。'},
+  {id:'near',     i:'tt:umbrella',n:'あと一歩の人',           c:(S,X)=>!X.ok && X.net >= 1500, epi:'あと少し。65歳からも、週3日だけ働くことにした。'},
+  {id:'scam',     i:'tt:scam',    n:'うまい話に乗った人',     c:(S)=>S.scam, epi:'「元本保証」という言葉を聞くと、いまでも少し胃が痛む。'},
+  {id:'revo',     i:'tt:card',    n:'リボ払いの沼から生還',   c:(S)=>S.revoChoice==='revo' && S.revoInt>=15, epi:'完済した日、明細を見て「手数料ってこんなに…」とつぶやいた。'},
+  {id:'yolo_bust',i:'tt:crash',   n:'夢を追いすぎた投資家',   c:(S,X)=>S.st==='yolo' && S.flags.bust>=1 && X.pct>60, epi:'「次こそ来る」と言い続けて40年。孫には分散投資をすすめている。'},
+  {id:'yolo_hit', i:'tt:target',  n:'大化け株ハンター',       c:(S,X)=>S.st==='yolo' && S.flags.boom>=1 && X.pct<=40, epi:'会社の名前を聞くたびに、つい株価を調べてしまう。'},
+  {id:'idx_crash',i:'tt:umbrella',n:'暴落に耐えた長期投資家', c:(S,X)=>S.st==='index' && S.flags.crash>=1 && X.pct<=50, epi:'「あのとき売らなくてよかった」が口ぐせになった。'},
+  {id:'idx_top',  i:'tt:sprout',  n:'複利の申し子',           c:(S,X)=>S.st==='index' && X.pct<=25, epi:'積み立てていたことを忘れていた口座を見て、二度見した。'},
+  {id:'fun_mem',  i:'tt:popper',  n:'思い出長者',             c:(S)=>S.st==='fun' && S.mem>=150, epi:'資産は少なめ。でもアルバムは30冊、話のネタは尽きない。'},
+  {id:'save_top', i:'tt:piggy',   n:'堅実すぎる貯金マスター', c:(S,X)=>S.st==='save' && X.pct<=45, epi:'通帳の数字は増えた。旅行はいつも「また今度」になりがち。'},
+  {id:'ins_save', i:'tt:shield',  n:'保険に救われた人',       c:(S)=>S.insured && S.flags.sick>=1, epi:'入院中、「入っておいてよかった」と心から思った。'},
+  {id:'no_ins',   i:'tt:aid',     n:'備えなしの綱渡り',       c:(S,X)=>!S.insured && S.flags.sick>=1 && X.pct>50, epi:'病気のときの出費がこたえた。健康診断だけは毎年欠かさない。'},
+  {id:'family',   i:'tt:house',   n:'大家族の大黒柱',         c:(S)=>S.kids.length>=2, epi:'家計はいつもにぎやか。お年玉の出費が年々ふえている。'},
+  {id:'inherit',  i:'tt:gift',    n:'親に感謝の相続人',       c:(S)=>S.flags.inherit, epi:'受け継いだお金の使い道を、家族会議で3年かけて決めた。'},
+  {id:'idx',      i:'tt:coins',   n:'コツコツつみたて職人',   c:(S)=>S.st==='index', epi:'派手さはない。でも毎月の積み立ては一度も止めなかった。'},
+  {id:'fun_broke',i:'tt:mug',     n:'宵越しの金は持たない',   c:(S)=>S.st==='fun', epi:'65歳でも元気に働いている。「楽しかったからいいじゃない」が座右の銘。'},
+  {id:'save',     i:'tt:book',    n:'預金通帳を愛する人',     c:(S)=>S.st==='save', epi:'利息の欄を見るたびに「もうちょっとつかないかな」と思う。'},
+  {id:'normal',   i:'tt:smile',   n:'平凡こそ最強',           c:()=>true, epi:'大きな波はなかった。それがいちばんの幸運だったのかもしれない。'},
+];
+
+// ════════════════════════════════════════════════════════════
+//  計算モデル（UIと検証で共用）
+// ════════════════════════════════════════════════════════════
+function pick(list, rng){ const tot = list.reduce((s,x)=>s+x.w,0); let r = rng()*tot; for(const x of list){ r -= x.w; if(r < 0) return x; } return list[list.length-1]; }
+function newLife(st, mode='quick'){
+  const T = STRATS[st];
+  return { st, mode, rate:T.rate, invest:T.invest, conc:T.conc, reviews:[], edu:[], kids:[], married:false, memLog:[], kidPaid:0, eduPaid:0, reach:null, age:22, inc:260, cash:0, inv:0, contrib:0, gain:0, depInt:0, loanInt:0, revo:0, revoInt:0, revoChoice:null,
+    insured:null, premiums:0, scam:false, scamAmt:0, scamAge:0, scamAsset:0, scamDiv:0, sickCost:0, mem:0, reemployed:false, pi:0,
+    tipsSeen:{}, flags:{crash:0, boom:0, bust:0, sick:0, baby:0, unicorn:false, inherit:false}, hist:[{age:22, net:0}] };
+}
+function netOf(S){ return S.cash + S.inv + S.scamAsset - S.revo; }
+// いまの貯め方の呼び名（最初の性格とは別に、見直しで変わる）
+function styleKey(S){ return S.conc ? 'yolo' : S.invest > 0 ? 'index' : S.rate <= 0.05 ? 'fun' : 'save'; }
+function styleName(S){ const k = styleKey(S), base = STRATS[k].name, def = STRATS[k].rate; return Math.abs(S.rate - def) < 0.001 ? base : `${base}（${Math.round(S.rate * 100)}%）`; }
+const pctTxt = r => r === 0.05 ? '5%' : `${Math.round(r * 10)}割`.replace('1割5', '15%');
+// 見直しの選択肢（いまの貯め方から作る）
+function reviewOptions(S){
+  const r = S.rate, o = [{v:'keep', l:'このまま続ける', e:`手取りの${Math.round(r*100)}%を${S.conc ? '話題の個別株' : S.invest > 0 ? '貯め、その3/4を世界の株につみたて' : '預金'}${S.conc ? 'に' : ''}。`, apply:()=>{}}];
+  if(r < 0.3) o.push({v:'more', l:`貯める割合を上げる（${Math.round(r*100)}% → ${Math.round(Math.min(0.3, r + 0.1)*100)}%）`, e:'使えるお金は減る。思い出は増えにくくなる。', apply:X=>{ X.rate = Math.min(0.3, X.rate + 0.1); }});
+  if(S.conc) o.push({v:'shift', l:'1社集中をやめて、世界の株につみたて', e:'これから貯める分の3/4を世界の株に。いまの持ち株も世界の株に替える。', apply:X=>{ X.conc = false; X.invest = 0.75; }});
+  else if(S.invest > 0) o.push({v:'shift', l:'投資をやめて、預金だけにする', e:'持っている株を売って預金に。これからも預金だけ。値動きはなくなる。', apply:X=>{ X.cash += X.inv; X.inv = 0; X.invest = 0; }});
+  else o.push({v:'shift', l:'貯める分の3/4を、世界の株につみたて', e:'これから貯める分を投資に回す。相場しだいで増えも減りもする。', apply:X=>{ X.invest = 0.75; }});
+  if(r > 0.05) o.push({v:'less', l:`ゆるめて、今を楽しむ（${Math.round(r*100)}% → 5%）`, e:'旅や学びにお金を使う。思い出が増え、経験で給料も伸びやすくなる。', apply:X=>{ X.rate = 0.05; }});
+  return o;
+}
+function cover(S){ if(S.cash < 0 && S.inv > 0){ const t = Math.min(S.inv, -S.cash); S.inv -= t; S.cash += t; } }
+function scamAmountFor(S){ return Math.max(0, Math.min(300, Math.floor(netOf(S)))); }
+function applyChoice(S, kind, val){
+  if(kind === 'insurance') S.insured = !!val;
+  else if(kind === 'review'){ const o = reviewOptions(S).find(x => x.v === val); if(o){ o.apply(S); S.reviews.push({age:S.age, v:val, to:styleKey(S)}); } }
+  else if(kind === 'revo'){
+    S.revoChoice = val;
+    if(val === 'revo'){ S.revo += 50; S.mem += 10; S.memLog.push({age:S.age, t:'新しいスマホで海外旅行'}); }
+    else if(val === 'cash'){ S.cash -= 50; S.mem += 10; S.memLog.push({age:S.age, t:'新しいスマホで海外旅行'}); cover(S); }
+  } else if(kind === 'scam'){
+    if(val){ const amt = scamAmountFor(S); if(amt >= 10){ S.scam = true; S.scamAmt = amt; S.scamAge = S.age; S.cash -= amt; S.scamAsset = amt; cover(S); } }
+  }
+}
+// 1回分（5年 or 2年）を進める。reels = {job, mkt, life}
+function runPeriod(S, reels, rng){
+  const M = MODES[S.mode], P = M.periods[S.pi], st = STRATS[S.st], {job, mkt, life} = reels, notes = [], tipKeys = [];
+  const before = netOf(S), inc0 = S.inc;
+  const k0 = {gain:S.gain, prem:S.premiums, revoInt:S.revoInt, loanInt:S.loanInt, dep:S.depInt, div:S.scamDiv};
+  let scamLoss = 0, extra = 0, kidSum = 0;
+  // 投資話の結末（乗ってから4年ほどで業者と連絡がつかなくなる）
+  if(S.scam && S.scamAsset > 0 && S.age >= S.scamAge + 4){ scamLoss = S.scamAsset; notes.push(`投資話の業者と連絡がつかない…元本${S.scamAsset}万円は戻らなかった`); S.scamAsset = 0; tipKeys.push('scam:collapse'); }
+  if(job.jump) S.inc *= (1 + job.jump);
+  if(job.bonus){ S.cash += job.bonus; S.flags.unicorn = true; }
+  let cost = life.cost, eduCost = 0;
+  if(life.k === 'sick'){ S.flags.sick++; if(S.insured) cost = life.insured; S.sickCost += cost; }
+  if(life.k === 'baby' && life.v === 'own'){ S.flags.baby++; S.edu.push(S.age + 18); S.kids.push(S.age); }
+  if(life.k === 'wedding' && life.v === 'own') S.married = true;
+  const memNew = [];
+  if(life.mem) memNew.push(addMemory(S, rng, life.k === 'trip' ? null : life.t));
+  S.edu = S.edu.filter(due => { if(due < P.a + P.y){ eduCost += EDU_COST; notes.push(`子どもが大学へ。入学金と学費で -${EDU_COST}万円`); return false; } return true; });
+  if(eduCost){ S.eduPaid += eduCost; tipKeys.push('edu'); }
+  if(life.k === 'inherit') S.flags.inherit = true;
+  S.cash -= cost + eduCost; S.mem += (life.mem || 0); cover(S);
+  if(mkt.k === 'crash') S.flags.crash++;
+  let earned = 0;
+  for(let y = 0; y < P.y; y++){
+    if(S.age === 60 && !S.reemployed){ S.inc *= 0.7; S.reemployed = true; notes.push('60歳：再雇用で手取りが下がった'); tipKeys.push('reemploy'); }
+    let income = S.inc + (job.side || 0);
+    if(job.half && y === 0) income *= 0.5;
+    const kidN = S.kids.filter(b => S.age - b < 22).length, kid = Math.min(income * S.rate, kidN * KID_COST); kidSum += kid; S.kidPaid += kid;   // 子育て中は、貯める分から出す（貯める分がなくなるまで）
+    const save = income * S.rate - kid; earned += save;
+    S.mem += S.rate <= 0.05 ? 3 : S.rate >= 0.3 ? 0.5 : 1;
+    if(S.insured){ S.cash -= 3.6; S.premiums += 3.6; }
+    if(S.revo > 0){ // リボは月単位で計算：年15%（月1.25%）、毎月1万円返済
+      for(let m = 0; m < 12 && S.revo > 0; m++){ const it = S.revo * 0.15 / 12, pay = Math.min(1, S.revo + it); S.revo = S.revo + it - pay; S.revoInt += it; S.cash -= pay; if(S.revo < 0.001) S.revo = 0; }
+    }
+    if(S.scam && S.scamAsset > 0 && S.age === S.scamAge && !S.scamPaid){ const dv = Math.round(S.scamAmt * 0.36); S.cash += dv; S.scamDiv += dv; S.scamPaid = true; notes.push(`投資話から配当${dv}万円が入った（月3%）`); tipKeys.push('scam:pay'); }
+    const toInv = save * S.invest; S.inv += toInv; S.contrib += toInv; S.cash += save - toInv;
+    let r = (mkt.first !== undefined && y === 0) ? mkt.first : mkt.r;
+    if(S.conc) r = Math.max(-0.9, r * 1.3 - 0.03); // 1社集中：値動きは市場の1.3倍、平均では不利
+    const g = S.inv * r; S.inv += g; S.gain += g;
+    if(S.cash > 0){ const di = S.cash * 0.002 * (1 - 0.20315); S.cash += di; S.depInt += di; }   // 利息は税引き後
+    else if(S.cash < 0){ // 足りない分はカードローン（年15%）。生活を切り詰めて返す
+      const li = -S.cash * 0.15; S.cash -= li; S.loanInt += li;
+      const pay = Math.min(-S.cash, income * 0.3); S.cash += pay; extra += pay; S.mem = Math.max(0, S.mem - 1); S.flags.loan = true; }
+    S.inc = Math.min(900, S.inc * (1 + job.g + (S.rate <= 0.05 ? FUN_BOOST : 0)));
+    S.age++;
+    cover(S);
+    if(S.reach === null && netOf(S) >= GOAL) S.reach = S.age - 1;   // その1年を終えた時点（その年の年齢）
+  }
+  if(S.rate <= 0.05 && rng() < P.y / 5) memNew.push(addMemory(S, rng));
+  memNew.filter(Boolean).forEach(m => notes.push(`思い出：${m.t}`));
+  let yolo = null;
+  if(S.conc && S.inv > 0){
+    const u = rng();
+    if(u < M.yoloBoom){ const g = S.inv * 1.0; S.inv += g; S.gain += g; S.flags.boom++; yolo = 'boom'; notes.push('持ち株が大化け！2倍に'); }
+    else if(u < M.yoloBoom + M.yoloBust){ const g = -S.inv * 0.6; S.inv += g; S.gain += g; S.flags.bust++; yolo = 'bust'; notes.push('持ち株の会社が経営難…-60%'); }
+  }
+  S.pi++;
+  S.hist.push({age: S.age, net: netOf(S)});
+  // 豆知識の候補（優先順）。同じ人生で一度出たものは出さない
+  const cand = [];
+  if(job.rare) cand.push('job:unicorn');
+  if(life.rare) cand.push('life:inherit');
+  if(mkt.rare) cand.push('mkt:bubble');
+  if(tipKeys.includes('scam:collapse')) cand.push('scam:collapse');
+  if(tipKeys.includes('edu')) cand.push('edu');
+  if(yolo) cand.push('yolo:' + yolo);
+  if(tipKeys.includes('scam:pay')) cand.push('scam:pay');
+  if(life.k !== 'calm') cand.push('life:' + life.k);
+  if(['crash','recess','bubble'].includes(mkt.k)) cand.push('mkt:' + mkt.k);
+  if(job.k !== 'up' && job.k !== 'flat') cand.push('job:' + job.k);
+  if(tipKeys.includes('reemploy')) cand.push('reemploy');
+  const quiet = cand.length === 0;                       // 何も起きなかった回
+  if(S.mode === 'quick' || S.pi === 1) cand.push('mkt:' + mkt.k, 'job:' + job.k, 'life:calm');
+  const tip = cand.find(k => TIPS[k] && !S.tipsSeen[k]) || null;
+  if(tip) S.tipsSeen[tip] = true;
+  // 運勢（お金ではなく、その期間の「運」。うれしい出来事は出費があってもプラス）
+  const luck = job.luck + mkt.luck + life.luck + (yolo === 'boom' ? 1 : yolo === 'bust' ? -1 : 0) + (scamLoss ? -2 : 0);
+  // 増減の内訳（足すと delta になる）
+  const parts = {
+    saved: earned + extra + kidSum, kids: -kidSum, edu: -eduCost, gain: S.gain - k0.gain, life: -cost, bonus: job.bonus || 0,
+    fee: -((S.premiums - k0.prem) + (S.revoInt - k0.revoInt) + (S.loanInt - k0.loanInt)),
+    premium: -(S.premiums - k0.prem), interest: -((S.revoInt - k0.revoInt) + (S.loanInt - k0.loanInt)),
+    dep: S.depInt - k0.dep, scam: (S.scamDiv - k0.div) - scamLoss,
+  };
+  if(S.reach === null && netOf(S) >= GOAL) S.reach = S.age - 1;
+  return { delta: netOf(S) - before, before, notes, tip, quiet, luck, inc0, inc1: S.inc, gainD: parts.gain, cost, eduCost, saved: earned, yolo, parts, scamLoss };
+}
+// おみくじの中身を決める。2年ごとのモードは、景気や仕事の流れが数年続くように
+// 「前と同じ状態が続く（確率0.6）」を入れる＝平均すると1つの流れが約5年続き、5年ごとと同じ振れ幅になる。
+// 暴落・転職などの「1回だけの出来事」は毎回それとは別に判定する（一生の回数は5年ごとと同じ）
+function drawReels(S, rng){
+  const M = MODES[S.mode];
+  if(S.mode !== 'deep') return { job: pick(M.JOB, rng), mkt: pick(M.MKT, rng), life: adaptLife(S, pick(M.LIFE, rng)) };
+  const keep = 0.6;
+  const step = (list, last) => {
+    const once = list.filter(x => x.once), states = list.filter(x => !x.once);
+    const tot = list.reduce((a, x) => a + x.w, 0), pOnce = once.reduce((a, x) => a + x.w, 0) / tot;
+    if(rng() < pOnce) return pick(once, rng);
+    if(last && !last.once && rng() < keep) return last;
+    return pick(states, rng);
+  };
+  const job = step(M.JOB, S.lastJob), mkt = step(M.MKT, S.lastMkt), life = adaptLife(S, pick(M.LIFE, rng));
+  if(!job.once) S.lastJob = job;
+  if(!mkt.once) S.lastMkt = mkt;
+  return { job, mkt, life };
+}
+// 結婚・誕生は、いまの家族によって中身が変わる（独身なら自分の結婚、子どもが大きければ子どもの結婚式や孫）
+function adaptLife(S, life){
+  const a = S.age, grown = S.kids.some(b => a - b >= 24);
+  if(life.k === 'wedding'){
+    if(!S.married && a < 45) return {...life, v:'own', t:'結婚', d:'式と新生活の出費', cost:100, mem:8};
+    if(grown) return {...life, v:'child', t:'子どもの結婚式', d:'お祝いの出費', cost:50, mem:6};
+    return {...life, v:'friend', t:'友だちの結婚式', d:'ご祝儀が続く', cost:20, mem:2, luck:0};
+  }
+  if(life.k === 'baby'){
+    if(a < 45){
+      if(!S.married) return adaptLife(S, LIFE.find(x => x.k === 'wedding'));   // 結婚していなければ、先に結婚
+      return {...life, v:'own', t: S.kids.length ? `${S.kids.length + 1}人目の子ども誕生` : '子ども誕生'};
+    }
+    if(grown) return {...life, v:'grand', t:'孫が生まれた', d:'お祝いの出費', cost:20, mem:8};
+    return {...life, v:'niece', t:'めい・おいが生まれた', d:'お祝いの出費', cost:10, mem:2, luck:0};
+  }
+  return life;
+}
+// 思い出の中身（使ったお金が、どんな経験になったか）
+const MEMS = ['沖縄で1週間のんびり', '推しの全国ツアーを遠征', '友だちと台湾旅行', '毎月のキャンプ', '料理教室に通った', '社会人サークルでフットサル', '英会話を習った', '北海道を一周ドライブ', '親を温泉旅行に招待', 'ヨーロッパ周遊', '写真を習ってカメラを買った', '地元の祭りの実行委員', 'フルマラソン完走', '家族で毎年の夏旅行', '陶芸教室で器づくり'];
+function addMemory(S, rng, text){
+  if(!text){ const left = MEMS.filter(m => !S.memLog.some(x => x.t === m)); if(!left.length) return null; text = left[Math.floor(rng() * left.length)]; }
+  const m = {age: S.age, t: text}; S.memLog.push(m); return m;
+}
+function familyText(S){ if(!S.married) return '独身'; return S.kids.length ? `夫婦・子ども${S.kids.length}人` : '夫婦'; }
+function simulateLife(rng, st, mode='quick'){
+  st = st || ['save','index','yolo','fun'][Math.floor(rng()*4)];
+  const S = newLife(st, mode), M = MODES[mode];
+  for(let i = 0; i < M.periods.length; i++){
+    const ch = choiceAt(mode, i);
+    if(ch === 'insurance') applyChoice(S, ch, rng() < 0.5);
+    if(ch === 'revo') applyChoice(S, ch, ['revo','cash','skip'][Math.floor(rng()*3)]);
+    if(ch === 'scam') applyChoice(S, ch, rng() < 0.3);
+    if(ch === 'review'){ const u = rng(), vs = reviewOptions(S).map(o => o.v); const want = u < 0.5 ? 'keep' : u < 0.7 ? 'more' : u < 0.85 ? 'shift' : 'less'; applyChoice(S, ch, vs.includes(want) ? want : 'keep'); }
+    runPeriod(S, drawReels(S, rng), rng);
+  }
+  return S;
+}
+function forecast(S0, val, n=400){
+  const rng = mulberry32(4242 + S0.age), nets = [];
+  for(let i = 0; i < n; i++){
+    const S = JSON.parse(JSON.stringify(S0)); applyChoice(S, 'review', val);
+    const M = MODES[S.mode];
+    while(S.pi < M.periods.length) runPeriod(S, drawReels(S, rng), rng);
+    nets.push(netOf(S));
+  }
+  nets.sort((a, b) => a - b);
+  const q = p => nets[Math.min(n - 1, Math.floor(p * n))];
+  return { med: q(0.5), lo: q(0.1), hi: q(0.9), chance: nets.filter(v => v >= GOAL).length / n };
+}
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// 1万人の人生を先に計算しておき、順位（上位○%）に使う（モードごと）
+const POP = {};
+function popFor(mode){
+  if(POP[mode]) return POP[mode];
+  const rng = mulberry32(20261209 + (mode === 'deep' ? 1 : 0)); const nets = [], mems = [], byStrat = {save:[], index:[], yolo:[], fun:[]};
+  for(let i = 0; i < 10000; i++){ const S = simulateLife(rng, null, mode); const n = netOf(S); nets.push(n); mems.push(S.mem); byStrat[S.st].push(n); }
+  nets.sort((a,b)=>a-b); mems.sort((a,b)=>a-b); return (POP[mode] = { nets, mems, byStrat });
+}
+function topPct(net, mode='quick'){
+  const P = popFor(mode); let lo = 0, hi = P.nets.length; while(lo < hi){ const m = (lo+hi) >> 1; if(P.nets[m] <= net) lo = m + 1; else hi = m; }
+  const above = P.nets.length - lo; return Math.max(1, Math.min(100, Math.ceil(above / P.nets.length * 100)));
+}
+function memPct(mem, mode){ const a = popFor(mode).mems; let k = 0; while(k < a.length && a[k] <= mem) k++; return Math.max(1, Math.min(100, Math.ceil((a.length - k) / a.length * 100))); }
+function judge(S){ const net = netOf(S), pct = topPct(net, S.mode), X = {net, pct, ok: net >= GOAL, reach: S.reach}; return { ...X, title: TITLES.find(t => t.c(S, X)) }; }
+function fortuneOf(luck){
+  if(luck >= 4) return {n:'大吉', good:true}; if(luck === 3) return {n:'中吉', good:true}; if(luck === 2) return {n:'小吉', good:true};
+  if(luck === 1) return {n:'吉', good:true};   if(luck === 0) return {n:'末吉', good:true};
+  if(luck >= -2) return {n:'凶', good:false}; return {n:'大凶', good:false};
+}
+
+// ════════════════════════════════════════════════════════════
+//  表示まわり
+// ════════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function man(v){
+  const n = Math.round(v), neg = n < 0, a = Math.abs(n);
+  const s = a >= 10000 ? `${Math.floor(a/10000)}億${a%10000 ? (a%10000).toLocaleString('ja-JP')+'万' : ''}円` : `${a.toLocaleString('ja-JP')}万円`;
+  return (neg ? '-' : '') + s;
+}
+const signed = v => (Math.round(v) >= 0 ? '+' : '') + man(v);
+function stars(mem){ const n = Math.max(1, Math.min(5, Math.round(mem / 40))); return '★'.repeat(n) + '☆'.repeat(5-n); }
+const sleep = ms => new Promise(r => setTimeout(r, REDUCED ? 0 : ms));
+const noShadow = html => html.replace('class="ico ', 'class="ico flat ');
+
+// 記録（この端末だけ。通信しない）
+const MKEY = 'n2k_metrics_v1', ZKEY = 'n2k_titles_v1';
+function store(k, v){ try { if(v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch(e){ return null; } }
+const metrics = Object.assign({visits:0, starts:0, completes:0, spins:0, replays:0, zukan:0, cta:0, deep:0, share:{native:0,x:0,line:0,copy:0}, first:Date.now()}, store(MKEY) || {});
+function bump(path){ const ks = path.split('.'); let o = metrics; while(ks.length > 1) o = o[ks.shift()]; o[ks[0]] = (o[ks[0]]||0) + 1; store(MKEY, metrics); showDebug(); if(path !== 'spins') track(path.replace('.', '_')); }
+// ── 回数の計測（公開サイトでだけ動く。名前や資産などの中身は送らない。日ごとの回数を数えるだけ）──
+const FB_DB = 'https://financial-education-board-game-default-rtdb.firebaseio.com', FB_KEY = 'AIzaSyDjqAcRD77FevV3eZDJDDqRvnRtLILSzwQ';
+const TRACK = /\.github\.io$/.test(location.hostname) && !/debug=1|notrack=1/.test(location.search);
+let _tok = null, _tokP = null;
+function fbToken(){
+  if(_tok) return Promise.resolve(_tok);
+  if(!_tokP) _tokP = fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB_KEY}`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({returnSecureToken:true})})
+    .then(r => r.json()).then(d => (_tok = d.idToken || null)).catch(() => null);
+  return _tokP;
+}
+function dayKey(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+async function track(ev){
+  if(!TRACK) return;
+  ev = String(ev).replace(/[^a-z0-9_]/gi, '').slice(0, 24); if(!ev) return;
+  try { const t = await fbToken(); if(!t) return;
+    await fetch(`${FB_DB}/n2k/stats/${dayKey()}/${ev}.json?auth=${t}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({'.sv': {increment: 1}})});
+  } catch(e){}
+}
+function showDebug(){ if(!/debug=1/.test(location.search)) return; let d = $('debug'); if(!d){ d = document.createElement('div'); d.id = 'debug'; document.body.appendChild(d); } d.textContent = JSON.stringify(metrics); }
+bump('visits');
+try { if(!localStorage.getItem('n2k_seen')){ localStorage.setItem('n2k_seen', '1'); track('new_visitor'); } } catch(e){}
+{ const f = new URLSearchParams(location.search).get('from'); if(f) track('from_' + f); }
+
+
+// ════════════════════════════════════════════════════════════
+//  キャラクター（見た目は4種類。56歳から白髪になる）
+// ════════════════════════════════════════════════════════════
+const LOOKS = [
+  {hair:'#1e293b', shirt:'#60a5fa', long:false},
+  {hair:'#7c4a2d', shirt:'#ff6b6b', long:true},
+  {hair:'#d97706', shirt:'#4ade80', long:false},
+  {hair:'#1e293b', shirt:'#c4b5fd', long:true},
+];
+function avatar(look, age){
+  const L = LOOKS[look] || LOOKS[0], hair = age >= 56 ? '#e2e8f0' : L.hair, ink = '#1e293b';
+  const longHair = L.long ? `<path d="M15 30c-2 12 0 22 4 26h26c4-4 6-14 4-26" fill="${hair}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/>` : '';
+  const lines = age >= 46 ? `<path d="M22 41c2 1 4 1 6 0M36 41c2 1 4 1 6 0" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>` : '';
+  return `<svg viewBox="0 0 64 64" aria-hidden="true" class="ico" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    ${longHair}<path d="M10 62c0-12 10-18 22-18s22 6 22 18z" fill="${L.shirt}"/><path d="M26 45l6 7 6-7" fill="#fff" stroke-width="3"/>
+    <circle cx="32" cy="29" r="15" fill="#ffe0bd"/><path d="M17 28c0-11 7-16 15-16s15 5 15 16c-5-1-10-5-12-9-3 5-10 8-18 9z" fill="${hair}"/>
+    <circle cx="26.5" cy="31" r="1.8" fill="${ink}" stroke="none"/><circle cx="37.5" cy="31" r="1.8" fill="${ink}" stroke="none"/>
+    <path d="M28 37c2.5 2 5.5 2 8 0" stroke-width="2.6"/>${lines}</svg>`;
+}
+
+// ════════════════════════════════════════════════════════════
+//  おみくじの文（あなたの人生のひとこま。年齢や家族で少し変わる）
+// ════════════════════════════════════════════════════════════
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const STORY = {
+  'job:up':      () => pickOne(['上司に「よくやった」と肩をたたかれた。給料が毎年少しずつ上がっていく。', '後輩ができて、気づけば頼られる側に。給料もじわじわアップ。']),
+  'job:flat':    () => pickOne(['同じ席、同じ仕事、同じランチ。給料もだいたい同じ。', '可もなく不可もない毎日。給料はほぼ横ばい。']),
+  'job:jump':    () => pickOne(['思い切って転職。新しい名刺がちょっと誇らしい。', 'スカウトのメールに返事をしたら、年収が上がった。']),
+  'job:side':    () => pickOne(['週末に始めた副業が、なぜか当たった。', '趣味でつくったものを売ってみたら、毎月ちゃんと売れる。']),
+  'job:down':    () => pickOne(['会社の業績が落ちて、給料が下がった。', '部署が変わって、手当がなくなった。']),
+  'job:jobless': () => pickOne(['会社を離れて、しばらく休むことに。', '体をこわして、1年ほど休職した。']),
+  'job:unicorn': () => '勤め先がまさかの上場！ 入社のときにもらったストックオプションが化けた。',
+  'mkt:boom':    () => pickOne(['ニュースは連日「株高」。証券アプリを開くたびにニヤける。', '景気がいい。街の飲み屋もにぎやかだ。']),
+  'mkt:normal':  () => pickOne(['株価はゆっくり右肩上がり。とくに話題にもならない。', '相場は落ち着いている。']),
+  'mkt:flat':    () => pickOne(['株価は上がったり下がったり。結局もとの場所。', '相場はずっと横ばい。']),
+  'mkt:recess':  () => pickOne(['不景気のニュースが続く。会社の空気も重い。', 'モノが売れない時代。株価もさえない。']),
+  'mkt:crash':   () => 'ある朝、株価が大暴落。テレビは赤い数字だらけ。',
+  'mkt:bubble':  () => '街じゅうが株の話でもちきり。タクシーの運転手まで銘柄をすすめてくる。',
+  'life:calm':   () => pickOne(['とくに何もない、いい日々。', '平日は働いて、休日は昼まで寝る。']),
+  'life:wedding':(S, a, L) => L && L.v === 'child' ? '子どもの結婚式。親として、ご祝儀をはずんだ。' : L && L.v === 'friend' ? '友だちの結婚式ラッシュ。ご祝儀が続く。' : '大切な人と結婚した。式と新生活で、お金がどんどん飛んでいく。',
+  'life:baby':   (S, a, L) => L && L.v === 'grand' ? '孫が生まれた！ ついお祝いをはずんでしまう。' : L && L.v === 'niece' ? 'きょうだいに赤ちゃんが生まれた。おばさん・おじさんデビュー。' : '家族がふえた！ 夜泣きで寝不足だけど、毎日がにぎやか。',
+  'life:sick':   () => pickOne(['入院することに。病院のごはんが意外とおいしい。', 'ケガで数か月、思うように働けなかった。']),
+  'life:car':    () => pickOne(['車が動かなくなった。ついでに冷蔵庫も。', '洗濯機と車が同じ月にこわれた。']),
+  'life:care':   () => '親の介護が始まった。週末は実家に通う日々。',
+  'life:trip':   () => pickOne(['推しのライブ遠征。全通は無理でも、行けるだけ。', '念願の海外旅行。写真フォルダがいっぱいに。']),
+  'life:bonus':  () => pickOne(['会社から思わぬ臨時ボーナス。', '社内表彰で賞金が出た。']),
+  'life:inherit':() => '親から遺産を受け継いだ。ありがとう、としか言えない。',
+};
+
+// ── スタート ──
+let chosen = 'index', chosenMode = 'quick', chosenLook = 0;
+$('hero-kuji').innerHTML = kujiBox('');
+$('how').innerHTML = `<div>${noShadow(ICON['job:up'])}仕事<br>給料の変化</div><div>${noShadow(ICON['mkt:boom'])}株の相場<br>投資の増減</div><div>${noShadow(ICON['life:wedding'])}生活<br>出費・収入</div><div>${noShadow(ICON['ch:review'])}見直し<br>途中で2回</div>`;
+// タイトルの絵：22歳の0円から、65歳の2000万円の旗へ（届くかは「？」）
+function drawGoalPic(){
+  const el = $('goalpic'); if(!el) return;
+  const W = el.clientWidth, H = el.clientHeight; if(W < 50 || H < 70){ el.innerHTML = ''; return; }
+  const L = 34, R = W - 56, T = 30, B = H - 26, gy = T + 18;
+  const xs = a => L + (a - 22) / 43 * (R - L);
+  const ages = [22,27,32,37,42,47,52,57,62,65], f = [0,.05,.12,.2,.3,.42,.55,.68,.82,.93];
+  const pts = ages.map((a, i) => `${xs(a).toFixed(1)},${(B - f[i] * (B - gy)).toFixed(1)}`);
+  const last = pts[pts.length - 1].split(',');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+    <rect x="2" y="2" width="${W-4}" height="${H-4}" rx="18" fill="#fff" stroke="#1e293b" stroke-width="4"/>
+    <line x1="${L}" x2="${R + 30}" y1="${gy}" y2="${gy}" stroke="#e8453c" stroke-width="3" stroke-dasharray="8 6"/>
+    <text x="${L}" y="${gy - 8}" font-size="13" font-weight="900" fill="#e8453c" font-family="M PLUS Rounded 1c">目標 2000万円</text>
+    <line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="#cbd5e1" stroke-width="3"/>
+    <polygon points="${L},${B} ${pts.join(' ')} ${last[0]},${B}" fill="#fde047" opacity=".55"/>
+    <polyline points="${pts.join(' ')}" fill="none" stroke="#1e293b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${ages.slice(0, -1).map((a, i) => `<circle cx="${pts[i].split(',')[0]}" cy="${pts[i].split(',')[1]}" r="4.5" fill="#fff" stroke="#1e293b" stroke-width="3"/>`).join('')}
+    <g transform="translate(${R + 6} ${gy - 34})"><path d="M2 34V2" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/><path d="M3 3h20l-5 6 5 6H3z" fill="#e8453c" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/></g>
+    <circle cx="${last[0]}" cy="${last[1]}" r="14" fill="#e8453c" stroke="#1e293b" stroke-width="3.5"/>
+    <text x="${last[0]}" y="${+last[1] + 5}" font-size="16" font-weight="900" fill="#fff" text-anchor="middle" font-family="Nunito">?</text>
+    <text x="${L}" y="${B + 18}" font-size="12" font-weight="900" fill="#5b6676" font-family="M PLUS Rounded 1c">22歳 0円</text>
+    <text x="${R}" y="${B + 18}" font-size="12" font-weight="900" fill="#5b6676" text-anchor="end" font-family="M PLUS Rounded 1c">65歳</text></svg>`;
+}
+const _gpRO = new ResizeObserver(drawGoalPic); _gpRO.observe($('goalpic'));
+function renderStart(){
+  $('looks').innerHTML = LOOKS.map((_, i) => `<button class="look" data-l="${i}" aria-pressed="${i===chosenLook}" aria-label="見た目${i+1}">${avatar(i, 22)}</button>`).join('');
+  $('looks').querySelectorAll('.look').forEach(b => b.onclick = () => { chosenLook = +b.dataset.l; renderStart(); });
+  $('strats').innerHTML = Object.values(STRATS).map(s => `<button class="strat" data-k="${s.key}" aria-pressed="${s.key===chosen}">${ICON['st:'+s.key]}<div class="n">${s.name}</div><div class="d">${s.d}</div></button>`).join('');
+  $('strats').querySelectorAll('.strat').forEach(b => b.onclick = () => { chosen = b.dataset.k; renderStart(); });
+  $('modes').innerHTML = Object.values(MODES).map(m => `<button class="mode" data-m="${m.key}" aria-pressed="${m.key===chosenMode}"><div class="n">${m.name}</div><div class="d">${m.sub}</div></button>`).join('');
+  $('modes').querySelectorAll('.mode').forEach(b => b.onclick = () => { chosenMode = b.dataset.m; renderStart(); });
+}
+function zukanCount(){ const z = store(ZKEY) || {}; $('zcount').textContent = `${Object.keys(z).length}/${TITLES.length}`; }
+renderStart(); zukanCount();
+
+// ── プレイ ──
+let S = null, playerName = '', look = 0, busy = false, shownTotal = 0, diary = [];
+function show(id){ ['s-start','s-play','s-result'].forEach(x => $(x).classList.toggle('hidden', x !== id)); window.scrollTo(0, 0); document.querySelectorAll('.pane').forEach(el => el.scrollTop = 0); }
+function startStep(k){ $('st-title').hidden = k !== 'title'; $('st-setup').hidden = k !== 'setup'; document.querySelectorAll('.pane').forEach(el => el.scrollTop = 0); }
+const PER = () => MODES[S.mode].periods;
+function startLife(){
+  playerName = ($('nm').value || '').trim().slice(0, 10) || 'あなた';
+  look = chosenLook;
+  S = newLife(chosen, chosenMode); shownTotal = 0; diary = [];
+  popFor(chosenMode);
+  bump('starts'); if(chosenMode === 'deep') bump('deep');
+  renderWho();
+  renderChip();
+  $('log').innerHTML = ''; $('logh').hidden = true;
+  $('box').innerHTML = kujiBox('');
+  updateHud(); renderMoney(false); show('s-play');
+}
+function renderWho(){ $('who').textContent = `${playerName}｜${familyText(S)}`; }
+function renderChip(){ $('strat-chip').innerHTML = `${ICON['st:' + styleKey(S)]}${esc(styleName(S))}`; }
+const r10 = v => Math.round(v / 10) * 10;
+function goalText(net){ return net >= GOAL ? `達成！${S.reach ? `（${S.reach}歳で到達）` : ''}` : `あと ${man(GOAL - net)}`; }
+function periodLabel(i){ const P = PER()[i]; return `${P.a}〜${P.a + P.y - 1}歳`; }
+function updateHud(){
+  const n = PER().length, step = MODES[S.mode].step;
+  $('me').innerHTML = avatar(look, S.age);
+  $('age').innerHTML = S.pi < n ? `${periodLabel(S.pi)}<small>${S.pi + 1}/${n}回目</small>` : '65歳';
+  $('pips').innerHTML = PER().map((_, i) => `<i class="${i < S.pi ? 'done' : i === S.pi ? 'now' : ''}"></i>`).join('');
+  $('pips').classList.toggle('many', n > 12);
+  $('draw').textContent = S.pi < n ? `おみくじを引く（${periodLabel(S.pi)}）` : '65歳の「人生の記録」を見る';
+  $('hint').textContent = S.pi < n ? `次の${step}年間の「仕事」「株の相場」「生活」が決まる` : 'おつかれさまでした。';
+}
+function partsOf(){ const debt = S.revo + Math.max(0, -S.cash); return { cash: Math.max(0, S.cash), inv: Math.max(0, S.inv), other: S.scamAsset, debt }; }
+function countUp(el, from, to, ms){
+  if(REDUCED || ms <= 0){ el.textContent = man(to); return; }
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = man(from + (to - from) * e); if(k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const SEG = [['cash','預金','var(--cash)'],['inv','投資','var(--invest)'],['other','投資話','var(--other)'],['debt','借金','var(--debt)']];
+function legendHtml(p){ return SEG.filter(([k]) => k === 'cash' || k === 'inv' || p[k] > 0.5).map(([k,l,c]) => `<span><b style="background:${c}"></b>${l} <span class="v num">${man(p[k])}</span></span>`).join(''); }
+function renderMoney(animate){
+  const n = netOf(S), p = partsOf(), base = Math.max(1, p.cash + p.inv + p.other + p.debt);
+  countUp($('total'), shownTotal, n, animate ? 800 : 0); shownTotal = n;
+  $('total').classList.toggle('minus', n < 0);
+  $('mem').textContent = stars(S.mem);
+  const gb = Math.max(GOAL, p.cash + p.inv + p.other);   // 目標の2000万円を基準にした棒（超えたら棒が伸びて、目標の線が左へ）
+  $('bar').innerHTML = SEG.filter(([k]) => k !== 'debt' && p[k] > 0.5).map(([k,,c]) => `<i style="width:${(p[k]/gb*100).toFixed(1)}%;background:${c}"></i>`).join('') + `<s class="gt" style="left:${(GOAL/gb*100).toFixed(1)}%"></s>`;
+  $('gleft').textContent = goalText(n); $('gleft').className = 'gr num' + (n >= GOAL ? ' ok' : '');
+  $('legend').innerHTML = legendHtml(p);
+  drawChart($('chart'), S.hist, 320, 70, true);
+}
+function drawChart(el, hist, W, H, withGhost){
+  const pad = 6, xs = a => pad + (a - 22) / (66 - 22) * (W - pad * 2);
+  const vals = hist.map(h => h.net), lo = Math.min(0, ...vals), hi = Math.max(GOAL * 1.12, ...vals);
+  const ys = v => H - pad - (v - lo) / (hi - lo) * (H - pad * 2 - 8);
+  const pts = hist.map(h => `${xs(h.age).toFixed(1)},${ys(h.net).toFixed(1)}`).join(' ');
+  const last = hist[hist.length - 1];
+  el.innerHTML = `
+    <line x1="${pad}" x2="${W-pad}" y1="${ys(0)}" y2="${ys(0)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+    <line x1="${pad}" x2="${W-pad}" y1="${ys(GOAL)}" y2="${ys(GOAL)}" stroke="#e8453c" stroke-width="2.5" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>
+    ${withGhost ? `<line x1="${xs(last.age)}" x2="${W-pad}" y1="${ys(last.net)}" y2="${ys(last.net)}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="2 5" vector-effect="non-scaling-stroke"/>` : ''}
+    <polyline points="${pts}" fill="none" stroke="#1e293b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${xs(last.age)}" cy="${ys(last.net)}" r="5" fill="#ff6b6b" stroke="#1e293b" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+}
+function floatDelta(d){
+  const f = $('float'); f.textContent = signed(d); f.className = 'float num ' + (d >= 0 ? 'plus' : 'minus');
+  if(REDUCED) f.style.opacity = 1;
+  void f.offsetWidth; if(!REDUCED) f.classList.add('go');
+}
+// 資産 before → after（差を強調）と、内訳の変化
+function beforeAfter(b, a, pb, pa){
+  const d = a - b, z = Math.abs(d) < 0.5;
+  return `<div class="sum"><div class="ba"><span class="from num">資産 ${man(b)} →</span><span class="to num">${man(a)}</span><span class="dl num ${z ? '' : d > 0 ? 'plus' : 'minus'}">${z ? '±0円' : signed(d)}</span></div>
+    ${pb && pa ? `<div class="legend" style="margin-top:4px">${SEG.filter(([k]) => k === 'cash' || k === 'inv' || pb[k] > 0.5 || pa[k] > 0.5).map(([k,l,c]) => { const dd = pa[k] - pb[k]; return `<span><b style="background:${c}"></b>${l} <span class="v num">${man(pa[k])}</span>${Math.abs(dd) >= 0.5 ? ` <span class="num ${(k === 'debt' ? -dd : dd) > 0 ? 'plus' : 'minus'}">(${signed(dd)})</span>` : ''}</span>`; }).join('')}</div>` : ''}</div>`;
+}
+// たたんでおける「なぜ？」（押したときだけ読む）
+function whyToggle(text){
+  if(!text) return '';
+  return `<details class="whybox"><summary>なぜ？ お金のまめ知識</summary><div>${esc(text)}</div></details>`;
+}
+
+// ── 分かれ道：その場の資産と、選んだらどうなるか → 選んだ結果を必ず見せる ──
+const CHOICE_TEXT = {
+  insurance: { icon:'ch:insurance', scene: a => `${a}歳。職場の先輩に「保険、入ってる？」と聞かれた。`, h:'月3,000円の保険に入る？', p:'病気やケガで働けないときの出費に備える保険。' },
+  revo:      { icon:'ch:revo',      scene: a => `${a}歳。新しいスマホと海外旅行、どうしても今ほしい。`, h:'合計50万円。どうやって払う？', p:'カードの「リボ払い」なら、今は払わずに毎月1万円ずつ。' },
+  scam:      { icon:'ch:scam',      scene: a => `${a}歳。同窓会で会った友だちが、こっそり教えてくれた。`, h:'「元本保証で、毎月3%の配当が出る投資があるんだ」', p:'「絶対に損しない」「今だけ」「あなただけ」。最大300万円まで出せる。' },
+};
+function askChoice(kind){
+  const n = netOf(S), p = partsOf(), scamAmt = scamAmountFor(S), T = CHOICE_TEXT[kind];
+  const opts = {
+    insurance: [{l:'入る', e:'毎年3.6万円を払う。病気・ケガの出費が -60万円 → -10万円 に。', v:true},
+                {l:'入らない', e:'毎年の支払いはなし。病気・ケガのときは -60万円 そのまま。', v:false}],
+    revo: [{l:'リボ払いで今すぐ', e:`今は払わない。借金 ${man(S.revo + 50)} を毎月1万円ずつ返す。手数料は年15%。`, v:'revo'},
+           {l:'貯金から払う', e:`資産 ${man(n)} → ${man(n - 50)}。後から払うものはない。`, v:'cash'},
+           {l:'がまんする', e:'お金はそのまま。', v:'skip'}],
+    scam: [scamAmt >= 10 ? {l:'乗ってみる', e:`預金・投資から ${man(scamAmt)} を出す。`, v:true} : {l:'乗ってみる', e:'…と思ったけど、出せるお金がない。', v:true},
+           {l:'断る', e:'お金はそのまま。', v:false}],
+  }[kind];
+  return new Promise(res => {
+    $('sheet').innerHTML = `<div class="card choice">
+      <div class="scene">${avatar(look, S.age)}<div>${T.scene(S.age)}</div></div>
+      <div class="q">${ICON[T.icon]}<div><span class="tag">分かれ道</span><h2>${T.h}</h2></div></div>
+      <p>${T.p}</p>
+      <div class="mini"><div class="h">いまの資産</div><div class="v num">${man(n)}</div><div class="legend">${legendHtml(p)}</div></div>
+      ${opts.map((o, i) => `<button class="opt" data-i="${i}"><div class="o">${o.l}</div><div class="e">${o.e}</div></button>`).join('')}
+    </div>`;
+    $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
+    $('sheet').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.i], nb = netOf(S), pb = partsOf();
+      applyChoice(S, kind, o.v);
+      showChoiceResult(kind, o, nb, pb, res);
+    });
+  });
+}
+function showChoiceResult(kind, o, nb, pb, res){
+  let what = '', why = '', rec = '';
+  if(kind === 'insurance'){
+    what = o.v ? 'あなたは保険に入った。来年から毎年3.6万円を払う。' : 'あなたは保険に入らなかった。';
+    why  = o.v ? '保険料は少しずつ払うので、いまの資産はすぐには変わらない。' : '毎年の支払いがないぶん、手元にお金が残る。';
+    rec  = o.v ? '保険に入った' : '保険に入らなかった';
+  } else if(kind === 'revo'){
+    if(o.v === 'revo'){ what = '新しいスマホを手に、旅行へ。支払いはリボ払いにした。'; why = 'まだ払っていなくても、リボ払いは借金。借金の分だけ資産が減って見える。'; rec = 'リボ払いで50万円の買い物'; }
+    else if(o.v === 'cash'){ what = '新しいスマホを手に、旅行へ。貯金から払った。'; why = '貯金が50万円減った。後から払うものはない。'; rec = '貯金で50万円の買い物'; }
+    else { what = '今回はがまんした。スマホはもう少し使う。'; why = 'お金はそのまま。'; rec = '50万円の買い物をがまん'; }
+  } else {
+    if(o.v && S.scam){ what = `あなたは友だちを信じて、${man(S.scamAmt)}を預けた。`; why = '合計は同じ。お金が「投資話」に変わった。戻ってくるかは、まだ分からない。'; rec = `投資話に${man(S.scamAmt)}`; }
+    else if(o.v){ what = '乗ろうとしたけど、出せるお金がなかった。'; why = 'お金はそのまま。'; rec = '投資話（お金がなく参加できず）'; }
+    else { what = 'あなたは「考えておくね」とだけ言って、断った。'; why = 'お金はそのまま。'; rec = '投資話を断った'; }
+  }
+  diary.push({choice:true, age:S.age, icon:CHOICE_TEXT[kind].icon, text:rec});
+  $('sheet').innerHTML = `<div class="card choice">
+    <div class="q">${ICON[CHOICE_TEXT[kind].icon]}<div><span class="tag">あなたの選択</span><h2>${o.l}</h2></div></div>
+    <div class="res-what">${what}</div>
+    ${beforeAfter(nb, netOf(S), pb, partsOf())}
+    <div class="plain">${why}</div>
+    <button class="btn primary" id="ch-ok" style="margin-top:10px">次へ</button></div>`;
+  $('sheet').scrollTop = 0;
+  renderMoney(true);
+  $('ch-ok').onclick = () => { $('sheet').classList.add('hidden'); res(); };
+}
+
+// ── 見直しタイム：この先の予想を見て、貯め方を変える（変えなくてもいい）──
+function fcHtml(f){
+  const c = Math.round(f.chance * 100);
+  const lo = Math.round(r10(f.lo)).toLocaleString('ja-JP'), hi = Math.round(r10(f.hi)).toLocaleString('ja-JP');
+  return `<div class="fc"><div class="fcn"><b class="num">約${man(r10(f.med))}</b><small class="num">${lo}〜${hi}</small></div>
+    <div class="ch"><span class="cm" aria-hidden="true"><i style="width:${c}%"></i></span><b class="num">届く${c < 1 && f.chance > 0 ? '1%未満' : c + '%'}</b></div></div>`;
+}
+function askReview(){
+  const opts = reviewOptions(S), n = netOf(S), fc = opts.map(o => forecast(S, o.v));
+  const scene = S.age < 45 ? `${S.age}歳。同期の飲み会で「老後の2000万円、どうしてる？」という話になった。` : `${S.age}歳。会社の研修で、定年までのお金を計算してみることになった。`;
+  return new Promise(res => {
+    $('sheet').innerHTML = `<div class="card choice review">
+      <div class="scene">${avatar(look, S.age)}<div>${scene}</div></div>
+      <div class="q">${ICON['ch:review']}<div><span class="tag">見直しタイム</span><h2>65歳で2000万円、届きそう？</h2></div></div>
+      <div class="rvnow"><span>いま <b class="num">${man(n)}</b></span><span class="num">${n >= GOAL ? '2000万円を超えている' : `2000万円まで あと${man(GOAL - n)}`}</span><span>65歳まで${65 - S.age}年</span></div>
+      <p class="fcnote">この先を400通り試した65歳の予想。小さい数字は悪いほう1割〜良いほう1割、緑の棒は2000万円に届く見込み。</p>
+      ${opts.map((o, i) => `<button class="opt" data-i="${i}"><div class="o">${o.l}</div><div class="e">${o.e}</div>${fcHtml(fc[i])}</button>`).join('')}
+    </div>`;
+    $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
+    $('sheet').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i, o = opts[i], nb = netOf(S), pb = partsOf(), from = styleName(S);
+      applyChoice(S, 'review', o.v); track('review_' + o.v);
+      const rv = S.reviews[S.reviews.length - 1]; rv.from = from; rv.toName = styleName(S); rv.fcKeep = fc[0]; rv.fc = fc[i];
+      showReviewResult(o, fc[i], from, nb, pb, res);
+    });
+  });
+}
+function showReviewResult(o, f, from, nb, pb, res){
+  const to = styleName(S), c = Math.round(f.chance * 100);
+  const what = o.v === 'keep' ? `貯め方は変えない。「${to}」を続ける。` : `貯め方を「${from}」から「${to}」に変えた。`;
+  const why = { keep:'いままでの続き。ここから先も、おみくじしだい。', more:'給料日に、先に貯める額を増やした。使えるお金は減るぶん、思い出は増えにくくなる。',
+    shift: S.invest > 0 ? 'これから貯める分は、相場とともに増えたり減ったりする。' : '持っていた株を売って預金にした。合計は同じで、これからは値動きがない。',
+    less:'貯める分を手取りの5%にした。旅や学びに使えるお金がふえる。経験が仕事に生きて、給料も伸びやすくなる。' }[o.v];
+  diary.push({choice:true, age:S.age, icon:'ch:review', text: o.v === 'keep' ? '貯め方を見直し：このまま' : `貯め方を見直し：${to}に`});
+  $('sheet').innerHTML = `<div class="card choice">
+    <div class="q">${ICON['ch:review']}<div><span class="tag">あなたの見直し</span><h2>${esc(o.l)}</h2></div></div>
+    <div class="res-what">${esc(what)}</div>
+    ${beforeAfter(nb, netOf(S), pb, partsOf())}
+    <div class="plain">${why}</div>
+    <div class="goalnote">この時点の予想：65歳 約${man(r10(f.med))}・届く見込み ${c}%</div>
+    <button class="btn primary" id="ch-ok" style="margin-top:10px">次へ</button></div>`;
+  $('sheet').scrollTop = 0;
+  renderChip(); renderMoney(true);
+  $('ch-ok').onclick = () => { $('sheet').classList.add('hidden'); res(); };
+}
+
+// ── おみくじを引く ──
+async function onDraw(){
+  if(busy) return;
+  if(S.pi >= PER().length){ finishLife(); return; }
+  busy = true;
+  const ch = choiceAt(S.mode, S.pi);
+  if(ch === 'review') await askReview(); else if(ch) await askChoice(ch);
+  const no = Math.floor(Math.random() * 98) + 1;   // 「第◯番」（演出のみ）
+  $('box').innerHTML = kujiBox(String(no));
+  $('box').classList.remove('out'); void $('box').offsetWidth; $('box').classList.add('shake');
+  await sleep(900);
+  $('box').classList.remove('shake'); $('box').classList.add('out');
+  await sleep(450);
+  const M = MODES[S.mode], a0 = S.age;
+  const reels = drawReels(S, Math.random);
+  const label = periodLabel(S.pi);
+  const stories = { job: STORY['job:' + reels.job.k](S, a0), mkt: STORY['mkt:' + reels.mkt.k](S, a0), life: STORY['life:' + reels.life.k](S, a0, reels.life) };
+  const out = runPeriod(S, reels, Math.random);
+  bump('spins');
+  await showSlip(no, label, reels, out, stories);
+  $('box').classList.remove('out'); $('box').innerHTML = kujiBox('');
+  const f = fortuneOf(out.luck);
+  diary.push({age:a0, label, fortune:f.n, reels, delta:out.delta, yolo:out.yolo, scamLoss:out.scamLoss, notes:out.notes});
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="fortune">${f.n}</span><span class="ics">${ICON['job:'+reels.job.k]}${ICON['mkt:'+reels.mkt.k]}${ICON['life:'+reels.life.k]}</span><span class="t">${label}<br><small>${esc(reels.life.k === 'calm' ? reels.job.t : reels.life.t)}</small></span><span class="d ${out.delta >= 0 ? 'plus' : 'minus'} num">${signed(out.delta)}</span>`;
+  $('log').prepend(li); $('logh').hidden = false;
+  renderWho(); updateHud(); renderMoney(true); floatDelta(out.delta);
+  busy = false;
+}
+// いちばん効いたもの（事実だけを1行で）
+function mainFactor(out, reels){
+  const P = out.parts;
+  const c = [['貯めたお金', P.saved], ['株の値動き', P.gain], [reels.life.t, P.life], ['大学の学費', P.edu], ['子育て', P.kids], ['上場のボーナス', P.bonus], ['投資話', P.scam], ['借金の手数料・利息', P.interest]]
+    .filter(x => Math.abs(x[1]) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  if(!c.length) return 'お金の動きは、ほとんどなかった。';
+  return `いちばん大きかったのは「${c[0][0]}」の <b class="num ${c[0][1] >= 0 ? 'plus' : 'minus'}">${signed(c[0][1])}</b>。`;
+}
+function goalNote(b, a){
+  if(b < GOAL && a >= GOAL) return `<div class="goalnote hit">2000万円 突破！${S.reach ? `（${S.reach}歳）` : ''}</div>`;
+  if(a >= GOAL) return `<div class="goalnote over">2000万円を <span class="num">${man(a - GOAL)}</span> 上回っている</div>`;
+  if(b >= GOAL) return `<div class="goalnote">2000万円を下回った。あと <span class="num">${man(GOAL - a)}</span></div>`;
+  return `<div class="goalnote">2000万円まで あと <span class="num">${man(GOAL - a)}</span></div>`;
+}
+// おみくじの紙：あなたのこの期間と、お金がどう変わったか
+function showSlip(no, label, reels, out, stories){
+  const f = fortuneOf(out.luck), st = STRATS[S.st], yrs = MODES[S.mode].step;
+  const jobEff = (reels.job.bonus ? `<b class="plus">+2,000万円</b>` : `手取り 年${Math.round(out.inc0)}万円 → <b>${Math.round(out.inc1)}万円</b>`) + (S.rate <= 0.05 ? '（経験が仕事に生きて、伸びやすい）' : '');
+  const mktEff = (S.inv > 0.5 || Math.abs(out.gainD) > 0.5)
+    ? `あなたの投資 <b class="${out.gainD >= 0 ? 'plus' : 'minus'}">${signed(out.gainD)}</b>${out.yolo === 'boom' ? '　<b class="plus">持ち株が2倍に！</b>' : out.yolo === 'bust' ? '　<b class="minus">持ち株の会社が経営難（-60%）</b>' : ''}`
+    : '株を持っていないので、影響なし';
+  const kidTxt = reels.life.k === 'baby' && reels.life.v === 'own' ? `<br>これから22歳まで、貯める分から毎年 -${KID_COST}万円。18年後に大学の学費。` : '';
+  const lifeEff0 = out.cost === 0 ? 'お金の出入りなし'
+    : out.cost > 0 ? `<b class="minus">-${out.cost}万円</b>${reels.life.k === 'sick' ? (S.insured ? '（保険で -60万円 → -10万円）' : '（保険なし）') : ''}`
+    : `<b class="plus">+${-out.cost}万円</b>`;
+  const lifeEff = lifeEff0 + kidTxt;
+  const lines = [['仕事', 'job:' + reels.job.k, reels.job, stories.job, jobEff], ['株の相場', 'mkt:' + reels.mkt.k, reels.mkt, stories.mkt, mktEff], ['生活', 'life:' + reels.life.k, reels.life, stories.life, lifeEff]];
+  const P = out.parts;
+  const brk = [['貯めたお金', P.saved], ['子育て', P.kids], ['大学の学費', P.edu], ['株の値動き', P.gain], ['生活', P.life], ['上場', P.bonus], ['投資話', P.scam], ['保険料', P.premium], ['手数料・利息', P.interest]]
+    .filter(([, v]) => Math.abs(v) >= 0.5).map(([l, v]) => `<span>${l} <b class="num ${v >= 0 ? 'plus' : 'minus'}">${signed(v)}</b></span>`).join('');
+  return new Promise(res => {
+    $('sheet').innerHTML = `<div class="slip ${REDUCED ? '' : 'open'}" role="dialog" aria-label="おみくじの結果">
+      <div class="head"><div><div class="no">第${no}番｜${label}</div><div class="ttl">${esc(playerName)}の${yrs}年間</div></div><div class="rank ${f.good ? '' : 'bad'}">${f.n}</div></div>
+      <div class="body">
+        ${lines.map(([lab, ic, it, story, eff]) => `<div class="line pend ${it.rare ? 'rare' : ''}">${ICON[ic]}<div><div class="lh"><span class="lab">${lab}</span><span class="what">${it.t}</span></div><div class="story">${esc(story)}</div><div class="eff">${eff}</div></div></div>`).join('')}
+        <div class="pend res">
+          ${beforeAfter(out.before, netOf(S))}
+          <div class="brk">${brk}</div>
+          ${goalNote(out.before, netOf(S))}
+          ${out.notes.length ? `<div class="notes">${out.notes.map(esc).join('<br>')}</div>` : ''}
+          <div class="plain">${mainFactor(out, reels)}</div>
+          ${whyToggle(out.tip ? TIPS[out.tip] : '')}
+        </div>
+        <button class="btn primary" id="slip-ok">受け取って次へ</button>
+      </div></div>`;
+    $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
+    const pend = [...$('sheet').querySelectorAll('.pend')];
+    let k = 0, timer = null;
+    const reveal = () => { if(k < pend.length){ pend[k].classList.remove('pend'); pend[k].classList.add('show'); k++; timer = setTimeout(reveal, REDUCED ? 0 : 300); } };
+    timer = setTimeout(reveal, REDUCED ? 0 : 420);
+    $('sheet').onclick = e => { if(e.target.id !== 'slip-ok' && k < pend.length){ clearTimeout(timer); pend.forEach(x => { x.classList.remove('pend'); x.classList.add('show'); }); k = pend.length; } };
+    $('slip-ok').onclick = () => { clearTimeout(timer); $('sheet').onclick = null; $('sheet').classList.add('hidden'); res(); };
+  });
+}
+
+// ── 人生の記録（結果）──
+let lastResult = null;
+const H = v => `<b class="hl">${v}</b>`;
+function lessonFor(S, J){
+  const yrs = TOTAL_YEARS;
+  if(S.scam){
+    const loss = S.scamAmt - Math.round(S.scamDiv);
+    return {h:'うまい話', icon:'ch:scam', game:'ビリバトでも、ハプニングで資産を失うことがある。', pts:[
+      `投資話に${H(S.scamAmt + '万円')}、配当は${Math.round(S.scamDiv)}万円。差し引き${H(loss + '万円の損')}`,
+      `「元本保証」と「高い配当」を同時にうたうのは、${H('詐欺の典型的な手口')}`,
+      `預ける相手が金融庁に登録された業者かは、金融庁のサイトで調べられる`]};
+  }
+  if(S.revoChoice === 'revo' && S.revoInt >= 1){
+    return {h:'リボ払い', icon:'ch:revo', game:'ビリバトでも、借金をすると利子がかかる（投資家は20%）。', pts:[
+      `50万円をリボ払いにして、手数料は${H('約' + Math.round(S.revoInt) + '万円')}（年15%・毎月1万円返済）`,
+      `毎月の支払いが少ないほど、返済は長く、${H('手数料はふくらむ')}`]};
+  }
+  if(!S.insured && S.flags.sick >= 1){
+    return {h:'病気と保険', icon:'ch:insurance', game:'ビリバトでは、年3万円の保険でハプニングの被害を防げる。', pts:[
+      `保険なしで病気・ケガに${S.flags.sick}回、合計${H(Math.round(S.sickCost) + '万円')}`,
+      `公的医療保険と${H('高額療養費制度')}で、ひと月の医療費の自己負担には上限がある`,
+      `民間の保険は、働けない間の収入減など、それでも残る部分への備え`]};
+  }
+  if(S.st === 'index'){
+    return {h:'つみたての中身', icon:'st:index', game:'ビリバトでは、相場を見て株を売り買いする。積立NISAのマスもある。', pts:[
+      `${yrs}年で積み立てたのは${man(S.contrib)}。運用で${H(signed(S.gain))}`,
+      `増えた分がさらに増えるのが${H('複利')}。元本割れすることもある`,
+      `新NISAなら運用益は非課税（つみたて投資枠は年120万円、生涯の上限は1,800万円）`]};
+  }
+  if(S.st === 'yolo'){
+    const P = popFor(S.mode), arr = P.byStrat.yolo, n = arr.length || 1, top10 = P.nets[Math.floor(P.nets.length * 0.9)], low30 = P.nets[Math.floor(P.nets.length * 0.3)];
+    const a = Math.round(arr.filter(v => v >= top10).length / n * 100), b = Math.round(arr.filter(v => v <= low30).length / n * 100);
+    return {h:'一発逆転派の1万人', icon:'tt:target', game:'ビリバトの未上場株（IPO）は、0円か10倍か100倍。', pts:[
+      `上位10%に入ったのは${H(a + '%')}、下位30%に入ったのは${H(b + '%')}`,
+      `1社に集中すると、${H('結果の幅がとても広くなる')}`]};
+  }
+  if(S.st === 'save'){
+    const infl = Math.pow(1.01, yrs);
+    return {h:'預金の利息', icon:'st:save', game:'ビリバトの国債は、値動きがない代わりに利子が決まっている資産。', pts:[
+      `${yrs}年間の利息は合計${H('約' + Math.round(S.depInt) + '万円')}（年0.2%・税引き後）`,
+      `物価が毎年1%上がると、${yrs}年で物価は${H('約' + infl.toFixed(2) + '倍')}`]};
+  }
+  return {h:'使ったお金と思い出', icon:'st:fun', game:'ビリバトでは、給料日（強制ストップ）に保険や投資を決める。', pts:[
+    `思い出は<span class="stars">${stars(S.mem)}</span>。経験が仕事に生きて、手取りは${H('年' + Math.round(S.inc) + '万円')}まで伸びた`,
+    `給料日に先に貯める額を決めてから使うのが${H('先取り貯蓄')}`]};
+}
+function memList(S){
+  const fam = S.married ? (S.kids.length ? `結婚して、子ども${S.kids.length}人` : '結婚した') : 'ずっと独身';
+  const items = S.memLog.map(m => m.t).filter((t, i, a) => a.indexOf(t) === i && !/^結婚$|子ども誕生$/.test(t));
+  const show = items.slice(0, 6);
+  return `<b>${fam}</b>${show.length ? '。' + show.map(esc).join('、') : '。大きな思い出は少なめ'}${items.length > 6 ? ` ほか${items.length - 6}つ` : ''}`;
+}
+// 2000万円問題とは（事実だけ、短く）
+function aboutHtml(){
+  return `<div class="lx"><div class="lxh">2000万円問題って？</div>
+    <div class="figs"><div><small>2019年 金融庁の審議会の報告書</small>不足 月<b>5.5万円</b><span class="eq">× 30年 ＝</span><span class="big2">${H('約2,000万円')}</span></div>
+      <div><small>2025年 家計調査（最新）</small>不足 月<b>4.2万円</b><span class="eq">× 30年 ＝</span><span class="big2">${H('約1,500万円')}</span></div></div>
+    <div class="lxn">どちらも、65歳以上の無職の夫婦の平均から出した目安。</div></div>
+  <div class="lx"><div class="lxh">いまも2000万円で足りる？</div><ul class="pts">
+    <li>2024年の不足は月3.4万円。物価が上がった2025年は${H('月4.2万円')}に増えた</li>
+    <li>この不足は毎月の暮らしの平均。${H('介護や家の修理')}のような、まとまった出費は入っていない</li>
+    <li>物価が年2%ずつ上がると、43年後の物価は${H('今の約2.3倍')}</li>
+    <li>年金・退職金・暮らし方で、必要な額は${H('人それぞれ')}。2000万円は「平均の人の目安」</li></ul></div>`;
+}
+function taxHtml(){
+  return `<div class="lx"><div class="lxh">税金は？</div><ul class="pts">
+    <li>給料は${H('手取り')}で計算（税金・社会保険料を引いた後）</li>
+    <li>投資の利益は${H('税金なし')}（新NISAを使い、65歳ではまだ売っていない前提）</li>
+    <li>預金の利息は、約20%の税金を引いた後</li></ul></div>`;
+}
+// 見直しで何を選んだか（そのときの予想と、実際の結果）
+function reviewHtml(S, J){
+  const rs = S.reviews.filter(r => r.fcKeep);
+  if(!rs.length) return '';
+  const rows = rs.map(r => `<div class="rvrow"><span class="a num">${r.age}歳</span><div>${r.v === 'keep' ? `<b>このまま</b>` : `${esc(r.from)} → <b>${esc(styleNameOf(r.to, r))}</b>`}
+      <small class="num">65歳の予想 ${r.v === 'keep' ? `約${man(r10(r.fc.med))}（${Math.round(r.fc.chance*100)}%）` : `約${man(r10(r.fcKeep.med))} → <b class="hl">約${man(r10(r.fc.med))}</b>（届く見込み ${Math.round(r.fcKeep.chance*100)}% → ${Math.round(r.fc.chance*100)}%）`}</small></div></div>`).join('');
+  return `<div class="lx"><div class="lxh">あなたの見直し</div>${rows}<div class="rvend">実際の65歳 ${H(man(J.net))}</div></div>`;
+}
+const styleNameOf = (k, r) => r.toName || STRATS[k].name;
+// 人生のハイライト（記録に残る出来事だけ）
+function highlights(){
+  const out = [];
+  diary.forEach(d => {
+    if(d.choice){ out.push({age:d.age, icon:d.icon, text:d.text}); return; }
+    const r = d.reels;
+    if(r.job.k === 'unicorn' || r.job.k === 'jump' || r.job.k === 'jobless' || r.job.k === 'side') out.push({age:d.age, icon:'job:' + r.job.k, text:r.job.t});
+    if(r.mkt.k === 'crash' || r.mkt.k === 'bubble') out.push({age:d.age, icon:'mkt:' + r.mkt.k, text:`株が${r.mkt.t}`});
+    if(r.life.k !== 'calm') out.push({age:d.age, icon:'life:' + r.life.k, text:r.life.t});
+    if(d.yolo) out.push({age:d.age, icon: d.yolo === 'boom' ? 'tt:target' : 'mkt:recess', text: d.yolo === 'boom' ? '持ち株が2倍に' : '持ち株の会社が経営難'});
+    if(d.scamLoss) out.push({age:d.age, icon:'ch:scam', text:'投資話の業者と連絡がとれなくなる'});
+  });
+  // 多すぎるときは、分かれ道とめずらしい出来事を残して間引く
+  if(out.length <= 9) return out;
+  const keep = out.filter(h => /^ch:|unicorn|inherit|crash|bubble|scam/.test(h.icon));
+  const restAll = out.filter(h => !keep.includes(h));
+  const need = Math.max(0, 9 - keep.length), stepN = restAll.length / Math.max(1, need);
+  const rest = Array.from({length: need}, (_, i) => restAll[Math.floor(i * stepN)]);
+  return [...keep, ...rest].sort((a, b) => a.age - b.age);
+}
+function finishLife(){
+  const J = judge(S), t = J.title;
+  bump('completes'); if(J.ok) track('achieve');
+  const z = store(ZKEY) || {}; const isNew = !z[t.id]; z[t.id] = z[t.id] || Date.now(); store(ZKEY, z); zukanCount();
+  lastResult = {J, t, name: playerName, st: S.st, mode: S.mode, reach: S.reach, mem: S.mem, hist: S.hist.slice(), reviews: S.reviews.slice(), family: familyText(S)};
+  const hl = highlights();
+  $('rcard').innerHTML = `
+    <div class="rtop"><span>${esc(playerName)}の2000万円チャレンジ</span><span>${MODES[S.mode].name}・${STRATS[S.st].name}</span></div>
+    <div class="faces"><div class="face">${avatar(look, 22)}<small>22歳</small></div><div class="medal">${medal(t.i)}</div><div class="face">${avatar(look, 65)}<small>65歳</small></div></div>
+    <div class="tname"><small>${esc(playerName)}の人生は</small>${t.n}${isNew ? ' <span class="new">NEW</span>' : ''}</div>
+    <div class="assets">65歳の資産</div>
+    <div class="big num ${J.net < 0 ? 'minus' : ''}">${man(J.net)}</div>
+    <div class="verdict ${J.ok ? '' : 'miss'}"><div class="stamp">${J.ok ? '2000万円<br>達成' : 'とどかず'}</div>
+      <div class="vt">${J.ok ? `<b class="num">${S.reach}歳</b>で<br>2000万円に到達` : `2000万円まで<br>あと <b class="num">${man(GOAL - J.net)}</b>`}${!J.ok && S.reach ? `<small>${S.reach}歳で一度は届いていた</small>` : ''}</div></div>
+    <div class="rank">1万人中 上位${J.pct}%</div>
+    <svg class="chart" id="rchart" viewBox="0 0 320 84" preserveAspectRatio="none" role="img" aria-label="22歳から65歳までの資産の推移と、2000万円の線"></svg>
+    <div class="rcap"><span><s></s>2000万円</span></div>
+    <ol class="rec">${hl.map(h => `<li><span class="ra num">${h.age}歳</span>${ICON[h.icon]}<span>${esc(h.text)}</span></li>`).join('') || '<li><span class="ra num">—</span><span>大きな出来事のない、おだやかな人生</span></li>'}</ol>
+    <div class="epi">その後：${t.epi}</div>
+    <div class="memo"><div class="mh"><span>思い出 <span class="st">${stars(S.mem)}</span></span><small>思い出は1万人中 上位${memPct(S.mem, S.mode)}%</small></div>
+      <div class="ml">${memList(S)}</div></div>
+    <div class="foot">#2000万円問題ゲーム #ビリバト</div>`;
+  drawChart($('rchart'), S.hist, 320, 84, false);
+  const L = lessonFor(S, J);
+  $('lesson').innerHTML = `<details><summary>2000万円問題と、この人生のお金のはなし</summary>${aboutHtml()}${reviewHtml(S, J)}<div class="lx"><div class="lxh">${L.h}</div><ul class="pts">${L.pts.map(t => `<li>${t}</li>`).join('')}</ul></div>${taxHtml()}<div class="game">${ICON[L.icon]}<div>${L.game}</div></div></details>`;
+  renderRankBox();
+  show('s-result');
+}
+
+// ── シェア ──
+function shareText(){
+  const {J, t, name} = lastResult;
+  const {reach} = lastResult;
+  return `【2000万円問題】${name}の65歳の資産は${man(J.net)}\n${J.ok ? `2000万円 達成（${reach}歳で到達）` : `2000万円まで、あと${man(GOAL - J.net)}`}\n思い出 ${stars(lastResult.mem)}\n称号「${t.n}」（1万人中 上位${J.pct}%）\n#2000万円問題ゲーム #ビリバト`;
+}
+// 結果を1枚の画像に（1200×1200。X・LINE・インスタでも切れない正方形）
+const svgImg = str => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str.includes('xmlns=') ? str : str.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); });
+function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+async function makeShareImage(){
+  const R = lastResult; if(!R) return null;
+  const W = 1200, Hh = 1200, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+  const c = cv.getContext('2d'), F = '"M PLUS Rounded 1c", sans-serif', N = 'Nunito, "M PLUS Rounded 1c", sans-serif';
+  const INK = '#1e293b', RED = '#e8453c', Y = '#ffde59';
+  try { await Promise.all(['900 60px "M PLUS Rounded 1c"', '700 30px "M PLUS Rounded 1c"', '900 60px Nunito'].map(f => document.fonts.load(f))); } catch(e){}
+  // 背景：黄色と水玉
+  c.fillStyle = Y; c.fillRect(0, 0, W, Hh);
+  c.fillStyle = 'rgba(30,41,59,.10)'; for(let y = 11; y < Hh; y += 26) for(let x = 11; x < W; x += 26){ c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); }
+  // ロゴ
+  c.fillStyle = INK; c.textBaseline = 'alphabetic';
+  c.font = `900 96px ${N}`; c.fillText('2000', 60, 150); const w2 = c.measureText('2000').width;
+  c.font = `900 46px ${F}`; c.fillText('万円', 66 + w2, 150);
+  const bx = 66 + w2 + c.measureText('万円').width + 18;
+  c.save(); c.translate(bx, 98); c.rotate(-0.05); rr(c, 6, 6, 136, 70, 16); c.fillStyle = INK; c.fill(); rr(c, 0, 0, 136, 70, 16); c.fillStyle = RED; c.fill(); c.lineWidth = 6; c.strokeStyle = INK; c.stroke();
+  c.fillStyle = '#fff'; c.font = `900 46px ${F}`; c.fillText('問題', 22, 52); c.restore();
+  c.fillStyle = INK; c.font = `900 30px ${F}`; c.textAlign = 'right'; c.fillText('65歳までに、貯められた？', W - 60, 150); c.textAlign = 'left';
+  // カード
+  const cx = 50, cy = 200, cw = W - 100, ch = 900;
+  rr(c, cx + 12, cy + 12, cw, ch, 36); c.fillStyle = INK; c.fill();
+  rr(c, cx, cy, cw, ch, 36); c.fillStyle = '#fffdf5'; c.fill(); c.lineWidth = 8; c.strokeStyle = INK; c.stroke();
+  // 顔と名前
+  const face = await svgImg(avatar(look, 65));
+  c.save(); c.beginPath(); c.arc(cx + 110, cy + 110, 66, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 6; c.stroke(); c.clip(); if(face) c.drawImage(face, cx + 44, cy + 44, 132, 132); c.restore();
+  c.fillStyle = '#5b6676'; c.font = `900 30px ${F}`; c.fillText(`${R.name}の65歳`, cx + 200, cy + 92);
+  c.fillStyle = INK; c.font = `900 40px ${F}`; c.fillText(`「${R.t.n}」`, cx + 188, cy + 146);
+  const md = await svgImg(medal(R.t.i)); if(md) c.drawImage(md, cx + cw - 190, cy + 30, 150, 150);
+  // 資産
+  c.fillStyle = '#5b6676'; c.font = `900 32px ${F}`; c.fillText('65歳の資産', cx + 60, cy + 260);
+  c.fillStyle = R.J.net < 0 ? '#dc2626' : INK; c.font = `900 120px ${N}`;
+  const amt = man(R.J.net); let fs = 120; while(c.measureText(amt).width > 640 && fs > 60){ fs -= 6; c.font = `900 ${fs}px ${N}`; }
+  c.fillText(amt, cx + 54, cy + 380);
+  // はんこ
+  const sx = cx + cw - 190, sy = cy + 330, ok = R.J.ok;
+  c.save(); c.translate(sx, sy); c.rotate(-0.17); c.beginPath(); c.arc(0, 0, 118, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 10; c.strokeStyle = ok ? RED : '#64748b'; c.stroke();
+  c.beginPath(); c.arc(0, 0, 100, 0, 7); c.lineWidth = 3; c.stroke();
+  c.fillStyle = ok ? RED : '#64748b'; c.textAlign = 'center'; c.font = `900 40px ${F}`;
+  if(ok){ c.fillText('2000万円', 0, -6); c.font = `900 54px ${F}`; c.fillText('達成', 0, 56); } else { c.font = `900 50px ${F}`; c.fillText('とどかず', 0, 18); }
+  c.restore(); c.textAlign = 'left';
+  c.font = `900 38px ${F}`; c.fillStyle = INK;
+  const sub = ok ? `${R.reach}歳で2000万円に到達` : `2000万円まで あと${man(GOAL - R.J.net)}`;
+  c.fillText(sub, cx + 60, cy + 450); if(!ok){ c.fillStyle = RED; c.fillRect(cx + 60, cy + 462, c.measureText(sub).width, 6); }
+  // グラフ（2000万円の赤い点線）
+  const gx = cx + 60, gy = cy + 500, gw = cw - 120, gh = 230, hist = R.hist;
+  rr(c, gx, gy, gw, gh, 20); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 5; c.strokeStyle = INK; c.stroke();
+  const vals = hist.map(h => h.net), lo = Math.min(0, ...vals), hi = Math.max(GOAL * 1.15, ...vals);
+  const X = a => gx + 30 + (a - 22) / 44 * (gw - 60), Yv = v => gy + gh - 24 - (v - lo) / (hi - lo) * (gh - 56);
+  c.setLineDash([16, 12]); c.lineWidth = 5; c.strokeStyle = RED; c.beginPath(); c.moveTo(gx + 20, Yv(GOAL)); c.lineTo(gx + gw - 20, Yv(GOAL)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = RED; c.font = `900 26px ${F}`; c.fillText('2000万円', gx + 28, Yv(GOAL) - 12);
+  c.beginPath(); hist.forEach((h, i) => i ? c.lineTo(X(h.age), Yv(h.net)) : c.moveTo(X(h.age), Yv(h.net))); c.lineTo(X(hist[hist.length-1].age), Yv(lo)); c.lineTo(X(22), Yv(lo)); c.closePath(); c.fillStyle = 'rgba(253,224,71,.55)'; c.fill();
+  c.beginPath(); hist.forEach((h, i) => i ? c.lineTo(X(h.age), Yv(h.net)) : c.moveTo(X(h.age), Yv(h.net))); c.lineWidth = 9; c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK; c.stroke();
+  const L = hist[hist.length - 1]; c.beginPath(); c.arc(X(L.age), Yv(L.net), 14, 0, 7); c.fillStyle = RED; c.fill(); c.lineWidth = 5; c.stroke();
+  // 思い出と見直し
+  c.fillStyle = INK; c.font = `900 32px ${F}`; c.fillText('思い出', cx + 60, cy + 790);
+  c.fillStyle = '#f59e0b'; c.font = `900 40px ${F}`; c.fillText(stars(R.mem), cx + 180, cy + 792);
+  c.fillStyle = '#5b6676'; c.font = `700 28px ${F}`;
+  const rv = R.reviews.filter(r => r.v !== 'keep'); const rvTxt = rv.length ? `${rv[0].age}歳で「${rv[0].toName || ''}」に見直し` : '貯め方は最後まで変えなかった';
+  c.fillText(`${R.family}｜${rvTxt}`.slice(0, 38), cx + 60, cy + 850);
+  // 下の帯
+  c.fillStyle = INK; c.font = `900 34px ${F}`; c.fillText('あなたは、65歳までに2000万円を貯められる？', 60, 1160);
+  return await new Promise(res => cv.toBlob(b => res(b), 'image/png'));
+}
+async function doShare(){
+  if(!lastResult) return;
+  const text = shareText();
+  $('share').disabled = true; $('share').textContent = '画像をつくっています…';
+  let blob = null; try { blob = await makeShareImage(); } catch(e){ blob = null; }
+  $('share').disabled = false; $('share').textContent = '結果をシェア';
+  const file = blob ? new File([blob], '2000man-result.png', {type:'image/png'}) : null;
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], text: text + '\n' + SHARE_LINK}); bump('share.native'); track('share_img'); return; } catch(e){ if(e && e.name === 'AbortError') return; }
+  }
+  const url = blob ? URL.createObjectURL(blob) : '';
+  $('sheet').innerHTML = `<div class="card panel"><h2>結果をシェア</h2>
+    ${url ? `<img class="shimg" src="${url}" alt="結果の画像"><p class="shtip">画像を長押し（パソコンは右クリック）で保存して、投稿に添えてください。</p>` : ''}
+    <div class="sharebox">${esc(text)}</div>
+    <a class="btn" id="sh-x" style="background:#000;color:#fff;display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_LINK)}">X でポスト</a>
+    <a class="btn" id="sh-line" style="background:#06c755;color:#fff;display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://line.me/R/msg/text/?${encodeURIComponent(text + '\n' + SHARE_LINK)}">LINE で送る</a>
+    <button class="btn yellow" id="sh-copy">文章をコピー</button>
+    <button class="btn small" id="sh-close" style="margin-top:10px">閉じる</button></div>`;
+  $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
+  $('sh-x').onclick = () => { bump('share.x'); track('share_x'); };
+  $('sh-line').onclick = () => { bump('share.line'); track('share_line'); };
+  $('sh-copy').onclick = async () => { bump('share.copy'); track('share_copy'); try { await navigator.clipboard.writeText(text + '\n' + SHARE_LINK); $('sh-copy').textContent = 'コピーしました'; } catch(e){ $('sh-copy').textContent = 'コピーできませんでした'; } };
+  $('sh-close').onclick = () => { $('sheet').classList.add('hidden'); if(url) URL.revokeObjectURL(url); };
+}
+
+// ── 歴代ランキング（Firebase。65歳の資産が多い順。5年ごと・2年ごとは別々）──
+const NG = /死|殺|ちんこ|まんこ|うんこ|せっくす|セックス|fuck|shit|sex/i;
+function cleanName(v){ v = String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 10); return (!v || NG.test(v)) ? 'ななし' : v; }
+async function fbJson(path, opt){
+  const t = await fbToken(); if(!t) throw new Error('auth');
+  const r = await Promise.race([fetch(`${FB_DB}/${path}${path.includes('?') ? '&' : '?'}auth=${t}`, opt), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 7000))]);
+  if(!r.ok) throw new Error('http ' + r.status); return r.json();
+}
+function renderRankBox(){
+  const R = lastResult, el = $('rankbox');
+  if(R.posted){ el.innerHTML = `<div class="rkh">歴代ランキング</div><div class="rkdone">${R.rankPos ? `<b class="hl num">${R.rankPos}位</b>に入りました（${MODES[R.mode].name}）` : 'のせました'}</div><button class="btn small" id="rk-see">ランキングを見る</button>`; $('rk-see').onclick = () => openRank(R.mode); return; }
+  const nm = R.name === 'あなた' ? '' : R.name;
+  el.innerHTML = `<div class="rkh">歴代ランキングにのせる</div>
+    <div class="rkrow"><input id="rk-name" maxlength="10" placeholder="のせる名前（10文字まで）" value="${esc(nm)}" autocomplete="off"><button class="btn small primary" id="rk-post">のせる</button></div>
+    <div class="rkmsg" id="rk-msg">65歳の資産・称号・名前がのります。</div>`;
+  $('rk-post').onclick = postRank;
+}
+async function postRank(){
+  const R = lastResult; if(!R || R.posted) return;
+  const name = cleanName($('rk-name').value), net = Math.round(R.J.net);
+  $('rk-post').disabled = true; $('rk-msg').textContent = 'のせています…';
+  try {
+    await fbJson(`n2k/rank/${R.mode}.json`, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name, net, reach: R.reach, title: R.t.n, tid: R.t.id, mem: Math.round(R.mem), st: R.st, ok: R.J.ok, at: {'.sv': 'timestamp'}})});
+    let pos = null;
+    try { const above = await fbJson(`n2k/rank/${R.mode}.json?orderBy=%22net%22&startAt=${net + 1}&limitToFirst=999`); pos = Object.keys(above || {}).length + 1; if(pos >= 1000) pos = null; } catch(e){}
+    R.posted = true; R.rankPos = pos; R.rankName = name; track('rank_post');
+    renderRankBox(); openRank(R.mode);
+  } catch(e){
+    $('rk-post').disabled = false; $('rk-msg').textContent = 'ランキングにつながりませんでした。少し時間をおいて開いてください。';
+  }
+}
+async function openRank(mode){
+  bump('rank');
+  const tabs = Object.values(MODES).map(m => `<button class="rktab" data-m="${m.key}" aria-pressed="${m.key === mode}">${m.name}</button>`).join('');
+  $('sheet').innerHTML = `<div class="card panel"><h2>歴代ランキング</h2><div class="rktabs">${tabs}</div><div class="rklist" id="rk-list"><div class="rkmsg">読みこみ中…</div></div><button class="btn small" id="rk-close" style="margin-top:10px">閉じる</button></div>`;
+  $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
+  $('rk-close').onclick = () => $('sheet').classList.add('hidden');
+  $('sheet').querySelectorAll('.rktab').forEach(b => b.onclick = () => openRank(b.dataset.m));
+  try {
+    const d = await fbJson(`n2k/rank/${mode}.json?orderBy=%22net%22&limitToLast=30`);
+    const rows = Object.values(d || {}).filter(x => x && typeof x.net === 'number').sort((a, b) => b.net - a.net);
+    const me = lastResult && lastResult.posted && lastResult.mode === mode ? lastResult : null;
+    $('rk-list').innerHTML = rows.length ? rows.map((x, i) => `<div class="rkline ${me && x.name === me.rankName && x.net === Math.round(me.J.net) ? 'me' : ''}">
+        <span class="rkn num ${i < 3 ? 'top' + (i + 1) : ''}">${i + 1}</span>
+        <span class="rkw"><b>${esc(cleanName(x.name))}</b><small>${esc(String(x.title || '').slice(0, 16))}</small></span>
+        <span class="rkv"><b class="num">${man(x.net)}</b><small>${x.ok ? `${esc(String(x.reach))}歳で達成` : 'とどかず'}</small></span></div>`).join('')
+      : '<div class="rkmsg">まだだれも、のせていません。最初の1人になろう。</div>';
+  } catch(e){
+    $('rk-list').innerHTML = '<div class="rkmsg">ランキングにつながりませんでした。少し時間をおいて開いてください。</div>';
+  }
+}
+
+// ── 図鑑 ──
+function openZukan(){
+  bump('zukan');
+  const z = store(ZKEY) || {};
+  $('sheet').innerHTML = `<div class="card panel"><h2>称号ずかん ${Object.keys(z).length} / ${TITLES.length}</h2>
+    <div style="font-size:12px;font-weight:700;color:var(--ink2)">貯め方や分かれ道、見直しの選び方で、たどりつく人生が変わります。</div>
+    <div class="zgrid">${TITLES.map(t => z[t.id] ? `<div class="z">${medal(t.i)}<div class="n">${t.n}</div></div>` : `<div class="z locked">${medal(t.i)}<div class="n">？？？</div></div>`).join('')}</div>
+    <button class="btn small" id="z-close">閉じる</button></div>`;
+  $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
+  $('z-close').onclick = () => $('sheet').classList.add('hidden');
+}
+
+// ── ボタン ──
+$('go').onclick = startLife;
+$('draw').onclick = onDraw;
+$('share').onclick = doShare;
+$('again').onclick = () => { bump('replays'); startStep('setup'); show('s-start'); };
+$('to-top').onclick = () => { startStep('title'); show('s-start'); };
+$('next').onclick = () => startStep('setup');
+$('back').onclick = () => startStep('title');
+$('open-zukan').onclick = openZukan; $('open-zukan2').onclick = openZukan;
+$('open-rank').onclick = () => openRank('quick'); $('open-rank2').onclick = () => openRank(lastResult ? lastResult.mode : 'quick');
+document.querySelectorAll('[data-cta]').forEach(a => a.addEventListener('click', () => bump('cta')));
+showDebug();
+popFor('quick');
+
+// 検証用（ページの動きには影響しない）
+window.MLS = { forecast, reviewOptions, styleName, GOAL, simulateLife, mulberry32, netOf, judge, lessonFor, topPct, popFor, fortuneOf, MODES, TITLES, TIPS, JOB, MKT, LIFE, STRATS, ICON, STORY };
+</script>
+</body>
+</html>

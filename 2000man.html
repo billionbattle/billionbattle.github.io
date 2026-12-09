@@ -72,7 +72,7 @@ html,body{overflow-x:clip}
 .strat .n{font-size:12.5px;font-weight:900;line-height:1.3;letter-spacing:-.02em;white-space:nowrap}
 .strat .d{grid-column:1 / -1;font-size:11px;font-weight:700;color:var(--ink2);line-height:1.45}
 .strat[aria-pressed="true"],.mode[aria-pressed="true"]{background:#fff7cc;outline:3px solid var(--red);outline-offset:-7px;transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .mode{background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 4px 0 var(--line);text-align:left}
 .mode .n{font-size:15px;font-weight:900}
 .mode .d{font-size:11px;font-weight:700;color:var(--ink2)}
@@ -115,10 +115,16 @@ html,body{overflow-x:clip}
 @keyframes floatUp{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
 
 /* ── プレイ：おみくじ ── */
-.stage{position:relative;display:flex;flex-direction:column;align-items:center;margin:10px 0 6px}
-.stage .torii{position:absolute;top:-6px;left:50%;width:230px;height:144px;transform:translateX(-50%);opacity:.32;pointer-events:none}
-.stage .box,.stage .hint{position:relative}
-@media (max-height:700px){ .stage .torii{width:190px;height:118px} }
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;margin:6px 0 4px}
+.stage .keidai{position:relative;width:100%;height:190px;background:linear-gradient(#fff7d6 0 78%,#fde68a 78%);border:3px solid var(--line);border-radius:16px;overflow:hidden}
+.stage .shrine{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage .boxwrap{position:absolute;left:50%;bottom:20px;transform:translateX(-50%)}
+.stage .box{width:84px!important;height:112px!important}
+.stage .box.flip{transform-origin:50% 50%;animation:flip .5s cubic-bezier(.3,1.4,.6,1) forwards}
+@keyframes flip{0%{transform:rotate(0)}100%{transform:translateY(-6px) rotate(170deg)}}
+.stage .hint{position:relative}
+@media (max-height:640px){ .stage .keidai{height:120px!important} .stage .boxwrap{bottom:12px!important} .stage .box{width:54px!important;height:72px!important} }
+@media (max-height:700px){ .stage .keidai{height:150px} .stage .boxwrap{bottom:15px} .stage .box{width:66px!important;height:88px!important} }
 .stage .box{width:104px;height:138px;transform-origin:50% 90%}
 .stage .box.shake{animation:shake .9s ease-in-out}
 @keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-16deg)}30%{transform:rotate(14deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}}
@@ -145,6 +151,21 @@ html,body{overflow-x:clip}
 .slip .head .ttl{font-size:16px;font-weight:900}
 .slip .head .rank{width:66px;height:66px;border:4px solid var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:24px;font-weight:900;letter-spacing:-1px;transform:rotate(-8deg);background:#fff}
 .slip .head .rank.bad{border-color:#475569;color:#475569}
+.slip{position:relative}
+.slip .head .rank{animation:stampIn .45s cubic-bezier(.3,1.5,.6,1) .45s both}
+.slip.bad.open{animation:unfold .5s cubic-bezier(.2,.9,.3,1) both,badshake .45s ease-in-out .9s}
+@keyframes badshake{0%,100%{transform:none}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:8px}
+.confetti i{position:absolute;top:-14px;width:8px;height:12px;border:1.5px solid #1e293b;border-radius:2px;animation:cfall 1.6s ease-in both}
+@keyframes cfall{0%{top:-14px;opacity:1}100%{top:105%;opacity:.9;margin-left:-20px;rotate:540deg}}
+.stickfx{position:relative;width:100%;height:100%;min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:auto 0}
+.stickfx .rays{position:absolute;width:520px;height:520px;max-width:150vw;border-radius:50%;background:repeating-conic-gradient(rgba(253,224,71,.55) 0 10deg,transparent 10deg 20deg);animation:spin 6s linear infinite,fadeIn .3s both}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0}}
+.stickfx .bigstick{position:relative;writing-mode:vertical-rl;background:#f5e6c8;border:5px solid #1e293b;border-radius:10px;box-shadow:6px 6px 0 #1e293b;padding:22px 12px 40px;font-size:26px;font-weight:900;letter-spacing:.1em;color:#1e293b;animation:stickUp .6s cubic-bezier(.3,1.5,.6,1) both}
+.stickfx .bigstick b{font-size:46px;color:#e8453c;text-combine-upright:all;margin:6px 0}
+@keyframes stickUp{0%{transform:translateY(60vh) rotate(-20deg)}100%{transform:none}}
+.stickfx .sfx-t{position:relative;margin-top:18px;background:#fff;border:3px solid #1e293b;border-radius:999px;padding:4px 16px;font-size:15px;font-weight:900;animation:fadeIn .4s .35s both}
 .slip .body{padding:6px 12px 12px}
 .line{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:start;padding:7px 0;border-bottom:2px dashed #cbd5e1}
 .line svg{width:42px;height:42px}
@@ -271,7 +292,9 @@ body{min-height:0;overflow:hidden}
 #st-setup .looks{grid-template-columns:repeat(4,minmax(0,64px));justify-content:space-between}
 #st-setup .sub-h{margin:0 0 5px}
 .mode{padding:6px 10px}
-.mode .n{font-size:14px}
+.mode .n{font-size:13.5px;white-space:nowrap}
+.mode{padding:6px 7px}
+.mode[data-m="daily"] .n{color:var(--red)}
 .mode .d{font-size:10.5px}
 .log.pane{margin-top:10px}
 .rpane{padding:2px 6px 8px 0;margin-right:-6px}
@@ -334,8 +357,9 @@ body{min-height:0;overflow:hidden}
 .rkrow .btn{width:auto;padding:8px 16px;font-size:15px}
 .rkmsg{font-size:12px;font-weight:700;color:var(--ink2);margin-top:6px;line-height:1.5}
 .rkdone{font-size:15px;font-weight:900;margin-bottom:8px}
-.rktabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
-.rktab{border:3px solid var(--line);border-radius:10px;background:#fff;font-size:14px;font-weight:900;padding:6px}
+.rktabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.panel h2 small{font-size:14px;color:var(--red);margin-left:4px}
+.rktab{border:3px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:900;padding:6px 2px;white-space:nowrap}
 .rktab[aria-pressed="true"]{background:var(--ink);color:#fff}
 .rklist{max-height:58vh;overflow-y:auto}
 .rkline{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:2px dashed #e2e8f0}
@@ -412,7 +436,7 @@ body{min-height:0;overflow:hidden}
     <div class="looks" id="looks"></div>
     <div class="sub-h">最初の貯め方<small>途中で2回見直せます</small></div>
     <div class="strats" id="strats"></div>
-    <div class="sub-h">おみくじを引く間隔</div>
+    <div class="sub-h">あそび方</div>
     <div class="modes" id="modes" style="margin-bottom:0"></div>
   </div>
   <div class="dock"><button class="btn primary" id="go">この人生をはじめる</button></div>
@@ -434,10 +458,21 @@ body{min-height:0;overflow:hidden}
     <svg class="chart" id="chart" viewBox="0 0 320 70" preserveAspectRatio="none" role="img" aria-label="資産の推移"></svg>
   </div>
   <div class="stage">
-    <svg class="torii" viewBox="0 0 240 150" aria-hidden="true" fill="#ff6b6b" stroke="#1e293b" stroke-width="4" stroke-linejoin="round">
-      <path d="M8 24Q120 6 232 24l-5 13Q120 22 13 37z"/><rect x="36" y="52" width="168" height="11" rx="2"/>
-      <rect x="54" y="34" width="15" height="114"/><rect x="171" y="34" width="15" height="114"/><rect x="112" y="37" width="16" height="16" fill="#fde047"/></svg>
-    <div class="box" id="box"></div>
+    <div class="keidai">
+      <svg class="shrine" viewBox="0 0 320 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M60 190l26-24h148l26 24z" fill="#e2e8f0"/><path d="M104 190l12-24M216 190l-12-24M92 178h136" stroke-width="2.5" opacity=".5"/>
+        <g fill="#cbd5e1"><path d="M14 172h30v8H14z"/><path d="M20 140h18v32H20z"/><path d="M12 128h34l-4 12H16z"/><path d="M18 114h22l6 14H12z"/><circle cx="29" cy="108" r="5"/></g>
+        <g fill="#cbd5e1"><path d="M276 172h30v8h-30z"/><path d="M282 140h18v32h-18z"/><path d="M274 128h34l-4 12h-26z"/><path d="M280 114h22l6 14h-34z"/><circle cx="291" cy="108" r="5"/></g>
+        <rect x="23" y="144" width="12" height="10" fill="#fde047" stroke-width="2.5"/><rect x="285" y="144" width="12" height="10" fill="#fde047" stroke-width="2.5"/>
+        <g fill="#e8453c"><path d="M30 16Q160 0 290 16l-6 16Q160 18 36 32z"/><path d="M44 30h232v8H44z" fill="#1e293b"/><rect x="58" y="48" width="204" height="12" rx="2"/>
+          <rect x="72" y="36" width="17" height="132"/><rect x="231" y="36" width="17" height="132"/></g>
+        <rect x="68" y="160" width="25" height="10" fill="#1e293b"/><rect x="227" y="160" width="25" height="10" fill="#1e293b"/>
+        <rect x="148" y="34" width="24" height="18" rx="2" fill="#fde047"/><path d="M155 40h10M155 46h10" stroke-width="2"/>
+        <path d="M100 66q10 8 20 0q10 8 20 0q10 8 20 0q10 8 20 0q10 8 20 0q10 8 20 0" fill="none" stroke-width="2.5"/>
+        <g fill="#fff" stroke-width="2"><path d="M118 70l-3 10 6-4 3 8"/><path d="M160 70l-3 10 6-4 3 8"/><path d="M202 70l-3 10 6-4 3 8"/></g>
+      </svg>
+      <div class="boxwrap"><div class="box" id="box"></div></div>
+    </div>
     <div class="hint" id="hint"></div>
   </div>
   <button class="btn primary" id="draw">おみくじを引く</button>
@@ -1000,6 +1035,7 @@ const STORY = {
 
 // ── スタート ──
 let chosen = 'index', chosenMode = 'quick', chosenLook = 0;
+const DAILY = {key:'daily', name:'今日の人生', sub:'全員同じおみくじ'};
 $('hero-kuji').innerHTML = kujiBox('');
 $('how').innerHTML = `<div>${noShadow(ICON['job:up'])}仕事<br>給料の変化</div><div>${noShadow(ICON['mkt:boom'])}株の相場<br>投資の増減</div><div>${noShadow(ICON['life:wedding'])}生活<br>出費・収入</div><div>${noShadow(ICON['ch:review'])}見直し<br>途中で2回</div>`;
 // タイトルの絵：22歳の0円から、65歳の2000万円の旗へ（届くかは「？」）
@@ -1031,7 +1067,7 @@ function renderStart(){
   $('looks').querySelectorAll('.look').forEach(b => b.onclick = () => { chosenLook = +b.dataset.l; renderStart(); });
   $('strats').innerHTML = Object.values(STRATS).map(s => `<button class="strat" data-k="${s.key}" aria-pressed="${s.key===chosen}">${ICON['st:'+s.key]}<div class="n">${s.name}</div><div class="d">${s.d}</div></button>`).join('');
   $('strats').querySelectorAll('.strat').forEach(b => b.onclick = () => { chosen = b.dataset.k; renderStart(); });
-  $('modes').innerHTML = Object.values(MODES).map(m => `<button class="mode" data-m="${m.key}" aria-pressed="${m.key===chosenMode}"><div class="n">${m.name}</div><div class="d">${m.sub}</div></button>`).join('');
+  $('modes').innerHTML = Object.values(MODES).map(m => `<button class="mode" data-m="${m.key}" aria-pressed="${m.key===chosenMode}"><div class="n">${m.name}</div><div class="d">${m.key === 'quick' ? '5年ずつ・1〜2分' : m.key === 'deep' ? '2年ずつ・5分' : m.sub}</div></button>`).join('');
   $('modes').querySelectorAll('.mode').forEach(b => b.onclick = () => { chosenMode = b.dataset.m; renderStart(); });
 }
 function zukanCount(){ const z = store(ZKEY) || {}; $('zcount').textContent = `${Object.keys(z).length}/${TITLES.length}`; }
@@ -1045,9 +1081,11 @@ const PER = () => MODES[S.mode].periods;
 function startLife(){
   playerName = ($('nm').value || '').trim().slice(0, 10) || 'あなた';
   look = chosenLook;
-  S = newLife(chosen, chosenMode); shownTotal = 0; diary = [];
-  popFor(chosenMode);
-  bump('starts'); if(chosenMode === 'deep') bump('deep');
+  const mode = chosenMode === 'daily' ? 'quick' : chosenMode;
+  S = newLife(chosen, mode); shownTotal = 0; diary = [];
+  if(chosenMode === 'daily') S.daily = dayKey();
+  popFor(mode);
+  bump('starts'); if(chosenMode === 'deep') bump('deep'); if(S.daily) track('daily_start');
   renderWho();
   renderChip();
   $('log').innerHTML = ''; $('logh').hidden = true;
@@ -1231,17 +1269,19 @@ async function onDraw(){
   busy = true;
   const ch = choiceAt(S.mode, S.pi);
   if(ch === 'review') await askReview(); else if(ch) await askChoice(ch);
-  const no = Math.floor(Math.random() * 98) + 1;   // 「第◯番」（演出のみ）
+  const rR = rngFor(S, 'reels'), rP = rngFor(S, 'period'), no = Math.floor(rngFor(S, 'no')() * 98) + 1;   // 今日の人生は日付で決まる
   $('box').innerHTML = kujiBox(String(no));
-  $('box').classList.remove('out'); void $('box').offsetWidth; $('box').classList.add('shake');
+  $('box').classList.remove('out', 'flip'); void $('box').offsetWidth; $('box').classList.add('shake');
   await sleep(900);
-  $('box').classList.remove('shake'); $('box').classList.add('out');
-  await sleep(450);
+  $('box').classList.remove('shake'); $('box').classList.add('flip', 'out');
+  await sleep(520);
+  await stickReveal(no);
+  $('box').classList.remove('flip', 'out');
   const M = MODES[S.mode], a0 = S.age;
-  const reels = drawReels(S, Math.random);
+  const reels = drawReels(S, rR);
   const label = periodLabel(S.pi);
   const stories = { job: STORY['job:' + reels.job.k](S, a0), mkt: STORY['mkt:' + reels.mkt.k](S, a0), life: STORY['life:' + reels.life.k](S, a0, reels.life) };
-  const out = runPeriod(S, reels, Math.random);
+  const out = runPeriod(S, reels, rP);
   bump('spins');
   await showSlip(no, label, reels, out, stories);
   $('box').classList.remove('out'); $('box').innerHTML = kujiBox('');
@@ -1253,6 +1293,20 @@ async function onDraw(){
   renderWho(); updateHud(); renderMoney(true); floatDelta(out.delta);
   busy = false;
 }
+// 番号の棒が出てくる（タップで飛ばせる）
+function stickReveal(no){
+  if(REDUCED) return Promise.resolve();
+  return new Promise(res => {
+    $('sheet').innerHTML = `<div class="stickfx" role="img" aria-label="第${no}番"><div class="rays"></div><div class="bigstick"><span>第</span><b class="num">${no}</b><span>番</span></div><div class="sfx-t">${S.age}〜${S.age + MODES[S.mode].periods[S.pi].y - 1}歳</div></div>`;
+    $('sheet').classList.remove('hidden');
+    let done = false; const end = () => { if(done) return; done = true; $('sheet').onclick = null; res(); };
+    $('sheet').onclick = end; setTimeout(end, 1300);
+  });
+}
+// 今日の人生：日付と回数で決まる乱数（全員が同じおみくじを引く）。ふだんはふつうの乱数
+const dayLabel = d => { const [, m, dd] = d.split('-'); return `${+m}/${+dd}`; };
+function hashStr(t){ let h = 2166136261; for(let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rngFor(S, stream){ return S.daily ? mulberry32(hashStr(`${S.daily}|${S.pi}|${stream}`)) : Math.random; }
 // いちばん効いたもの（事実だけを1行で）
 function mainFactor(out, reels){
   const P = out.parts;
@@ -1299,6 +1353,12 @@ function showSlip(no, label, reels, out, stories){
         <button class="btn primary" id="slip-ok">受け取って次へ</button>
       </div></div>`;
     $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
+    if(!REDUCED){
+      const slip = $('sheet').querySelector('.slip');
+      if(f.n === '大吉' || f.n === '中吉'){ const cols = ['#e8453c','#fde047','#4ade80','#60a5fa','#ff9f43','#c4b5fd'];
+        slip.insertAdjacentHTML('beforeend', `<div class="confetti">${Array.from({length: f.n === '大吉' ? 28 : 14}, (_, i) => `<i style="left:${Math.round(Math.random()*100)}%;background:${cols[i % cols.length]};animation-delay:${(0.55 + Math.random()*0.5).toFixed(2)}s;transform:rotate(${Math.round(Math.random()*360)}deg)"></i>`).join('')}</div>`); }
+      if(!f.good) slip.classList.add('bad');
+    }
     const pend = [...$('sheet').querySelectorAll('.pend')];
     let k = 0, timer = null;
     const reveal = () => { if(k < pend.length){ pend[k].classList.remove('pend'); pend[k].classList.add('show'); k++; timer = setTimeout(reveal, REDUCED ? 0 : 300); } };
@@ -1411,10 +1471,10 @@ function finishLife(){
   const J = judge(S), t = J.title;
   bump('completes'); if(J.ok) track('achieve');
   const z = store(ZKEY) || {}; const isNew = !z[t.id]; z[t.id] = z[t.id] || Date.now(); store(ZKEY, z); zukanCount();
-  lastResult = {J, t, name: playerName, st: S.st, mode: S.mode, reach: S.reach, mem: S.mem, hist: S.hist.slice(), reviews: S.reviews.slice(), family: familyText(S)};
+  lastResult = {J, t, name: playerName, st: S.st, mode: S.mode, daily: S.daily, board: S.daily ? 'daily' : S.mode, reach: S.reach, mem: S.mem, hist: S.hist.slice(), reviews: S.reviews.slice(), family: familyText(S)};
   const hl = highlights();
   $('rcard').innerHTML = `
-    <div class="rtop"><span>${esc(playerName)}の2000万円チャレンジ</span><span>${MODES[S.mode].name}・${STRATS[S.st].name}</span></div>
+    <div class="rtop"><span>${esc(playerName)}の2000万円チャレンジ</span><span>${S.daily ? `今日の人生 ${dayLabel(S.daily)}` : MODES[S.mode].name}・${STRATS[S.st].name}</span></div>
     <div class="faces"><div class="face">${avatar(look, 22)}<small>22歳</small></div><div class="medal">${medal(t.i)}</div><div class="face">${avatar(look, 65)}<small>65歳</small></div></div>
     <div class="tname"><small>${esc(playerName)}の人生は</small>${t.n}${isNew ? ' <span class="new">NEW</span>' : ''}</div>
     <div class="assets">65歳の資産</div>
@@ -1440,7 +1500,7 @@ function finishLife(){
 function shareText(){
   const {J, t, name} = lastResult;
   const {reach} = lastResult;
-  return `【2000万円問題】${name}の65歳の資産は${man(J.net)}\n${J.ok ? `2000万円 達成（${reach}歳で到達）` : `2000万円まで、あと${man(GOAL - J.net)}`}\n思い出 ${stars(lastResult.mem)}\n称号「${t.n}」（1万人中 上位${J.pct}%）\n#2000万円問題ゲーム #ビリバト`;
+  return `【2000万円問題${lastResult.daily ? `・今日の人生 ${dayLabel(lastResult.daily)}` : ''}】${name}の65歳の資産は${man(J.net)}\n${J.ok ? `2000万円 達成（${reach}歳で到達）` : `2000万円まで、あと${man(GOAL - J.net)}`}\n思い出 ${stars(lastResult.mem)}\n称号「${t.n}」（1万人中 上位${J.pct}%）\n#2000万円問題ゲーム #ビリバト`;
 }
 // 結果を1枚の画像に（1200×1200。X・LINE・インスタでも切れない正方形）
 const svgImg = str => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
@@ -1462,7 +1522,7 @@ async function makeShareImage(){
   const bx = 66 + w2 + c.measureText('万円').width + 18;
   c.save(); c.translate(bx, 98); c.rotate(-0.05); rr(c, 6, 6, 136, 70, 16); c.fillStyle = INK; c.fill(); rr(c, 0, 0, 136, 70, 16); c.fillStyle = RED; c.fill(); c.lineWidth = 6; c.strokeStyle = INK; c.stroke();
   c.fillStyle = '#fff'; c.font = `900 46px ${F}`; c.fillText('問題', 22, 52); c.restore();
-  c.fillStyle = INK; c.font = `900 30px ${F}`; c.textAlign = 'right'; c.fillText('65歳までに、貯められた？', W - 60, 150); c.textAlign = 'left';
+  c.fillStyle = INK; c.font = `900 30px ${F}`; c.textAlign = 'right'; c.fillText(R.daily ? `今日の人生 ${dayLabel(R.daily)}` : '65歳までに、貯められた？', W - 60, 150); c.textAlign = 'left';
   // カード
   const cx = 50, cy = 200, cw = W - 100, ch = 900;
   rr(c, cx + 12, cy + 12, cw, ch, 36); c.fillStyle = INK; c.fill();
@@ -1510,26 +1570,26 @@ async function makeShareImage(){
 }
 async function doShare(){
   if(!lastResult) return;
-  const text = shareText();
+  const text = shareText(), LINK = lastResult.daily ? SHARE_LINK + '&daily=1' : SHARE_LINK;
   $('share').disabled = true; $('share').textContent = '画像をつくっています…';
   let blob = null; try { blob = await makeShareImage(); } catch(e){ blob = null; }
   $('share').disabled = false; $('share').textContent = '結果をシェア';
   const file = blob ? new File([blob], '2000man-result.png', {type:'image/png'}) : null;
   if(file && navigator.canShare && navigator.canShare({files:[file]})){
-    try { await navigator.share({files:[file], text: text + '\n' + SHARE_LINK}); bump('share.native'); track('share_img'); return; } catch(e){ if(e && e.name === 'AbortError') return; }
+    try { await navigator.share({files:[file], text: text + '\n' + LINK}); bump('share.native'); track('share_img'); return; } catch(e){ if(e && e.name === 'AbortError') return; }
   }
   const url = blob ? URL.createObjectURL(blob) : '';
   $('sheet').innerHTML = `<div class="card panel"><h2>結果をシェア</h2>
     ${url ? `<img class="shimg" src="${url}" alt="結果の画像"><p class="shtip">画像を長押し（パソコンは右クリック）で保存して、投稿に添えてください。</p>` : ''}
     <div class="sharebox">${esc(text)}</div>
-    <a class="btn" id="sh-x" style="background:#000;color:#fff;display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_LINK)}">X でポスト</a>
-    <a class="btn" id="sh-line" style="background:#06c755;color:#fff;display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://line.me/R/msg/text/?${encodeURIComponent(text + '\n' + SHARE_LINK)}">LINE で送る</a>
+    <a class="btn" id="sh-x" style="background:#000;color:#fff;display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(LINK)}">X でポスト</a>
+    <a class="btn" id="sh-line" style="background:#06c755;color:#fff;display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://line.me/R/msg/text/?${encodeURIComponent(text + '\n' + LINK)}">LINE で送る</a>
     <button class="btn yellow" id="sh-copy">文章をコピー</button>
     <button class="btn small" id="sh-close" style="margin-top:10px">閉じる</button></div>`;
   $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
   $('sh-x').onclick = () => { bump('share.x'); track('share_x'); };
   $('sh-line').onclick = () => { bump('share.line'); track('share_line'); };
-  $('sh-copy').onclick = async () => { bump('share.copy'); track('share_copy'); try { await navigator.clipboard.writeText(text + '\n' + SHARE_LINK); $('sh-copy').textContent = 'コピーしました'; } catch(e){ $('sh-copy').textContent = 'コピーできませんでした'; } };
+  $('sh-copy').onclick = async () => { bump('share.copy'); track('share_copy'); try { await navigator.clipboard.writeText(text + '\n' + LINK); $('sh-copy').textContent = 'コピーしました'; } catch(e){ $('sh-copy').textContent = 'コピーできませんでした'; } };
   $('sh-close').onclick = () => { $('sheet').classList.add('hidden'); if(url) URL.revokeObjectURL(url); };
 }
 
@@ -1541,11 +1601,13 @@ async function fbJson(path, opt){
   const r = await Promise.race([fetch(`${FB_DB}/${path}${path.includes('?') ? '&' : '?'}auth=${t}`, opt), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 7000))]);
   if(!r.ok) throw new Error('http ' + r.status); return r.json();
 }
+const boardName = (b, d) => b === 'daily' ? `今日の人生 ${dayLabel(d || dayKey())}` : MODES[b].name;
+const boardPath = (b, d) => b === 'daily' ? `daily-${d || dayKey()}` : b;
 function renderRankBox(){
   const R = lastResult, el = $('rankbox');
-  if(R.posted){ el.innerHTML = `<div class="rkh">歴代ランキング</div><div class="rkdone">${R.rankPos ? `<b class="hl num">${R.rankPos}位</b>に入りました（${MODES[R.mode].name}）` : 'のせました'}</div><button class="btn small" id="rk-see">ランキングを見る</button>`; $('rk-see').onclick = () => openRank(R.mode); return; }
+  if(R.posted){ el.innerHTML = `<div class="rkh">${R.daily ? '今日のランキング' : '歴代ランキング'}</div><div class="rkdone">${R.rankPos ? `<b class="hl num">${R.rankPos}位</b>に入りました（${boardName(R.board, R.daily)}）` : 'のせました'}</div><button class="btn small" id="rk-see">ランキングを見る</button>`; $('rk-see').onclick = () => openRank(R.board, R.daily); return; }
   const nm = R.name === 'あなた' ? '' : R.name;
-  el.innerHTML = `<div class="rkh">歴代ランキングにのせる</div>
+  el.innerHTML = `<div class="rkh">${R.daily ? `今日のランキング（${dayLabel(R.daily)}）にのせる` : '歴代ランキングにのせる'}</div>
     <div class="rkrow"><input id="rk-name" maxlength="10" placeholder="のせる名前（10文字まで）" value="${esc(nm)}" autocomplete="off"><button class="btn small primary" id="rk-post">のせる</button></div>
     <div class="rkmsg" id="rk-msg">65歳の資産・称号・名前がのります。</div>`;
   $('rk-post').onclick = postRank;
@@ -1555,27 +1617,27 @@ async function postRank(){
   const name = cleanName($('rk-name').value), net = Math.round(R.J.net);
   $('rk-post').disabled = true; $('rk-msg').textContent = 'のせています…';
   try {
-    await fbJson(`n2k/rank/${R.mode}.json`, {method:'POST', headers:{'Content-Type':'application/json'},
+    await fbJson(`n2k/rank/${boardPath(R.board, R.daily)}.json`, {method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({name, net, reach: R.reach, title: R.t.n, tid: R.t.id, mem: Math.round(R.mem), st: R.st, ok: R.J.ok, at: {'.sv': 'timestamp'}})});
     let pos = null;
-    try { const above = await fbJson(`n2k/rank/${R.mode}.json?orderBy=%22net%22&startAt=${net + 1}&limitToFirst=999`); pos = Object.keys(above || {}).length + 1; if(pos >= 1000) pos = null; } catch(e){}
+    try { const above = await fbJson(`n2k/rank/${boardPath(R.board, R.daily)}.json?orderBy=%22net%22&startAt=${net + 1}&limitToFirst=999`); pos = Object.keys(above || {}).length + 1; if(pos >= 1000) pos = null; } catch(e){}
     R.posted = true; R.rankPos = pos; R.rankName = name; track('rank_post');
-    renderRankBox(); openRank(R.mode);
+    renderRankBox(); openRank(R.board, R.daily);
   } catch(e){
     $('rk-post').disabled = false; $('rk-msg').textContent = 'ランキングにつながりませんでした。少し時間をおいて開いてください。';
   }
 }
-async function openRank(mode){
+async function openRank(mode, day){
   bump('rank');
-  const tabs = Object.values(MODES).map(m => `<button class="rktab" data-m="${m.key}" aria-pressed="${m.key === mode}">${m.name}</button>`).join('');
-  $('sheet').innerHTML = `<div class="card panel"><h2>歴代ランキング</h2><div class="rktabs">${tabs}</div><div class="rklist" id="rk-list"><div class="rkmsg">読みこみ中…</div></div><button class="btn small" id="rk-close" style="margin-top:10px">閉じる</button></div>`;
+  const tabs = ['quick', 'deep'].map(b => `<button class="rktab" data-m="${b}" aria-pressed="${b === mode}">${b === 'daily' ? '今日の人生' : MODES[b].name}</button>`).join('');
+  $('sheet').innerHTML = `<div class="card panel"><h2>${mode === 'daily' ? `今日のランキング <small class="num">${dayLabel(day || dayKey())}</small>` : '歴代ランキング'}</h2><div class="rktabs">${tabs}</div><div class="rklist" id="rk-list"><div class="rkmsg">読みこみ中…</div></div><button class="btn small" id="rk-close" style="margin-top:10px">閉じる</button></div>`;
   $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
   $('rk-close').onclick = () => $('sheet').classList.add('hidden');
   $('sheet').querySelectorAll('.rktab').forEach(b => b.onclick = () => openRank(b.dataset.m));
   try {
-    const d = await fbJson(`n2k/rank/${mode}.json?orderBy=%22net%22&limitToLast=30`);
+    const d = await fbJson(`n2k/rank/${boardPath(mode, day)}.json?orderBy=%22net%22&limitToLast=30`);
     const rows = Object.values(d || {}).filter(x => x && typeof x.net === 'number').sort((a, b) => b.net - a.net);
-    const me = lastResult && lastResult.posted && lastResult.mode === mode ? lastResult : null;
+    const me = lastResult && lastResult.posted && lastResult.board === mode ? lastResult : null;
     $('rk-list').innerHTML = rows.length ? rows.map((x, i) => `<div class="rkline ${me && x.name === me.rankName && x.net === Math.round(me.J.net) ? 'me' : ''}">
         <span class="rkn num ${i < 3 ? 'top' + (i + 1) : ''}">${i + 1}</span>
         <span class="rkw"><b>${esc(cleanName(x.name))}</b><small>${esc(String(x.title || '').slice(0, 16))}</small></span>
@@ -1607,7 +1669,7 @@ $('to-top').onclick = () => { startStep('title'); show('s-start'); };
 $('next').onclick = () => startStep('setup');
 $('back').onclick = () => startStep('title');
 $('open-zukan').onclick = openZukan; $('open-zukan2').onclick = openZukan;
-$('open-rank').onclick = () => openRank('quick'); $('open-rank2').onclick = () => openRank(lastResult ? lastResult.mode : 'quick');
+$('open-rank').onclick = () => openRank('quick'); $('open-rank2').onclick = () => openRank(lastResult ? lastResult.board : 'quick');
 document.querySelectorAll('[data-cta]').forEach(a => a.addEventListener('click', () => bump('cta')));
 showDebug();
 popFor('quick');

@@ -142,7 +142,7 @@ html,body{overflow-x:clip}
 .log li .d{white-space:nowrap}
 
 /* ── おみくじの紙（シート）── */
-.sheet{position:fixed;inset:0;z-index:50;background:rgba(30,41,59,.72);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+.sheet{position:fixed;inset:0;scrollbar-width:thin;z-index:50;background:rgba(30,41,59,.72);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
 .slip{width:100%;max-width:400px;background:var(--paper);border:4px solid var(--line);border-radius:10px;box-shadow:6px 6px 0 var(--line);margin:auto 0;transform-origin:50% 0}
 .slip.open{animation:unfold .5s cubic-bezier(.2,.9,.3,1) both}
 @keyframes unfold{0%{transform:scaleY(.08);opacity:.6}60%{transform:scaleY(1.03);opacity:1}100%{transform:scaleY(1)}}
@@ -259,6 +259,7 @@ html,body{overflow-x:clip}
 .z .n{font-size:10.5px;font-weight:900;line-height:1.3;margin-top:2px;min-height:2.6em}
 .z.locked{background:#f1f5f9;color:#94a3b8}
 .z.locked svg{filter:grayscale(1);opacity:.25}
+.z .zh{font-size:9.5px;font-weight:700;color:#64748b;line-height:1.3;margin-top:1px}
 .shimg{display:block;width:100%;border:3px solid var(--line);border-radius:12px;margin:6px 0 4px;-webkit-touch-callout:default}
 .shtip{font-size:12px;font-weight:900;color:var(--red);margin-bottom:8px;line-height:1.5}
 .sharebox{white-space:pre-wrap;font-size:13px;font-weight:700;line-height:1.6;background:#fff7d6;border:3px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
@@ -283,7 +284,7 @@ body{min-height:0;overflow:hidden}
 .steph{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:0 0 6px}
 .steph h2{font-size:18px;font-weight:900;line-height:1.3}
 .back{border:3px solid var(--line);border-radius:12px;background:#fff;font-size:13px;font-weight:900;padding:7px 10px;box-shadow:0 3px 0 var(--line)}
-#st-setup .card{display:flex;flex-direction:column;padding:12px}
+#st-setup .card{display:flex;flex-direction:column;padding:12px;flex:0 1 auto}
 #st-setup .card > *{flex-shrink:0}
 .strat[aria-pressed="true"],.mode[aria-pressed="true"]{outline-offset:-4px}
 .strat{padding:7px 8px;gap:4px 6px;grid-template-columns:26px 1fr}
@@ -370,6 +371,10 @@ body{min-height:0;overflow:hidden}
 .rkw b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rkw small,.rkv small{display:block;font-size:11px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rkv{text-align:right}
+.rkref{margin-top:10px;border-top:3px solid var(--line);padding-top:6px}
+.rkrh{font-size:12px;font-weight:900;color:var(--ink2);margin:6px 0 2px}
+.rkline.ref .rkv b{color:var(--ink2)}
+.rkline.ref .rkn{border-style:dashed;color:var(--ink2)}
 .rkv b{font-size:15px;color:var(--red)}
 .goalpic{position:relative;margin:4px 0 12px;min-height:0}
 .goalpic svg{position:absolute;inset:0;width:100%;height:100%}
@@ -848,7 +853,7 @@ function runPeriod(S, reels, rng){
     dep: S.depInt - k0.dep, scam: (S.scamDiv - k0.div) - scamLoss,
   };
   if(S.reach === null && netOf(S) >= GOAL) S.reach = S.age - 1;
-  return { delta: netOf(S) - before, before, notes, tip, quiet, luck, inc0, inc1: S.inc, gainD: parts.gain, cost, eduCost, saved: earned, yolo, parts, scamLoss };
+  return { reemp: tipKeys.includes('reemploy'), delta: netOf(S) - before, before, notes, tip, quiet, luck, inc0, inc1: S.inc, gainD: parts.gain, cost, eduCost, saved: earned, yolo, parts, scamLoss };
 }
 // おみくじの中身を決める。2年ごとのモードは、景気や仕事の流れが数年続くように
 // 「前と同じ状態が続く（確率0.6）」を入れる＝平均すると1つの流れが約5年続き、5年ごとと同じ振れ幅になる。
@@ -1126,8 +1131,8 @@ function renderMoney(animate){
   $('mem').textContent = stars(S.mem);
   const gb = Math.max(GOAL, p.cash + p.inv + p.other);   // 目標の2000万円を基準にした棒（超えたら棒が伸びて、目標の線が左へ）
   $('bar').innerHTML = SEG.filter(([k]) => k !== 'debt' && p[k] > 0.5).map(([k,,c]) => `<i style="width:${(p[k]/gb*100).toFixed(1)}%;background:${c}"></i>`).join('') + `<s class="gt" style="left:${(GOAL/gb*100).toFixed(1)}%"></s>`;
-  $('gleft').textContent = goalText(n); $('gleft').className = 'gr num' + (n >= GOAL ? ' ok' : '');
-  $('legend').innerHTML = legendHtml(p);
+  const after = () => { $('gleft').textContent = goalText(n); $('gleft').className = 'gr num' + (n >= GOAL ? ' ok' : ''); $('legend').innerHTML = legendHtml(p); };
+  clearTimeout(renderMoney._t); if(animate && !REDUCED) renderMoney._t = setTimeout(after, 820); else after();
   drawChart($('chart'), S.hist, 320, 70, true);
 }
 function drawChart(el, hist, W, H, withGhost){
@@ -1214,7 +1219,7 @@ function showChoiceResult(kind, o, nb, pb, res){
     <div class="res-what">${what}</div>
     ${beforeAfter(nb, netOf(S), pb, partsOf())}
     <div class="plain">${why}</div>
-    <button class="btn primary" id="ch-ok" style="margin-top:10px">次へ</button></div>`;
+    <button class="btn primary" id="ch-ok" style="margin-top:10px">このまま、おみくじを引く</button></div>`;
   $('sheet').scrollTop = 0;
   renderMoney(true);
   $('ch-ok').onclick = () => { $('sheet').classList.add('hidden'); res(); };
@@ -1260,7 +1265,7 @@ function showReviewResult(o, f, from, nb, pb, res){
     ${beforeAfter(nb, netOf(S), pb, partsOf())}
     <div class="plain">${why}</div>
     <div class="goalnote">この時点の予想：65歳 約${man(r10(f.med))}・届く見込み ${c}%</div>
-    <button class="btn primary" id="ch-ok" style="margin-top:10px">次へ</button></div>`;
+    <button class="btn primary" id="ch-ok" style="margin-top:10px">このまま、おみくじを引く</button></div>`;
   $('sheet').scrollTop = 0;
   renderChip(); renderMoney(true);
   $('ch-ok').onclick = () => { $('sheet').classList.add('hidden'); res(); };
@@ -1328,7 +1333,7 @@ function goalNote(b, a){
 // おみくじの紙：あなたのこの期間と、お金がどう変わったか
 function showSlip(no, label, reels, out, stories){
   const f = fortuneOf(out.luck), st = STRATS[S.st], yrs = MODES[S.mode].step;
-  const jobEff = (reels.job.bonus ? `<b class="plus">+2,000万円</b>` : `手取り 年${Math.round(out.inc0)}万円 → <b>${Math.round(out.inc1)}万円</b>`) + (S.rate <= 0.05 ? '（経験が仕事に生きて、伸びやすい）' : '');
+  const jobEff = (reels.job.bonus ? `<b class="plus">+2,000万円</b>` : `手取り 年${Math.round(out.inc0)}万円 → <b>${Math.round(out.inc1)}万円</b>${out.reemp ? '<br><b class="minus">60歳で定年・再雇用。手取りが3割下がった</b>' : ''}`) + (S.rate <= 0.05 ? '（経験が仕事に生きて、伸びやすい）' : '');
   const mktEff = (S.inv > 0.5 || Math.abs(out.gainD) > 0.5)
     ? `あなたの投資 <b class="${out.gainD >= 0 ? 'plus' : 'minus'}">${signed(out.gainD)}</b>${out.yolo === 'boom' ? '　<b class="plus">持ち株が2倍に！</b>' : out.yolo === 'bust' ? '　<b class="minus">持ち株の会社が経営難（-60%）</b>' : ''}`
     : '株を持っていないので、影響なし';
@@ -1474,8 +1479,10 @@ function highlights(){
 function finishLife(){
   const J = judge(S), t = J.title;
   bump('completes'); if(J.ok) track('achieve');
+  { const b = store('n2k_best') || {}; if(!b[S.mode] || J.net > b[S.mode].net){ b[S.mode] = {net: Math.round(J.net), title: t.n, st: STRATS[S.st].name}; store('n2k_best', b); } }
   const z = store(ZKEY) || {}; const isNew = !z[t.id]; z[t.id] = z[t.id] || Date.now(); store(ZKEY, z); zukanCount();
-  lastResult = {J, t, name: playerName, st: S.st, mode: S.mode, daily: S.daily, board: S.daily ? 'daily' : S.mode, reach: S.reach, mem: S.mem, hist: S.hist.slice(), reviews: S.reviews.slice(), family: familyText(S)};
+  const episode = S.scam ? `うまい投資話に乗って${S.scamAmt - Math.round(S.scamDiv)}万円の損` : (S.revoChoice === 'revo' && S.revoInt >= 1) ? `リボ払いの手数料${Math.round(S.revoInt)}万円` : S.flags.unicorn ? '勤め先が上場して+2,000万円' : S.flags.boom ? '持ち株が2倍に化けた' : S.flags.bust ? '持ち株の会社が経営難' : '';
+  lastResult = {episode, J, t, name: playerName, st: S.st, mode: S.mode, daily: S.daily, board: S.daily ? 'daily' : S.mode, reach: S.reach, mem: S.mem, hist: S.hist.slice(), reviews: S.reviews.slice(), family: familyText(S)};
   const hl = highlights();
   $('rcard').innerHTML = `
     <div class="rtop"><span>${esc(playerName)}の2000万円チャレンジ</span><span>${S.daily ? `今日の人生 ${dayLabel(S.daily)}` : MODES[S.mode].name}・${STRATS[S.st].name}</span></div>
@@ -1504,7 +1511,9 @@ function finishLife(){
 function shareText(){
   const {J, t, name} = lastResult;
   const {reach} = lastResult;
-  return `【2000万円問題${lastResult.daily ? `・今日の人生 ${dayLabel(lastResult.daily)}` : ''}】${name}の65歳の資産は${man(J.net)}\n${J.ok ? `2000万円 達成（${reach}歳で到達）` : `2000万円まで、あと${man(GOAL - J.net)}`}\n思い出 ${stars(lastResult.mem)}\n称号「${t.n}」（1万人中 上位${J.pct}%）\n#2000万円問題ゲーム #ビリバト`;
+  const way = lastResult.reviews.filter(r => r.v !== 'keep').length ? `${STRATS[lastResult.st].name} → ${lastResult.reviews.filter(r => r.v !== 'keep').map(r => `${r.age}歳で${r.toName}`).pop()}` : STRATS[lastResult.st].name;
+  const ep = lastResult.episode ? `\n${lastResult.episode}` : '';
+  return `【2000万円問題${lastResult.daily ? `・今日の人生 ${dayLabel(lastResult.daily)}` : ''}】${name}の65歳の資産は${man(J.net)}\n${J.ok ? `2000万円 達成（${reach}歳で到達）` : `2000万円まで、あと${man(GOAL - J.net)}`}\n生き方：${way}${ep}\n思い出 ${stars(lastResult.mem)}\n称号「${t.n}」（1万人中 上位${J.pct}%）\n#2000万円問題ゲーム #ビリバト`;
 }
 // 結果を1枚の画像に（1200×1200。X・LINE・インスタでも切れない正方形）
 const svgImg = str => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
@@ -1566,7 +1575,7 @@ async function makeShareImage(){
   c.fillStyle = INK; c.font = `900 32px ${F}`; c.fillText('思い出', cx + 60, cy + 790);
   c.fillStyle = '#f59e0b'; c.font = `900 40px ${F}`; c.fillText(stars(R.mem), cx + 180, cy + 792);
   c.fillStyle = '#5b6676'; c.font = `700 28px ${F}`;
-  const rv = R.reviews.filter(r => r.v !== 'keep'); const rvTxt = rv.length ? `${rv[0].age}歳で「${rv[0].toName || ''}」に見直し` : '貯め方は最後まで変えなかった';
+  const rv = R.reviews.filter(r => r.v !== 'keep'); const rvTxt = rv.length ? `${rv[rv.length-1].age}歳で「${rv[rv.length-1].toName || ''}」に見直し` : '貯め方は最後まで変えなかった';
   c.fillText(`${R.family}｜${rvTxt}`.slice(0, 38), cx + 60, cy + 850);
   // 下の帯
   c.fillStyle = INK; c.font = `900 34px ${F}`; c.fillText('あなたは、65歳までに2000万円を貯められる？', 60, 1160);
@@ -1584,7 +1593,7 @@ async function doShare(){
   }
   const url = blob ? URL.createObjectURL(blob) : '';
   $('sheet').innerHTML = `<div class="card panel"><h2>結果をシェア</h2>
-    ${url ? `<img class="shimg" src="${url}" alt="結果の画像"><p class="shtip">画像を長押し（パソコンは右クリック）で保存して、投稿に添えてください。</p>` : ''}
+    ${url ? `<img class="shimg" src="${url}" alt="結果の画像"><a class="btn yellow" id="sh-save" href="${url}" download="2000man-result.png" style="display:block;text-decoration:none">画像を保存</a><p class="shtip">保存した画像を、投稿に添えてください（保存できないときは画像を長押し）。</p>` : ''}
     <div class="sharebox">${esc(text)}</div>
     <a class="btn" id="sh-x" style="background:#000;color:#fff;display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(LINK)}">X でポスト</a>
     <a class="btn" id="sh-line" style="background:#06c755;color:#fff;display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://line.me/R/msg/text/?${encodeURIComponent(text + '\n' + LINK)}">LINE で送る</a>
@@ -1592,11 +1601,15 @@ async function doShare(){
     <button class="btn small" id="sh-close" style="margin-top:10px">閉じる</button></div>`;
   $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
   $('sh-x').onclick = () => { bump('share.x'); track('share_x'); };
+  if($('sh-save')) $('sh-save').onclick = () => { track('share_save'); };
   $('sh-line').onclick = () => { bump('share.line'); track('share_line'); };
   $('sh-copy').onclick = async () => { bump('share.copy'); track('share_copy'); try { await navigator.clipboard.writeText(text + '\n' + LINK); $('sh-copy').textContent = 'コピーしました'; } catch(e){ $('sh-copy').textContent = 'コピーできませんでした'; } };
   $('sh-close').onclick = () => { $('sheet').classList.add('hidden'); if(url) URL.revokeObjectURL(url); };
 }
 
+const ZHINT = { oku_yolo:'一発逆転派で大金持ち', oku:'65歳で1億円', unicorn:'勤め先が…', comeback:'今を楽しむ派で2000万円', early:'40代で到達', just:'ぎりぎり達成', slipdown:'届いたのに…', near:'あと少し届かず',
+  scam:'うまい話に…', revo:'リボ払いを選ぶ', yolo_bust:'一発逆転派で失敗', yolo_hit:'一発逆転派で当てる', idx_crash:'つみたて派で暴落', idx_top:'つみたて派で上位', fun_mem:'今を楽しむ派で思い出', save_top:'貯金派で上位',
+  ins_save:'保険＋病気', no_ins:'保険なし＋病気', family:'子ども2人', inherit:'親から受け継ぐ', idx:'つみたて派', fun_broke:'今を楽しむ派', save:'貯金派', normal:'ふつうの人生' };
 // ── 歴代ランキング（Firebase。65歳の資産が多い順。5年ごと・2年ごとは別々）──
 const NG = /死|殺|ちんこ|まんこ|うんこ|せっくす|セックス|fuck|shit|sex/i;
 function cleanName(v){ v = String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 10); return (!v || NG.test(v)) ? 'ななし' : v; }
@@ -1631,6 +1644,13 @@ async function postRank(){
     $('rk-post').disabled = false; $('rk-msg').textContent = 'ランキングにつながりませんでした。少し時間をおいて開いてください。';
   }
 }
+function refHtml(mode){
+  if(!MODES[mode]) return '';
+  const P = popFor(mode), med = a => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)] || 0; };
+  const best = (store('n2k_best') || {})[mode];
+  return `<div class="rkref"><div class="rkrh">参考：1万人が遊んだときの真ん中</div>${['save','index','yolo','fun'].map(k => `<div class="rkline ref"><span class="rkn">-</span><span class="rkw"><b>${STRATS[k].name}</b></span><span class="rkv"><b class="num">${man(r10(med(P.byStrat[k])))}</b></span></div>`).join('')}
+    ${best ? `<div class="rkrh">あなたのベスト</div><div class="rkline me"><span class="rkn">★</span><span class="rkw"><b>${esc(best.title)}</b><small>${esc(best.st)}</small></span><span class="rkv"><b class="num">${man(best.net)}</b></span></div>` : ''}</div>`;
+}
 async function openRank(mode, day){
   bump('rank');
   const tabs = ['quick', 'deep'].map(b => `<button class="rktab" data-m="${b}" aria-pressed="${b === mode}">${b === 'daily' ? '今日の人生' : MODES[b].name}</button>`).join('');
@@ -1647,8 +1667,9 @@ async function openRank(mode, day){
         <span class="rkw"><b>${esc(cleanName(x.name))}</b><small>${esc(String(x.title || '').slice(0, 16))}</small></span>
         <span class="rkv"><b class="num">${man(x.net)}</b><small>${x.ok ? `${esc(String(x.reach))}歳で達成` : 'とどかず'}</small></span></div>`).join('')
       : '<div class="rkmsg">まだだれも、のせていません。最初の1人になろう。</div>';
+    $('rk-list').insertAdjacentHTML('beforeend', refHtml(mode));
   } catch(e){
-    $('rk-list').innerHTML = '<div class="rkmsg">ランキングにつながりませんでした。少し時間をおいて開いてください。</div>';
+    $('rk-list').innerHTML = '<div class="rkmsg">ランキングにつながりませんでした。少し時間をおいて開いてください。</div>' + refHtml(mode);
   }
 }
 
@@ -1658,7 +1679,7 @@ function openZukan(){
   const z = store(ZKEY) || {};
   $('sheet').innerHTML = `<div class="card panel"><h2>称号ずかん ${Object.keys(z).length} / ${TITLES.length}</h2>
     <div style="font-size:12px;font-weight:700;color:var(--ink2)">貯め方や分かれ道、見直しの選び方で、たどりつく人生が変わります。</div>
-    <div class="zgrid">${TITLES.map(t => z[t.id] ? `<div class="z">${medal(t.i)}<div class="n">${t.n}</div></div>` : `<div class="z locked">${medal(t.i)}<div class="n">？？？</div></div>`).join('')}</div>
+    <div class="zgrid">${TITLES.map(t => z[t.id] ? `<div class="z">${medal(t.i)}<div class="n">${t.n}</div></div>` : `<div class="z locked">${medal(t.i)}<div class="n">？？？</div><div class="zh">${ZHINT[t.id] || ''}</div></div>`).join('')}</div>
     <button class="btn small" id="z-close">閉じる</button></div>`;
   $('sheet').classList.remove('hidden'); $('sheet').scrollTop = 0;
   $('z-close').onclick = () => $('sheet').classList.add('hidden');

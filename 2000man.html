@@ -875,7 +875,8 @@ function adaptLife(S, life){
   if(life.k === 'wedding'){
     if(!S.married && a < 45) return {...life, v:'own', t:'結婚', d:'式と新生活の出費', cost:100, mem:8};
     if(grown) return {...life, v:'child', t:'子どもの結婚式', d:'お祝いの出費', cost:50, mem:6};
-    return {...life, v:'friend', t:'友だちの結婚式', d:'ご祝儀が続く', cost:20, mem:2, luck:0};
+    if(a < 40) return {...life, v:'friend', t:'友だちの結婚式', d:'ご祝儀が続く', cost:20, mem:2, luck:0};
+    return {...life, v:'kankon', t:'冠婚葬祭', d:'親戚の法事や祝いごと', cost:20, mem:0, luck:0};   // 40代からは友だちの結婚ラッシュではなく、親戚の行事
   }
   if(life.k === 'baby'){
     if(a < 45){
@@ -883,8 +884,11 @@ function adaptLife(S, life){
       return {...life, v:'own', t: S.kids.length ? `${S.kids.length + 1}人目の子ども誕生` : '子ども誕生'};
     }
     if(grown) return {...life, v:'grand', t:'孫が生まれた', d:'お祝いの出費', cost:20, mem:8};
-    return {...life, v:'niece', t:'めい・おいが生まれた', d:'お祝いの出費', cost:10, mem:2, luck:0};
+    if(a < 50) return {...life, v:'niece', t:'めい・おいが生まれた', d:'お祝いの出費', cost:10, mem:2, luck:0};
+    return LIFE.find(x => x.k === 'calm');   // 50代で孫がいなければ、とくに何もない
   }
+  if(life.k === 'care' && a < 35) return LIFE.find(x => x.k === 'calm');            // 親の介護は35歳から
+  if(life.k === 'inherit' && a < 45) return {...life, v:'grandparent', t:'祖父母からの相続', d:'祖父母から受け継いだ', cost:-300};
   return life;
 }
 // 思い出の中身（使ったお金が、どんな経験になったか）
@@ -1023,14 +1027,14 @@ const STORY = {
   'mkt:crash':   () => 'ある朝、株価が大暴落。テレビは赤い数字だらけ。',
   'mkt:bubble':  () => '街じゅうが株の話でもちきり。タクシーの運転手まで銘柄をすすめてくる。',
   'life:calm':   () => pickOne(['とくに何もない、いい日々。', '平日は働いて、休日は昼まで寝る。']),
-  'life:wedding':(S, a, L) => L && L.v === 'child' ? '子どもの結婚式。親として、ご祝儀をはずんだ。' : L && L.v === 'friend' ? '友だちの結婚式ラッシュ。ご祝儀が続く。' : '大切な人と結婚した。式と新生活で、お金がどんどん飛んでいく。',
+  'life:wedding':(S, a, L) => L && L.v === 'kankon' ? pickOne(['親戚の法事が続いた。お香典と手土産で、出費が重なる。', 'いとこの子の入学祝いに、親戚の集まり。何かと包むことが多い。']) : L && L.v === 'child' ? '子どもの結婚式。親として、ご祝儀をはずんだ。' : L && L.v === 'friend' ? '友だちの結婚式ラッシュ。ご祝儀が続く。' : '大切な人と結婚した。式と新生活で、お金がどんどん飛んでいく。',
   'life:baby':   (S, a, L) => L && L.v === 'grand' ? '孫が生まれた！ ついお祝いをはずんでしまう。' : L && L.v === 'niece' ? 'きょうだいに赤ちゃんが生まれた。おばさん・おじさんデビュー。' : '家族がふえた！ 夜泣きで寝不足だけど、毎日がにぎやか。',
   'life:sick':   () => pickOne(['入院することに。病院のごはんが意外とおいしい。', 'ケガで数か月、思うように働けなかった。']),
   'life:car':    () => pickOne(['車が動かなくなった。ついでに冷蔵庫も。', '洗濯機と車が同じ月にこわれた。']),
-  'life:care':   () => '親の介護が始まった。週末は実家に通う日々。',
+  'life:care':   (S, a) => a < 45 ? '親が入院して、しばらく付きそいと実家通い。' : '親の介護が始まった。週末は実家に通う日々。',
   'life:trip':   () => pickOne(['推しのライブ遠征。全通は無理でも、行けるだけ。', '念願の海外旅行。写真フォルダがいっぱいに。']),
   'life:bonus':  () => pickOne(['会社から思わぬ臨時ボーナス。', '社内表彰で賞金が出た。']),
-  'life:inherit':() => '親から遺産を受け継いだ。ありがとう、としか言えない。',
+  'life:inherit':(S, a, L) => L && L.v === 'grandparent' ? '祖父母から遺産を受け継いだ。おばあちゃんの口ぐせを思い出す。' : '親から遺産を受け継いだ。ありがとう、としか言えない。',
 };
 
 // ── スタート ──

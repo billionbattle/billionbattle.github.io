@@ -1508,12 +1508,27 @@ function finishLife(){
 }
 
 // ── シェア ──
+// Xの文字数（全角は2、半角は1、URLは23。上限280＝全角140文字）
+function xWeight(t){ let w = 0; for(const ch of t){ const c = ch.codePointAt(0); w += (c <= 0x10FF || (c >= 0x2000 && c <= 0x200D) || (c >= 0x2010 && c <= 0x201F) || (c >= 0x2032 && c <= 0x2037)) ? 1 : 2; } return w; }
+const SHORT = {save:'貯金派', index:'つみたて派', yolo:'一発逆転派', fun:'今を楽しむ派'};
 function shareText(){
-  const {J, t, name} = lastResult;
-  const {reach} = lastResult;
-  const way = lastResult.reviews.filter(r => r.v !== 'keep').length ? `${STRATS[lastResult.st].name} → ${lastResult.reviews.filter(r => r.v !== 'keep').map(r => `${r.age}歳で${r.toName}`).pop()}` : STRATS[lastResult.st].name;
-  const ep = lastResult.episode ? `\n${lastResult.episode}` : '';
-  return `【2000万円問題${lastResult.daily ? `・今日の人生 ${dayLabel(lastResult.daily)}` : ''}】${name}の65歳の資産は${man(J.net)}\n${J.ok ? `2000万円 達成（${reach}歳で到達）` : `2000万円まで、あと${man(GOAL - J.net)}`}\n生き方：${way}${ep}\n思い出 ${stars(lastResult.mem)}\n称号「${t.n}」（1万人中 上位${J.pct}%）\n#2000万円問題ゲーム #ビリバト`;
+  const R = lastResult, {J, t, name, reach} = R;
+  const changed = R.reviews.filter(r => r.v !== 'keep'), last = changed[changed.length - 1];
+  const toShort = last ? `${SHORT[last.to] || ''}${last.toName && /（(\d+)%）/.test(last.toName) ? last.toName.match(/（(\d+)%）/)[1] + '%' : ''}` : '';
+  const lines = [
+    {p:9, t:`【2000万円問題】${name}の65歳は${man(J.net)}`},
+    {p:9, t: J.ok ? `2000万円達成（${reach}歳で到達）` : `2000万円まであと${man(GOAL - J.net)}`},
+    {p:3, t: last ? `${SHORT[R.st]}→${last.age}歳で${toShort}` : `${SHORT[R.st]}で43年`},
+    {p:1, t: R.episode || ''},
+    {p:5, t:`思い出${stars(R.mem)}`},
+    {p:2, t:`称号「${t.n}」`},
+    {p:9, t:'#2000万円問題ゲーム'},
+  ].filter(l => l.t);
+  // URL（23）と改行1つを残して280以内になるまで、優先度の低い行から外す
+  const fits = ls => xWeight(ls.map(l => l.t).join('\n')) + 1 + 23 <= 280;
+  let ls = lines.slice();
+  while(!fits(ls)){ const drop = ls.filter(l => l.p < 9).sort((x, y) => x.p - y.p)[0]; if(!drop) break; ls = ls.filter(l => l !== drop); }
+  return ls.map(l => l.t).join('\n');
 }
 // 結果を1枚の画像に（1200×1200。X・LINE・インスタでも切れない正方形）
 const svgImg = str => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);

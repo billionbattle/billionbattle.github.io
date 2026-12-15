@@ -274,7 +274,81 @@ body{
 .pt-h{display:inline-block;font-size:12px;font-weight:900;background:var(--red);color:#fff;border-radius:20px;padding:2px 10px;margin-bottom:6px}
 .pt-box ul{margin:0;padding-left:1.2em}
 .pt-box li{font-size:15px;font-weight:800;line-height:1.7}
+/* ─── 絵で見るルール ─── */
+.vr{display:flex;flex-direction:column;gap:18px;margin:18px 0 24px}
+.vr-ch{position:relative;background:#fff;border:4px solid var(--border);border-radius:22px;box-shadow:6px 6px 0 var(--border);padding:22px 22px 18px 22px}
+.vr-no{position:absolute;top:-16px;left:18px;min-width:40px;height:40px;padding:0 8px;border-radius:20px;background:var(--gold);border:4px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:Nunito,sans-serif;font-size:20px;font-weight:900}
+.vr-ch h2{font-size:clamp(19px,3.2vw,24px);font-weight:900;line-height:1.3;margin:6px 0 12px}
+.vr-cap{font-size:14.5px;font-weight:700;line-height:1.75;color:var(--text2);margin-top:10px}
+.vr-cap b{color:var(--text)}
+.vr-road{width:100%;height:auto;display:block}
+.vr-stack{display:flex;height:44px;border:3px solid var(--border);border-radius:10px;overflow:hidden;margin-top:10px}
+.vr-stack div{display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;border-left:2px solid var(--border);white-space:nowrap;min-width:0;overflow:hidden}
+.vr-stack div:first-child{border-left:none}
+.vr-jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vr-job{background:var(--c);border:3px solid var(--border);border-radius:16px;padding:12px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 10px;align-items:center}
+.vr-job svg{width:56px;height:56px;grid-row:span 2}
+.vr-job b{font-size:20px;font-weight:900}.vr-job small{font-size:12px;font-weight:900;color:var(--text2)}
+.vr-job ul{grid-column:1/-1;list-style:none;margin:6px 0 0;padding:0}
+.vr-job li{font-size:13.5px;font-weight:800;line-height:1.55;padding-left:1.4em;position:relative;margin-top:3px}
+.vr-job li::before{position:absolute;left:0;font-weight:900}
+.vr-job li.g::before{content:'◎';color:#16a34a}.vr-job li.b::before{content:'△';color:#dc2626}
+.vr-comic{display:flex;align-items:center;gap:6px}
+.vr-panel{flex:1;min-width:0;background:#f8fafc;border:3px solid var(--border);border-radius:14px;padding:6px;text-align:center}
+.vr-panel svg{width:100%;height:auto;max-height:110px}
+.vr-panel b{display:block;font-size:14px;font-weight:900;margin-top:2px}
+.vr-arrow{font-size:22px;font-weight:900;color:var(--red)}
+.vr-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px;text-align:center}
+.vr-cells span{display:block;font-size:12px;font-weight:900;color:var(--text2);margin-top:6px}
+.vr-cells .bm-mini,.vr-note .bm-mini{height:48px}
+.vr-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.vr-note{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:center;background:#f8fafc;border:3px dashed #cbd5e1;border-radius:14px;padding:10px}
+.vr-note span{font-size:13.5px;font-weight:700;line-height:1.6}
+.vr-stopmini{background:repeating-linear-gradient(135deg,#fecaca 0 8px,#fde2e2 8px 16px)!important;border-color:var(--red)!important;color:#b91c1c}
+.vr-ic{width:64px;height:64px;justify-self:center}
+.vr-ladder{display:flex;flex-direction:column;gap:6px}
+.vr-lr{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6em;gap:8px;align-items:center;font-size:13.5px;font-weight:900}
+.vr-lr i{display:block;height:26px;border:3px solid var(--border);border-radius:8px;font-style:normal;text-align:right;padding-right:8px;line-height:20px;font-size:13px}
+.vr-lr em{font-style:normal;font-size:12px;color:var(--text2)}
+.vr-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.vr-flow div{border:3px solid var(--border);border-radius:12px;padding:7px 11px;font-size:14px;font-weight:900;line-height:1.2;text-align:center}
+.vr-flow div small{display:block;font-size:10.5px;color:#b91c1c}
+.vr-flow b{font-size:18px;color:var(--text2)}
+.vr-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vr-tile{border:3px solid var(--border);border-radius:14px;padding:10px 12px;background:#f8fafc}
+.vr-tile b{display:block;font-size:16px;font-weight:900}
+.vr-tile span{display:block;font-size:13.5px;font-weight:800;margin-top:2px}
+.vr-tile small{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-top:3px}
+.vr-meter{display:flex;border:3px solid var(--border);border-radius:10px;overflow:hidden;height:40px}
+.vr-meter i{font-style:normal;font-size:10.5px;font-weight:900;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;border-left:2px solid var(--border)}
+.vr-meter i:nth-child(1){background:#fee2e2;border-left:none}.vr-meter i:nth-child(2){background:#fecaca}.vr-meter i:nth-child(3){background:#fca5a5}
+.vr-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vr-deck{border:3px solid var(--border);border-radius:16px;overflow:hidden}
+.vr-deck.ev{background:#fffbeb}.vr-deck.hp{background:#fff1f2}
+.vr-dh{font-size:14px;font-weight:900;padding:7px 12px;border-bottom:3px solid var(--border)}
+.vr-deck.ev .vr-dh{background:#fef08a}.vr-deck.hp .vr-dh{background:#fecdd3}
+.vr-deck>div:not(.vr-dh){font-size:13px;font-weight:700;line-height:1.5;padding:6px 12px;border-top:1px dashed #e5e7eb}
+.vr-deck>div:not(.vr-dh) b{display:block;font-size:14px}
+.vr-deck i{font-style:normal;font-size:11px;font-weight:900;background:#dcfce7;border:1.5px solid #16a34a;border-radius:10px;padding:0 6px;margin-left:4px}
+.vr-deck i.x{background:#fee2e2;border-color:#dc2626}
+.vr-podium{width:220px;height:auto;display:block;margin:12px auto 0}
+.vr-detail{margin-top:10px}
+.vr-detail>summary{cursor:pointer;list-style:none;font-size:16px;font-weight:900;background:#fff;border:4px solid var(--border);border-radius:16px;padding:12px 16px;box-shadow:4px 4px 0 var(--border);text-align:center}
+.vr-detail>summary::-webkit-details-marker{display:none}
+.vr-detail[open]>summary{margin-bottom:14px}
+@media(max-width:700px){
+  .vr-ch{padding:20px 14px 14px}
+  .vr-jobs,.vr-two,.vr-cards{grid-template-columns:1fr}
+  .vr-cells{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vr-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vr-note{grid-template-columns:110px minmax(0,1fr)}
+  .vr-lr{grid-template-columns:7.2em minmax(0,1fr);font-size:12.5px}
+  .vr-lr em{display:none}
+  .vr-comic{gap:3px}.vr-arrow{font-size:16px}.vr-panel b{font-size:12px}
+  .vr-stack div{font-size:10.5px}
+}
 @media(max-width:600px){
+  .top-bar-sub{display:none}
   .st-step{grid-template-columns:36px minmax(0,1fr);gap:10px}
   .st-n{width:36px;height:36px;font-size:18px;border-width:3px}
   .st-ill{grid-column:2;width:100%;max-width:190px;height:auto}
@@ -332,102 +406,186 @@ body{
 
 <!-- 目次 -->
 <div class="toc">
-  <a class="toc-item" href="#start" style="background:var(--gold)">🔰 はじめて</a>
-  <a class="toc-item" href="#board">🗺 盤面</a>
-  <a class="toc-item" href="#overview"><svg class="ic"><use href="#ic-target"></use></svg> 概要</a>
-  <a class="toc-item" href="#win"><svg class="ic"><use href="#ic-trophy"></use></svg> 勝利条件</a>
-  <a class="toc-item" href="#turn"><svg class="ic"><use href="#ic-refresh"></use></svg> ターン手順</a>
-  <a class="toc-item" href="#jobs"><svg class="ic"><use href="#ic-case"></use></svg> 職業</a>
-  <a class="toc-item" href="#forced"><svg class="ic"><use href="#ic-signal"></use></svg> 強制ストップ</a>
-  <a class="toc-item" href="#assets"><svg class="ic"><use href="#ic-gem"></use></svg> 資産・投資</a>
-  <a class="toc-item" href="#debt"><svg class="ic"><use href="#ic-card"></use></svg> 借金・保険</a>
-  <a class="toc-item" href="#events"><svg class="ic"><use href="#ic-cards"></use></svg> イベントカード</a>
-  <a class="toc-item" href="#happenings"><svg class="ic"><use href="#ic-bolt"></use></svg> ハプニングカード</a>
-  <a class="toc-item" href="#index">📇 さくいん</a>
+  <a class="toc-item" href="#v-goal">1 目的</a>
+  <a class="toc-item" href="#v-job">2 職業</a>
+  <a class="toc-item" href="#v-turn">3 自分の番</a>
+  <a class="toc-item" href="#v-cells">4 マス</a>
+  <a class="toc-item" href="#v-stock">5 株</a>
+  <a class="toc-item" href="#v-stop">6 年の終わり</a>
+  <a class="toc-item" href="#v-invest">7 投資</a>
+  <a class="toc-item" href="#v-guard">8 保険・借金</a>
+  <a class="toc-item" href="#v-cards">9 カード</a>
+  <a class="toc-item" href="#v-end">10 ゴール</a>
+  <a class="toc-item" href="#board">盤面マップ</a>
+  <a class="toc-item" href="#index">さくいん</a>
 </div>
 
 <div class="content">
 
-<!-- 0. はじめての人へ（順番に読むだけで遊べる） -->
-<div class="section" id="start">
-  <div class="section-header">
-    <div class="section-num" style="background:var(--red)">0</div>
-    <div>
-      <div class="section-title">はじめての人へ：5ステップで遊び方</div>
-      <div class="section-sub">これだけ読めば遊べます。くわしいルールは下の1〜9へ</div>
+<!-- ═══ 絵で見るルール（ここだけ読めば遊べる） ═══ -->
+<div class="vr" id="start">
+
+  <section class="vr-ch" id="v-goal">
+    <div class="vr-no">1</div>
+    <h2>ゴールしたとき、いちばんお金持ちの人の勝ち</h2>
+    <svg class="vr-road" viewBox="0 0 640 120" role="img" aria-label="スタートからゴールまで3年">
+      <rect x="20" y="70" width="190" height="22" rx="4" fill="#bbf7d0" stroke="#2d3436" stroke-width="3"/>
+      <rect x="210" y="70" width="190" height="22" rx="4" fill="#bae6fd" stroke="#2d3436" stroke-width="3"/>
+      <rect x="400" y="70" width="210" height="22" rx="4" fill="#e9d5ff" stroke="#2d3436" stroke-width="3"/>
+      <text x="115" y="87" text-anchor="middle" font-size="14" font-weight="900" fill="#2d3436">1年目</text>
+      <text x="305" y="87" text-anchor="middle" font-size="14" font-weight="900" fill="#2d3436">2年目</text>
+      <text x="505" y="87" text-anchor="middle" font-size="14" font-weight="900" fill="#2d3436">3年目（いちばん長い）</text>
+      <g transform="translate(20 22)"><circle r="20" cx="0" cy="20" fill="#fff" stroke="#2d3436" stroke-width="3"/><path d="M-6 10 L10 20 L-6 30 Z" fill="#2d3436"/></g>
+      <g transform="translate(210 22)"><rect x="-14" y="0" width="28" height="44" rx="14" fill="#fecaca" stroke="#ff6b6b" stroke-width="3"/><circle cx="0" cy="12" r="6" fill="#ff6b6b"/><circle cx="0" cy="30" r="6" fill="#fff" stroke="#2d3436" stroke-width="2"/></g>
+      <g transform="translate(400 22)"><rect x="-14" y="0" width="28" height="44" rx="14" fill="#fecaca" stroke="#ff6b6b" stroke-width="3"/><circle cx="0" cy="12" r="6" fill="#ff6b6b"/><circle cx="0" cy="30" r="6" fill="#fff" stroke="#2d3436" stroke-width="2"/></g>
+      <g transform="translate(612 18)"><path d="M0 0 V52" stroke="#2d3436" stroke-width="4"/><path d="M0 2 H28 V22 H0" fill="#fde047" stroke="#2d3436" stroke-width="3"/></g>
+      <text x="20" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">スタート</text>
+      <text x="210" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">マス10</text>
+      <text x="400" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">マス24</text>
+      <text x="612" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">ゴール42</text>
+    </svg>
+    <div class="vr-stack" aria-label="総資産の内訳の例">
+      <div style="flex:2.2;background:#e2e8f0">現金</div>
+      <div style="flex:1.6;background:#93c5fd">株</div>
+      <div style="flex:2.6;background:#fdba74">不動産×3</div>
+      <div style="flex:.9;background:#5eead4">国債</div>
+      <div style="flex:.9;background:#fde047">金など</div>
+      <div style="flex:1;background:#fecaca;color:#b91c1c">−借金</div>
     </div>
-  </div>
+    <p class="vr-cap">最初の所持金は10万円。給料を貯めるだけでは勝てない。<b>投資して増やす</b>ゲームです。</p>
+  </section>
 
-  <div class="st-step">
-    <div class="st-n">1</div>
-    <svg class="st-ill" viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="10" y="34" width="62" height="46" rx="8" fill="#93c5fd" stroke="#2d3436" stroke-width="3.5"/>
-      <path d="M30 34 V26 a6 6 0 0 1 6 -6 h10 a6 6 0 0 1 6 6 V34" fill="none" stroke="#2d3436" stroke-width="3.5"/>
-      <rect x="10" y="50" width="62" height="8" fill="#60a5fa" stroke="#2d3436" stroke-width="3"/>
-      <rect x="88" y="20" width="62" height="60" rx="8" fill="#bbf7d0" stroke="#2d3436" stroke-width="3.5"/>
-      <polyline points="96,66 108,56 118,62 130,40 142,32" fill="none" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="142" cy="32" r="4.5" fill="#fff" stroke="#2d3436" stroke-width="2.5"/>
-    </svg>
-    <div class="st-tx"><h3>職業をえらぶ</h3>
-      <p><strong>🏢 会社員</strong>は給料が決まっていて借金の利子0%の「守り型」。<strong>📈 投資家</strong>は相場を動かしてから売買できる「攻め型」（給料はサイコロしだい）。迷ったら「おまかせ」でルーレット。</p></div>
-  </div>
-
-  <div class="st-step">
-    <div class="st-n">2</div>
-    <svg class="st-ill" viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="8" y="64" width="34" height="28" rx="6" fill="#fef08a" stroke="#2d3436" stroke-width="3"/>
-      <rect x="46" y="64" width="34" height="28" rx="6" fill="#bbf7d0" stroke="#2d3436" stroke-width="3"/>
-      <rect x="84" y="64" width="34" height="28" rx="6" fill="#fecdd3" stroke="#2d3436" stroke-width="3"/>
-      <rect x="122" y="64" width="34" height="28" rx="6" fill="#fed7aa" stroke="#2d3436" stroke-width="3"/>
-      <path d="M28 56 Q72 18 136 52" fill="none" stroke="#ff6b6b" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round"/>
-      <path d="M128 44 L138 54 L124 56" fill="none" stroke="#ff6b6b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <g transform="translate(14 8) rotate(-12)"><rect width="30" height="30" rx="7" fill="#fff" stroke="#2d3436" stroke-width="3"/><circle cx="9" cy="9" r="3" fill="#2d3436"/><circle cx="21" cy="21" r="3" fill="#2d3436"/><circle cx="15" cy="15" r="3" fill="#2d3436"/></g>
-      <g transform="translate(140 66)"><circle cx="0" cy="-10" r="6" fill="#ff6b6b" stroke="#2d3436" stroke-width="2.5"/><path d="M-6 8 Q-5 -2 0 -4 Q5 -2 6 8 Z" fill="#ff6b6b" stroke="#2d3436" stroke-width="2.5"/><rect x="-9" y="6" width="18" height="5" rx="2.5" fill="#ff6b6b" stroke="#2d3436" stroke-width="2.5"/></g>
-    </svg>
-    <div class="st-tx"><h3>サイコロを振って進む</h3>
-      <p>自分の番はサイコロを振るだけ。出た目の数だけ<strong>駒</strong>が進みます。ショートモードはサイコロ2個。盤面はうずまきの<strong>1本道</strong>で、ゴールまでに3年が過ぎます。</p></div>
-  </div>
-
-  <div class="st-step">
-    <div class="st-n">3</div>
-    <div class="st-ill st-cells">
-      <div class="bm-mini" style="background:#fef08a"><i>3</i><b>イベントカード</b><em>📈</em></div>
-      <div class="bm-mini" style="background:#fecdd3"><i>30</i><b>ハプニング</b></div>
-      <div class="bm-mini" style="background:#fed7aa"><i>9</i><b>不動産を買える</b></div>
-      <div class="bm-mini" style="background:#e9d5ff"><i>18</i><b>ビットコイン</b></div>
+  <section class="vr-ch" id="v-job">
+    <div class="vr-no">2</div>
+    <h2>はじめに職業をえらぶ</h2>
+    <div class="vr-jobs">
+      <div class="vr-job" style="--c:#bfdbfe">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="22" width="48" height="34" rx="6" fill="#93c5fd" stroke="#2d3436" stroke-width="4"/><path d="M24 22 V15 a5 5 0 0 1 5-5 h6 a5 5 0 0 1 5 5 V22" fill="none" stroke="#2d3436" stroke-width="4"/><rect x="8" y="34" width="48" height="6" fill="#60a5fa" stroke="#2d3436" stroke-width="3"/></svg>
+        <b>会社員</b><small>守り</small>
+        <ul><li class="g">給料が決まっている（退職金200万も）</li><li class="g">借金の利子0%</li><li class="b">マス19でフリーターに転落することも</li></ul>
+      </div>
+      <div class="vr-job" style="--c:#bbf7d0">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="52" height="48" rx="6" fill="#bbf7d0" stroke="#2d3436" stroke-width="4"/><polyline points="14,44 24,34 32,40 46,20 52,16" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b>投資家</b><small>攻め</small>
+        <ul><li class="g">相場を動かしてから売買できる</li><li class="g">ほかの投資家の売買に便乗できる</li><li class="b">給料はサイコロしだい・利子20%</li></ul>
+      </div>
     </div>
-    <div class="st-tx"><h3>止まったマスの指示に従う</h3>
-      <p>黄色は<strong>いいこと</strong>、ピンクは<strong>痛いハプニング</strong>、オレンジや紫は<strong>投資できる</strong>マス。左下に<strong>📈</strong>があるマスは<strong>市場マス</strong>で、止まると相場（株の値段）が変わり、株を売り買いできます。</p></div>
-  </div>
+    <p class="vr-cap">迷ったら「おまかせ」。会社員と投資家はだいたい半々になります。</p>
+  </section>
 
-  <div class="st-step">
-    <div class="st-n">4</div>
-    <svg class="st-ill" viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="20" y="8" width="36" height="84" rx="18" fill="#fff" stroke="#2d3436" stroke-width="3.5"/>
-      <circle cx="38" cy="28" r="10" fill="#ff6b6b" stroke="#2d3436" stroke-width="3"/>
-      <circle cx="38" cy="50" r="10" fill="#e2e8f0" stroke="#2d3436" stroke-width="3"/>
-      <circle cx="38" cy="72" r="10" fill="#e2e8f0" stroke="#2d3436" stroke-width="3"/>
-      <g fill="#fde047" stroke="#2d3436" stroke-width="3"><ellipse cx="112" cy="80" rx="28" ry="8"/><path d="M84 80 v-10 a28 8 0 0 0 56 0 v10"/><ellipse cx="112" cy="70" rx="28" ry="8"/><path d="M84 70 v-10 a28 8 0 0 0 56 0 v10"/><ellipse cx="112" cy="60" rx="28" ry="8"/></g>
-      <text x="112" y="34" text-anchor="middle" font-size="20" font-weight="900" fill="#16a34a" font-family="Nunito,sans-serif">+給料</text>
-    </svg>
-    <div class="st-tx"><h3>年の終わりは「強制ストップ」</h3>
-      <p>マス10（1年目おわり）とマス24（2年目おわり）は、サイコロの目が余っていても<strong>全員ここで止まります</strong>。給料・株の配当・国債の利子をもらい、次の年の<strong>保険</strong>に入るか決めて、株を売り買いします。</p></div>
-  </div>
+  <section class="vr-ch" id="v-turn">
+    <div class="vr-no">3</div>
+    <h2>自分の番は3コマ</h2>
+    <div class="vr-comic">
+      <div class="vr-panel"><svg viewBox="0 0 120 90" aria-hidden="true"><g transform="translate(34 18) rotate(-10)"><rect width="46" height="46" rx="10" fill="#fff" stroke="#2d3436" stroke-width="4"/><circle cx="13" cy="13" r="5" fill="#2d3436"/><circle cx="23" cy="23" r="5" fill="#ff6b6b"/><circle cx="33" cy="33" r="5" fill="#2d3436"/></g></svg><b>① サイコロ</b></div>
+      <div class="vr-arrow">→</div>
+      <div class="vr-panel"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="6" y="56" width="30" height="24" rx="5" fill="#fef08a" stroke="#2d3436" stroke-width="3"/><rect x="45" y="56" width="30" height="24" rx="5" fill="#bbf7d0" stroke="#2d3436" stroke-width="3"/><rect x="84" y="56" width="30" height="24" rx="5" fill="#fed7aa" stroke="#2d3436" stroke-width="3"/><path d="M20 46 Q60 6 98 42" fill="none" stroke="#ff6b6b" stroke-width="4" stroke-dasharray="6 5"/><g transform="translate(99 30)"><circle cy="-6" r="7" fill="#4facfe" stroke="#2d3436" stroke-width="3"/><path d="M-7 14 Q-6 2 0 0 Q6 2 7 14 Z" fill="#4facfe" stroke="#2d3436" stroke-width="3"/></g></svg><b>② 駒が進む</b></div>
+      <div class="vr-arrow">→</div>
+      <div class="vr-panel"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="20" y="12" width="80" height="66" rx="10" fill="#fef08a" stroke="#2d3436" stroke-width="4"/><rect x="34" y="28" width="52" height="8" rx="4" fill="#2d3436"/><rect x="34" y="44" width="40" height="6" rx="3" fill="#a3a3a3"/><rect x="34" y="56" width="46" height="6" rx="3" fill="#a3a3a3"/></svg><b>③ マスの指示</b></div>
+    </div>
+    <p class="vr-cap">ショートモードはサイコロ2個。ボタンを押せば進むので、迷ったらマスの説明を読めばOK。</p>
+  </section>
 
-  <div class="st-step">
-    <div class="st-n">5</div>
-    <svg class="st-ill" viewBox="0 0 160 100" aria-hidden="true">
-      <path d="M22 92 V10" stroke="#2d3436" stroke-width="4" stroke-linecap="round"/>
-      <path d="M22 12 H70 V44 H22" fill="#fff" stroke="#2d3436" stroke-width="3"/>
-      <g fill="#2d3436"><rect x="22" y="12" width="12" height="8"/><rect x="46" y="12" width="12" height="8"/><rect x="34" y="20" width="12" height="8"/><rect x="58" y="20" width="12" height="8"/><rect x="22" y="28" width="12" height="8"/><rect x="46" y="28" width="12" height="8"/><rect x="34" y="36" width="12" height="8"/><rect x="58" y="36" width="12" height="8"/></g>
-      <rect x="86" y="62" width="20" height="30" rx="3" fill="#bae6fd" stroke="#2d3436" stroke-width="3"/>
-      <rect x="110" y="44" width="20" height="48" rx="3" fill="#fed7aa" stroke="#2d3436" stroke-width="3"/>
-      <rect x="134" y="22" width="20" height="70" rx="3" fill="#fde047" stroke="#2d3436" stroke-width="3"/>
-      <path d="M140 12 l4 -8 l4 8" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <section class="vr-ch" id="v-cells">
+    <div class="vr-no">4</div>
+    <h2>マスの色で、だいたいわかる</h2>
+    <div class="vr-cells">
+      <div><div class="bm-mini" style="background:#fef08a"><i>3</i><b>イベントカード</b><em>📈</em></div><span>いいこと</span></div>
+      <div><div class="bm-mini" style="background:#fecdd3"><i>30</i><b>ハプニング</b></div><span>痛いこと</span></div>
+      <div><div class="bm-mini" style="background:#bbf7d0"><i>7</i><b>単発の副業</b></div><span>お金が入る</span></div>
+      <div><div class="bm-mini" style="background:#ffedd5"><i>22</i><b>確定申告忘れる</b></div><span>払う</span></div>
+      <div><div class="bm-mini" style="background:#fed7aa"><i>9</i><b>不動産を買える</b></div><span>投資できる</span></div>
+      <div><div class="bm-mini" style="background:#e9d5ff"><i>18</i><b>ビットコイン</b></div><span>大勝負</span></div>
+    </div>
+    <div class="vr-two">
+      <div class="vr-note"><div class="bm-mini vr-stopmini"><i>10</i><b>🚦 1年目おわり</b></div><span><b>強制ストップ</b>：目が余っても全員ここで止まる</span></div>
+      <div class="vr-note"><div class="bm-mini" style="background:#fef08a"><i>11</i><b>イベントカード</b><em>📈</em></div><span>左下に<b>📈</b>があるマス＝<b>市場マス</b>：止まると相場が変わる</span></div>
+    </div>
+  </section>
+
+  <section class="vr-ch" id="v-stock">
+    <div class="vr-no">5</div>
+    <h2>株は「安く買って、高く売る」</h2>
+    <div class="vr-ladder">
+      <div class="vr-lr"><span>深刻なデフレ</span><i style="width:25%;background:#86efac">2万</i><em>← 買いどき</em></div>
+      <div class="vr-lr"><span>デフレ</span><i style="width:37.5%;background:#bbf7d0">3万</i></div>
+      <div class="vr-lr"><span>市場安定</span><i style="width:62.5%;background:#e0f2fe">5万</i></div>
+      <div class="vr-lr"><span>インフレ</span><i style="width:87.5%;background:#fecaca">7万</i></div>
+      <div class="vr-lr"><span>ハイパーインフレ</span><i style="width:100%;background:#fca5a5">8万</i><em>← 売りどき</em></div>
+    </div>
+    <p class="vr-cap">10株の値段。<b>📈市場マス</b>に止まるたびに相場が変わる。ショートモードは<b>どのマスでも売買OK</b>、ふつうは市場マスと強制ストップだけ。10株ごとに、決算で配当1,000円。</p>
+  </section>
+
+  <section class="vr-ch" id="v-stop">
+    <div class="vr-no">6</div>
+    <h2>年の終わり（強制ストップ）でやること</h2>
+    <div class="vr-flow">
+      <div style="background:#bbf7d0">給料</div><b>→</b>
+      <div style="background:#bae6fd">配当・国債</div><b>→</b>
+      <div style="background:#fecdd3">ハプニング<small>2年目だけ</small></div><b>→</b>
+      <div style="background:#fef3c7">保険</div><b>→</b>
+      <div style="background:#99f6e4">NISA積立</div><b>→</b>
+      <div style="background:#fde047">株・国債の売買</div>
+    </div>
+    <p class="vr-cap">マス10（1年目おわり）とマス24（2年目おわり）。ゴールでは全部をお金にかえて清算。</p>
+  </section>
+
+  <section class="vr-ch" id="v-invest">
+    <div class="vr-no">7</div>
+    <h2>増やし方はいろいろ</h2>
+    <div class="vr-tiles">
+      <div class="vr-tile"><b>国債</b><span>利子が手堅く入る（1年債+25%）</span><small>財政悪化・金融危機で失うことも</small></div>
+      <div class="vr-tile"><b>不動産</b><span>ゴールで<strong>3倍</strong></span><small>火災・地震でいちばん高い物件を失うことも</small></div>
+      <div class="vr-tile"><b>金</b><span>デフレで高い（20万→最大60万）</span><small>株と反対に動く守りの資産</small></div>
+      <div class="vr-tile"><b>NISA</b><span>早く積むほど増える（最大3倍）</span><small>毎年の強制ストップで積立</small></div>
+      <div class="vr-tile"><b>未上場株</b><span>当たれば1口200万〜2,000万</span><small>外れると0円</small></div>
+      <div class="vr-tile"><b>ビットコイン・宝くじ</b><span>一発勝負</span><small>平均すると損しやすい</small></div>
+    </div>
+  </section>
+
+  <section class="vr-ch" id="v-guard">
+    <div class="vr-no">8</div>
+    <h2>守り：保険と借金</h2>
+    <div class="vr-two">
+      <div class="vr-note"><svg viewBox="0 0 64 64" class="vr-ic" aria-hidden="true"><path d="M32 6 L54 14 V30 C54 44 44 54 32 58 C20 54 10 44 10 30 V14 Z" fill="#bbf7d0" stroke="#2d3436" stroke-width="4"/><path d="M22 32 L30 40 L44 24" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b>保険</b>：年3万円（フリーター1万円）。事故・入院・地震などのハプニングを防ぐ</span></div>
+      <div class="vr-note"><div class="vr-meter"><i style="width:33%">1年目 100万</i><i style="width:33%">2年目 200万</i><i style="width:34%">3年目 300万</i></div>
+        <span><b>借金</b>：現金がマイナス＝借金。上限は年ごとに増える。投資家は利子20%、会社員・フリーターは0%。上限をこえると<b>破産</b></span></div>
+    </div>
+  </section>
+
+  <section class="vr-ch" id="v-cards">
+    <div class="vr-no">9</div>
+    <h2>カード</h2>
+    <div class="vr-cards">
+      <div class="vr-deck ev"><div class="vr-dh">イベント（黄色いマス）</div>
+        <div><b>特別定額給付金</b>引いた人+20万・他+10万</div><div><b>出世</b>会社員+40万／フリーター→会社員</div>
+        <div><b>クラウドファンディング</b>全員から15万ずつ（1年目は出ない）</div><div><b>不動産価格上昇</b>1軒を4倍で売れる</div>
+        <div><b>増配／配当金廃止</b>次の配当が2倍／0円</div><div><b>株主優待①②</b>保険1万円／不動産10万円引き</div>
+        <div><b>金利上昇／マイナス金利</b>借金の利子が上がる／戻る</div><div><b>市場操作</b>だれかの次の相場を決める</div>
+      </div>
+      <div class="vr-deck hp"><div class="vr-dh">ハプニング（ピンクのマス）</div>
+        <div><b>交通事故</b>−30万 <i>保険○</i></div><div><b>緊急入院</b>−15万 <i>保険○</i></div>
+        <div><b>クレカ不正利用</b>−20万 <i>保険○</i></div><div><b>巨大地震</b>いちばん高い不動産 <i>保険○</i></div>
+        <div><b>給料未払い</b>次の給料0円 <i class="x">保険×</i></div><div><b>追徴課税</b>−20万（会社員は免除）<i class="x">保険×</i></div>
+        <div><b>金融危機</b>国債の1/3 <i class="x">保険×</i></div><div><b>銀行破綻</b>現金は100万まで <i class="x">保険×</i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vr-ch" id="v-end">
+    <div class="vr-no">10</div>
+    <h2>ゴール：全部お金にかえて、順位発表</h2>
+    <div class="vr-flow">
+      <div style="background:#93c5fd">株（その時の相場）</div><b>+</b><div style="background:#fdba74">不動産×3</div><b>+</b><div style="background:#fde047">金・NISA・未上場株</div><b>−</b><div style="background:#fecaca">借金</div><b>=</b><div style="background:#fff;font-size:16px">総資産</div>
+    </div>
+    <svg class="vr-podium" viewBox="0 0 240 110" aria-hidden="true">
+      <rect x="10" y="60" width="70" height="44" rx="6" fill="#e2e8f0" stroke="#2d3436" stroke-width="3"/><rect x="85" y="34" width="70" height="70" rx="6" fill="#fde047" stroke="#2d3436" stroke-width="3"/><rect x="160" y="74" width="70" height="30" rx="6" fill="#fed7aa" stroke="#2d3436" stroke-width="3"/>
+      <text x="45" y="88" text-anchor="middle" font-size="18" font-weight="900" fill="#2d3436">2</text><text x="120" y="76" text-anchor="middle" font-size="22" font-weight="900" fill="#2d3436">1</text><text x="195" y="96" text-anchor="middle" font-size="16" font-weight="900" fill="#2d3436">3</text>
+      <g transform="translate(120 16)"><circle cy="-2" r="8" fill="#ff6b6b" stroke="#2d3436" stroke-width="3"/><path d="M-8 16 Q-7 4 0 2 Q7 4 8 16 Z" fill="#ff6b6b" stroke="#2d3436" stroke-width="3"/></g>
     </svg>
-    <div class="st-tx"><h3>ゴールで全部お金にかえて、いちばん多い人の勝ち</h3>
-      <p>全員がゴールしたら、株・国債・不動産（買った値段の3倍）・金などをすべて現金にして<strong>総資産</strong>をくらべます。借金はここで引かれます。給料を貯めるだけでは勝てません。</p></div>
-  </div>
+    <p class="vr-cap">最後に「ふりかえり」で、どの資産で増えたかと、現実のお金の話が見られます。</p>
+  </section>
 </div>
 
 <!-- 盤面マップ（実際のマス） -->
@@ -490,6 +648,7 @@ body{
   <div class="info-box" style="margin-top:10px;font-size:13px">📱 スマホでは盤面を横にスクロールして見られます。<strong>【通過】</strong>と書いたマスは、止まらずに通り過ぎるだけでも効果があります（中間ボーナス・2年目給料・退職金）。</div>
 </div>
 
+<details class="vr-detail" id="detail"><summary>📖 くわしいルール（数字・例外まですべて）をひらく</summary>
 <!-- 1. 概要 -->
 <div class="section" id="overview">
   <div class="section-header">
@@ -1120,13 +1279,15 @@ body{
 </div>
 
 
+</details>
+
 <!-- さくいん -->
 <div class="section" id="index">
   <div class="section-header">
     <div class="section-num" style="background:var(--teal)">索</div>
     <div><div class="section-title">さくいん</div><div class="section-sub">ことばから、説明のあるところへ飛べます</div></div>
   </div>
-  <div class="ix-g"><div class="ix-h">あ</div><div class="ix-l"><a href="#assets">IPO（未上場株）</a><a href="#events">イベントカード</a><a href="#assets">インフレ・デフレ</a></div></div><div class="ix-g"><div class="ix-h">か</div><div class="ix-l"><a href="#jobs">会社員</a><a href="#assets">金（ゴールド）</a><a href="#forced">強制ストップ</a><a href="#assets">国債</a></div></div><div class="ix-g"><div class="ix-h">さ</div><div class="ix-l"><a href="#debt">借金・利子</a><a href="#turn">市場マス</a><a href="#start">職業のえらび方</a><a href="#overview">ショートモード</a><a href="#win">総資産</a><a href="#assets">相場</a></div></div><div class="ix-g"><div class="ix-h">た</div><div class="ix-l"><a href="#jobs">退職金</a><a href="#board">通過マス</a><a href="#assets">積立NISA</a><a href="#jobs">投資家</a></div></div><div class="ix-g"><div class="ix-h">は</div><div class="ix-l"><a href="#forced">配当</a><a href="#turn">売買タイム</a><a href="#debt">破産</a><a href="#happenings">ハプニングカード</a><a href="#board">盤面マップ</a><a href="#board">ビットコイン</a><a href="#assets">不動産</a><a href="#jobs">フリーター</a><a href="#jobs">便乗取引</a><a href="#debt">保険</a></div></div><div class="ix-g"><div class="ix-h">ま</div><div class="ix-l"><a href="#assets">未上場株</a></div></div><div class="ix-g"><div class="ix-h">ら</div><div class="ix-l"><a href="#overview">リアル志向モード</a></div></div>
+  <div class="ix-g"><div class="ix-h">あ</div><div class="ix-l"><a href="#v-invest">IPO（未上場株）</a><a href="#v-cards">イベントカード</a><a href="#v-invest">インフレ・デフレ</a></div></div><div class="ix-g"><div class="ix-h">か</div><div class="ix-l"><a href="#v-job">会社員</a><a href="#v-invest">金（ゴールド）</a><a href="#v-stop">強制ストップ</a><a href="#v-invest">国債</a></div></div><div class="ix-g"><div class="ix-h">さ</div><div class="ix-l"><a href="#v-guard">借金・利子</a><a href="#v-turn">市場マス</a><a href="#v-job">職業のえらび方</a><a href="#v-goal">ショートモード</a><a href="#v-end">総資産</a><a href="#v-invest">相場</a></div></div><div class="ix-g"><div class="ix-h">た</div><div class="ix-l"><a href="#v-job">退職金</a><a href="#board">通過マス</a><a href="#v-invest">積立NISA</a><a href="#v-job">投資家</a></div></div><div class="ix-g"><div class="ix-h">は</div><div class="ix-l"><a href="#v-stop">配当</a><a href="#v-turn">売買タイム</a><a href="#v-guard">破産</a><a href="#v-cards">ハプニングカード</a><a href="#board">盤面マップ</a><a href="#board">ビットコイン</a><a href="#v-invest">不動産</a><a href="#v-job">フリーター</a><a href="#v-job">便乗取引</a><a href="#v-guard">保険</a></div></div><div class="ix-g"><div class="ix-h">ま</div><div class="ix-l"><a href="#v-invest">未上場株</a></div></div><div class="ix-g"><div class="ix-h">ら</div><div class="ix-l"><a href="#v-goal">リアル志向モード</a></div></div>
 </div>
 
 <!-- フッター -->
@@ -1142,6 +1303,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
   a.addEventListener('click',e=>{
     e.preventDefault();
     const t=document.querySelector(a.getAttribute('href'));
+    const d=t&&t.closest('details'); if(d) d.open=true;
     if(t) t.scrollIntoView({behavior:'smooth'});
   });
 });

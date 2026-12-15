@@ -942,6 +942,20 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
   gap: 10px;
 }
 #live-overlay.show { display: flex; animation: taIn .25s ease both; }
+/* 観戦中も盤面が見えるように：画面の下半分に出すシート（背景は暗くしない・盤面はそのまま触れる） */
+#live-overlay { top:auto; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; justify-content:flex-end; pointer-events:none;
+  padding:0 8px calc(8px + env(safe-area-inset-bottom)); gap:6px; z-index:650; }
+#live-overlay > * { pointer-events:auto; }
+#live-overlay .lo-header { background:var(--border); border-radius:12px; padding:6px 10px; }
+#live-overlay .lo-who { color:#fff; }
+#live-overlay .lo-body { max-height:min(52vh, 52dvh); padding:14px 16px; box-shadow:0 -4px 0 rgba(0,0,0,.08), 6px 6px 0 var(--border); }
+#live-overlay .lo-title { font-size:19px; margin-bottom:6px; }
+#live-overlay .lo-desc { font-size:13px; padding:9px 11px; }
+#live-overlay .lo-eff { font-size:26px; margin-top:8px; }
+#live-overlay .lo-footer { color:var(--text2); background:rgba(255,255,255,.92); border-radius:10px; padding:2px 10px; animation:none; }
+#live-overlay.mini .lo-body, #live-overlay.mini .lo-footer { display:none; }
+body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
+#live-overlay.mini .lo-who::after { content:attr(data-t); margin-left:8px; font-weight:800; opacity:.85; }
 .lo-header {
   display: flex; align-items: center; gap: 10px;
   width: 100%; max-width: 560px;
@@ -1882,7 +1896,8 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
   <div class="lo-header">
     <div class="lo-dot" id="lo-dot"></div>
     <div class="lo-who" id="lo-who"></div>
-    <button class="lo-close" onclick="hideLiveOverlay()">✕ 閉じる</button>
+    <button class="lo-close lo-min" id="lo-min" onclick="toggleLiveMini()">▼ 小さく</button>
+    <button class="lo-close" onclick="hideLiveOverlay()">✕</button>
   </div>
   <div class="lo-body">
     <div class="lo-tag" id="lo-tag"></div>
@@ -1891,7 +1906,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
     <div class="lo-eff" id="lo-eff"></div>
     <div class="lo-acts" id="lo-acts"></div>
   </div>
-  <div class="lo-footer" id="lo-footer">👆 タップで閉じる</div>
+  <div class="lo-footer" id="lo-footer">👀 観戦中</div>
 </div>
 
 
@@ -6992,7 +7007,7 @@ function _showSyncedRoulette(live) {
   if(eff) { eff.textContent=''; eff.style.display='none'; }
   { const la = document.getElementById('lo-acts'); if(la) la.innerHTML = ''; const lf = document.getElementById('lo-footer'); if(lf) lf.textContent = '🎲 結果を待っています…'; }
 
-  ov.classList.add('show');
+  ov.classList.add('show'); _applyLiveMini();
   ov.onclick = null; // ルーレット中はタップで閉じない
 
   // 送信側と同じ長さ（spinMs）で減速しながら回す。結果（_rouletteFinal）が届くまでは止めない
@@ -8350,9 +8365,9 @@ function showSpectatorCard(live) {
       la.innerHTML = acts.map((l,i)=>`<span class="mbtn ${i===0?'mbtn-p':'mbtn-s'}">${escHtml(String(l))}</span>`).join('');
     }
     const lf = document.getElementById('lo-footer');
-    if(lf) lf.textContent = live._modal ? `👀 ${sanitizeName(live.playerName||'?')} さんが選んでいます（タップで閉じる）` : '👆 タップで閉じる';
-    ov.classList.add('show');
-    ov.onclick = (e) => { if(e.target===ov||e.target.classList.contains('lo-close')) hideLiveOverlay(); };
+    if(lf) lf.textContent = live._modal ? `👀 ${sanitizeName(live.playerName||'?')} さんが選んでいます` : '👀 観戦中';
+    ov.classList.add('show'); _applyLiveMini();
+    ov.onclick = null;
     clearTimeout(ov._hideTimer);
     // 最終清算中は次のブロードキャストが来るまで閉じない（120秒待機）。操作画面のミラーは閉じる合図が来るまで表示
     ov._hideTimer = setTimeout(() => hideLiveOverlay(), live._final ? 120000 : live._modal ? 90000 : 25000);
@@ -8384,6 +8399,14 @@ function _hideSmallCard() {
   if(card) { card.classList.remove('show'); clearTimeout(card._hideTimer); }
 }
 
+// 観戦シートの「小さく／ひらく」（盤面をもっと見たいとき。次の画面が来ても小さいまま）
+function toggleLiveMini(){ window._loMini = !window._loMini; _applyLiveMini(); }
+function _applyLiveMini(){
+  const ov = document.getElementById('live-overlay'); if(!ov) return;
+  ov.classList.toggle('mini', !!window._loMini);
+  const b = document.getElementById('lo-min'); if(b) b.textContent = window._loMini ? '▲ ひらく' : '▼ 小さく';
+  const w = document.getElementById('lo-who'); if(w) w.dataset.t = (document.getElementById('lo-title')?.textContent || '').slice(0, 18);
+}
 function hideLiveOverlay() {
   const ov = document.getElementById('live-overlay');
   if(ov) { ov.classList.remove('show'); clearTimeout(ov._hideTimer); }

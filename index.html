@@ -251,6 +251,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .wname { font-size: clamp(16px, 4vw, 24px); font-weight: 900; color: var(--text); background: var(--gold); padding: 10px 24px; border-radius: 30px; border: 4px solid var(--border); box-shadow: 4px 4px 0 var(--border); text-align:center;}
 .rank-list { display:flex; flex-direction:column; gap:10px; width:100%; max-width:400px; }
 .rank-item { background:#fff; border:3px solid var(--border); border-radius:12px; padding:12px; display:flex; justify-content:space-between; font-weight:900; box-shadow:4px 4px 0 var(--border);}
+.wagain-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
 .wagain { padding: 14px 36px; background: #fff; border: 4px solid var(--border); color: var(--text); font-size: 18px; font-weight: 900; cursor: pointer; border-radius: 24px; box-shadow: 0 6px 0 var(--border); font-family: 'M PLUS Rounded 1c', sans-serif; margin-top: 10px; }
 
 /* ===== START SCREEN ===== */
@@ -367,7 +368,8 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .ss-resume-label { font-size:15px; font-weight:900; }
 .ss-resume-desc { font-size:11px; font-weight:700; color:var(--text2); }
 .ss-resume:active { transform:translateY(4px); box-shadow:none; }
-#map-btn { background:#fff; border:2px solid var(--border); border-radius:10px; padding:2px 8px; font-size:12px; font-weight:900; color:var(--text); cursor:pointer; white-space:nowrap; font-family:inherit; }
+#map-btn { background:#fff; border:3px solid var(--border); border-radius:14px; padding:3px 8px; font-size:19px; line-height:1; font-weight:900; color:var(--text); cursor:pointer; white-space:nowrap; font-family:inherit; display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 3px 0 var(--border); flex-shrink:0; }
+#map-btn span { font-size:11px; }
 @media (min-width: 769px) and (orientation: landscape), (min-width: 1025px) { #map-btn { display:none; } }
 #minimap-ov { position:fixed; inset:0; z-index:2600; background:rgba(15,23,42,.78); display:flex; align-items:center; justify-content:center; padding:10px; }
 #minimap-ov .mm-box { background:#fff; border:4px solid var(--border); border-radius:18px; box-shadow:5px 5px 0 var(--border); width:100%; max-width:460px; max-height:96vh; overflow-y:auto; padding:10px; }
@@ -1183,6 +1185,19 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
 .lt-t.g2 .lt-b{ background:#fde047; color:var(--text); box-shadow:0 0 0 3px #f59e0b; }
 .lt-t.g1 .lt-b{ background:#ff6b6b; color:#fff; box-shadow:0 0 0 4px #fde047; }
 @media (prefers-reduced-motion:reduce){ .lt-in{ transition:none; } }
+/* ─── モーダル上部：自分の現金・盤面を見る ─── */
+.m-top { display:none; justify-content:space-between; align-items:center; gap:8px; margin:-10px -6px 6px; }
+.m-top.on { display:flex; }
+.m-cash { font-size:13px; font-weight:900; background:#ecfdf5; border:2px solid var(--border); border-radius:20px; padding:3px 10px; white-space:nowrap; }
+.m-cash.neg { background:#fef2f2; color:var(--red); }
+.m-peek { font-size:13px; font-weight:900; background:#fff; border:2px solid var(--border); border-radius:20px; padding:4px 12px; cursor:pointer; font-family:inherit; white-space:nowrap; box-shadow:0 2px 0 var(--border); }
+#modal.peek { opacity:0; pointer-events:none; }
+#peek-back { display:none; position:fixed; left:50%; top:calc(76px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:9800;
+  font-family:inherit; font-size:18px; font-weight:900; padding:14px 28px; border:4px solid var(--border); border-radius:30px; background:var(--gold); box-shadow:0 5px 0 var(--border); cursor:pointer; white-space:nowrap; }
+body.peeking #peek-back { display:block; }
+/* 最終清算は観戦者にも画面いっぱいで見せる */
+#live-overlay.final { inset:0; top:0; bottom:0 !important; left:0 !important; width:auto !important; height:auto !important; background:rgba(15,23,42,.72); justify-content:center; padding:16px; pointer-events:auto; }
+#live-overlay.final .lo-body { max-height:72vh; }
 /* ─── 通過ボーナス ─── */
 #pass-pop{ position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:900;background:#fff;border:4px solid var(--border);
   border-radius:20px;box-shadow:6px 6px 0 var(--border);padding:12px 22px 14px;text-align:center;min-width:220px;max-width:calc(100vw - 32px);
@@ -1886,6 +1901,7 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
 
 <div class="mo" id="modal">
   <div class="mb" id="mbox">
+    <div class="m-top" id="m-top"><span class="m-cash" id="m-cash"></span><button class="m-peek" id="m-peek" onclick="peekBoard(true)">🗺 盤面を見る</button></div>
     <div class="mtag" id="mtag"></div>
     <div class="mtitle" id="mtitle"></div>
     <div class="mdesc" id="mdesc"></div>
@@ -1895,6 +1911,7 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
   </div>
 </div>
 
+<button id="peek-back" onclick="peekBoard(false)">↩ 選択画面にもどる</button>
 <!-- ═══ モバイル下部固定バー ═══ -->
 <div class="mob-bottom" id="mob-bottom">
   <div class="mob-bottom-top">
@@ -1902,6 +1919,7 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
       <div class="mn" id="mob-mkt-nm">📊 物価安定</div>
       <div class="mp" id="mob-mkt-pr">¥50,000/10株</div>
     </div>
+    <button id="map-btn" onclick="openMiniMap()">🗺<span>全体</span></button>
     <div class="mob-dice-wrap" onclick="onRoll()" id="mob-dice-area">
       <div class="mob-die" id="mob-die" style="width:44px;height:44px;font-size:28px"><svg class="ic"><use href="#ic-dice"></use></svg></div>
       <div class="mob-roll-hint" id="mob-roll-hint" style="font-size:8px">TAP!</div>
@@ -2048,7 +2066,7 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン 2026.12.08</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン 2026.12.16</div>
   </div>
 </div>
 
@@ -2056,7 +2074,10 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
   <div class="wtitle">最終結果発表!</div>
   <div class="wname" id="wname"></div>
   <div class="rank-list" id="rankings"></div>
-  <button class="wagain" onclick="localStorage.removeItem('session');location.reload()">もう一度プレイ</button>
+  <div class="wagain-row">
+    <button class="wagain" onclick="playAgain()">🔁 もう一度プレイ</button>
+    <button class="wagain" style="background:#f1f5f9" onclick="goTitle()">🏠 タイトルに戻る</button>
+  </div>
 </div>
 
 <script>
@@ -2302,6 +2323,39 @@ function quickPlayCPU(lv){
 }
 
 // ─── ローカル対戦の途中保存（ターンの区切りごと）。リロードやアプリを閉じても続きから遊べる ───
+// 結果画面：「もう一度プレイ」＝同じメンバー・設定ですぐ次のゲーム（ローカル）、オンラインはタイトルへ
+function playAgain(){
+  try {
+    if(LOCAL_MODE){
+      const pc = _pc, names = [], bots = [];
+      for(let i = 0; i < pc; i++){ names.push(document.getElementById('ni-'+i)?.value || ''); bots.push(!!document.getElementById('bot-'+i)?.checked); }
+      sessionStorage.setItem('biribato_again', JSON.stringify({ pc, names, bots, lv: window._botLevel || 'normal', short: !!window._shortMode, real: !!window._realMode }));
+    }
+  } catch(e){}
+  try { localStorage.removeItem('session'); } catch(e){}
+  try { clearLocalSave(); } catch(e){}
+  location.href = location.pathname;
+}
+function goTitle(){
+  try { localStorage.removeItem('session'); sessionStorage.removeItem('biribato_again'); } catch(e){}
+  try { clearLocalSave(); } catch(e){}
+  location.href = location.pathname;
+}
+window.addEventListener('load', () => {
+  let a = null; try { a = JSON.parse(sessionStorage.getItem('biribato_again') || 'null'); sessionStorage.removeItem('biribato_again'); } catch(e){}
+  if(!a) return;
+  setTimeout(() => {
+    try {
+      try { window.skipOP && window.skipOP(); } catch(e){}
+      useLocalMode(); setCount(a.pc);
+      for(let i = 0; i < a.pc; i++){ const ni = document.getElementById('ni-'+i), bt = document.getElementById('bot-'+i); if(ni) ni.value = a.names[i] || ni.value; if(bt) bt.checked = !!a.bots[i]; }
+      setBotLevel(a.lv || 'normal');
+      window._shortMode = !!a.short; try { _syncShortModeUI(); } catch(e){}
+      window._realMode = !!a.real; try { _syncRealModeUI(); } catch(e){}
+      startGame();
+    } catch(e){ console.warn('again failed', e); }
+  }, 350);
+});
 const LOCAL_SAVE_KEY = 'tousika_local_save_v2'; // v2: 2026-12-15 盤面の並び替え（2年目おわり=マス24）
 function saveLocalGame(){
   if(!LOCAL_MODE || window._tutorial || window._settlementStarted || G.gameOver) return;
@@ -4827,6 +4881,20 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
   });
 
   document.getElementById('modal').classList.add('show');
+  peekBoard(false);
+  // 自分の現金をいつでも見えるように（ゲーム中・自分が操作する画面）
+  try {
+    const top = document.getElementById('m-top'), mc = document.getElementById('m-cash');
+    const actor = window._botActorOverride || (G.players && G.players[G.ci]);
+    const inGame = document.getElementById('game-screen')?.style.display === 'block' && actor;
+    const mine = inGame && (LOCAL_MODE || window._mySettlementActive || isMyTurn() || window._myFollowTradeActive);
+    const who = (window._myFollowTradeActive && !LOCAL_MODE) ? G.players.find(x => x.id === myId) : actor;
+    if(top && mc && inGame){
+      top.classList.add('on');
+      if(mine && who){ mc.style.display = ''; mc.textContent = `💴 ${LOCAL_MODE && G.players.filter(x=>!x.isBot).length>1 ? who.name + '：' : ''}現金 ${fmtM(who.cash)}`; mc.classList.toggle('neg', who.cash < 0); }
+      else mc.style.display = 'none';
+    } else if(top) top.classList.remove('on');
+  } catch(e){}
 
   // タイプライター（タイトル）
   const titleEl = document.getElementById('mtitle');
@@ -4861,7 +4929,14 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
   // （オンラインでもホストがBotを代行。botRespond側の isBotActing() ガードで人間のモーダルには反応しない）
   if(botDriveAllowed() && acts && acts.length > 0 && typeof scheduleBotResponse === 'function') scheduleBotResponse();
 }
+// モーダルを一時的に隠して盤面を見る（「選択画面にもどる」で戻る）
+function peekBoard(on){
+  const m = document.getElementById('modal'); if(!m) return;
+  m.classList.toggle('peek', !!on);
+  document.body.classList.toggle('peeking', !!on);
+}
 function closeModal(){
+  peekBoard(false);
   document.getElementById('modal').classList.remove('show');
   if(!LOCAL_MODE && roomCode){
     if(window._closeBcTimer) clearTimeout(window._closeBcTimer);
@@ -6717,7 +6792,7 @@ function revealRankings(list) {
   const medals = ['🥇','🥈','🥉','4位','5位','6位'];
   const wname = document.getElementById('wname');
   const rk = document.getElementById('rankings');
-  wname.textContent = '🥁 ……';
+  wname.textContent = '🥁 1位は…？';
   rk.innerHTML = list.map((p,i) => `
     <div class="rank-item" data-i="${i}" style="opacity:0;transform:translateY(18px) scale(.96);transition:opacity .6s, transform .6s">
       <span>${medals[i]||`${i+1}位`} ${sanitizeName(p.name)}${p.forfeited?' 🔌':p.isBankrupt?' 💥':''} <small style="opacity:.7">${jobName(p.job)}</small></span>
@@ -7245,7 +7320,7 @@ function _showSyncedRoulette(live) {
   if(eff) { eff.textContent=''; eff.style.display='none'; }
   { const la = document.getElementById('lo-acts'); if(la) la.innerHTML = ''; const lf = document.getElementById('lo-footer'); if(lf) lf.textContent = '🎲 結果を待っています…'; }
 
-  ov.classList.add('show'); _applyLiveMini();
+  ov.classList.add('show'); ov.classList.toggle('final', !!(live._final || window._settlementStarted)); _applyLiveMini();
   ov.onclick = null; // ルーレット中はタップで閉じない
 
   // 送信側と同じ長さ（spinMs）で減速しながら回す。結果（_rouletteFinal）が届くまでは止めない
@@ -8607,7 +8682,7 @@ function showSpectatorCard(live) {
     }
     const lf = document.getElementById('lo-footer');
     if(lf) lf.textContent = live._modal ? `👀 ${sanitizeName(live.playerName||'?')} さんが選んでいます` : '👀 観戦中';
-    ov.classList.add('show'); _applyLiveMini();
+    ov.classList.add('show'); ov.classList.toggle('final', !!(live._final || window._settlementStarted)); _applyLiveMini();
     ov.onclick = null;
     clearTimeout(ov._hideTimer);
     // 最終清算中は次のブロードキャストが来るまで閉じない（120秒待機）。操作画面のミラーは閉じる合図が来るまで表示
@@ -8663,6 +8738,7 @@ function _placeLiveOverlay(){
 window.addEventListener('resize', () => { const ov = document.getElementById('live-overlay'); if(ov && ov.classList.contains('show')) _placeLiveOverlay(); });
 function _applyLiveMini(){
   const ov = document.getElementById('live-overlay'); if(!ov) return;
+  if(ov.classList.contains('final')){ ov.classList.remove('mini','side'); ['left','top','width','height','bottom'].forEach(k => ov.style[k] = ''); return; } // 最終清算は画面いっぱい
   _placeLiveOverlay();
   ov.classList.toggle('mini', !!window._loMini);
   const b = document.getElementById('lo-min'); if(b) b.textContent = window._loMini ? '▲ ひらく' : '▼ 小さく';

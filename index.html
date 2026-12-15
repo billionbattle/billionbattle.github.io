@@ -2094,7 +2094,7 @@ const CELLS = [
   {i:30, type:'happen', name:'ハプニング', sub:'カードを引く', forced:false, info:'予期せぬトラブルが発生します。'},
   {i:31, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
   {i:32, type:'happen', name:'火災発生', sub:'最高額の不動産失う', forced:false, info:'災害リスク。保険に入っていればこの被害を防ぐことができます。'},
-  {i:33, type:'event',  name:'遺産相続', sub:'+40万円 / 市場', isMarket:true, forced:false, info:'思いがけない大金が入ります。税金には注意。'},
+  {i:33, type:'event',  name:'遺産相続', sub:'サイコロ×30万 / 市場', isMarket:true, forced:false, info:'【金融知識】相続した財産には相続税がかかることがありますが、「3,000万円＋600万円×相続人の数」までは非課税。実際に相続税を払うのは亡くなった人の1割ほどです。'},
   {i:34, type:'pass',   name:'【通過】退職金', sub:'会社員+200万 / 市場', isMarket:true, forced:false, info:'会社員であれば長年の勤務が報われ、大きな退職金が入ります。'},
   {i:35, type:'event',  name:'国債売却＋イベント', sub:'2倍売却＋カード', forced:false, info:'イベントカードを引き、国債を2倍で売却できる。転落会社員は「出世」で復帰のチャンス。'},
   {i:36, type:'goldbuy',name:'金を買える', sub:'ゴールで換金', forced:false, info:'【金融知識】金（ゴールド）は「有事の金」と呼ばれ、株価暴落時やデフレなど、お金の価値が不安定な時に価値が上がりやすい安全資産です。'},
@@ -3439,6 +3439,9 @@ function fitPcBoard(){
   const wrap  = document.querySelector('.board-wrap');
   if(!board || !wrap) return;
   board.style.zoom = '';
+  // 一度スマホ横向き用の縮小（scaleBoardForLandscape）が効いたあと窓を広げると、枠の高さが固定のまま残って下が切れていた → 解除
+  wrap.style.width = ''; wrap.style.height = '';
+  board.style.transform = ''; board.style.position = ''; board.style.transformOrigin = '';
   const bw = board.offsetWidth;
   const ww = wrap.clientWidth - 16;
   if(bw > 0 && ww > 0 && bw > ww) board.style.zoom = Math.max(0.45, ww / bw);
@@ -6208,7 +6211,13 @@ async function processCell(p, cell){
       }
       break;
     }
-    case 33: p.cash+=400000; showModal({type:'t-event', tag:cell.name, title:cell.sub, desc:buildDesc(cell), eff:'+400,000円', effc:'plus', acts:[{lbl:'ありがとう',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
+    case 33: {
+      // 遺産相続：サイコロ×30万円（30万〜180万円）
+      const r33 = await rollDiceExcitement('遺産相続', buildDesc(cell, 'サイコロの目×30万円を相続！'));
+      const amt33 = r33 * 300000; p.cash += amt33;
+      showModal({type:'t-event', tag:cell.name, title:`🎲${r33}　${fmtM(amt33)}を相続`, desc:buildDesc(cell), eff:`+${amt33.toLocaleString()}円`, effc:'plus', acts:[{lbl:'ありがとう',p:true,fn:()=>{closeModal();nextFn();}}]});
+      break;
+    }
     case 34: 
       if(p.job==='emp') { p.cash+=2000000; p.gotRetire = true; showModal({type:'t-event', tag:cell.name, title:'退職金支給！', desc:buildDesc(cell), eff:'+2,000,000円', effc:'plus', acts:[{lbl:'最高！',p:true,fn:()=>{closeModal();nextFn();}}]}); }
       else { showModal({type:'t-info', tag:cell.name, title: p.job==='fre' ? 'フリーターは対象外' : '投資家は対象外', desc:buildDesc(cell, '退職金は<strong>会社員だけ</strong>がもらえます。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;

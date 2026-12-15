@@ -948,7 +948,14 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 #live-overlay > * { pointer-events:auto; }
 #live-overlay .lo-header { background:var(--border); border-radius:12px; padding:6px 10px; }
 #live-overlay .lo-who { color:#fff; }
-#live-overlay .lo-body { max-height:min(52vh, 52dvh); padding:14px 16px; box-shadow:0 -4px 0 rgba(0,0,0,.08), 6px 6px 0 var(--border); }
+#live-overlay .lo-body { max-height:min(40vh, 40dvh); padding:12px 14px; box-shadow:0 -4px 0 rgba(0,0,0,.08), 6px 6px 0 var(--border); }
+#live-overlay .lo-acts { gap:6px; margin-top:10px; }
+#live-overlay .lo-acts .mbtn { padding:8px 10px; font-size:13px; }
+/* PC・タブレット横（右に欄がある画面）：盤面に重ねず、右の欄の位置に出す */
+#live-overlay.side { right:auto; bottom:auto; padding:0; justify-content:flex-start; gap:8px; }
+#live-overlay.side .lo-header, #live-overlay.side .lo-body { max-width:none; width:100%; }
+#live-overlay.side .lo-body { max-height:none; flex:1; min-height:0; overflow-y:auto; box-shadow:6px 6px 0 var(--border); }
+#live-overlay.side.mini { bottom:auto; height:auto !important; }
 #live-overlay .lo-title { font-size:19px; margin-bottom:6px; }
 #live-overlay .lo-desc { font-size:13px; padding:9px 11px; }
 #live-overlay .lo-eff { font-size:26px; margin-top:8px; }
@@ -8500,8 +8507,24 @@ function _hideSmallCard() {
 
 // 観戦シートの「小さく／ひらく」（盤面をもっと見たいとき。次の画面が来ても小さいまま）
 function toggleLiveMini(){ window._loMini = !window._loMini; _applyLiveMini(); }
+// 右に欄（.sidebar）が見えている画面では、観戦シートをその欄の位置に重ねる（盤面は隠さない）
+function _placeLiveOverlay(){
+  const ov = document.getElementById('live-overlay'); if(!ov) return;
+  const sb = document.querySelector('#game-screen .sidebar');
+  const r = sb && sb.offsetParent !== null ? sb.getBoundingClientRect() : null;
+  if(r && r.width > 200){
+    const top = Math.max(8, r.top);
+    ov.classList.add('side');
+    Object.assign(ov.style, { left: r.left + 'px', top: top + 'px', width: r.width + 'px', height: Math.max(240, innerHeight - top - 12) + 'px' });
+  } else {
+    ov.classList.remove('side');
+    ['left','top','width','height'].forEach(k => ov.style[k] = '');
+  }
+}
+window.addEventListener('resize', () => { const ov = document.getElementById('live-overlay'); if(ov && ov.classList.contains('show')) _placeLiveOverlay(); });
 function _applyLiveMini(){
   const ov = document.getElementById('live-overlay'); if(!ov) return;
+  _placeLiveOverlay();
   ov.classList.toggle('mini', !!window._loMini);
   const b = document.getElementById('lo-min'); if(b) b.textContent = window._loMini ? '▲ ひらく' : '▼ 小さく';
   const w = document.getElementById('lo-who'); if(w) w.dataset.t = (document.getElementById('lo-title')?.textContent || '').slice(0, 18);

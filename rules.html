@@ -242,6 +242,48 @@ body{
 }
 
 /* ─── レスポンシブ ─── */
+/* ─── はじめての人へ（5ステップ） ─── */
+.st-step{display:grid;grid-template-columns:44px 150px minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-top:3px dashed #e2e8f0}
+.st-step:first-of-type{border-top:none}
+.st-n{width:44px;height:44px;border-radius:50%;background:var(--gold);border:4px solid var(--border);box-shadow:0 3px 0 var(--border);display:flex;align-items:center;justify-content:center;font-family:Nunito,sans-serif;font-size:22px;font-weight:900}
+.st-ill{width:150px;height:94px}
+.st-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 6px;align-content:center}
+.st-tx h3{font-size:17px;font-weight:900;margin-bottom:4px}
+.st-tx p{font-size:14px;font-weight:700;line-height:1.75;color:var(--text2)}
+.st-tx strong{color:var(--text)}
+.bm-mini{position:relative;height:40px;border:3px solid var(--border);border-radius:8px;box-shadow:0 3px 0 var(--border);display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;line-height:1.15;padding:2px 3px}
+.bm-mini i,.bm-c i{position:absolute;top:-8px;left:-6px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:var(--border);color:#fff;font-style:normal;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:Nunito,sans-serif}
+.bm-mini em,.bm-c em{position:absolute;left:3px;bottom:1px;font-style:normal;font-size:10px}
+
+/* ─── さくいん ─── */
+.ix-g{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:2px dashed #e2e8f0}
+.ix-g:first-of-type{border-top:none}
+.ix-h{width:36px;height:36px;border-radius:50%;background:var(--gold);border:3px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
+.ix-l{display:flex;flex-wrap:wrap;gap:6px}
+.ix-l a{display:inline-block;padding:5px 11px;border:2px solid var(--border);border-radius:20px;background:#fff;color:var(--text);font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 var(--border)}
+.ix-l a:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:600px){
+  .st-step{grid-template-columns:36px minmax(0,1fr);gap:10px}
+  .st-n{width:36px;height:36px;font-size:18px;border-width:3px}
+  .st-ill{grid-column:2;width:100%;max-width:190px;height:auto}
+  .st-cells{max-width:260px}
+  .st-tx{grid-column:2}
+}
+/* ─── 盤面マップ ─── */
+.bm-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;font-weight:800;margin-bottom:10px}
+.bm-legend span{display:flex;align-items:center;gap:4px}
+.bm-legend b{width:14px;height:14px;border:2px solid var(--border);border-radius:4px;display:inline-block}
+.bm-lstop{background:repeating-linear-gradient(135deg,#fecaca 0 3px,#fde2e2 3px 6px);border-color:var(--red)!important}
+.bm-scroll{overflow-x:auto;padding:12px 4px 6px;-webkit-overflow-scrolling:touch}
+.bm-grid{display:grid;grid-template-columns:repeat(12,minmax(60px,1fr));grid-template-rows:repeat(8,64px);gap:6px;min-width:780px}
+.bm-c{position:relative;border:3px solid var(--border);border-radius:9px;box-shadow:0 3px 0 var(--border);padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;min-width:0}
+.bm-c b{font-size:10.5px;font-weight:900}
+.bm-c small{font-size:9px;font-weight:800;color:var(--text2);margin-top:2px}
+.bm-c.bm-stop{background:repeating-linear-gradient(135deg,#fecaca 0 8px,#fde2e2 8px 16px)!important;border-color:var(--red);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--red),0 3px 0 var(--border)}
+.bm-c.bm-stop b{color:#b91c1c;font-size:11.5px}
+.bm-c.bm-pass{border-color:#16a34a}
+.bm-c.bm-big b{font-size:18px}
+
 @media(max-width:600px){
   .section{padding:16px 16px}
   .job-grid{grid-template-columns:1fr}
@@ -273,11 +315,13 @@ body{
     <span>ビ</span><span>リ</span><span>オ</span><span>ン</span><span>バ</span><span>ト</span><span>ル</span>
   </div>
   <div class="top-bar-sub"><svg class="ic"><use href="#ic-book"></use></svg> 公式ルールブック</div>
-  <a class="back-btn" href="javascript:history.back()">← 戻る</a>
+  <a class="back-btn" href="./" onclick="return rbBack()" style="white-space:nowrap">← ゲームへ</a>
 </div>
 
 <!-- 目次 -->
 <div class="toc">
+  <a class="toc-item" href="#start" style="background:var(--gold)">🔰 はじめて</a>
+  <a class="toc-item" href="#board">🗺 盤面</a>
   <a class="toc-item" href="#overview"><svg class="ic"><use href="#ic-target"></use></svg> 概要</a>
   <a class="toc-item" href="#win"><svg class="ic"><use href="#ic-trophy"></use></svg> 勝利条件</a>
   <a class="toc-item" href="#turn"><svg class="ic"><use href="#ic-refresh"></use></svg> ターン手順</a>
@@ -287,9 +331,152 @@ body{
   <a class="toc-item" href="#debt"><svg class="ic"><use href="#ic-card"></use></svg> 借金・保険</a>
   <a class="toc-item" href="#events"><svg class="ic"><use href="#ic-cards"></use></svg> イベントカード</a>
   <a class="toc-item" href="#happenings"><svg class="ic"><use href="#ic-bolt"></use></svg> ハプニングカード</a>
+  <a class="toc-item" href="#index">📇 さくいん</a>
 </div>
 
 <div class="content">
+
+<!-- 0. はじめての人へ（順番に読むだけで遊べる） -->
+<div class="section" id="start">
+  <div class="section-header">
+    <div class="section-num" style="background:var(--red)">0</div>
+    <div>
+      <div class="section-title">はじめての人へ：5ステップで遊び方</div>
+      <div class="section-sub">これだけ読めば遊べます。くわしいルールは下の1〜9へ</div>
+    </div>
+  </div>
+
+  <div class="st-step">
+    <div class="st-n">1</div>
+    <svg class="st-ill" viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="10" y="34" width="62" height="46" rx="8" fill="#93c5fd" stroke="#2d3436" stroke-width="3.5"/>
+      <path d="M30 34 V26 a6 6 0 0 1 6 -6 h10 a6 6 0 0 1 6 6 V34" fill="none" stroke="#2d3436" stroke-width="3.5"/>
+      <rect x="10" y="50" width="62" height="8" fill="#60a5fa" stroke="#2d3436" stroke-width="3"/>
+      <rect x="88" y="20" width="62" height="60" rx="8" fill="#bbf7d0" stroke="#2d3436" stroke-width="3.5"/>
+      <polyline points="96,66 108,56 118,62 130,40 142,32" fill="none" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="142" cy="32" r="4.5" fill="#fff" stroke="#2d3436" stroke-width="2.5"/>
+    </svg>
+    <div class="st-tx"><h3>職業をえらぶ</h3>
+      <p><strong>🏢 会社員</strong>は給料が決まっていて借金の利子0%の「守り型」。<strong>📈 投資家</strong>は相場を動かしてから売買できる「攻め型」（給料はサイコロしだい）。迷ったら「おまかせ」でルーレット。</p></div>
+  </div>
+
+  <div class="st-step">
+    <div class="st-n">2</div>
+    <svg class="st-ill" viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="8" y="64" width="34" height="28" rx="6" fill="#fef08a" stroke="#2d3436" stroke-width="3"/>
+      <rect x="46" y="64" width="34" height="28" rx="6" fill="#bbf7d0" stroke="#2d3436" stroke-width="3"/>
+      <rect x="84" y="64" width="34" height="28" rx="6" fill="#fecdd3" stroke="#2d3436" stroke-width="3"/>
+      <rect x="122" y="64" width="34" height="28" rx="6" fill="#fed7aa" stroke="#2d3436" stroke-width="3"/>
+      <path d="M28 56 Q72 18 136 52" fill="none" stroke="#ff6b6b" stroke-width="3.5" stroke-dasharray="6 5" stroke-linecap="round"/>
+      <path d="M128 44 L138 54 L124 56" fill="none" stroke="#ff6b6b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(14 8) rotate(-12)"><rect width="30" height="30" rx="7" fill="#fff" stroke="#2d3436" stroke-width="3"/><circle cx="9" cy="9" r="3" fill="#2d3436"/><circle cx="21" cy="21" r="3" fill="#2d3436"/><circle cx="15" cy="15" r="3" fill="#2d3436"/></g>
+      <g transform="translate(140 66)"><circle cx="0" cy="-10" r="6" fill="#ff6b6b" stroke="#2d3436" stroke-width="2.5"/><path d="M-6 8 Q-5 -2 0 -4 Q5 -2 6 8 Z" fill="#ff6b6b" stroke="#2d3436" stroke-width="2.5"/><rect x="-9" y="6" width="18" height="5" rx="2.5" fill="#ff6b6b" stroke="#2d3436" stroke-width="2.5"/></g>
+    </svg>
+    <div class="st-tx"><h3>サイコロを振って進む</h3>
+      <p>自分の番はサイコロを振るだけ。出た目の数だけ<strong>駒</strong>が進みます。ショートモードはサイコロ2個。盤面はうずまきの<strong>1本道</strong>で、ゴールまでに3年が過ぎます。</p></div>
+  </div>
+
+  <div class="st-step">
+    <div class="st-n">3</div>
+    <div class="st-ill st-cells">
+      <div class="bm-mini" style="background:#fef08a"><i>3</i><b>イベントカード</b><em>📈</em></div>
+      <div class="bm-mini" style="background:#fecdd3"><i>29</i><b>ハプニング</b></div>
+      <div class="bm-mini" style="background:#fed7aa"><i>9</i><b>不動産を買える</b></div>
+      <div class="bm-mini" style="background:#e9d5ff"><i>18</i><b>ビットコイン</b></div>
+    </div>
+    <div class="st-tx"><h3>止まったマスの指示に従う</h3>
+      <p>黄色は<strong>いいこと</strong>、ピンクは<strong>痛いハプニング</strong>、オレンジや紫は<strong>投資できる</strong>マス。左下に<strong>📈</strong>があるマスは<strong>市場マス</strong>で、止まると相場（株の値段）が変わり、株を売り買いできます。</p></div>
+  </div>
+
+  <div class="st-step">
+    <div class="st-n">4</div>
+    <svg class="st-ill" viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="20" y="8" width="36" height="84" rx="18" fill="#fff" stroke="#2d3436" stroke-width="3.5"/>
+      <circle cx="38" cy="28" r="10" fill="#ff6b6b" stroke="#2d3436" stroke-width="3"/>
+      <circle cx="38" cy="50" r="10" fill="#e2e8f0" stroke="#2d3436" stroke-width="3"/>
+      <circle cx="38" cy="72" r="10" fill="#e2e8f0" stroke="#2d3436" stroke-width="3"/>
+      <g fill="#fde047" stroke="#2d3436" stroke-width="3"><ellipse cx="112" cy="80" rx="28" ry="8"/><path d="M84 80 v-10 a28 8 0 0 0 56 0 v10"/><ellipse cx="112" cy="70" rx="28" ry="8"/><path d="M84 70 v-10 a28 8 0 0 0 56 0 v10"/><ellipse cx="112" cy="60" rx="28" ry="8"/></g>
+      <text x="112" y="34" text-anchor="middle" font-size="20" font-weight="900" fill="#16a34a" font-family="Nunito,sans-serif">+給料</text>
+    </svg>
+    <div class="st-tx"><h3>年の終わりは「強制ストップ」</h3>
+      <p>マス10（1年目おわり）とマス24（2年目おわり）は、サイコロの目が余っていても<strong>全員ここで止まります</strong>。給料・株の配当・国債の利子をもらい、次の年の<strong>保険</strong>に入るか決めて、株を売り買いします。</p></div>
+  </div>
+
+  <div class="st-step">
+    <div class="st-n">5</div>
+    <svg class="st-ill" viewBox="0 0 160 100" aria-hidden="true">
+      <path d="M22 92 V10" stroke="#2d3436" stroke-width="4" stroke-linecap="round"/>
+      <path d="M22 12 H70 V44 H22" fill="#fff" stroke="#2d3436" stroke-width="3"/>
+      <g fill="#2d3436"><rect x="22" y="12" width="12" height="8"/><rect x="46" y="12" width="12" height="8"/><rect x="34" y="20" width="12" height="8"/><rect x="58" y="20" width="12" height="8"/><rect x="22" y="28" width="12" height="8"/><rect x="46" y="28" width="12" height="8"/><rect x="34" y="36" width="12" height="8"/><rect x="58" y="36" width="12" height="8"/></g>
+      <rect x="86" y="62" width="20" height="30" rx="3" fill="#bae6fd" stroke="#2d3436" stroke-width="3"/>
+      <rect x="110" y="44" width="20" height="48" rx="3" fill="#fed7aa" stroke="#2d3436" stroke-width="3"/>
+      <rect x="134" y="22" width="20" height="70" rx="3" fill="#fde047" stroke="#2d3436" stroke-width="3"/>
+      <path d="M140 12 l4 -8 l4 8" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="st-tx"><h3>ゴールで全部お金にかえて、いちばん多い人の勝ち</h3>
+      <p>全員がゴールしたら、株・国債・不動産（買った値段の3倍）・金などをすべて現金にして<strong>総資産</strong>をくらべます。借金はここで引かれます。給料を貯めるだけでは勝てません。</p></div>
+  </div>
+</div>
+
+<!-- 盤面マップ（実際のマス） -->
+<div class="section" id="board">
+  <div class="section-header">
+    <div class="section-num" style="background:var(--blue)">🗺</div>
+    <div>
+      <div class="section-title">盤面マップ</div>
+      <div class="section-sub">スタート（左上）から、うずまきのように中央のゴールへ。マスを見ながら作戦を立てよう</div>
+    </div>
+  </div>
+  <div class="bm-legend">
+    <span><b style="background:#fef08a"></b>いいこと</span><span><b style="background:#fecdd3"></b>ハプニング・痛い</span><span><b style="background:#bbf7d0"></b>収入</span><span><b style="background:#ffedd5"></b>支払い</span><span><b style="background:#fed7aa"></b>不動産</span><span><b style="background:#e9d5ff"></b>ビットコイン・未上場株</span><span><b style="background:#99f6e4"></b>NISA</span><span><b style="background:#bae6fd"></b>ボーナス</span><span><b class="bm-lstop"></b>強制ストップ</span><span>📈 市場マス</span>
+  </div>
+  <div class="bm-scroll"><div class="bm-grid">
+<div class="bm-c bm-big" style="grid-area:1/1/span 2/span 2;background:#bbf7d0"><i>0</i><b>スタート</b><small>1年度 職業決定</small></div>
+<div class="bm-c" style="grid-area:1/3/span 1/span 1;background:#fef08a"><i>1</i><b>就職・独立祝い</b><small>+5万円</small></div>
+<div class="bm-c" style="grid-area:1/4/span 1/span 1;background:#ffedd5"><i>2</i><b>会社の飲み会</b><small>会社員は-1万円</small></div>
+<div class="bm-c" style="grid-area:1/5/span 1/span 1;background:#fef08a"><i>3</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
+<div class="bm-c" style="grid-area:1/6/span 1/span 1;background:#fecdd3"><i>4</i><b>競馬に行った</b><small>サイコロ勝負！</small></div>
+<div class="bm-c" style="grid-area:1/7/span 1/span 1;background:#fecdd3"><i>5</i><b>旅行で無駄遣い</b><small>-3万円 / 市場</small><em>📈</em></div>
+<div class="bm-c" style="grid-area:1/8/span 1/span 1;background:#99f6e4"><i>6</i><b>積立NISA開始</b><small>ゴール時に3倍</small></div>
+<div class="bm-c" style="grid-area:1/9/span 1/span 1;background:#bbf7d0"><i>7</i><b>単発の副業</b><small>+3万円</small></div>
+<div class="bm-c" style="grid-area:1/10/span 1/span 1;background:#bbf7d0"><i>8</i><b>社内コンペ入賞</b><small>会社員+10万/市場</small><em>📈</em></div>
+<div class="bm-c" style="grid-area:1/11/span 1/span 1;background:#fed7aa"><i>9</i><b>不動産を買える</b><small>20/30/50万から</small></div>
+<div class="bm-c bm-stop" style="grid-area:1/12/span 1/span 1;background:#fecaca"><i>10</i><b>🚦1年目おわり</b><small>決算・全員止まる</small></div>
+<div class="bm-c" style="grid-area:2/12/span 1/span 1;background:#fef08a"><i>11</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
+<div class="bm-c" style="grid-area:3/12/span 1/span 1;background:#ffedd5"><i>12</i><b>サブスク解約忘れ</b><small>サイコロ×1万円</small></div>
+<div class="bm-c" style="grid-area:4/12/span 1/span 1;background:#e2e8f0"><i>13</i><b>サウナで整う</b><small>一回休み / 市場</small><em>📈</em></div>
+<div class="bm-c" style="grid-area:5/12/span 1/span 1;background:#bae6fd"><i>14</i><b>株価上昇</b><small>持株数×2万円</small></div>
+<div class="bm-c" style="grid-area:6/12/span 1/span 1;background:#fecdd3"><i>15</i><b>奪い取りチャンス</b><small>他プレイヤーから奪う</small></div>
+<div class="bm-c" style="grid-area:7/12/span 1/span 1;background:#fef08a"><i>16</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
+<div class="bm-c" style="grid-area:8/12/span 1/span 1;background:#ffedd5"><i>17</i><b>確定申告忘れる</b><small>-5万円</small></div>
+<div class="bm-c" style="grid-area:8/11/span 1/span 1;background:#e9d5ff"><i>18</i><b>ビットコイン</b><small>いくら入れる？</small></div>
+<div class="bm-c" style="grid-area:8/10/span 1/span 1;background:#fecdd3"><i>19</i><b>AIに職を奪われる</b><small>リストラ/イベント</small></div>
+<div class="bm-c bm-pass" style="grid-area:8/9/span 1/span 1;background:#bbf7d0"><i>20</i><b>【通過】中間ボーナス</b><small>会社員+50万 / 市場</small><em>📈</em></div>
+<div class="bm-c" style="grid-area:8/8/span 1/span 1;background:#fecdd3"><i>21</i><b>市場が荒れている</b><small>ハプニングカード</small></div>
+<div class="bm-c bm-pass" style="grid-area:8/7/span 1/span 1;background:#bbf7d0"><i>22</i><b>【通過】2年目給料</b><small>不動産 / 市場</small><em>📈</em></div>
+<div class="bm-c" style="grid-area:8/6/span 1/span 1;background:#fef08a"><i>23</i><b>女性首相誕生</b><small>全員ボーナス</small></div>
+<div class="bm-c" style="grid-area:8/5/span 1/span 1;background:#ffedd5"><i>24</i><b>連帯保証人</b><small>友達破産-30万/市場</small><em>📈</em></div>
+<div class="bm-c" style="grid-area:8/4/span 1/span 1;background:#fef08a"><i>25</i><b>宝くじ当選</b><small>+50万円</small></div>
+<div class="bm-c" style="grid-area:8/3/span 1/span 1;background:#e9d5ff"><i>26</i><b>未上場株</b><small>ゴールで判定</small></div>
+<div class="bm-c" style="grid-area:8/2/span 1/span 1;background:#bae6fd"><i>27</i><b>国債好調</b><small>持ち国債数×2万</small></div>
+<div class="bm-c" style="grid-area:8/1/span 1/span 1;background:#fef08a"><i>28</i><b>不動産売却＋イベント</b><small>5倍売却＋カード</small></div>
+<div class="bm-c" style="grid-area:7/1/span 1/span 1;background:#fecdd3"><i>29</i><b>ハプニング</b><small>カードを引く</small></div>
+<div class="bm-c" style="grid-area:6/1/span 1/span 1;background:#fef08a"><i>30</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
+<div class="bm-c bm-stop" style="grid-area:5/1/span 1/span 1;background:#fecaca"><i>31</i><b>🚦2年目おわり</b><small>決算・全員止まる</small></div>
+<div class="bm-c" style="grid-area:4/1/span 1/span 1;background:#fecdd3"><i>32</i><b>火災発生</b><small>最高額の不動産失う</small></div>
+<div class="bm-c" style="grid-area:3/1/span 1/span 1;background:#fef08a"><i>33</i><b>遺産相続</b><small>+40万円 / 市場</small><em>📈</em></div>
+<div class="bm-c bm-pass" style="grid-area:3/2/span 1/span 1;background:#bbf7d0"><i>34</i><b>【通過】退職金</b><small>会社員+200万 / 市場</small><em>📈</em></div>
+<div class="bm-c" style="grid-area:3/3/span 1/span 1;background:#fef08a"><i>35</i><b>国債売却＋イベント</b><small>2倍売却＋カード</small></div>
+<div class="bm-c" style="grid-area:3/4/span 1/span 1;background:#fde047"><i>36</i><b>金を買える</b><small>ゴールで換金</small></div>
+<div class="bm-c" style="grid-area:3/5/span 1/span 1;background:#fecdd3"><i>37</i><b>市場が荒れている</b><small>ハプニングを引く</small></div>
+<div class="bm-c" style="grid-area:3/6/span 1/span 1;background:#fef08a"><i>38</i><b>ふるさと納税＋イベント</b><small>+10万＋カード</small></div>
+<div class="bm-c" style="grid-area:3/7/span 1/span 1;background:#fecdd3"><i>39</i><b>財政悪化</b><small>国債を半分失う</small></div>
+<div class="bm-c" style="grid-area:3/8/span 1/span 1;background:#fecdd3"><i>40</i><b>株価大暴落</b><small>持ち株半分失う</small></div>
+<div class="bm-c" style="grid-area:3/9/span 1/span 1;background:#ffedd5"><i>41</i><b>奨学金返済</b><small>-30万円</small></div>
+<div class="bm-c bm-big" style="grid-area:4/8/span 3/span 3;background:#fef08a"><i>42</i><b>GOAL</b><small>待機</small></div>
+  </div></div>
+  <div class="info-box" style="margin-top:10px;font-size:13px">📱 スマホでは盤面を横にスクロールして見られます。<strong>【通過】</strong>と書いたマスは、止まらずに通り過ぎるだけでも効果があります（中間ボーナス・2年目給料・退職金）。</div>
+</div>
 
 <!-- 1. 概要 -->
 <div class="section" id="overview">
@@ -319,7 +506,7 @@ body{
     <div class="info-box" style="text-align:center">
       <div style="font-size:28px;margin-bottom:4px">📅</div>
       <div style="font-size:12px;color:var(--text2);font-weight:900">ゲーム期間</div>
-      <div style="font-size:18px;font-weight:900">3年間 / 3周</div>
+      <div style="font-size:18px;font-weight:900">3年間 / 1本道</div>
     </div>
   </div>
   <div class="info-box" style="margin-top:12px">
@@ -358,7 +545,7 @@ body{
       <div class="section-sub">Winning Conditions</div>
     </div>
   </div>
-  <p style="font-size:14px;font-weight:700;line-height:1.8">ゲーム期間である<strong>3年（盤面3周）</strong>が終了した時点で、<strong>総資産が最も多いプレイヤー</strong>の勝利！</p>
+  <p style="font-size:14px;font-weight:700;line-height:1.8">ゲーム期間である<strong>3年（スタートからゴールまで）</strong>が終了した時点で、<strong>総資産が最も多いプレイヤー</strong>の勝利！</p>
   <div class="win-box">
     <div style="font-size:13px;font-weight:900;color:var(--text2);margin-bottom:4px">💰 総資産の計算式</div>
     <div class="win-formula">総資産 ＝ 現金 ＋ 株式 ＋ 不動産(×3) ＋ 国債 ＋ IPO ＋ 金 － 借金総額</div>
@@ -477,8 +664,8 @@ body{
         </div>
         <div class="job-salary-title" style="margin-bottom:8px">⚡ 特殊能力</div>
         <ul class="skill-list">
-          <li class="skill-item">🔍 <strong>公開操作（便乗取引）</strong>：投資家のターンに市場マス（マス3・5・8・11・13・16・20・22・24・30・33・34）に止まった際、他の投資家も同じ市場で株売買ができる。各投資家は<strong>ゲーム通して2回まで</strong>（「取引する／パス」を選択でき、取引した時だけ消費）。<br><span style="color:var(--red);font-size:11px">⚠️ 強制ストップ中・ゴール後（清算中）は発動しない。会社員のターンでは発動しない。オンラインの検討時間は30分。</span></li>
-          <li class="skill-item">🎮 <strong>市場操作</strong>：市場取引マス到達時、市場カードを事前確認し変動前後どちらかで取引可能。<strong>強制ストップ（マス10・31）の投資フェーズでも</strong>、変動前・変動後どちらの市場で売買するか選べる。</li>
+          <li class="skill-item">🔍 <strong>公開操作（便乗取引）</strong>：投資家のターンに市場マス（マス3・5・8・11・13・16・17・20・25・31・33・34）に止まった際、他の投資家も同じ市場で株売買ができる。各投資家は<strong>ゲーム通して2回まで</strong>（「取引する／パス」を選択でき、取引した時だけ消費）。<br><span style="color:var(--red);font-size:11px">⚠️ 強制ストップ中・ゴール後（清算中）は発動しない。会社員のターンでは発動しない。オンラインの検討時間は30分。</span></li>
+          <li class="skill-item">🎮 <strong>市場操作</strong>：市場取引マス到達時、市場カードを事前確認し変動前後どちらかで取引可能。<strong>強制ストップ（マス10・24）の投資フェーズでも</strong>、変動前・変動後どちらの市場で売買するか選べる。</li>
         </ul>
       </div>
     </div>
@@ -518,7 +705,7 @@ body{
     <div class="section-num" style="background:var(--red)">5</div>
     <div>
       <div class="section-title"><svg class="ic"><use href="#ic-signal"></use></svg> 強制ストップマス</div>
-      <div class="section-sub">マス10（1年目終わり）・マス31（2年目終わり）・マス42（ゴール）</div>
+      <div class="section-sub">マス10（1年目終わり）・マス24（2年目終わり）・マス42（ゴール）</div>
     </div>
   </div>
   <div class="forced-flow">
@@ -730,8 +917,8 @@ body{
   <div class="info-box green">
     <strong>保険料：</strong>年3万円（<strong>フリーターは1万円</strong>）。各年度のスタート時に加入を宣言して支払う<br>
     <strong>効果：</strong>加入した年度内の「保険対象」ハプニング被害を<strong>0円</strong>に<br>
-    <strong>年度は人それぞれ：</strong>マス10を通過したら2年目、マス31を通過したら3年目。先に進んだ人がいても、自分の年度の保険で判定する<br>
-    <strong>対象外：</strong>株価大暴落(40)・財政悪化(39)・信用収縮・税金・国債危機・銀行破綻、および<strong>マス31（2年目決算）のハプニング</strong>は防げない
+    <strong>年度は人それぞれ：</strong>マス10を通過したら2年目、マス24を通過したら3年目。先に進んだ人がいても、自分の年度の保険で判定する<br>
+    <strong>対象外：</strong>株価大暴落(40)・財政悪化(39)・信用収縮・税金・国債危機・銀行破綻、および<strong>マス24（2年目決算）のハプニング</strong>は防げない
   </div>
 
   <div style="margin-top:16px;font-size:14px;font-weight:900;margin-bottom:10px">💥 支払不能と破産</div>
@@ -783,7 +970,7 @@ body{
     <tr>
       <td><span class="badge" style="background:#e9d5ff;border-color:#d8b4fe">職業</span>出世</td>
       <td>会社員・フリーター</td>
-      <td>会社員→課長（+20万）・フリーター→会社員に復帰（退職金マス通過後なら再就職一時金200万）</td>
+      <td>会社員→課長（+40万）・フリーター→会社員に復帰（退職金マス通過後なら再就職一時金200万）</td>
     </tr>
     <tr>
       <td><span class="badge" style="background:#fed7aa;border-color:#fb923c">不動産</span>価格上昇</td>
@@ -808,12 +995,12 @@ body{
     <tr>
       <td><span class="badge" style="background:#bbf7d0;border-color:#4ade80">現金</span>特別定額給付金</td>
       <td>なし</td>
-      <td>引いた人<strong>+10万円</strong>・他全員<strong>+5万円</strong></td>
+      <td>引いた人<strong>+20万円</strong>・他全員<strong>+10万円</strong></td>
     </tr>
     <tr>
       <td><span class="badge" style="background:#bbf7d0;border-color:#4ade80">現金</span>クラウドファンディング</td>
       <td>なし</td>
-      <td>引いた人が他全員から<strong>5万円ずつ</strong>徴収できる</td>
+      <td>引いた人が他全員から<strong>15万円ずつ</strong>集められる<br><small>※1年目は出ない／3年目は出やすい</small></td>
     </tr>
     <tr>
       <td><span class="badge" style="background:#99f6e4;border-color:#2dd4bf">国債</span>利回り上昇</td>
@@ -896,7 +1083,7 @@ body{
   </table>
 
   <div class="info-box red" style="margin-top:14px">
-    ⚠️ <strong>保険対象外のカードは保険では防げません。</strong>株価暴落・税金・信用収縮・国債危機・銀行破綻などは保険があっても被害を受けます。また<strong>マス31（2年目決算）の強制ハプニングも保険対象外</strong>です。
+    ⚠️ <strong>保険対象外のカードは保険では防げません。</strong>株価暴落・税金・信用収縮・国債危機・銀行破綻などは保険があっても被害を受けます。また<strong>マス24（2年目決算）の強制ハプニングも保険対象外</strong>です。
   </div>
 
   <div style="margin-top:16px;font-size:14px;font-weight:900;margin-bottom:8px">📍 固有マス効果（カードではなくマス固有）</div>
@@ -919,6 +1106,16 @@ body{
   </table>
 </div>
 
+
+<!-- さくいん -->
+<div class="section" id="index">
+  <div class="section-header">
+    <div class="section-num" style="background:var(--teal)">索</div>
+    <div><div class="section-title">さくいん</div><div class="section-sub">ことばから、説明のあるところへ飛べます</div></div>
+  </div>
+  <div class="ix-g"><div class="ix-h">あ</div><div class="ix-l"><a href="#assets">IPO（未上場株）</a><a href="#events">イベントカード</a><a href="#assets">インフレ・デフレ</a></div></div><div class="ix-g"><div class="ix-h">か</div><div class="ix-l"><a href="#jobs">会社員</a><a href="#assets">金（ゴールド）</a><a href="#forced">強制ストップ</a><a href="#assets">国債</a></div></div><div class="ix-g"><div class="ix-h">さ</div><div class="ix-l"><a href="#debt">借金・利子</a><a href="#turn">市場マス</a><a href="#start">職業のえらび方</a><a href="#overview">ショートモード</a><a href="#win">総資産</a><a href="#assets">相場</a></div></div><div class="ix-g"><div class="ix-h">た</div><div class="ix-l"><a href="#jobs">退職金</a><a href="#board">通過マス</a><a href="#assets">積立NISA</a><a href="#jobs">投資家</a></div></div><div class="ix-g"><div class="ix-h">は</div><div class="ix-l"><a href="#forced">配当</a><a href="#turn">売買タイム</a><a href="#debt">破産</a><a href="#happenings">ハプニングカード</a><a href="#board">盤面マップ</a><a href="#board">ビットコイン</a><a href="#assets">不動産</a><a href="#jobs">フリーター</a><a href="#jobs">便乗取引</a><a href="#debt">保険</a></div></div><div class="ix-g"><div class="ix-h">ま</div><div class="ix-l"><a href="#assets">未上場株</a></div></div><div class="ix-g"><div class="ix-h">ら</div><div class="ix-l"><a href="#overview">リアル志向モード</a></div></div>
+</div>
+
 <!-- フッター -->
 <div style="text-align:center;margin-top:30px;font-size:12px;font-weight:900;color:var(--text2)">
   Team 金融すごろく（YouKey College）
@@ -935,6 +1132,17 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
     if(t) t.scrollIntoView({behavior:'smooth'});
   });
 });
+</script>
+<script>
+// 新しいタブで開いたとき（履歴なし）は「戻る」が効かないので、タブを閉じる→だめならゲームへ移動
+function rbBack(){
+  try {
+    if (document.referrer && history.length > 1) { history.back(); return false; }
+    window.close();
+  } catch(e) {}
+  setTimeout(function(){ location.href = './'; }, 150);
+  return false;
+}
 </script>
 </body>
 </html>

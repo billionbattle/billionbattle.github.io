@@ -51,7 +51,7 @@ body { background: var(--bg); color: var(--text); font-family: 'M PLUS Rounded 1
 body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minimap-ov) #owl-fab { display:none; }
 #owl-fab .ss-owl-hint { top:-4px; right:-4px; }
 #owl-fab:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--border); }
-@media(max-width:768px) and (orientation:portrait){ #owl-fab { left:8px; bottom:calc(160px + env(safe-area-inset-bottom)); width:46px; height:46px; } }
+@media(max-width:1024px) and (orientation:portrait){ #owl-fab { left:8px; bottom:calc(160px + env(safe-area-inset-bottom)); width:46px; height:46px; } }
 @keyframes owlBob { 0%,100%{ transform:rotate(-6deg) translateY(0); } 50%{ transform:rotate(-4deg) translateY(-6px); } }
 
 .side-deco { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 12px; z-index: 0; pointer-events: none; }
@@ -139,6 +139,19 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .tok { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; box-shadow: 0 2px 0 var(--border); transition: transform .25s; }
 .tok.hop { animation: tokHop .3s ease; }
 @keyframes tokHop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.5) translateY(-10px)} }
+/* 駒（ポーン型）：いまどこにいるかを盤面で一目でわかるように */
+.tw { gap:0 !important; max-width:none !important; flex-wrap:nowrap !important; }
+.tok.koma { width:22px !important; height:28px !important; border:none !important; border-radius:0 !important; background:none !important;
+  box-shadow:none !important; position:relative; margin-left:-7px; filter:drop-shadow(0 2px 0 rgba(45,52,54,.55)); font-size:9px; }
+.tok.koma:first-child { margin-left:0; }
+.tok.koma svg { width:100%; height:100%; display:block; overflow:visible; }
+.tok.koma .pc { fill:var(--c); stroke:var(--border); stroke-width:1.8; stroke-linejoin:round; }
+.tok.koma b { position:absolute; left:0; right:0; bottom:3px; text-align:center; font-size:inherit; font-weight:900; color:var(--t); line-height:1; }
+.tok.koma.cur { z-index:2; animation:komaBob 1.1s ease-in-out infinite; }
+.tok.koma.cur .pc { stroke-width:2.4; }
+.tok.koma.cur::after { content:''; position:absolute; left:50%; bottom:-3px; width:20px; height:6px; margin-left:-10px; border-radius:50%; background:var(--gold); z-index:-1; opacity:.9; }
+@keyframes komaBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+@media (prefers-reduced-motion:reduce){ .tok.koma.cur{ animation:none; } }
 
 /* Center Panel Grid Layout */
 .cp-mkt-box { background: #fff; border: 3px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: 4px 4px 0 var(--border); display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; cursor:help;}
@@ -355,7 +368,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .ss-resume-desc { font-size:11px; font-weight:700; color:var(--text2); }
 .ss-resume:active { transform:translateY(4px); box-shadow:none; }
 #map-btn { background:#fff; border:2px solid var(--border); border-radius:10px; padding:2px 8px; font-size:12px; font-weight:900; color:var(--text); cursor:pointer; white-space:nowrap; font-family:inherit; }
-@media (min-width: 769px) { #map-btn { display:none; } }
+@media (min-width: 769px) and (orientation: landscape), (min-width: 1025px) { #map-btn { display:none; } }
 #minimap-ov { position:fixed; inset:0; z-index:2600; background:rgba(15,23,42,.78); display:flex; align-items:center; justify-content:center; padding:10px; }
 #minimap-ov .mm-box { background:#fff; border:4px solid var(--border); border-radius:18px; box-shadow:5px 5px 0 var(--border); width:100%; max-width:460px; max-height:96vh; overflow-y:auto; padding:10px; }
 #minimap-ov .mm-top { display:flex; align-items:center; gap:8px; margin-bottom:6px; font-weight:900; }
@@ -378,7 +391,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .ss-install { width:100%; background:#fff; border:3px solid var(--border); border-radius:14px; padding:8px 10px; font-family:inherit; font-weight:900; font-size:13px; color:var(--text); box-shadow:0 3px 0 var(--border); cursor:pointer; }
 .yr-badge { white-space:nowrap; }
 /* スマホ：盤面を1画面に収める（6列）・下のバーを薄く */
-@media(max-width: 768px) and (orientation: portrait) {
+@media(max-width: 1024px) and (orientation: portrait) {
   #board-mobile { gap: 8px !important; grid-auto-rows: auto; }
   .mob-year { font-size: 12px; font-weight: 900; color: var(--text); display: flex; align-items: baseline; gap: 6px; padding: 6px 2px 0; }
   .mob-year small { font-size: 10px; color: var(--text2); font-weight: 800; }
@@ -402,6 +415,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
   #board-mobile.fit .mob-cell.c-start, #board-mobile.fit .mob-cell.c-goal { border-width:3px; }
   #board-mobile.fit .mob-cell .tw { bottom:1px; right:1px; max-width:30px; }
   #board-mobile.fit .mob-cell .tw .tok { width:11px; height:11px; font-size:6px; border-width:1.5px; box-shadow:none; }
+  #board-mobile.fit .mob-cell .tw .tok.koma { width:17px !important; height:22px !important; font-size:7px; margin-left:-6px; }
   .mob-cell .mk { position:absolute; bottom:1px; left:2px; font-size:10px; line-height:1; z-index:2; }
   .mob-bottom-top { padding: 5px 10px 2px !important; gap: 8px !important; }
   .mob-mkt-pill { padding: 3px 10px !important; }
@@ -424,6 +438,13 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .rf-bar > i { display:block; height:100%; }
 .rf-legend { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11px; font-weight:800; color:var(--text2); margin-bottom:6px; }
 .rf-legend b { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; vertical-align:middle; }
+.rf-learn { border:3px solid var(--border); border-radius:16px; background:#f0f9ff; padding:10px 12px; margin:8px 0 12px; }
+.rf-learn h3 { font-size:15px; font-weight:900; margin:0 0 6px; }
+.rf-lc { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 8px; padding:7px 0; border-top:2px dashed #cbd5e1; }
+.rf-lc:first-of-type { border-top:none; }
+.rf-lc .ic2 { grid-row:span 2; font-size:22px; line-height:1.2; }
+.rf-lc b { font-size:13px; }
+.rf-lc span { font-size:12px; font-weight:700; line-height:1.6; color:var(--text2); }
 .rf-tip { font-size:12.5px; line-height:1.6; font-weight:700; padding:6px 8px; background:#fffbeb; border-radius:10px; margin-top:4px; }
 .rf-acts { display:flex; gap:8px; margin-top:6px; }
 .rf-acts button { flex:1; padding:12px; border:3px solid var(--border); border-radius:14px; font-family:inherit; font-weight:900; font-size:14px; cursor:pointer; box-shadow:0 4px 0 var(--border); }
@@ -513,7 +534,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 }
 
 /* ── 縦画面モバイル ── */
-@media(max-width: 768px) and (orientation: portrait) {
+@media(max-width: 1024px) and (orientation: portrait) {
   .main-area { flex-direction: column; gap: 0; }
   .sidebar { display: none !important; }
   #game-screen { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
@@ -574,6 +595,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
   .die { width: 60px; height: 60px; font-size: 38px; }
   .roll-hint { font-size: 9px; padding: 2px 8px; }
   .tok { width: 11px; height: 11px; font-size: 6px; }
+  .tok.koma { width:16px !important; height:21px !important; font-size:7px; margin-left:-6px; }
 }
 
 /* セルカラー（縦型モバイルボード共通） */
@@ -681,6 +703,11 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
   z-index:2000;gap:20px;padding:20px;overflow-y:auto;
 }
 .online-screen.hidden { display:none!important; }
+/* 中身が画面より長いとき、上が切れてスクロールで戻れない問題の対策（中央寄せはmargin:autoで） */
+.online-screen { justify-content:flex-start; }
+.online-screen > :first-child { margin-top:auto; }
+.online-screen > :last-child { margin-bottom:auto; }
+.online-screen > * { flex-shrink:0; }
 
 .ob-card {
   background:#fff;border:4px solid var(--border);border-radius:24px;
@@ -958,6 +985,9 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .lo-eff.plus  { color: var(--green); }
 .lo-eff.minus { color: var(--red); }
 .lo-eff.gold  { color: var(--orange); }
+.lo-acts { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+.lo-acts:empty { display:none; }
+.lo-acts .mbtn { opacity:.6; pointer-events:none; cursor:default; }
 .lo-footer {
   font-size: 11px; font-weight: 900; color: rgba(255,255,255,.35);
   animation: opBlink 2s ease infinite;
@@ -1107,6 +1137,83 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .tut-skip-row{ display:flex;justify-content:space-between;align-items:center;gap:12px; }
 .tut-skip{ text-align:center;font-size:12px;font-weight:800;color:var(--text2);cursor:pointer;text-decoration:underline; }
 .tut-skip:first-child{ color:#7c3aed; }
+/* ─── 通過ボーナス ─── */
+#pass-pop{ position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:900;background:#fff;border:4px solid var(--border);
+  border-radius:20px;box-shadow:6px 6px 0 var(--border);padding:12px 22px 14px;text-align:center;min-width:220px;max-width:calc(100vw - 32px);
+  animation:mIn .3s cubic-bezier(.34,1.56,.64,1) both;pointer-events:none; }
+#pass-pop.out{ opacity:0;transition:opacity .25s; }
+#pass-pop .pp-tag{ display:inline-block;background:var(--green);color:#fff;font-size:12px;font-weight:900;border:2px solid var(--border);border-radius:20px;padding:1px 12px; }
+#pass-pop .pp-name{ font-size:20px;font-weight:900;margin-top:4px; }
+#pass-pop .pp-amt{ font-size:34px;font-weight:900;color:var(--green);line-height:1.2;font-variant-numeric:tabular-nums; }
+#pass-pop .pp-who{ font-size:12px;font-weight:800;color:var(--text2); }
+#pass-pop .pp-no{ font-size:13px;font-weight:800;color:var(--text2);margin-top:4px; }
+/* ─── ルール早わかり（ゲーム開始時） ─── */
+#rq-overlay{ position:fixed;inset:0;z-index:9700;display:none;background:rgba(45,52,54,.72);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);align-items:center;justify-content:center;
+  padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); }
+#rq-overlay.open{ display:flex; }
+.rq-card{ background:#fff;border:4px solid var(--border);border-radius:22px;box-shadow:6px 6px 0 var(--border);
+  width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;overflow:hidden; }
+.rq-head{ background:var(--gold);border-bottom:4px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:8px; }
+.rq-head b{ font-size:15px;font-weight:900; }
+.rq-head .rq-pg{ margin-left:auto;font-size:12px;font-weight:900;background:#fff;border:2px solid var(--border);border-radius:20px;padding:1px 9px; }
+.rq-body{ padding:14px 16px 6px;overflow-y:auto;flex:1;min-height:0; }
+.rq-t{ font-size:20px;font-weight:900;line-height:1.3;margin-bottom:10px; }
+.rq-t em{ font-style:normal;color:var(--red); }
+.rq-p{ font-size:13.5px;font-weight:700;line-height:1.7;color:var(--text2);margin:8px 0 0; }
+.rq-p strong{ color:var(--text); }
+.rq-road{ display:flex;align-items:stretch;gap:0;margin:4px 0 2px; }
+.rq-node{ flex:1;text-align:center;font-size:11px;font-weight:900;line-height:1.3;position:relative;padding-top:30px; }
+.rq-node::before{ content:'';position:absolute;top:12px;left:0;right:0;height:6px;background:var(--border); }
+.rq-node:first-child::before{ left:50%; } .rq-node:last-child::before{ right:50%; }
+.rq-node i{ position:absolute;top:0;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;
+  border:3px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;z-index:1; }
+.rq-node.stop i{ background:repeating-linear-gradient(135deg,#fecaca 0 5px,#fde2e2 5px 10px);border-color:var(--red); }
+.rq-node.goal i{ background:var(--gold); }
+.rq-node small{ display:block;font-size:10px;color:var(--text2);font-weight:800; }
+.rq-yr{ display:flex;margin:6px 0 0;font-size:10.5px;font-weight:900;color:#fff;text-align:center; }
+.rq-yr span{ flex:1;padding:2px 0;border:2px solid var(--border); }
+.rq-yr span+span{ border-left:none; }
+.rq-formula{ margin-top:12px;border:3px solid var(--border);border-radius:14px;padding:9px 10px;background:#fffbeb;font-size:13px;font-weight:900;line-height:1.6;text-align:center; }
+.rq-formula .eq{ display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;margin-top:4px; }
+.rq-formula .eq span{ background:#fff;border:2px solid var(--border);border-radius:8px;padding:1px 7px;font-size:12px; }
+.rq-formula .eq .neg{ background:#fee2e2;color:var(--red); }
+.rq-steps{ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px; }
+.rq-step{ border:3px solid var(--border);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;font-weight:900;line-height:1.35;background:#f8fafc; }
+.rq-step b{ display:block;font-size:22px;line-height:1.1;margin-bottom:3px; }
+.rq-cells{ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:10px; }
+.rq-cell{ display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;line-height:1.3; }
+.rq-cell i{ flex:none;width:26px;height:22px;border:2px solid var(--border);border-radius:6px;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:12px; }
+.rq-cell.wide{ grid-column:1/-1; }
+.rq-ladder{ display:flex;flex-direction:column;gap:4px; }
+.rq-mcs{ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;margin-top:10px; }
+.rq-mc{ text-align:center; }
+.rq-mc .box{ position:relative;height:50px;border:3px solid var(--border);border-radius:10px;box-shadow:0 3px 0 var(--border);display:flex;align-items:center;justify-content:center;padding:4px 4px 2px;font-size:11.5px;font-weight:900;line-height:1.2; }
+.rq-mc .box i{ position:absolute;top:-8px;left:-6px;width:19px;height:19px;border-radius:50%;background:var(--border);color:#fff;font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center; }
+.rq-mc .box em{ position:absolute;left:3px;bottom:1px;font-style:normal;font-size:10px; }
+.rq-mc small{ display:block;margin-top:5px;font-size:11px;font-weight:900;color:var(--text2); }
+.rq-mstop{ position:relative;margin-top:10px;border:3px solid var(--red);border-radius:10px;padding:6px 10px 6px 16px;background:repeating-linear-gradient(135deg,#fecaca 0 10px,#fde2e2 10px 20px);box-shadow:0 3px 0 var(--border); }
+.rq-mstop i{ position:absolute;top:-8px;left:-6px;width:19px;height:19px;border-radius:50%;background:var(--border);color:#fff;font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center; }
+.rq-mstop b{ display:block;font-size:14px; } .rq-mstop span{ display:block;font-size:11px;font-weight:800;color:#7f1d1d; }
+.rq-lr{ display:grid;grid-template-columns:max-content minmax(0,1fr);white-space:nowrap;gap:6px;align-items:center;font-size:12px;font-weight:900; }
+.rq-lr .bar{ height:20px;border:2px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding:0 6px;font-size:11px;white-space:nowrap; }
+.rq-buysell{ display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:6px; }
+.rq-buysell span:first-child{ color:#16a34a; } .rq-buysell span:last-child{ color:var(--red); }
+.rq-mode{ margin-top:10px;border:3px solid var(--border);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:800;line-height:1.6;background:#f0f9ff; }
+.rq-grid{ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px; }
+.rq-it{ border:3px solid var(--border);border-radius:12px;padding:7px 8px;font-size:11.5px;font-weight:800;line-height:1.45;color:var(--text2); }
+.rq-it b{ display:block;font-size:13.5px;color:var(--text); }
+.rq-it.def{ background:#ecfdf5; } .rq-it.risk{ background:#fef2f2; }
+.rq-foot{ border-top:3px solid var(--border);padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px;background:#f8fafc; }
+.rq-dots{ display:flex;gap:5px;justify-content:center; }
+.rq-dots i{ width:8px;height:8px;border-radius:50%;background:#e2e8f0;border:2px solid var(--border); }
+.rq-dots i.on{ width:22px;border-radius:8px;background:var(--red); }
+.rq-sub{ display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--text2); }
+.rq-sub label{ display:flex;align-items:center;gap:5px;cursor:pointer; }
+.rq-sub input{ width:18px;height:18px;accent-color:var(--red); }
+.rq-sub a{ color:var(--text2);cursor:pointer;text-decoration:underline; }
+@media (max-height:620px){ .rq-t{ font-size:17px;margin-bottom:6px; } .rq-body{ padding-top:10px; } .rq-p{ font-size:12.5px;line-height:1.55; } }
+@media (min-width:700px) and (max-width:1024px) and (orientation:portrait){ #board-mobile .tok.koma, #board-mobile.fit .mob-cell .tw .tok.koma { width:30px !important; height:39px !important; font-size:12px; margin-left:-10px; } }
 /* コーチ吹き出し */
 #coach-bubble{ position:fixed;left:50%;top:12px;transform:translateX(-50%) translateY(-160%);
   z-index:9400;max-width:92%;
@@ -1224,7 +1331,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
   display:none;
 }
 /* スマホ縦: モバイルバーの上に */
-@media(max-width:768px) and (orientation:portrait) {
+@media(max-width:1024px) and (orientation:portrait) {
   #spectator-card { bottom:calc(160px + env(safe-area-inset-bottom)); right:12px; }
 }
 #spectator-card.show {
@@ -1532,6 +1639,17 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
         <div style="font-size:11px;font-weight:800;color:var(--text2);margin-top:4px">同じ場所にいる人は、スマホのカメラでQRを読むだけで参加できます</div>
       </div>
     </div>
+    <!-- 職業えらび（待合室・各自） -->
+    <div id="job-pref-wait" style="margin:0 0 12px;text-align:left">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><strong style="font-size:14px">あなたの職業</strong>
+        <button class="copy-btn" style="margin-left:auto" onclick="openRuleQuick({})">📖 ルール早わかり</button></div>
+      <div id="job-pref-cards"></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px">
+        <button class="copy-btn jp-btn" data-j="emp" onclick="setJobPref('emp')">🏢 会社員</button>
+        <button class="copy-btn jp-btn" data-j="inv" onclick="setJobPref('inv')">📈 投資家</button>
+        <button class="copy-btn jp-btn" data-j="" onclick="setJobPref('')">🎲 おまかせ</button>
+      </div>
+    </div>
     <!-- 解説モードトグル（待合室） -->
     <div class="hint-bar off" id="hint-bar-wait" onclick="toggleBeginnerBar()" style="margin-bottom:12px">
       <div class="hint-bar-icon"><svg class="ic"><use href="#ic-hint"></use></svg></div>
@@ -1616,7 +1734,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
   </div>
   <div class="setup">
     <button class="rule-btn" onclick="backToStart()" style="background:#fff">← タイトルに戻る</button>
-    <button class="rule-btn" onclick="window.open('rules.html', '_blank')"><svg class="ic"><use href="#ic-book"></use></svg> ルール説明を読む</button>
+    <button class="rule-btn" onclick="openRuleQuick({})"><svg class="ic"><use href="#ic-book"></use></svg> ルール説明を読む</button>
     <!-- 解説モードトグル（ローカルセットアップ） -->
     <div class="hint-bar off" id="hint-bar-title" onclick="toggleBeginnerBar()" style="margin:8px 0 4px">
       <div class="hint-bar-icon"><svg class="ic"><use href="#ic-hint"></use></svg></div>
@@ -1672,7 +1790,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
     <div class="ghdr">
       <div class="g-logo">ビリオンバトル</div>
       <div class="g-meta">
-        <button class="rule-btn" style="margin:0; padding:4px 12px; font-size:11px; box-shadow:2px 2px 0 var(--border);" onclick="window.open('rules.html', '_blank')"><svg class="ic"><use href="#ic-book"></use></svg> ルール</button>
+        <button class="rule-btn" style="margin:0; padding:4px 12px; font-size:11px; box-shadow:2px 2px 0 var(--border);" onclick="openRuleQuickNow()"><svg class="ic"><use href="#ic-book"></use></svg> ルール</button>
         <button onclick="openSettings()" title="設定" style="background:#f1f5f9;border:2px solid var(--border);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:900;color:var(--text);cursor:pointer;white-space:nowrap">⚙️</button>
         <button onclick="emergencyReset()" title="詰まったとき押す" style="background:#fee2e2;border:2px solid var(--red);border-radius:10px;padding:2px 7px;font-size:10px;font-weight:900;color:var(--red);cursor:pointer;white-space:nowrap">⚡リセット</button>
         <div id="sync-dot" onclick="showSyncDebug()" title="タップで診断" style="width:12px;height:12px;border-radius:50%;background:#94a3b8;flex-shrink:0;transition:background .3s;cursor:pointer;box-shadow:0 0 0 2px var(--border)"></div>
@@ -1771,8 +1889,9 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
     <div class="lo-title" id="lo-title"></div>
     <div class="lo-desc" id="lo-desc"></div>
     <div class="lo-eff" id="lo-eff"></div>
+    <div class="lo-acts" id="lo-acts"></div>
   </div>
-  <div class="lo-footer">👆 タップで閉じる</div>
+  <div class="lo-footer" id="lo-footer">👆 タップで閉じる</div>
 </div>
 
 
@@ -1789,6 +1908,26 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
     <div class="tut-skip-row">
       <span class="tut-skip" onclick="startTutorialPractice()">▶ 説明をとばして練習プレイ</span>
       <span class="tut-skip" onclick="closeTutorial()">閉じる</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ルール早わかり（ゲーム開始時・ゲーム中の「ルール」ボタン） ═══ -->
+<div id="rq-overlay" role="dialog" aria-modal="true" aria-label="ルール早わかり">
+  <div class="rq-card">
+    <div class="rq-head"><b>ルール早わかり</b><span class="rq-pg" id="rq-pg">1/4</span></div>
+    <div class="rq-body" id="rq-body"></div>
+    <div class="rq-foot">
+      <div class="rq-dots" id="rq-dots"></div>
+      <div class="tut-nav">
+        <button class="tut-btn" id="rq-prev" onclick="rqGo(-1)">← 戻る</button>
+        <button class="tut-btn go" id="rq-next" onclick="rqGo(1)">次へ →</button>
+      </div>
+      <div class="rq-sub">
+        <label id="rq-hide-wrap"><input type="checkbox" id="rq-hide">次から表示しない</label>
+        <a onclick="window.open('rules.html','_blank')">くわしいルール</a>
+        <a onclick="closeRuleQuick()">とばす</a>
+      </div>
     </div>
   </div>
 </div>
@@ -1888,21 +2027,21 @@ const CELLS = [
   {i:14, type:'market', name:'株価上昇', sub:'持株数×2万円', forced:false, info:'保有している株1口(10株)につきではなく、持株数×2万円の特大ボーナス！'},
   {i:15, type:'happen', name:'奪い取りチャンス', sub:'他プレイヤーから奪う', forced:false, info:'対人戦！他のプレイヤーを指名し、株か国債を奪い取ることができます。'},
   {i:16, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
-  {i:17, type:'tax',    name:'確定申告忘れる', sub:'-5万円', forced:false, info:'税金の申告漏れはペナルティ（無申告加算税など）が発生します。'},
-  {i:18, type:'ipo',    name:'ビットコイン', sub:'サイコロ勝負！', forced:false, info:'【金融知識】暗号資産は価格変動（ボラティリティ）が非常に激しい資産です。ハイリスク・ハイリターンの投機的な側面があります。'},
+  {i:17, type:'pass',   name:'【通過】2年目給料', sub:'不動産 / 市場', isMarket:true, forced:false, info:'マスを通過するだけでも給料がもらえます。止まれば不動産も買えます。'},
+  {i:18, type:'ipo',    name:'ビットコイン', sub:'いくら入れる？', forced:false, info:'【金融知識】暗号資産は価格変動（ボラティリティ）が非常に激しい資産です。ハイリスク・ハイリターンの投機的な側面があります。'},
   {i:19, type:'happen', name:'AIに職を奪われる', sub:'リストラ/イベント', forced:false, info:'時代の変化。会社員は次年度の給料が0円になる厳しいイベント。投資家は影響を受けません。'},
   {i:20, type:'pass',   name:'【通過】中間ボーナス', sub:'会社員+50万 / 市場', isMarket:true, forced:false, info:'会社員特権のボーナス支給！その後市場取引。'},
   {i:21, type:'happen', name:'市場が荒れている', sub:'ハプニングカード', forced:false, info:'金融ショックが来た！ハプニングカードを引きます。保険加入状況で被害が変わります。'},
-  {i:22, type:'pass',   name:'【通過】2年目給料', sub:'不動産 / 市場', isMarket:true, forced:false, info:'マスを通過するだけでも給料がもらえます。止まれば不動産も買えます。'},
+  {i:22, type:'tax',    name:'確定申告忘れる', sub:'-5万円', forced:false, info:'税金の申告漏れはペナルティ（無申告加算税など）が発生します。'},
   {i:23, type:'event',  name:'女性首相誕生', sub:'全員ボーナス', forced:false, info:'歴史的快挙で市場がご祝儀相場に！全員にボーナスが配られます。'},
-  {i:24, type:'tax',    name:'連帯保証人', sub:'友達破産-30万/市場', isMarket:true, forced:false, info:'他人の借金を肩代わりするリスク。保証人には要注意！'},
-  {i:25, type:'event',  name:'宝くじ当選', sub:'+50万円', forced:false, info:'運も実力のうち！一獲千金のチャンス。'},
-  {i:26, type:'ipo',    name:'未上場株', sub:'ゴールで判定', forced:false, info:'【金融知識】IPO株（未上場株）は、上場すれば何倍にも跳ね上がりますが、上場できず紙切れになるリスクもあります。'},
-  {i:27, type:'market', name:'国債好調', sub:'持ち国債数×2万', forced:false, info:'国債が好調！保有している国債1口につき2万円のボーナスがもらえます。'},
-  {i:28, type:'event',  name:'不動産売却＋イベント', sub:'5倍売却＋カード', forced:false, info:'イベントカードを引き、所有不動産を5倍で売却できる。'},
-  {i:29, type:'happen', name:'ハプニング', sub:'カードを引く', forced:false, info:'予期せぬトラブルが発生します。'},
-  {i:30, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
-  {i:31, type:'forced', name:'強制ストップ', sub:'2年目終わり', forced:true, info:'2年目の決算。ハプニング発生後、給料を受け取ります。その後投資メニューが開きます。'},
+  {i:24, type:'forced', name:'強制ストップ', sub:'2年目終わり', forced:true, info:'2年目の決算。ハプニング発生後、給料を受け取ります。その後投資メニューが開きます。'},
+  {i:25, type:'tax',    name:'連帯保証人', sub:'友達破産-30万/市場', isMarket:true, forced:false, info:'他人の借金を肩代わりするリスク。保証人には要注意！'},
+  {i:26, type:'event',  name:'宝くじ当選', sub:'+50万円', forced:false, info:'運も実力のうち！一獲千金のチャンス。'},
+  {i:27, type:'ipo',    name:'未上場株', sub:'ゴールで判定', forced:false, info:'【金融知識】IPO株（未上場株）は、上場すれば何倍にも跳ね上がりますが、上場できず紙切れになるリスクもあります。'},
+  {i:28, type:'market', name:'国債好調', sub:'持ち国債数×2万', forced:false, info:'国債が好調！保有している国債1口につき2万円のボーナスがもらえます。'},
+  {i:29, type:'event',  name:'不動産売却＋イベント', sub:'5倍売却＋カード', forced:false, info:'イベントカードを引き、所有不動産を5倍で売却できる。'},
+  {i:30, type:'happen', name:'ハプニング', sub:'カードを引く', forced:false, info:'予期せぬトラブルが発生します。'},
+  {i:31, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
   {i:32, type:'happen', name:'火災発生', sub:'最高額の不動産失う', forced:false, info:'災害リスク。保険に入っていればこの被害を防ぐことができます。'},
   {i:33, type:'event',  name:'遺産相続', sub:'+40万円 / 市場', isMarket:true, forced:false, info:'思いがけない大金が入ります。税金には注意。'},
   {i:34, type:'pass',   name:'【通過】退職金', sub:'会社員+200万 / 市場', isMarket:true, forced:false, info:'会社員であれば長年の勤務が報われ、大きな退職金が入ります。'},
@@ -1914,7 +2053,7 @@ const CELLS = [
   {i:40, type:'happen', name:'株価大暴落', sub:'持ち株半分失う', forced:false, info:'金融危機！保有している株の半分が紙切れになります。分散投資が重要です。'},
   {i:41, type:'tax',    name:'奨学金返済', sub:'-30万円', forced:false, info:'学生時代の借金の返済。現実の厳しさを知ります。'},
   {i:42, type:'goal',   name:'GOAL', sub:'待機', forced:false, info:'ゲーム終了！全員がゴールすると、すべての資産を現金化して最終順位を競います。'},
-  {i:43, type:'goal',   name:'GOAL', sub:'待機', forced:false, info:''} 
+  {i:43, type:'goal',   name:'GOAL', sub:'待機', forced:false, info:''}
 ];
 
 // 外から中心へ向かうスパイラル配置
@@ -1964,8 +2103,8 @@ function activeMarketPool(){
 
 // 完全再現イベントカード
 const EVTS = [
-  {name:'特別定額給付金', desc:'引いた人は10万、他全員は5万もらう。', type:'cashOthers', val:100000, other:50000},
-  {name:'出世', desc:'会社員は課長（＋20万）、フリーターは会社員に昇格、投資家は効果なし。', type:'promo'},
+  {name:'特別定額給付金', desc:'引いた人は20万、他全員は10万もらう。', type:'cashOthers', val:200000, other:100000},
+  {name:'出世', desc:'会社員は課長（＋40万）、フリーターは会社員に昇格、投資家は効果なし。', type:'promo'},
   {name:'増配', desc:'次の強制ストップでもらえる配当金が２倍になる。（条件：株10口以上）', type:'dbldiv', cond:'stocks10'},
   {name:'配当金廃止', desc:'次の強制ストップでもらえる配当金が０円になる。（条件：株10口以上）', type:'nodiv', cond:'stocks10'},
   {name:'株主優待①', desc:'次年度の保険に1万円で加入できる。（条件：株10口以上）', type:'insDisc', cond:'stocks10'},
@@ -1974,7 +2113,7 @@ const EVTS = [
   {name:'市場操作', desc:'プレイヤーを一人指定し、そのプレイヤーの次の市場取引の市場状態を指定できる。', type:'mktControl'},
   {name:'金利上昇', desc:'次ターン以降の借金利子：投資家30%・会社員10%になる。', type:'intUp'},
   {name:'マイナス金利政策', desc:'金利上昇状態であれば、金利上昇の効果が終了する。', type:'intDown'},
-  {name:'クラウドファンディング', desc:'他全員から5万円ずつ徴収できる。', type:'collect', val:50000},
+  {name:'クラウドファンディング', desc:'他全員から15万円ずつ集められる。', type:'collect', val:150000},
   {name:'利回り上昇', desc:'持っている国債の利子が10%上昇する。（条件：国債10口以上）', type:'bondUp', cond:'bonds10'},
   {name:'利回り下落', desc:'持っている国債の利子が10%下落する。（条件：国債10口以上）', type:'bondDown', cond:'bonds10'}
 ];
@@ -2071,11 +2210,31 @@ async function installApp(){
 }
 
 // ─── CPUとすぐ遊ぶ：名前入力なしで「あなた＋CPU3人」の4人戦を始める ───
-function quickPlayCPU(){
+// CPUとすぐ遊ぶ：最初にCPUの強さを選ぶ（前回の強さを覚えておく）
+function quickPlayCPU(lv){
+  if(!lv){
+    document.getElementById('qp-ov')?.remove();
+    let cur = 'normal'; try { cur = localStorage.getItem('tousika_quick_lv') || 'normal'; } catch(e){}
+    const ov = document.createElement('div');
+    ov.id = 'qp-ov'; ov.className = 'open';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9650;background:rgba(45,52,54,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+    const opt = (k, ic, nm, d) => `<button onclick="document.getElementById('qp-ov').remove(); quickPlayCPU('${k}')" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border:3px solid var(--border);border-radius:14px;background:${k===cur?'#fffbeb':'#fff'};box-shadow:0 3px 0 var(--border);font-family:inherit;cursor:pointer;margin-top:8px">
+        <span style="font-size:26px">${ic}</span><span><b style="font-size:15px;display:block">${nm}${k===cur?' <small style="color:var(--text2)">（前回）</small>':''}</b><small style="font-size:12px;font-weight:800;color:var(--text2)">${d}</small></span></button>`;
+    ov.innerHTML = `<div class="rq-card" style="padding:14px 16px 16px;max-width:400px">
+      <div style="font-size:18px;font-weight:900">🤖 CPUとすぐ遊ぶ</div>
+      <div style="font-size:12px;font-weight:800;color:var(--text2);margin-top:2px">CPU3人と対戦（ショートモード・約15分）。CPUの強さは？</div>
+      ${opt('easy','🐣','かんたん','借金はしない。手持ちの範囲で少しだけ投資')}
+      ${opt('normal','🙂','ふつう','ほどほどに借金して投資する')}
+      ${opt('hard','😈','つよい','借金の上限まで攻める。勝てたら本物')}
+      <button onclick="document.getElementById('qp-ov').remove()" style="margin-top:12px;width:100%;background:none;border:none;font-family:inherit;font-weight:800;color:var(--text2);text-decoration:underline;cursor:pointer">やめる</button></div>`;
+    document.body.appendChild(ov);
+    return;
+  }
+  try { localStorage.setItem('tousika_quick_lv', lv); } catch(e){}
   useLocalMode();
   window._shortMode = true; _syncShortModeUI(); // すぐ遊ぶ＝ショートモード（約15分）
   setCount(4);
-  setBotLevel(localStorage.getItem('tousika_quick_lv') || 'normal');
+  setBotLevel(lv);
   let me = 'あなた';
   try { me = sanitizeName(localStorage.getItem('tousika_myname') || 'あなた'); } catch(e) {}
   const cpuNames = ['CPUケン', 'CPUミカ', 'CPUソラ'];
@@ -2088,7 +2247,7 @@ function quickPlayCPU(){
 }
 
 // ─── ローカル対戦の途中保存（ターンの区切りごと）。リロードやアプリを閉じても続きから遊べる ───
-const LOCAL_SAVE_KEY = 'tousika_local_save_v1';
+const LOCAL_SAVE_KEY = 'tousika_local_save_v2'; // v2: 2026-12-15 盤面の並び替え（2年目おわり=マス24）
 function saveLocalGame(){
   if(!LOCAL_MODE || window._tutorial || window._settlementStarted || G.gameOver) return;
   if(!G.players || G.players.length === 0) return;
@@ -2238,7 +2397,7 @@ function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function sanitizeName(s){ return String(s == null ? '' : s).replace(/[<>&"'`]/g,'').slice(0,16).trim() || '???'; }
 // 観戦カードの descHtml（他端末が生成したHTML）をDOMで浄化して描画する。
 // 許可タグ以外は中身のテキストだけ残し、on* / src / href などの属性を全て除去（styleのみ許可）。
-const _SAFE_TAGS = { B:1, STRONG:1, I:1, EM:1, U:1, SMALL:1, SPAN:1, DIV:1, BR:1, P:1 };
+const _SAFE_TAGS = { B:1, STRONG:1, I:1, EM:1, U:1, SMALL:1, SPAN:1, DIV:1, BR:1, P:1, TABLE:1, THEAD:1, TBODY:1, TR:1, TD:1, TH:1, UL:1, OL:1, LI:1, HR:1 };
 function safeHtml(html){
   const tpl = document.createElement('template');
   tpl.innerHTML = String(html == null ? '' : html);
@@ -2499,7 +2658,7 @@ function _syncRealModeWaitUI() {
 // ══════════════════════════════════════════════════════
 const TUT_SLIDES = [
   { icon:'🎯', title:'ようこそ！ビリオンバトル（ビリバト）へ',
-    html:`このゲームの目的はシンプル。<br><strong>3年間（盤面を3周）</strong>で、<strong>総資産を一番多く</strong>増やした人が勝ちです。<br>
+    html:`このゲームの目的はシンプル。<br>スタートからゴールまでの<strong>1本道（3年間）</strong>で、<strong>総資産を一番多く</strong>増やした人が勝ちです。<br>
     <div class="tut-illu">総資産 ＝ 現金 ＋ 株 ＋ 不動産(×3) ＋ 国債 ＋ 金 ＋ IPO － 借金</div>
     給料を貯めるだけでは勝てません。<strong>投資</strong>で資産を増やしましょう💪` },
   { icon:'🔄', title:'1ターンの流れ',
@@ -2519,7 +2678,7 @@ const TUT_SLIDES = [
     🥇 <strong>金</strong>・🚀 <strong>IPO</strong>・💹 <strong>積立NISA</strong> など</div>
     💡 <strong>かんたん解説モード</strong>をONにすると、買うときに各商品の説明が出ます。` },
   { icon:'🚦', title:'強制ストップ（決算）',
-    html:`各年の終わり（マス10・31・ゴール）は全員が止まる大事なポイント。<br>
+    html:`各年の終わり（マス10・24・ゴール）は全員が止まる大事なポイント。<br>
     <div class="tut-illu">💰 給料・株の配当をもらう<br>📈 株や国債を売り買いできる<br>📊 ここで市場カードを引いて相場が決まる</div>
     ここで投資の成果が一気に現れます。` },
   { icon:'🃏', title:'カードと保険',
@@ -2540,6 +2699,101 @@ const TUT_SLIDES = [
     <div class="tut-illu">・4人プレイ（あなた＝投資家＋Bot3人）<br>・💡かんたん解説モードON<br>・🦉コーチが「最初の取引」「便乗取引」などを実況解説</div>
     本番ではないので気軽にどうぞ。下のボタンでスタート！` },
 ];
+// ══════════════════════════════════════════════════════
+//  ルール早わかり（前提知識なしでも始められるよう、開始時に4枚で説明）
+// ══════════════════════════════════════════════════════
+const RQ_HIDE_KEY = 'biribato_rq_hide';
+function rqHidden(){ try { return localStorage.getItem(RQ_HIDE_KEY) === '1'; } catch(e){ return false; } }
+let _rqIdx = 0, _rqResolve = null, _rqOpt = {};
+function rqPages(o){
+  const sh = o.short;
+  const modeLine = sh === true
+    ? `⏱️ <strong>ショートモード</strong>：サイコロ2個。<strong>どのマスに止まっても売買タイム</strong>があります。`
+    : sh === false
+    ? `🐢 <strong>ふつうモード</strong>：サイコロ1個。売買タイムは<strong>📈市場マス</strong>と<strong>🚦強制ストップ</strong>だけ。`
+    : `🐢 ふつう：売買は📈市場マスと🚦強制ストップだけ<br>⏱️ ショート：どのマスでも売買OK`;
+  const MC = (i, cap) => { const c = CELLS[i]; return `<div class="rq-mc"><div class="box c-${c.type}"><i>${i}</i><span>${escHtml(c.name)}</span>${c.isMarket?'<em>📈</em>':''}</div><small>${cap}</small></div>`; };
+  const C = (bg, ic, txt, wide) => `<div class="rq-cell${wide?' wide':''}"><i style="background:${bg}">${ic}</i><span>${txt}</span></div>`;
+  const lad = MARKETS.map(m => {
+    const w = Math.round(m.stockPrice / 80000 * 100);
+    const bg = m.stockPrice <= 30000 ? '#bbf7d0' : m.stockPrice >= 70000 ? '#fecaca' : '#e0f2fe';
+    return `<div class="rq-lr"><span>${m.emoji} ${m.name}</span><div class="bar" style="width:${w}%;background:${bg}">${m.stockPrice/10000}万円</div></div>`;
+  }).join('');
+  return [
+    `<div class="rq-t">ゴールした時、<em>資産がいちばん多い人</em>の勝ち</div>
+     <div class="rq-road">
+       <div class="rq-node"><i>▶</i>スタート<small>所持金10万円</small></div>
+       <div class="rq-node stop"><i>🚦</i>1年目の決算<small>マス10</small></div>
+       <div class="rq-node stop"><i>🚦</i>2年目の決算<small>マス24</small></div>
+       <div class="rq-node goal"><i>🏁</i>ゴール<small>3年目の決算</small></div>
+     </div>
+     <div class="rq-yr"><span style="background:#22c55e">1年目</span><span style="background:#3b82f6">2年目</span><span style="background:#8b5cf6">3年目</span></div>
+     <p class="rq-p">盤面はうずまきの<strong>1本道</strong>。ゴールまでの間に3年が過ぎます。</p>
+     <div class="rq-formula">総資産
+       <div class="eq"><span>現金</span>＋<span>株</span>＋<span>国債</span>＋<span>不動産×3</span>＋<span>金など</span>−<span class="neg">借金</span></div></div>
+     <p class="rq-p">給料を貯めるだけでは勝てません。<strong>お金を投資して増やす</strong>のがこのゲームです。</p>`,
+
+    `<div class="rq-t">自分の番は、<em>サイコロ</em>を振るだけ</div>
+     <div class="rq-steps"><div class="rq-step"><b>🎲</b>サイコロを振る</div><div class="rq-step"><b>👣</b>出た目だけ進む</div><div class="rq-step"><b>📋</b>マスの指示に従う</div></div>
+     <div class="rq-mcs">
+       ${MC(3,'いいことカード')}${MC(21,'痛いハプニング')}${MC(7,'お金がもらえる')}
+       ${MC(17,'お金を払う')}${MC(9,'投資できる')}${MC(22,'通るだけでOK')}
+     </div>
+     <div class="rq-mstop"><i>10</i><b>🚦 1年目おわり（決算）</b><span>強制ストップ：全員ここで止まって、給料・配当をもらう</span></div>
+     <p class="rq-p">左下に<strong>📈</strong>があるマスは<strong>市場マス</strong>：止まると相場が変わります。</p>
+     <p class="rq-p">ボタンを押せば進むので、迷ったらマスの説明を読めばOK。</p>`,
+
+    `<div class="rq-t">株は<em>安く買って、高く売る</em></div>
+     <div class="rq-ladder">${lad}</div>
+     <div class="rq-buysell"><span>↑ 安い相場で買う</span><span>高い相場で売る ↓</span></div>
+     <p class="rq-p">株は10株単位。値段は<strong>相場</strong>しだいで、📈市場マスに止まるたびに変わります。</p>
+     <div class="rq-mode">${modeLine}</div>`,
+
+    `<div class="rq-t">ほかの増やし方と、<em>守り方</em></div>
+     <div class="rq-grid">
+       <div class="rq-it"><b>🏦 国債</b>国にお金を貸して利子をもらう。手堅い</div>
+       <div class="rq-it"><b>🏠 不動産</b>ゴールで買った値段の3倍に</div>
+       <div class="rq-it"><b>💹 NISA・🥇 金</b>ゴールで換金。NISAは3倍に</div>
+       <div class="rq-it"><b>🪙 ビットコイン</b>大きく増えるか、大きく減るか</div>
+       <div class="rq-it def"><b>🛡️ 保険</b>年3万円。火事などのハプニングを防ぐ</div>
+       <div class="rq-it risk"><b>💳 借金</b>現金がマイナスだと借金。投資家は利子20%</div>
+     </div>
+     <p class="rq-p">${o.atStart ? 'このあと<strong>職業（会社員・投資家）</strong>を、強みと弱みを見て選びます。' : '職業は会社員・投資家・フリーター。会社員は給料が安定、投資家は攻めが得意。'}</p>`
+  ];
+}
+function openRuleQuick(opt){
+  _rqOpt = opt || {};
+  _rqIdx = 0;
+  const hw = document.getElementById('rq-hide-wrap'); if(hw) hw.style.display = _rqOpt.atStart || _rqOpt.auto ? '' : 'none';
+  const hc = document.getElementById('rq-hide'); if(hc) hc.checked = rqHidden();
+  rqRender();
+  document.getElementById('rq-overlay').classList.add('open');
+  return new Promise(res => { _rqResolve = res; });
+}
+function rqRender(){
+  const pages = rqPages(_rqOpt);
+  document.getElementById('rq-body').innerHTML = pages[_rqIdx];
+  document.getElementById('rq-body').scrollTop = 0;
+  document.getElementById('rq-pg').textContent = `${_rqIdx+1}/${pages.length}`;
+  document.getElementById('rq-dots').innerHTML = pages.map((_,i)=>`<i class="${i===_rqIdx?'on':''}"></i>`).join('');
+  document.getElementById('rq-prev').disabled = _rqIdx === 0;
+  const last = _rqIdx === pages.length - 1;
+  document.getElementById('rq-next').textContent = last ? (_rqOpt.atStart ? '🎲 はじめる！' : 'OK') : '次へ →';
+}
+function rqGo(d){
+  const n = rqPages(_rqOpt).length;
+  if(d > 0 && _rqIdx === n - 1){ closeRuleQuick(); return; }
+  _rqIdx = Math.max(0, Math.min(n - 1, _rqIdx + d));
+  rqRender();
+}
+function closeRuleQuick(){
+  const hc = document.getElementById('rq-hide');
+  if(hc && (_rqOpt.atStart || _rqOpt.auto)){ try { hc.checked ? localStorage.setItem(RQ_HIDE_KEY,'1') : localStorage.removeItem(RQ_HIDE_KEY); } catch(e){} }
+  document.getElementById('rq-overlay').classList.remove('open');
+  const r = _rqResolve; _rqResolve = null; if(r) r();
+}
+function openRuleQuickNow(){ openRuleQuick({ short: (G && G.players && G.players.length) ? !!G.shortMode : undefined }); }
+
 let _tutIdx = 0;
 function openTutorial(){ _tutIdx = 0; renderTutSlide(); document.getElementById('tutorial-overlay').classList.add('open'); }
 function closeTutorial(){ document.getElementById('tutorial-overlay').classList.remove('open'); }
@@ -2874,6 +3128,8 @@ async function startGame(){
   document.getElementById('title-screen').style.display='none';
   document.getElementById('game-screen').style.display='block'; setGameOwl(true);
   buildBoard(); 
+  // 初めての人向け：職業ルーレットの前にルール早わかり（練習プレイ・「次から表示しない」なら出さない）
+  if(!window._tutorial && !rqHidden()) await openRuleQuick({ atStart:true, short: G.shortMode });
   
   for(let i=0;i<_pc;i++){
     const nm = document.getElementById(`ni-${i}`).value||`Player${i+1}`;
@@ -2902,11 +3158,78 @@ function assignJobs(count) {
   return jobs;
 }
 
+// ─── 職業えらび（会社員か投資家かを、強み・弱みを見てから自分で選ぶ） ───
+function jobCardsHtml(){
+  const card = (ic, name, type, bg, good, bad) => `<div style="flex:1;min-width:0;border:3px solid var(--border);border-radius:14px;background:${bg};padding:8px 9px;text-align:left">
+      <div style="font-size:15px;font-weight:900">${ic} ${name}</div><div style="font-size:11px;font-weight:900;color:var(--text2);margin-bottom:4px">${type}</div>
+      ${good.map(t=>`<div style="font-size:11px;font-weight:800;line-height:1.4;margin-top:2px"><span style="color:#16a34a">◎</span> ${t}</div>`).join('')}
+      ${bad.map(t=>`<div style="font-size:11px;font-weight:800;line-height:1.4;margin-top:2px;color:var(--text2)"><span style="color:var(--red)">△</span> ${t}</div>`).join('')}
+    </div>`;
+  return `<div style="display:flex;gap:6px;align-items:stretch">
+    ${card('🏢','会社員','安定・守り型','#eff6ff',
+      ['給料が決まっている（3年で390万円、ボーナス・退職金つき）','借金の利子が0%','不動産が10万円引き'],
+      ['マス19（AIに職を奪われる）でフリーターに転落することも','相場を動かす力はない'])}
+    ${card('📈','投資家','攻め型','#f0fdf4',
+      ['市場マスで相場を動かしてから売買できる','ほかの投資家の売買に便乗できる','給料はサイコロしだいで大きくなる'],
+      ['給料が運まかせ（少ない年もある）','借金の利子が20%。ボーナス・退職金なし'])}
+  </div>`;
+}
+// オンライン待合室：自分の職業の希望を保存（ホストが開始時に反映）
+function _syncJobPrefUI(){
+  const cur = (()=>{ try { return localStorage.getItem('biribato_jobpref') || ''; } catch(e){ return ''; } })();
+  document.querySelectorAll('.jp-btn').forEach(b => {
+    const on = b.dataset.j === cur;
+    b.style.background = on ? 'var(--gold)' : '#fff'; b.style.color = 'var(--text)'; b.style.outline = on ? '3px solid var(--border)' : 'none';
+  });
+  const c = document.getElementById('job-pref-cards'); if(c && !c.innerHTML) c.innerHTML = jobCardsHtml();
+  return cur;
+}
+async function setJobPref(j){
+  try { j ? localStorage.setItem('biribato_jobpref', j) : localStorage.removeItem('biribato_jobpref'); } catch(e){}
+  _syncJobPrefUI();
+  if(roomCode && myId) { try { await fbPatch(`rooms/${roomCode}/players/${myId}`, { jobPref: j || null }); } catch(e){} }
+  toast(j ? (j==='emp' ? '🏢 会社員で遊びます' : '📈 投資家で遊びます') : '🎲 職業はおまかせ');
+}
+function chooseJob(p, many){
+  return new Promise(res => {
+    showModal({ type:'t-info', tag:'職業をえらぶ', title: many ? `${p.name} さん、どっちで遊ぶ？` : 'どっちで遊ぶ？', fullScreen:true,
+      desc: jobCardsHtml(),
+      acts:[
+        {lbl:'🏢 会社員にする', p:true,  fn:()=>{ closeModal(); res('emp'); }},
+        {lbl:'📈 投資家にする', p:true,  fn:()=>{ closeModal(); res('inv'); }},
+        {lbl:'🎲 おまかせ（ルーレット）', p:false, fn:()=>{ closeModal(); res(null); }}
+      ]});
+  });
+}
+// 希望（'emp'/'inv'/なし）を優先し、残りで会社員と投資家がだいたい半々になるように割り当てる
+function assignJobsPref(prefs){
+  const n = prefs.length, want = Math.ceil(n/2);
+  const jobs = prefs.map(x => (x==='emp'||x==='inv') ? x : null);
+  let needInv = Math.max(0, want - jobs.filter(j=>j==='inv').length);
+  const free = jobs.map((j,i)=> j ? -1 : i).filter(i=>i>=0).sort(()=>Math.random()-0.5);
+  const needEmp = Math.max(0, (n - want) - jobs.filter(j=>j==='emp').length);
+  // 足りない方から埋める（両方足りているならランダム）
+  free.forEach(i => {
+    if(needInv > 0 && (needEmp <= 0 || Math.random() < needInv/(needInv+needEmp))) { jobs[i]='inv'; needInv--; }
+    else jobs[i]='emp';
+  });
+  return jobs;
+}
 async function determineJobsRoulette() {
-    // 職業をランダム割当 & プレイヤー順もシャッフル（開始順をランダム化）
-    const jobs = Array(_pc).fill('emp').fill('inv', Math.ceil(_pc/2)).sort(()=>Math.random()-0.5);
+    // 人間プレイヤーは強み・弱みを見て職業を選ぶ（練習プレイは除く）。Bot・おまかせは残りを半々に
+    const _chosen = new Map();
+    if(!window._tutorial){
+      const humans = G.players.filter(pl => !pl.isBot);
+      if(humans.length){
+        const _bp = window._botPaused; window._botPaused = true; // 選んでいる間にBotが代わりに押さないように
+        for(const h of humans) _chosen.set(h, await chooseJob(h, humans.length > 1));
+        window._botPaused = _bp;
+      }
+    }
+    const jobs = assignJobsPref(G.players.map(pl => _chosen.get(pl) || null));
     for(let i=0;i<_pc;i++) G.players[i].job = jobs[i];
     G.players.sort(() => Math.random() - 0.5); // ← ターン順シャッフル
+    const _fixed = G.players.map(pl => !!_chosen.get(pl)); // 自分で選んだ人はルーレットを回さない
 
     // チュートリアル: 人間プレイヤーを必ず投資家にする（最初の取引・便乗取引を体験させるため）。
     // 職業数は保持（他の投資家とジョブを入れ替え）するので、便乗できる別の投資家も残る。
@@ -2937,6 +3260,7 @@ async function determineJobsRoulette() {
         let count = 0; let delay = 65;
         const spin = () => {
             for(let i=0;i<_pc;i++) {
+                if(_fixed[i]) { document.getElementById(`job-slot-${i}`).innerHTML = (G.players[i].job==='emp' ? '<span style="color:var(--blue)">🏢 会社員</span>' : '<span style="color:var(--green)">📈 投資家</span>') + '<small style="color:var(--text2)">（選択）</small>'; continue; }
                 document.getElementById(`job-slot-${i}`).textContent = Math.random() > 0.5 ? '🏢 会社員' : '📈 投資家';
             }
             count++;
@@ -2946,7 +3270,7 @@ async function determineJobsRoulette() {
             } else {
                 for(let i=0;i<_pc;i++) {
                     const isEmp = G.players[i].job === 'emp';
-                    document.getElementById(`job-slot-${i}`).innerHTML = isEmp ? '<span style="color:var(--blue)">🏢 会社員</span>' : '<span style="color:var(--green)">📈 投資家</span>';
+                    document.getElementById(`job-slot-${i}`).innerHTML = (isEmp ? '<span style="color:var(--blue)">🏢 会社員</span>' : '<span style="color:var(--green)">📈 投資家</span>') + (_fixed[i] ? '<small style="color:var(--text2)">（選択）</small>' : '');
                 }
                 setTimeout(() => {
                     const macts = document.getElementById('macts');
@@ -2972,7 +3296,8 @@ function isLandscapeMobile() {
   return window.innerHeight <= 700 && window.innerWidth > window.innerHeight && window.innerWidth <= 1024;
 }
 function isPortraitMobile() {
-  return window.innerWidth <= 768 && !isLandscapeMobile();
+  // スマホ縦・iPad縦（〜1024px）はタテ型のスマホ用レイアウト（デスクトップ盤面だとマスが小さすぎて押しにくい）
+  return (window.innerWidth <= 768 || (window.innerWidth <= 1024 && window.innerHeight > window.innerWidth)) && !isLandscapeMobile();
 }
 
 function buildBoard(){
@@ -3069,13 +3394,13 @@ function buildMobileBoard() {
   const board = document.getElementById('board-mobile');
   board.innerHTML = '';
   document.getElementById('board').style.zoom = '';
-  // 年ごとのブロック：1年目(0〜9) → 🚦マス10 → 2年目(11〜30) → 🚦マス31 → 3年目(32〜41) → 🏁マス42
+  // 年ごとのブロック：1年目(0〜9) → 🚦マス10 → 2年目(11〜23) → 🚦マス24 → 3年目(25〜41) → 🏁マス42
   const SEGS = [
     {year:'1年目', from:0,  to:9},
     {stop:10, title:'🚦 1年目おわり（決算）', sub:'全員ここで止まる：給料・配当・国債 → 保険 → 売買タイム'},
-    {year:'2年目', from:11, to:30},
-    {stop:31, title:'🚦 2年目おわり（決算）', sub:'全員ここで止まる：ハプニング → 給料 → 保険 → 売買タイム'},
-    {year:'3年目', from:32, to:41},
+    {year:'2年目', from:11, to:23},
+    {stop:24, title:'🚦 2年目おわり（決算）', sub:'全員ここで止まる：ハプニング → 給料 → 保険 → 売買タイム'},
+    {year:'3年目', from:25, to:41},
     {stop:42, title:'🏁 ゴール', sub:'全員そろったら最終清算（資産をすべて現金にして順位を決める）'},
   ];
   const nameOf = d => String(d.name || '').replace(/<[^>]+>/g, '');
@@ -3144,14 +3469,14 @@ function renderAll(){
   document.querySelectorAll('.tw').forEach(e=>e.innerHTML='');
   G.players.forEach(p=>{
     const w=document.getElementById(`tw-${p.pos}`);
-    if(w) w.innerHTML+=`<div class="tok" style="background:${p.color.bg};color:${p.color.tx}">${p.name[0]}</div>`;
+    if(w) w.innerHTML+=`<div class="tok koma${p===G.players[G.ci]&&!p.isGoal?' cur':''}" style="--c:${p.color.bg};--t:${p.color.tx}" title="${escHtml(p.name)}"><svg viewBox="0 0 20 26" aria-hidden="true"><circle class="pc" cx="10" cy="6.2" r="4.8"/><path class="pc" d="M5.2 22.5 Q5.6 14.6 10 12 Q14.4 14.6 14.8 22.5 Z"/><rect class="pc" x="2.2" y="21" width="15.6" height="4.4" rx="2.2"/></svg><b>${escHtml(p.name[0]||'')}</b></div>`;
   });
   document.getElementById('turn-num').textContent=G.turn;
   const turnAnn = document.getElementById('turn-ann');
   if(turnAnn) {
     const curP = G.players[G.ci];
     if(!curP) { turnAnn.innerHTML = ''; }
-    else if(curP.pos === 31) {
+    else if(curP.pos === 24) {
       turnAnn.innerHTML=`
         <span style="color:var(--orange);font-size:12px;font-weight:900;display:block;margin-bottom:4px">📍 ${curP.name}のターン</span>
         <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
@@ -3181,7 +3506,7 @@ function renderAll(){
     // ターン名
     const mTurn = document.getElementById('mob-turn-name');
     if(mTurn) {
-      if(curP.pos === 31) {
+      if(curP.pos === 24) {
         mTurn.innerHTML = `<strong style="color:${curP.color.bg}">${curP.name}</strong> <span style="font-size:10px;background:var(--red);color:#fff;padding:1px 6px;border-radius:8px">2年目終わり</span> <span style="font-size:10px;background:var(--green);color:#fff;padding:1px 6px;border-radius:8px">3年目給料</span>`;
       } else {
         const mChip = LOCAL_MODE ? (curP.isBot ? ' <span style="font-size:10px;background:#e2e8f0;color:var(--text2);padding:1px 6px;border-radius:8px;font-weight:900">🤖 自動</span>' : ' <span style="font-size:10px;background:var(--red);color:#fff;padding:1px 6px;border-radius:8px;font-weight:900">振ってね！</span>') : '';
@@ -3259,6 +3584,105 @@ async function spinRoulette(title, items, typeClass, finalDelay=1000, fixedResul
   });
 }
 
+// ─── ビットコイン（マス18）：いくら入れるか選ぶ → 値動きチャートを見守る → 結果 ───
+// 出目で倍率が決まる（期待値はプラスだが、半分の確率で元本割れ）
+const BTC_OUTCOMES = [
+  {m:0.2, lbl:'大暴落',     ic:'💥'},
+  {m:0.6, lbl:'下落',       ic:'📉'},
+  {m:0.9, lbl:'ほぼ横ばい', ic:'😐'},
+  {m:1.5, lbl:'上昇',       ic:'📈'},
+  {m:2,   lbl:'急騰',       ic:'🚀'},
+  {m:3,   lbl:'爆上げ',     ic:'🌕'},
+];
+function playBitcoin(p, cell, nextFn){
+  return new Promise(done => {
+    const stakes = [50000, 100000, 200000].filter(s => p.cash >= s);
+    const acts = stakes.map(s => ({ lbl:`🪙 ${s/10000}万円入れる`, p: s === stakes[stakes.length-1], fn:()=>{ closeModal(); btcRun(p, s, nextFn).then(done); } }));
+    acts.push({ lbl: stakes.length ? '見送る' : 'お金が足りないので見送る', p: !stakes.length, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🪙 ビットコインは見送り`); nextFn(); done(); } });
+    const tbl = BTC_OUTCOMES.map((o,i)=>`<span style="display:inline-block;min-width:31%;margin:2px 0;padding:2px 4px;border:2px solid var(--border);border-radius:8px;background:${o.m<1?'#fee2e2':o.m>1?'#dcfce7':'#f1f5f9'};font-size:11px;font-weight:900">🎲${i+1} ${o.ic}×${o.m}</span>`).join(' ');
+    showModal({
+      type:'t-info', tag:'🪙 ビットコイン', title:'いくら入れる？', fullScreen:true,
+      desc: buildDesc(cell, `値動きがとても激しい暗号資産。入れたお金が<strong style="color:var(--red)">5分の1</strong>になることも、<strong style="color:#16a34a">3倍</strong>になることもあります。<br>
+        <div style="margin-top:8px;text-align:center">${tbl}</div>
+        <div style="margin-top:6px;font-size:12px">現金: <strong>${fmtM(p.cash)}</strong>　入れたお金 × 倍率 が戻ってくる</div>`),
+      acts
+    });
+  });
+}
+function btcRun(p, stake, nextFn){
+  return new Promise(resolve => {
+    const roll = Math.floor(Math.random()*6) + 1;
+    const out = BTC_OUTCOMES[roll-1];
+    p.btcN = (p.btcN||0) + 1;
+    const dur = fx(5600);
+    // 値動きの道すじ：上下に大きく振れながら、最後は結果の倍率に着地（ブラウン橋＋ノイズ）
+    const N = 64, pts = [1];
+    let w = 0; const raw = [0];
+    for(let i=1;i<=N;i++){ w += (Math.random()-0.5) * 0.55; raw.push(w); }
+    const endLog = Math.log(out.m);
+    for(let i=1;i<=N;i++){
+      const t = i/N;
+      const v = Math.exp(raw[i] - t*raw[N] + t*endLog + (i<N ? Math.sin(i*1.7)*0.04 : 0));
+      pts.push(Math.max(0.08, Math.min(3.6, v)));
+    }
+    pts[N] = out.m;
+    const W = 300, H = 160, top = 3.6, bot = 0;
+    const y = v => (H - 10) - (v - bot) / (top - bot) * (H - 20);
+    const x = i => 8 + i / N * (W - 16);
+    showModal({
+      type:'t-info', tag:'🪙 ビットコイン', title:`${stake/10000}万円 分を買った！`, fullScreen:true,
+      desc:`<div style="font-size:12px;font-weight:800;color:var(--text2)">値動きを見守ろう…</div>
+        <svg id="btc-svg" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:340px;height:auto;margin-top:6px;background:#0f172a;border:3px solid var(--border);border-radius:12px">
+          ${[3,2,1].map(v=>`<line x1="8" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="${v===1?'#facc15':'#334155'}" stroke-width="${v===1?1.5:1}" stroke-dasharray="${v===1?'5 4':'2 4'}"/><text x="${W-10}" y="${y(v)-3}" fill="${v===1?'#facc15':'#64748b'}" font-size="10" font-weight="900" text-anchor="end">${v===1?'買った値段':'×'+v}</text>`).join('')}
+          <polyline id="btc-line" fill="none" stroke="#22c55e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points=""/>
+          <circle id="btc-dot" r="5" fill="#fff" stroke="#22c55e" stroke-width="3" cx="${x(0)}" cy="${y(1)}"/>
+        </svg>
+        <div id="btc-val" style="margin-top:8px;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums">${fmtM(stake)}</div>
+        <div id="btc-pct" style="font-size:14px;font-weight:900;color:var(--text2)">±0%</div>`,
+      acts:[], suppressBroadcast:true
+    });
+    broadcastLive({ type:'t-info', tag:'🪙 ビットコイン', title:`${p.name}：${stake/10000}万円 分を買った`, _rouletteSync:true,
+      rouletteItems: BTC_OUTCOMES.map(o=>`${o.ic}×${o.m}`), spinMs: dur, startTs: Date.now() }, true).catch(()=>{});
+    const line = document.getElementById('btc-line'), dot = document.getElementById('btc-dot');
+    const val = document.getElementById('btc-val'), pct = document.getElementById('btc-pct');
+    const t0 = performance.now();
+    const frame = () => {
+      const k = Math.min(1, (performance.now() - t0) / dur);
+      // 序盤はゆっくり・終盤で一気に動く（ドキドキ感）
+      const e = k < .5 ? k*0.8 : 0.4 + (k-.5)*1.2;
+      const n = Math.max(1, Math.round(e * N));
+      const v = pts[n];
+      const col = v >= 1 ? '#22c55e' : '#ef4444';
+      if(line){ line.setAttribute('points', pts.slice(0, n+1).map((q,i)=>`${x(i).toFixed(1)},${y(q).toFixed(1)}`).join(' ')); line.setAttribute('stroke', col); }
+      if(dot){ dot.setAttribute('cx', x(n)); dot.setAttribute('cy', y(v)); dot.setAttribute('stroke', col); }
+      if(val) val.textContent = fmtM(Math.round(stake * v / 1000) * 1000);
+      if(pct){ const d = Math.round((v-1)*100); pct.textContent = (d>0?'+':'') + d + '%'; pct.style.color = d>0 ? '#16a34a' : d<0 ? 'var(--red)' : 'var(--text2)'; }
+      if(k < 1) requestAnimationFrame(frame);
+      else setTimeout(finish, fx(900));
+    };
+    requestAnimationFrame(frame);
+    function finish(){
+      const back = Math.round(stake * out.m / 1000) * 1000;
+      const diff = back - stake;
+      p.cash += diff;
+      log(`<span style="color:${p.color.bg}">${p.name}</span> 🪙 ビットコイン ${fmtM(stake)} → ${out.ic}${out.lbl}×${out.m} <span class="${diff>=0?'lp':'lm'}">${diff>=0?'+':''}${fmtM(diff)}</span>`);
+      renderAll();
+      broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'🪙 結果！', title:`${out.ic} ${out.lbl}（×${out.m}）`,
+        desc:`${fmtM(stake)} → ${fmtM(back)}`, eff:`${diff>=0?'+':''}${fmtM(diff)}`, effc: diff>=0?'plus':'minus', _rouletteFinal:true }, true).catch(()=>{});
+      const lesson = diff >= 0
+        ? '大きく増えたけど、次も上がるとは限りません。'
+        : '暗号資産は短い期間で何割も下がることがあります。入れるのは、なくなっても困らないお金だけ。';
+      showModal({
+        type: diff>=0 ? 't-event' : 't-happen', tag: diff>=0 ? '高騰！' : '暴落…', title:`🎲${roll}　${out.ic} ${out.lbl}（×${out.m}）`,
+        desc:`<div style="font-size:15px;font-weight:900">${fmtM(stake)} → <span style="color:${diff>=0?'#16a34a':'var(--red)'}">${fmtM(back)}</span></div>
+          <div style="margin-top:8px;font-size:12px;font-weight:800;color:var(--text2)">${lesson}</div>`,
+        eff:`${diff>=0?'+':''}${diff.toLocaleString()}円`, effc: diff>=0 ? 'plus' : 'minus',
+        acts:[{lbl: diff>=0 ? '最高！' : '涙', p:true, fn:()=>{ closeModal(); if(diff < 0) afterForcedPayment(p, nextFn); else nextFn(); resolve(); }}]
+      });
+    }
+  });
+}
+
 async function rollDiceExcitement(title, desc, fixedRoll=null) {
    return new Promise(resolve => {
        showModal({
@@ -3301,10 +3725,10 @@ async function rollDiceExcitement(title, desc, fixedRoll=null) {
 
 // ─── 借金警告付き購入システム ───
 function confirmPurchase(p, cost, text, confirmCallback, cancelCallback) {
-    // 借金上限：マス10以前=100万、11〜31=200万、32以降(3年目)=300万
+    // 借金上限：マス10以前=100万、11〜24=200万、25以降(3年目)=300万
     let maxDebt, limitLabel;
     if (p.pos <= 10)      { maxDebt = -1000000; limitLabel = '100万円'; }
-    else if (p.pos <= 31) { maxDebt = -2000000; limitLabel = '200万円'; }
+    else if (p.pos <= 24) { maxDebt = -2000000; limitLabel = '200万円'; }
     else                  { maxDebt = -3000000; limitLabel = '300万円'; }
     
     // 利子計算（先に求めてから上限チェック）
@@ -3597,7 +4021,7 @@ function botRespond(){
 }
 
 // 借金上限（年次で拡大）。負の下限（これ以上は借りられない）
-function botDebtFloor(p){ return p.pos<=10 ? -1000000 : p.pos<=31 ? -2000000 : -3000000; }
+function botDebtFloor(p){ return p.pos<=10 ? -1000000 : p.pos<=24 ? -2000000 : -3000000; }
 // 現在の借金利子率（confirmPurchase/applyDebtInterestと同一。金利上昇 G.highInt を反映）。
 // ★これを反映しないと、金利上昇時にBotが「買える」と誤判断→confirmPurchaseが0.3で拒否→
 //   「戻る」で取引画面が再表示→再びBotが買おうとして無限ループ（上限オーバーで止まる）になる。
@@ -3770,12 +4194,24 @@ function botPickButton(btns){
 }
 
 // ─── 移動バナー：「🎲4 マス進む → マス12『…』」を画面上部に表示（観戦者にも共有）───
+// 通過ボーナス（止まらずに通り過ぎたとき）を、見逃さないよう画面中央に出す。観戦者にも小窓で共有
+function passPop(p, name, amt, note){
+  document.getElementById('pass-pop')?.remove();
+  const el = document.createElement('div');
+  el.id = 'pass-pop';
+  el.innerHTML = `<div class="pp-tag">通過！</div><div class="pp-name">${escHtml(name)}</div>`
+    + (amt > 0 ? `<div class="pp-amt">+${fmtM(amt)}</div><div class="pp-who">${escHtml(p.name)}　現金 ${fmtM(p.cash)}</div>`
+               : `<div class="pp-no">${escHtml(note||'対象外')}</div>`);
+  document.body.appendChild(el);
+  broadcastLive({ type: amt>0?'t-event':'t-info', tag:'通過ボーナス', title:`${name}${amt>0?'':'（対象外）'}`, desc: amt>0 ? `${p.name} 現金 ${fmtM(p.cash)}` : (note||''), eff: amt>0 ? `+${fmtM(amt)}` : '', effc:'plus' }, false).catch(()=>{});
+  return new Promise(r => setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); r(); }, 250); }, fx(amt > 0 ? 1700 : 1300)));
+}
 function showMoveBanner(p, roll, dest, dicePrefix='') {
   document.getElementById('move-banner')?.remove();
   const cell = CELLS[dest] || {};
-  const stopTxt = (dest===10 || dest===31) ? '🚦 強制ストップ' : dest===42 ? '🏁 ゴール' : `マス${dest}`;
+  const stopTxt = (dest===10 || dest===24) ? '🚦 強制ストップ' : dest===42 ? '🏁 ゴール' : `マス${dest}`;
   const _nm = String(cell.name||'');
-  const _dstTxt = (dest===10 || dest===31 || dest===42) ? stopTxt : `${stopTxt}「${escHtml(_nm)}」`;
+  const _dstTxt = (dest===10 || dest===24 || dest===42) ? stopTxt : `${stopTxt}「${escHtml(_nm)}」`;
   const b = document.createElement('div');
   b.id = 'move-banner';
   b.style.cssText = 'position:fixed;left:0;right:0;top:12%;z-index:950;pointer-events:none;display:flex;justify-content:center';
@@ -3786,7 +4222,7 @@ function showMoveBanner(p, roll, dest, dicePrefix='') {
     <div style="font-size:14px;color:var(--text2)">→ ${_dstTxt}</div></div>`;
   document.body.appendChild(b);
   setTimeout(() => { b.style.transition = 'opacity .5s'; b.style.opacity = '0'; setTimeout(() => b.remove(), 550); }, fx(3200));
-  if(!LOCAL_MODE) broadcastLive({type:'t-info', tag:'🎲 移動', title:`${p.name}：${roll}マス進む`, desc:`→ ${(dest===10 || dest===31 || dest===42) ? stopTxt : stopTxt+'「'+_nm+'」'}`, eff:`🎲 ${roll}`, effc:'gold'}, false).catch(()=>{});
+  if(!LOCAL_MODE) broadcastLive({type:'t-info', tag:'🎲 移動', title:`${p.name}：${roll}マス進む`, desc:`→ ${(dest===10 || dest===24 || dest===42) ? stopTxt : stopTxt+'「'+_nm+'」'}`, eff:`🎲 ${roll}`, effc:'gold'}, false).catch(()=>{});
 }
 
 // ─── 移動 ───
@@ -3808,8 +4244,10 @@ async function onRoll(){
   if(die)    die.classList.add('spin');
   if(mobDie) mobDie.classList.add('spin');
   const FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+  const _two = isShortMode(); // ショートモードはサイコロ2個とも回す
   const iv=setInterval(()=>{
-    const f = icoAll(FACES[Math.floor(Math.random()*6)]);
+    const _rf = () => icoAll(FACES[Math.floor(Math.random()*6)]);
+    const f = _two ? `<span class="die2">${_rf()}${_rf()}</span>` : _rf();
     if(die)    die.innerHTML = f;
     if(mobDie) mobDie.innerHTML = f;
   },60);
@@ -3832,7 +4270,7 @@ async function onRoll(){
   }
   // 何マス進んで、どこに止まるかを先に表示（強制ストップ・ゴールで止まる場合も反映）。観戦者にも共有
   let _dest = p.pos;
-  for(let s=0;s<roll;s++){ _dest = Math.min(_dest+1, 42); if(_dest===10 || _dest===31 || _dest===42) break; }
+  for(let s=0;s<roll;s++){ _dest = Math.min(_dest+1, 42); if(_dest===10 || _dest===24 || _dest===42) break; }
   showMoveBanner(p, roll, _dest, r2 ? `${r1}＋${r2}＝` : '');
   await sleep(fx(600));
   
@@ -3854,13 +4292,14 @@ async function onRoll(){
     renderAll(); await sleep(450);
     
     // 強制ストップ判定 (10: 1年目, 31: 2年目)
-    if(p.pos===10 || p.pos===31) break;
+    if(p.pos===10 || p.pos===24) break;
     
     // 通過ボーナス
     if(p.pos===20 && s < roll - 1) {
-        if(p.job==='emp') { p.cash += 500000; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過ボーナス <span class="lp">+¥500,000</span>`); }
+        if(p.job==='emp') { p.cash += 500000; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過ボーナス <span class="lp">+¥500,000</span>`); renderAll(); await passPop(p, '中間ボーナス', 500000); }
+        else await passPop(p, '中間ボーナス', 0, p.job==='inv' ? '投資家はもらえません（会社員だけ）' : 'フリーターはもらえません（会社員だけ）');
     }
-    if(p.pos===22 && s < roll - 1) {
+    if(p.pos===17 && s < roll - 1) {
         // 通過でも給料+不動産購入チャンス（doPass22と同じ処理）
         await receiveSalary(p, 2, '2年目給料＆不動産（通過）');
         const bc22t = p.cash;
@@ -3870,9 +4309,9 @@ async function onRoll(){
           await new Promise(r22 => {
             showModal({
               type:'t-info', tag:'🏠 不動産購入チャンス', title:'通過！不動産を購入しますか？',
-              desc: buildDesc(CELLS[22], '通過でも不動産を購入できます。<br>ゴール時に購入額の3倍で売却！'),
+              desc: buildDesc(CELLS[17], '通過でも不動産を購入できます。<br>ゴール時に購入額の3倍で売却！'),
               acts:[
-                {lbl:'購入する', p:true, fn:()=>{ closeModal(); promptBuyEstateAsync(p, CELLS[22], [300000, 400000, 600000]).then(r22); }},
+                {lbl:'購入する', p:true, fn:()=>{ closeModal(); promptBuyEstateAsync(p, CELLS[17], [300000, 400000, 600000]).then(r22); }},
                 {lbl:'買わない', p:false, fn:()=>{ closeModal(); r22(); }}
               ]
             });
@@ -3886,7 +4325,8 @@ async function onRoll(){
         renderAll();
     }
     if(p.pos===34 && s < roll - 1) {
-        if(p.job==='emp') { p.cash += 2000000; p.gotRetire = true; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過退職金 <span class="lp">+¥2,000,000</span>`); }
+        if(p.job==='emp') { p.cash += 2000000; p.gotRetire = true; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過退職金 <span class="lp">+¥2,000,000</span>`); renderAll(); await passPop(p, '退職金', 2000000); }
+        else await passPop(p, '退職金', 0, p.job==='inv' ? '投資家はもらえません（会社員だけ）' : 'フリーターはもらえません（会社員だけ）');
     }
     if(p.pos===42) break;
   }
@@ -4108,14 +4548,49 @@ function resolveBonds(p, isGoal=false) {
 
 
 // ─── モーダル＆市場 ───
+// ─── 豆知識：カードの結果画面に、現実のお金の制度・ことばを1つ添える ───
+const CARD_TIPS = {
+  '銀行破綻':'<strong>ペイオフ（預金保険制度）</strong>：銀行がつぶれても、1つの銀行につき1人あたり<strong>元本1,000万円とその利息</strong>までは守られます。利息のつかない決済用預金は全額保護。',
+  'ギリシャ危機':'2010年ごろ、ギリシャは国の借金を返せなくなりそうになり、国債の値段が大きく下がりました。国債にも「国の信用」というリスクがあります。',
+  '信用収縮':'2008年のリーマンショックでは、銀行がお金を貸すのを一気にしぶり、借金のある会社や人が苦しくなりました。これが<strong>信用収縮</strong>です。',
+  'クレカ不正利用':'カードの不正利用は、すぐにカード会社へ連絡すれば補償されることが多いです。明細をこまめに見るのがいちばんの防御。',
+  '追徴課税':'税金の申告もれが見つかると、本来の税金に加えて<strong>延滞税</strong>や<strong>加算税</strong>も払うことになります。',
+  '給料未払い':'会社が倒産して給料が払われないときは、国の<strong>未払賃金立替払制度</strong>で一部を立て替えてもらえることがあります。',
+  '交通事故':'車を持つ人が必ず入る<strong>自賠責保険</strong>は、相手のケガだけが対象。車の修理や大きな賠償には<strong>任意保険</strong>で備えます。',
+  '緊急入院':'日本には<strong>高額療養費制度</strong>があり、1か月の医療費の自己負担には上限があります（収入によって変わります）。',
+  '巨大地震発生':'火災保険だけでは、地震による火事や倒壊は補償されません。<strong>地震保険</strong>は火災保険とセットで入ります。',
+  'ロストバッゲージ':'預けた荷物がなくなったら、航空会社に申し出ると補償があります（上限あり）。海外旅行保険でもカバーできることがあります。',
+  '特別定額給付金':'2020年、新型コロナ対策として国民1人あたり<strong>10万円</strong>が配られました。',
+  '出世':'給料が上がると、<strong>所得税・住民税・社会保険料</strong>も増えます。額面と<strong>手取り</strong>は違います。',
+  '増配':'株の<strong>配当</strong>には約20%の税金がかかります。NISAの口座で持つ株なら非課税です。',
+  '配当金廃止':'業績が悪くなると、会社は配当を減らしたり（減配）、やめたり（無配）することがあります。',
+  '株主優待①':'<strong>株主優待</strong>は、株を持っている人に自社の商品や割引券を贈る日本で多い制度。もらえる条件（何株・いつまで）は会社ごとに違います。',
+  '株主優待②':'<strong>株主優待</strong>は、株を持っている人に自社の商品や割引券を贈る日本で多い制度です。',
+  '金利上昇':'金利が上がると、借金の利息は増え、預金の利息も増えます。住宅ローンの「変動金利」は影響を受けやすいです。',
+  'マイナス金利政策':'日本銀行は2016年から2024年まで<strong>マイナス金利政策</strong>を行い、お金を借りやすくして景気を支えようとしました。',
+  'クラウドファンディング':'ネットで多くの人から少しずつお金を集める仕組み。お礼の品がもらえる「購入型」、寄付型、投資型などがあります。',
+  '利回り上昇':'国債の<strong>利回り</strong>と<strong>価格</strong>は逆に動きます。利回りが上がると、すでに持っている国債の値段は下がります。',
+  '利回り下落':'国債の<strong>利回り</strong>と<strong>価格</strong>は逆に動きます。利回りが下がると、すでに持っている国債の値段は上がります。',
+  '市場操作':'現実で株価をわざと動かす<strong>相場操縦</strong>は、金融商品取引法で禁止されている犯罪です（ゲームだけの特別ルール）。',
+  '不動産価格上昇':'不動産の値段は、金利・人口・駅からの近さなどで変わります。売るときは仲介手数料や税金もかかります。',
+  '投資詐欺':'「絶対もうかる」「元本保証で高利回り」は詐欺の決まり文句。困ったら<strong>消費者ホットライン（188）</strong>へ。',
+};
+function cardTipHtml(name){
+  const t = CARD_TIPS[name];
+  return t ? `<div style="margin-top:8px;text-align:left;background:#ecfeff;border:2px solid #67e8f9;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;line-height:1.65">💡 <strong>豆知識</strong>　${t}</div>` : '';
+}
 function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', acts, fullScreen=false, isFinal=false, suppressBroadcast=false}){
+  if(title && CARD_TIPS[title] && !String(desc).includes('💡 <strong>豆知識')) desc = String(desc) + cardTipHtml(title); // カードの結果に豆知識を添える
   // 前回のタイプライタータイマーをクリア
   if(window._twTimer) { clearTimeout(window._twTimer); window._twTimer = null; }
 
   document.getElementById('mbox').className='mb '+type;
   const _descForBroadcast = (desc||'').replace(/<div class="hint-box"[\s\S]*?<\/div>\s*<\/div>/g,'').trim();
   if(!suppressBroadcast) {
-    broadcastLive({ type, tag, title, desc: _descForBroadcast.replace(/<[^>]+>/g,'').slice(0,200), descHtml: _descForBroadcast.slice(0,1500), eff, effc, _final: isFinal }, fullScreen).catch(()=>{});
+    // 他の人にも「操作している人と同じ画面」を映す（ボタンは押せない状態で表示）
+    if(window._closeBcTimer){ clearTimeout(window._closeBcTimer); window._closeBcTimer = null; }
+    broadcastLive({ type, tag, title, desc: _descForBroadcast.replace(/<[^>]+>/g,'').slice(0,200), descHtml: _descForBroadcast.slice(0,6000), eff, effc, _final: isFinal,
+      _modal: true, acts: (acts||[]).map(a => String(a.lbl||'').slice(0,40)).slice(0,8) }, true).catch(()=>{});
   }
 
   const tagEl = document.getElementById('mtag');
@@ -4175,6 +4650,10 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
 }
 function closeModal(){
   document.getElementById('modal').classList.remove('show');
+  if(!LOCAL_MODE && roomCode){
+    if(window._closeBcTimer) clearTimeout(window._closeBcTimer);
+    window._closeBcTimer = setTimeout(()=>{ window._closeBcTimer = null; if(!document.getElementById('modal').classList.contains('show')) broadcastLive({ _close:true }).catch(()=>{}); }, 600);
+  }
   if(window._twTimer) { clearTimeout(window._twTimer); window._twTimer = null; }
 }
 
@@ -4718,7 +5197,7 @@ function promptNisa(p, cell, nextFn) {
 
 function getMaxDebt(p) {
   if(p.pos <= 10) return -1000000;
-  if(p.pos <= 31) return -2000000;
+  if(p.pos <= 24) return -2000000;
   return -3000000;
 }
 
@@ -5050,7 +5529,7 @@ function sellEstatesMenu(p, cell, onDone, total=0){
 
 function comboOriginalThenMarket(p, cell){
   const after = () => isShortMode() ? checkMarket(p, cell) : nextTurn(); // 28/35/38 は通常は市場取引なし（ショートは取引チャンスあり）
-  if(cell.i===28){ // 不動産5倍売却（どれを売るか選択・複数可）
+  if(cell.i===29){ // 不動産5倍売却（どれを売るか選択・複数可）
     sellEstatesMenu(p, cell, after);
   } else if(cell.i===35){ // 国債2倍売却
     if(!p.bonds)p.bonds=[]; let bv=0; p.bonds.forEach(b=>{bv+=b.units*5000*2;}); p.cash+=bv; p.bonds=[];
@@ -5064,10 +5543,15 @@ function comboOriginalThenMarket(p, cell){
 // ─── イベントカード（3/11/16/30マス・28/35/38併設マス・AIリストラ後の19マス）───
 async function drawEventCard(p, cell, nextFn) {
     // フリーター時のみ「出世」カードの出現率UP（約30%）。転落した会社員の復帰チャンスにもなる
-    let _evtDeck = EVTS;
+    // 年によって山札を変える：1年目はみんな手持ちが少ないので「クラウドファンディング（全員から15万）」は出さない。
+    // 3年目は終盤の逆転要素としてクラウドファンディングが出やすい
+    const _yr = pYear(p);
+    let _evtDeck = _yr === 1 ? EVTS.filter(e => e.type !== 'collect')
+                 : _yr >= 3 ? EVTS.concat(EVTS.filter(e => e.type === 'collect'))
+                 : EVTS;
     if(p.job === 'fre') {
       const _promo = EVTS.find(e => e.type === 'promo');
-      if(_promo) _evtDeck = EVTS.concat([_promo, _promo, _promo, _promo]); // 出世5/17 ≈ 30%
+      if(_promo) _evtDeck = _evtDeck.concat([_promo, _promo, _promo, _promo]); // 出世の出現率UP（約30%）
     }
     const ec = {...await spinRoulette('イベントカードを引く', _evtDeck, 't-event')}; // コピー：山札のカードを書き換えない
     
@@ -5109,8 +5593,8 @@ async function drawEventCard(p, cell, nextFn) {
 
     } else if(ec.type === 'promo') {
       if(p.job==='emp') {
-        p.cash+=200000; ec.val=200000;
-        showModal({type:'t-event', tag:'出世！', title:'課長に昇進！🎉', desc:buildDesc(cell, ec.desc), eff:'+200,000円', effc:'plus', acts:[{lbl:'やった！',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
+        p.cash+=400000; ec.val=400000;
+        showModal({type:'t-event', tag:'出世！', title:'課長に昇進！🎉', desc:buildDesc(cell, ec.desc), eff:'+400,000円', effc:'plus', acts:[{lbl:'やった！',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
       } else if(p.job==='fre') {
         p.job='emp';
         // 退職金マス(34)を既に通過済みで復帰した場合は、退職金200万を一時金として支給（遅い復帰でも価値が出る）
@@ -5179,7 +5663,7 @@ async function drawEventCard(p, cell, nextFn) {
 // ─── 全マスの効果処理 ───
 async function processCell(p, cell){
   // 28/35/38 は「イベントカード＋元の効果」を併設（市場取引なし）。イベント処理後に元効果→ターン終了
-  const nextFn = (cell.i===28 || cell.i===35 || cell.i===38)
+  const nextFn = (cell.i===29 || cell.i===35 || cell.i===38)
     ? () => comboOriginalThenMarket(p, cell)
     : () => checkMarket(p, cell);
 
@@ -5192,8 +5676,8 @@ async function processCell(p, cell){
     case 3:
     case 11:
     case 16:
-    case 30:
-    case 28:
+    case 31:
+    case 29:
     case 35:
     case 38: {
       await drawEventCard(p, cell, nextFn);
@@ -5237,11 +5721,8 @@ async function processCell(p, cell){
     case 13: p.skips=1; showModal({type:'t-info', tag:cell.name, title:'1回休み', desc:buildDesc(cell), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
     case 14: const inc = p.stocks*20000; p.cash+=inc; showModal({type:'t-event', tag:cell.name, title:`保有${p.stocks}株 × 2万円`, desc:buildDesc(cell), eff:`+${inc.toLocaleString()}円`, effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
     case 15: await handleSteal(p, cell, nextFn); break;
-    case 17: p.cash-=50000; showModal({type:'t-happen', tag:cell.name, title:'税金支払い', desc:buildDesc(cell), eff:'-50,000円', effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
-    case 18:
-      const r18 = await rollDiceExcitement('ビットコイン', buildDesc(cell, 'サイコロ勝負！偶数なら+20万円、奇数なら-5万円。'));
-      if(r18 % 2 === 0) { p.cash += 200000; showModal({type:'t-event', tag:'高騰！', title:`🎲${r18} 偶数！`, eff:'+200,000円', effc:'plus', acts:[{lbl:'最高！', p:true, fn:()=>{closeModal();nextFn();}}]}); } 
-      else { p.cash -= 50000; showModal({type:'t-happen', tag:'暴落...', title:`🎲${r18} 奇数...`, eff:'-50,000円', effc:'minus', acts:[{lbl:'涙', p:true, fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); } break;
+    case 22: p.cash-=50000; showModal({type:'t-happen', tag:cell.name, title:'税金支払い', desc:buildDesc(cell), eff:'-50,000円', effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
+    case 18: await playBitcoin(p, cell, nextFn); break;
     case 19: {
       // 効果のあと、続けてイベントカードを1枚引く
       const draw19 = () => { closeModal(); drawEventCard(p, cell, nextFn); };
@@ -5275,7 +5756,7 @@ async function processCell(p, cell){
     }
     case 20:
       if(p.job==='emp') { p.cash+=500000; showModal({type:'t-event', tag:cell.name, title:'中間ボーナス', desc:buildDesc(cell), eff:'+500,000円', effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); }
-      else { showModal({type:'t-info', tag:cell.name, title:'投資家は対象外', desc:buildDesc(cell), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;
+      else { showModal({type:'t-info', tag:cell.name, title: p.job==='fre' ? 'フリーターは対象外' : '投資家は対象外', desc:buildDesc(cell, '中間ボーナスは<strong>会社員だけ</strong>がもらえます。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;
     case 21: {
       const hc21 = await spinRoulette('ハプニング発生！', HAPPS, 't-happen');
       // bondCrisis は保険対象外（ins:falseだが明示チェック）
@@ -5305,7 +5786,7 @@ async function processCell(p, cell){
       }
       break;
     }
-    case 22: {
+    case 17: {
       // ★ receiveSalary でルーレット演出（投資家はサイコロ）
       await receiveSalary(p, 2, '2年目給料＆不動産です。');
 
@@ -5343,10 +5824,10 @@ async function processCell(p, cell){
       showAllPlayerCut(`🎲${r23} が出た！全員 +${fmtM(amt23)}`, before23, nextFn);
       break;
     }
-    case 24: p.cash-=300000; showModal({type:'t-happen', tag:cell.name, title:'友達が破産...', desc:buildDesc(cell), eff:'-300,000円', effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
-    case 25: p.cash+=500000; showModal({type:'t-event', tag:cell.name, title:'宝くじ当選', desc:buildDesc(cell), eff:'+500,000円', effc:'plus', acts:[{lbl:'やったー！',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
-    case 26: promptBuyIPO(p, cell, nextFn); break;
-    case 27: {
+    case 25: p.cash-=300000; showModal({type:'t-happen', tag:cell.name, title:'友達が破産...', desc:buildDesc(cell), eff:'-300,000円', effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
+    case 26: p.cash+=500000; showModal({type:'t-event', tag:cell.name, title:'宝くじ当選', desc:buildDesc(cell), eff:'+500,000円', effc:'plus', acts:[{lbl:'やったー！',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
+    case 27: promptBuyIPO(p, cell, nextFn); break;
+    case 28: {
       const bu27 = (p.bonds||[]).reduce((s,b)=>s+(b.units||0),0);
       const inc27 = bu27*20000; p.cash += inc27;
       if(!LOCAL_MODE) pushState();
@@ -5354,7 +5835,7 @@ async function processCell(p, cell){
       else showModal({type:'t-info', tag:cell.name, title:'国債を持っていないので影響なし', desc:buildDesc(cell, '国債を保有していないためボーナスはありません。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
       break;
     }
-    // case 28（不動産売却5倍）はイベントカード併設マスへ（上の event ブロック＋ comboOriginalThenMarket で処理）
+    // case 29（不動産売却5倍）はイベントカード併設マスへ（上の event ブロック＋ comboOriginalThenMarket で処理）
     case 32: {
       // 火災発生：保険で無効、なければ最高額不動産を失う（固有効果）
       const insured32 = isInsured(p);
@@ -5377,7 +5858,7 @@ async function processCell(p, cell){
       break;
     }
     case 37:
-    case 29: {
+    case 30: {
       // ハプニングカードを引く（汎用）
       const hc = await spinRoulette('ハプニング発生', HAPPS, 't-happen');
       // bondCrisis は保険対象外（明示チェック）
@@ -5426,7 +5907,7 @@ async function processCell(p, cell){
       }
       break;
     }
-    case 31: {
+    case 24: {
       p.forcedN++;
       const prevYear = G.year;
       G.year = Math.max(G.year||1, 3); document.getElementById('yr-badge').textContent=G.year+'年目';
@@ -5445,7 +5926,8 @@ async function processCell(p, cell){
         const hcF = {...await spinRoulette('2年目終わり ハプニング！', HAPPS, 't-happen')}; // 共有カードを直接書き換えないようコピー
         const cashBefore31H = p.cash; // 効果適用前を記録
         let hcDesc = hcF.desc;
-        let hcInsured = false; // ★マス31（2年目終わり）のハプニングは保険対象外
+        let hcInsured = false; // ★マス24（2年目終わり）のハプニングは保険対象外
+        const fx31 = []; // お金以外に何が起きたか（国債・不動産・給料など）
         if(hcInsured) {
           const savedAmt = Math.abs(hcF.val || 0);
           hcDesc = savedAmt > 0
@@ -5460,11 +5942,17 @@ async function processCell(p, cell){
             const tot31=p.bonds.reduce((s,b)=>s+b.units,0); let rem31=Math.floor(tot31/3);
             for(const b of p.bonds){if(rem31<=0)break;const t=Math.min(b.units,rem31);b.units-=t;rem31-=t;}
             p.bonds=p.bonds.filter(b=>b.units>0);
+            const aft31 = p.bonds.reduce((s,b)=>s+b.units,0);
+            fx31.push(tot31 > 0 ? `🏦 国債 ${tot31}口 → <strong style="color:var(--red)">${aft31}口</strong>（${tot31-aft31}口なくなった）` : '🏦 国債を持っていなかったので影響なし');
           }
-          else if(hcF.type === 'bankFail') { if(p.cash > 1000000) p.cash = 1000000; }
-          else if(hcF.type === 'creditCrunch') { if(p.cash < 0) hcF.val = -Math.floor(Math.abs(p.cash)*0.3); }
-          else if(hcF.type === 'estLoss' && pEstates(p).length>0) pEstates(p).sort((a,b)=>a.price-b.price).pop();
-          else if(hcF.type === 'noSal') p.noSalNext = true;
+          else if(hcF.type === 'bankFail') { if(p.cash > 1000000) p.cash = 1000000; else fx31.push('🏧 現金が100万円以下だったので影響なし'); }
+          else if(hcF.type === 'creditCrunch') { if(p.cash < 0) hcF.val = -Math.floor(Math.abs(p.cash)*0.3); else fx31.push('💳 借金がなかったので影響なし'); }
+          else if(hcF.type === 'estLoss') {
+            if(pEstates(p).length>0){ const lost31 = pEstates(p).sort((a,b)=>a.price-b.price).pop(); fx31.push(`🏠 いちばん高い不動産（${fmtM(lost31?.price||0)}）を失った`); }
+            else fx31.push('🏠 不動産を持っていなかったので影響なし');
+          }
+          else if(hcF.type === 'noSal') { p.noSalNext = true; fx31.push('💼 <strong style="color:var(--red)">次の給料がもらえない</strong>'); }
+          else if(hcF.type === 'taxInv' && p.job === 'emp') fx31.push('🏢 会社員は影響なし');
           if(hcF.val) p.cash += hcF.val;
           // 即時損失を残高変化として表示
           const diff31 = p.cash - cashBefore31H;
@@ -5472,6 +5960,24 @@ async function processCell(p, cell){
             const sign31 = diff31 < 0 ? `-${fmtM(Math.abs(diff31))}` : `+${fmtM(diff31)}`;
             hcDesc += `<br><span style="color:var(--red);font-weight:900">残高 ${fmtM(cashBefore31H)} → ${fmtM(p.cash)} (${sign31})</span>`;
           }
+        }
+        // ★何のハプニングが出て、何が起きたかを1枚ではっきり見せる（給料・保険の前に）
+        {
+          const d31 = p.cash - cashBefore31H;
+          const lines31 = [];
+          if(d31 !== 0) lines31.push(`💴 現金 ${fmtM(cashBefore31H)} → <strong style="color:${d31<0?'var(--red)':'#16a34a'}">${fmtM(p.cash)}</strong>`);
+          lines31.push(...fx31);
+          if(!lines31.length) lines31.push('今回は影響なし');
+          await new Promise(res31 => showModal({
+            type:'t-happen', tag:'⚡ 2年目終わりのハプニング', title: hcF.name, fullScreen:true,
+            desc:`<div style="font-size:14px;font-weight:800;line-height:1.6">${hcF.desc}</div>
+              <div style="margin-top:10px;padding:10px 12px;background:#fff;border:3px solid var(--border);border-radius:12px;text-align:left;font-size:13.5px;font-weight:800;line-height:1.8">
+                <div style="font-size:11px;font-weight:900;color:var(--text2);margin-bottom:2px">${escHtml(p.name)} に起きたこと</div>${lines31.join('<br>')}</div>
+              <div style="margin-top:8px;font-size:11px;font-weight:800;color:var(--text2)">🚫 2年目決算のハプニングは保険で防げません</div>`,
+            eff: d31 !== 0 ? `${d31<0?'-':'+'}${fmtM(Math.abs(d31))}` : (fx31.length && !/影響なし/.test(fx31.join('')) ? '被害あり' : '影響なし'),
+            effc: d31 < 0 || (fx31.length && !/影響なし/.test(fx31.join(''))) ? 'minus' : 'gold',
+            acts:[{lbl:'3年目の給料を受け取る', p:true, fn:()=>{ closeModal(); res31(); }}]
+          }));
         }
         const maxDebt31 = getMaxDebt(p);
         const liq31 = calcLiquidationValue(p);
@@ -5493,8 +5999,8 @@ async function processCell(p, cell){
     case 33: p.cash+=400000; showModal({type:'t-event', tag:cell.name, title:cell.sub, desc:buildDesc(cell), eff:'+400,000円', effc:'plus', acts:[{lbl:'ありがとう',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
     case 34: 
       if(p.job==='emp') { p.cash+=2000000; p.gotRetire = true; showModal({type:'t-event', tag:cell.name, title:'退職金支給！', desc:buildDesc(cell), eff:'+2,000,000円', effc:'plus', acts:[{lbl:'最高！',p:true,fn:()=>{closeModal();nextFn();}}]}); }
-      else { showModal({type:'t-info', tag:cell.name, title:'投資家は対象外', desc:buildDesc(cell), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;
-    // case 35（旧:国債売却2倍）・case 38（旧:ふるさと納税）はイベントカードマスへ転用（上の case 3/11/16/30/35/38 で処理）
+      else { showModal({type:'t-info', tag:cell.name, title: p.job==='fre' ? 'フリーターは対象外' : '投資家は対象外', desc:buildDesc(cell, '退職金は<strong>会社員だけ</strong>がもらえます。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;
+    // case 35（旧:国債売却2倍）・case 38（旧:ふるさと納税）はイベントカードマスへ転用（上の case 3/11/16/31/35/38 で処理）
     case 36: promptBuyGold(p, cell, nextFn); break;
     case 39: {
       if(!p.bonds)p.bonds=[];
@@ -5811,7 +6317,7 @@ function showReflection(){
   const w = document.getElementById('wov');
   if(!w || document.getElementById('w-reflect')) return;
   const b = document.createElement('button');
-  b.id = 'w-reflect'; b.className = 'wreflect'; b.textContent = '📝 ふりかえりを見る';
+  b.id = 'w-reflect'; b.className = 'wreflect'; b.textContent = '📚 ふりかえり（現実のお金とくらべる）';
   b.onclick = openReflection;
   const again = w.querySelector('.wagain');
   if(again) w.insertBefore(b, again); else w.appendChild(b);
@@ -5865,8 +6371,36 @@ function reflectionTips(p){
   if(p.job === 'inv' && !(p.followUsed > 0)) tips.push('🤝 便乗取引（公開操作）は使いませんでした。相場が安いときは、他の投資家の番でも買えるチャンスです。');
   return tips.slice(0, 3);
 }
+// ゲームで出てきたことを、現実のお金のはなしにつなげる（遊んだ人に関係あるものを最大4つ）
+function realWorldLessons(p){
+  const k = (p && p.brk) || {};
+  const L = {
+    stock:['📈','株：ゲームでは相場が5段階','現実の株価も毎日上下します。安く買って高く売るのはプロでも難しいので、「長く・少しずつ・いろいろな会社に分けて」買う人が多いです。'],
+    nisa:['💹','NISA：ゲームではゴールで3倍','現実にある制度で、ふつうは利益の約20%かかる税金がかかりません。毎月少しずつ投資する「つみたて」に向いています。'],
+    bond:['🏦','国債：国にお金を貸して利子をもらう','現実の個人向け国債は元本割れしにくい手堅い商品。そのかわり、増え方はゆっくりです。'],
+    estate:['🏠','不動産：ゲームではゴールで3倍','現実では家賃が入ったり値上がりしたりする一方、ローン・修繕・空室のリスクもあります。'],
+    debt:['💳','借金の利子','現実のリボ払いやカードローンの利子は年15%前後。借りたお金で投資して、それ以上増やすのはかなり難しいです。'],
+    ins:['🛡️','保険','「めったに起きないけど、起きたら困ること」に、少しのお金で備えるのが保険。入りすぎも、入らなさすぎも損になります。'],
+    btc:['🪙','暗号資産（ビットコインなど）','値動きがとても激しく、短い期間で半分以下になることもあります。入れるなら、なくなっても困らないお金だけ。'],
+    cash:['💴','現金だけで持つと','減らないかわりに増えません。物価が上がると、同じお金で買えるものは少しずつ減っていきます。'],
+  };
+  const pick = [];
+  const add = key => { if(!pick.includes(key) && pick.length < 4) pick.push(key); };
+  if((k.interest||0) > 0) add('debt');
+  if((p.btcN||0) > 0) add('btc');
+  if((k.stocks||0) > 0 || (p.stocks||0) > 0) add('stock');
+  if((k.nisa||0) > 0) add('nisa');
+  if((k.estates||0) > 0) add('estate');
+  if((k.bonds||0) > 0) add('bond');
+  if((p.hapLoss||0) > 0 || (p.hapSaved||0) > 0) add('ins');
+  ['stock','nisa','ins','cash'].forEach(add);
+  return pick.map(key => L[key]);
+}
 function openReflection(){
   document.getElementById('reflect-ov')?.remove();
+  const _sortedR = [...G.players].sort((a,b) => b.cash - a.cash);
+  const _meR = (LOCAL_MODE ? _sortedR.find(p => !p.isBot) : _sortedR.find(p => p.id === myId)) || _sortedR[0];
+  const learnHtml = `<div class="rf-learn"><h3>📚 現実のお金とくらべてみよう</h3>${realWorldLessons(_meR).map(([ic,t,d]) => `<div class="rf-lc"><div class="ic2">${ic}</div><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
   const ps = [...G.players].sort((a,b) => b.cash - a.cash);
   const cols = { estates:'#f97316', stocks:'#3b82f6', ipo:'#a855f7', gold:'#eab308', bonds:'#14b8a6', nisa:'#22c55e', start:'#94a3b8' };
   const names = { start:'ゴール時の現金', estates:'不動産', stocks:'株', ipo:'未上場株', gold:'金', bonds:'国債', nisa:'NISA' };
@@ -5890,6 +6424,7 @@ function openReflection(){
   ov.id = 'reflect-ov';
   ov.innerHTML = `<div class="rf-box">
     <h2>📝 ふりかえり</h2>
+    ${learnHtml}
     <div class="rf-sub">どの資産でお金が増えたか、どこで減ったかを見てみよう</div>
     ${cards}
     <div class="rf-acts">
@@ -6433,6 +6968,7 @@ function _showSyncedRoulette(live) {
   if(ttl) ttl.textContent = live.title || '';
   if(dsc) { dsc.innerHTML = '<div id="r-box-sync" style="font-size:24px;font-weight:900;text-align:center;padding:15px;background:#fff;border:4px dashed var(--border);border-radius:12px;">❓❓❓</div>'; dsc.style.display='block'; }
   if(eff) { eff.textContent=''; eff.style.display='none'; }
+  { const la = document.getElementById('lo-acts'); if(la) la.innerHTML = ''; const lf = document.getElementById('lo-footer'); if(lf) lf.textContent = '🎲 結果を待っています…'; }
 
   ov.classList.add('show');
   ov.onclick = null; // ルーレット中はタップで閉じない
@@ -6458,8 +6994,9 @@ function _finishSyncedRoulette(live) {
   // 結果をeffに表示
   const eff = document.getElementById('lo-eff');
   if(eff) { eff.innerHTML = icoAll(escHtml(live.eff||'')); eff.className='lo-eff gold'; eff.style.display='block'; }
-  // 2秒後に小窓に切り替え（画面を解放）
-  setTimeout(() => hideLiveOverlay(), 2500);
+  // 2.5秒後に閉じる（次の操作画面が届いたらそちらを優先：同じタイマーを上書き）
+  const _ov = document.getElementById('live-overlay');
+  if(_ov){ clearTimeout(_ov._hideTimer); _ov._hideTimer = setTimeout(() => hideLiveOverlay(), 2500); }
 }
 
 // ─── 診断情報 ─────────────────────────────────────
@@ -7129,6 +7666,8 @@ function goToWaiting() {
   const _mm = document.getElementById('mm-info'); if(_mm) _mm.style.display = 'none';
   if(pollTimer) clearInterval(pollTimer);
   showScreen('waiting-screen');
+  { const _jp = _syncJobPrefUI(); if(_jp && roomCode && myId) fbPatch(`rooms/${roomCode}/players/${myId}`, { jobPref:_jp }).catch(()=>{}); }
+  if(!rqHidden() && !window._rqWaitShown){ window._rqWaitShown = true; setTimeout(()=>{ if(!_gameEntered) openRuleQuick({ auto:true }); }, 600); }
   document.getElementById('w-code').textContent = roomCode;
   document.getElementById('host-start-area').style.display = isHost ? 'block' : 'none';
   document.getElementById('guest-wait-msg').style.display = isHost ? 'none' : 'block';
@@ -7232,10 +7771,10 @@ async function hostStartGame() {
   if(!window._botLevel) window._botLevel = 'normal';
 
   _pc = rawPlayers.length;
-  const jobs = assignJobs(_pc);
 
-  // プレイヤー順をシャッフルしてから色・職業を付与
+  // プレイヤー順をシャッフルしてから色・職業を付与（待合室で選んだ職業を優先、残りは半々）
   const shuffledPlayers = rawPlayers.slice().sort(() => Math.random() - 0.5);
+  const jobs = assignJobsPref(shuffledPlayers.map(p => (p.jobPref==='emp'||p.jobPref==='inv') ? p.jobPref : null));
   G.players = shuffledPlayers.map((p,i) => ({
     id:p.id, name:sanitizeName(p.name), color:COLORS[i % COLORS.length], // ★ 名前を無害化してからゲーム状態へ
     job: jobs[i], isBot: !!p.isBot,
@@ -7595,7 +8134,7 @@ window.addEventListener('orientationchange', () => {
 });
 // 幅カテゴリ（モバイル/PC盤面）が切り替わった瞬間にも再構築
 try {
-  matchMedia('(max-width: 768px) and (orientation: portrait)').addEventListener('change', () => {
+  matchMedia('(max-width: 1024px) and (orientation: portrait)').addEventListener('change', () => {
     if(document.getElementById('game-screen').style.display !== 'block') return;
     buildBoard();
     renderAll();
@@ -7742,6 +8281,8 @@ function showSpectatorCard(live) {
   // 手番だった1人だけ清算のIPOサイコロ等が見えなくなるため、清算中はこのガードを無効化。
   if(isMyTurn() && !live._final && !window._settlementStarted) { hideLiveOverlay(); _hideSmallCard(); return; }
 
+  // 操作している人がモーダルを閉じた → こちらの画面も閉じる（盤面が見えるように）
+  if(live._close) { hideLiveOverlay(); _hideSmallCard(); return; }
   // ★ ルーレット同期アニメーション
   if(live._rouletteSync && live.rouletteItems) {
     _showSyncedRoulette(live);
@@ -7780,11 +8321,19 @@ function showSpectatorCard(live) {
       dsc.style.display = (live.desc||live.descHtml)?'block':'none';
     }
     if(eff) { eff.innerHTML = icoAll(escHtml(live.eff||'')); eff.className='lo-eff '+(live.effc||'gold'); eff.style.display=live.eff?'block':'none'; }
+    // 操作中の人と同じボタンを、押せない状態で並べる
+    const la = document.getElementById('lo-acts');
+    if(la){
+      const acts = Array.isArray(live.acts) ? live.acts : (live.acts ? Object.values(live.acts) : []);
+      la.innerHTML = acts.map((l,i)=>`<span class="mbtn ${i===0?'mbtn-p':'mbtn-s'}">${escHtml(String(l))}</span>`).join('');
+    }
+    const lf = document.getElementById('lo-footer');
+    if(lf) lf.textContent = live._modal ? `👀 ${sanitizeName(live.playerName||'?')} さんが選んでいます（タップで閉じる）` : '👆 タップで閉じる';
     ov.classList.add('show');
     ov.onclick = (e) => { if(e.target===ov||e.target.classList.contains('lo-close')) hideLiveOverlay(); };
     clearTimeout(ov._hideTimer);
-    // 最終清算中は次のブロードキャストが来るまで閉じない（120秒待機）
-    ov._hideTimer = setTimeout(() => hideLiveOverlay(), live._final ? 120000 : 25000);
+    // 最終清算中は次のブロードキャストが来るまで閉じない（120秒待機）。操作画面のミラーは閉じる合図が来るまで表示
+    ov._hideTimer = setTimeout(() => hideLiveOverlay(), live._final ? 120000 : live._modal ? 90000 : 25000);
   } else {
     // ── 小窓カード ──
     hideLiveOverlay();

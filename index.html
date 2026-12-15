@@ -1185,6 +1185,22 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
 .lt-t.g2 .lt-b{ background:#fde047; color:var(--text); box-shadow:0 0 0 3px #f59e0b; }
 .lt-t.g1 .lt-b{ background:#ff6b6b; color:#fff; box-shadow:0 0 0 4px #fde047; }
 @media (prefers-reduced-motion:reduce){ .lt-in{ transition:none; } }
+/* ─── 購入画面のガイド ─── */
+.bg-box { border:3px solid var(--border); border-radius:12px; background:#fff; padding:8px 10px; margin-bottom:8px; text-align:left; }
+.bg-r { display:grid; grid-template-columns:5.2em minmax(0,1fr); gap:6px; font-size:12.5px; line-height:1.55; padding:3px 0; border-top:1px dashed #e2e8f0; }
+.bg-r:first-child { border-top:none; }
+.bg-r b { font-size:11.5px; color:#fff; background:var(--border); border-radius:8px; text-align:center; padding:1px 4px; height:fit-content; }
+.bg-r span { font-weight:700; }
+.bg-gold { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin:4px 0; }
+.bg-g { border:2px solid var(--border); border-radius:8px; text-align:center; padding:3px 2px; background:#f8fafc; line-height:1.2; }
+.bg-g small { display:block; font-size:9.5px; font-weight:800; color:var(--text2); }
+.bg-g b { font-size:13px; }
+.bg-g.up { background:#dcfce7; } .bg-g.dn { background:#fee2e2; }
+/* ─── モーダル上部：ほかの人の所持金 ─── */
+.m-others { display:none; gap:4px; overflow-x:auto; margin:-2px -6px 6px; padding-bottom:2px; }
+.m-others.on { display:flex; }
+.m-others span { flex-shrink:0; display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:800; border:2px solid #e2e8f0; border-radius:20px; padding:1px 8px; background:#f8fafc; white-space:nowrap; }
+.m-others i { width:9px; height:9px; border-radius:50%; display:inline-block; }
 /* ─── モーダル上部：自分の現金・盤面を見る ─── */
 .m-top { display:none; justify-content:space-between; align-items:center; gap:8px; margin:-10px -6px 6px; }
 .m-top.on { display:flex; }
@@ -1902,6 +1918,7 @@ body.peeking #peek-back { display:block; }
 <div class="mo" id="modal">
   <div class="mb" id="mbox">
     <div class="m-top" id="m-top"><span class="m-cash" id="m-cash"></span><button class="m-peek" id="m-peek" onclick="peekBoard(true)">🗺 盤面を見る</button></div>
+    <div class="m-others" id="m-others"></div>
     <div class="mtag" id="mtag"></div>
     <div class="mtitle" id="mtitle"></div>
     <div class="mdesc" id="mdesc"></div>
@@ -2324,7 +2341,21 @@ function quickPlayCPU(lv){
 
 // ─── ローカル対戦の途中保存（ターンの区切りごと）。リロードやアプリを閉じても続きから遊べる ───
 // 結果画面：「もう一度プレイ」＝同じメンバー・設定ですぐ次のゲーム（ローカル）、オンラインはタイトルへ
-function playAgain(){
+async function playAgain(){
+  // オンライン：同じルーム・同じメンバーで待合室へ戻る（最初に押した人がルームを「開始前」に戻す）
+  if(!LOCAL_MODE && roomCode){
+    const code = roomCode;
+    try {
+      const room = await fbGet(`rooms/${code}`);
+      if(room && room.gameState && room.gameState.gameOver){
+        await fbPatch(`rooms/${code}`, { started:false, gameState:null, finishedAt:null, live:null, autoStartAt:null });
+      }
+      sessionStorage.setItem('biribato_again_online', JSON.stringify({ code, name: myName }));
+    } catch(e){}
+    try { localStorage.removeItem('session'); } catch(e){}
+    location.href = location.pathname;
+    return;
+  }
   try {
     if(LOCAL_MODE){
       const pc = _pc, names = [], bots = [];
@@ -2341,6 +2372,31 @@ function goTitle(){
   try { clearLocalSave(); } catch(e){}
   location.href = location.pathname;
 }
+// オンラインの「もう一度プレイ」：再読み込み後、同じルームの待合室に自動で戻る
+window.addEventListener('load', () => {
+  let o = null; try { o = JSON.parse(sessionStorage.getItem('biribato_again_online') || 'null'); sessionStorage.removeItem('biribato_again_online'); } catch(e){}
+  if(!o || !o.code) return;
+  setTimeout(async () => {
+    try {
+      try { window.skipOP && window.skipOP(); } catch(e){}
+      LOCAL_MODE = false;
+      FB_URL = (typeof BAKED_FB_URL !== 'undefined' && BAKED_FB_URL) || localStorage.getItem('fbUrl') || FB_URL;
+      if(!myId) myId = localStorage.getItem('myId');
+      myName = o.name || localStorage.getItem('tousika_myname') || 'Player';
+      const room = await fbGet(`rooms/${o.code}`);
+      if(!room || room === '__PERMISSION_DENIED__'){ toast('ルームが見つかりませんでした'); return; }
+      roomCode = o.code;
+      if(!(room.players && room.players[myId])){
+        const cnt = Object.keys(room.players||{}).length;
+        await fbSet(`rooms/${o.code}/players/${myId}`, { id:myId, name: myName, color: cnt, joined: Date.now() });
+      }
+      isHost = room.host === myId;
+      history.replaceState(null, '', `?room=${o.code}`);
+      toast('🔁 同じメンバーで待合室に戻りました');
+      goToWaiting();
+    } catch(e){ console.warn('again online failed', e); }
+  }, 500);
+});
 window.addEventListener('load', () => {
   let a = null; try { a = JSON.parse(sessionStorage.getItem('biribato_again') || 'null'); sessionStorage.removeItem('biribato_again'); } catch(e){}
   if(!a) return;
@@ -2728,6 +2784,19 @@ function modeExplainHtml(short){
         📈 市場マスに止まると、先に相場が変わる</div>`;
 }
 // ショートモード：市場マス以外に止まったときの「取引チャンス」（相場はそのまま・ルーレットなし）
+// ショートモード：株の売買タイムから、そのマスの買い物（金・不動産・NISA・未上場株）に戻れるようにする
+function cellBuyBack(p, cell){
+  if(!cell || !isShortMode()) return null;
+  const back = () => quickTradeChance(p, cell);
+  const map = {
+    36: ['🥇 金を買う（このマス）', () => promptBuyGold(p, cell, back)],
+    9:  ['🏠 不動産を買う（このマス）', () => promptBuyEstateAsync(p, cell, [200000, 300000, 500000]).then(back)],
+    6:  ['💹 NISAに積み立てる（このマス）', () => promptNisa(p, cell, back)],
+    27: ['🚀 未上場株を買う（このマス）', () => promptBuyIPO(p, cell, back)],
+  };
+  const m = map[cell.i]; if(!m) return null;
+  return { lbl: m[0], p:false, fn: () => { closeModal(); window._quickTradeNow = false; m[1](); } };
+}
 function quickTradeChance(p, cell){
   const m = G.market;
   showModal({
@@ -2751,6 +2820,7 @@ function quickTradeChance(p, cell){
             {lbl:newMkt.name, p:true, fn:()=>{ G.market = newMkt; updateMktDisplay(); window._quickTradeNow = true; openTrade(p, cell, 'buy'); }}
           ]});
       }}] : []),
+      ...(cellBuyBack(p, cell) ? [cellBuyBack(p, cell)] : []),
       {lbl:'見送る',   p:false, fn:()=>{ closeModal(); nextTurn(); }}
     ]
   });
@@ -3306,6 +3376,24 @@ function _syncJobPrefUI(){
   });
   const c = document.getElementById('job-pref-cards'); if(c && !c.innerHTML) c.innerHTML = jobCardsHtml();
   return cur;
+}
+// オンライン待合室：はじめに「会社員／投資家どっちで遊ぶ？」を強み・弱みつきで聞く（あとから待合室で変更可）
+function openJobPrefPicker(){
+  document.getElementById('jp-ov')?.remove();
+  const ov = document.createElement('div');
+  ov.id = 'jp-ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9650;background:rgba(45,52,54,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+  const pick = j => `document.getElementById('jp-ov').remove(); setJobPref('${j}')`;
+  ov.innerHTML = `<div class="rq-card" style="padding:14px 14px 16px;max-width:460px;height:auto;overflow:auto">
+    <div style="font-size:18px;font-weight:900">どっちで遊ぶ？</div>
+    <div style="font-size:12px;font-weight:800;color:var(--text2);margin:2px 0 8px">ゲーム開始時の職業。会社員と投資家はだいたい半々で、希望が多いほうは抽選です。</div>
+    ${jobCardsHtml()}
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">
+      <button class="tut-btn primary" onclick="${pick('emp')}">🏢 会社員</button>
+      <button class="tut-btn go" onclick="${pick('inv')}">📈 投資家</button>
+      <button class="tut-btn" onclick="${pick('')}">🎲 おまかせ</button>
+    </div></div>`;
+  document.body.appendChild(ov);
 }
 async function setJobPref(j){
   try { j ? localStorage.setItem('biribato_jobpref', j) : localStorage.removeItem('biribato_jobpref'); } catch(e){}
@@ -4894,6 +4982,15 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
       if(mine && who){ mc.style.display = ''; mc.textContent = `💴 ${LOCAL_MODE && G.players.filter(x=>!x.isBot).length>1 ? who.name + '：' : ''}現金 ${fmtM(who.cash)}`; mc.classList.toggle('neg', who.cash < 0); }
       else mc.style.display = 'none';
     } else if(top) top.classList.remove('on');
+    // ほかの人の所持金（現金・株）も一緒に見えるように
+    const mo = document.getElementById('m-others');
+    if(mo){
+      if(inGame && G.players.length > 1){
+        const me = (mine && who) ? who : null;
+        mo.innerHTML = '👥 ' + G.players.filter(x => x !== me && !x.isBankrupt).map(x => `<span><i style="background:${x.color?.bg||'#888'}"></i>${escHtml(x.name)} ${fmtM(x.cash)}${x.stocks?`・株${x.stocks}`:''}</span>`).join('');
+        mo.classList.add('on');
+      } else mo.classList.remove('on');
+    }
   } catch(e){}
 
   // タイプライター（タイトル）
@@ -5059,6 +5156,7 @@ function showTradeResult(p, cell, text, isForced, isFollow) {
         type:'t-info', tag:'取引結果', title:'取引完了', fullScreen:true, desc: buildDesc(cell, text),
         acts: [
             {lbl:'続けて取引する', p:false, fn:()=> openTrade(p, cell, 'buy', isForced, isFollow)}, 
+            ...((!isForced && !isFollow && window._quickTradeNow && cellBuyBack(p, cell)) ? [cellBuyBack(p, cell)] : []),
             {lbl:'終了する', p:true, fn:()=> endTradeAction(isForced, cell) }
         ]
     });
@@ -5175,7 +5273,7 @@ window.openBonds = function(p, cell) {
 
     showModal({
         type: 't-info', tag: '国債', title: '国債の購入', fullScreen: true,
-        desc: buildHint(p.forcedN===1?'bond2yr':'bond1yr') + buildDesc(cell, `国債は国にお金を貸す仕組みで、定期的に利子がもらえます。<br>・1年債：次回の決算で満期(元本+利子25%)。毎決算で現金化でき流動性が高い<br>・2年債：次回決算で利子30%、次々回で満期(元本+利子30%)＝合計+60%。2決算ロックの代わり高利回り<br><br>手持ち現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span>`),
+        desc: buildGuideFirst('bond', p) + buildHint(p.forcedN===1?'bond2yr':'bond1yr') + buildDesc(cell, `国債は国にお金を貸す仕組みで、定期的に利子がもらえます。<br>・1年債：次回の決算で満期(元本+利子25%)。毎決算で現金化でき流動性が高い<br>・2年債：次回決算で利子30%、次々回で満期(元本+利子30%)＝合計+60%。2決算ロックの代わり高利回り<br><br>手持ち現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span>`),
         extra: extraHtml,
         acts: [{lbl: '投資メニューに戻る', p: false, fn: () => doForcedInvestmentMenu(p, cell)}]
     });
@@ -5252,7 +5350,7 @@ function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
         acts.push({lbl: '買わない', p:false, fn: () => { closeModal(); resolve(); }});
         showModal({
             type: 't-info', tag: cell.name, title: '不動産を購入しますか？',
-            desc: buildHint('estate') + buildDesc(cell, `ゴール時に3倍で売却できます。<br>※会社員は常に10万円引き！${discNote ? '<br>' + discNote : ''}`),
+            desc: buildGuideFirst('estate', p) + buildHint('estate') + buildDesc(cell, discNote || ''),
             acts: acts
         });
     });
@@ -5468,9 +5566,37 @@ async function doPass22(p, cell) {
     });
 }
 
+// ─── 購入画面の「効果・得するとき・買い方」（何を買うと何が起きるかを、買う前に1か所で） ───
+function buyGuide(kind, p){
+  const row = (h, t) => `<div class="bg-r"><b>${h}</b><span>${t}</span></div>`;
+  const G_ = {
+    gold: () => {
+      const tbl = [['🔻 深刻なデフレ',60],['📉 デフレ',50],['📊 安定',20],['📈 インフレ',10],['💸 ハイパー',5]]
+        .map(([n,v]) => `<div class="bg-g${v>20?' up':v<20?' dn':''}"><small>${n}</small><b>${v}万</b></div>`).join('');
+      return row('効果', '1口20万円。<strong>ゴールのときの相場</strong>で換金されます。')
+        + `<div class="bg-gold">${tbl}</div>`
+        + row('ねらい目', '株と<strong>反対</strong>に動く。株が安くなる<strong>デフレ</strong>ほど金は高い → 株の値下がりに備える「守り」に')
+        + row('買い方', '口数を入れて「買う」（何口でもOK）');
+    },
+    estate: () => row('効果', 'ゴールで<strong>買った値段の3倍</strong>で売れる（例：30万円 → 90万円）')
+      + row('注意', '「火災」「巨大地震」で<strong>いちばん高い物件</strong>を失うことがある（保険で防げる）')
+      + row('買い方', '買いたい物件の値段のボタンを押す' + (p && p.job === 'emp' ? '（会社員は10万円引き）' : '')),
+    ipo: () => row('効果', 'ゴールでサイコロ判定。<strong>当たれば大きいが、外れると0円</strong>')
+      + row('判定', p && p.job === 'fre' ? '🎲1〜3：倒産0円 ／ 🎲4：上場（1口200万円）／ 🎲5〜6：ユニコーン（1口2,000万円）' : '🎲1〜4：倒産0円 ／ 🎲5：上場（1口200万円）／ 🎲6：ユニコーン（1口2,000万円）')
+      + row('買い方', '口数を入れて「買う」'),
+    nisa: () => row('効果', '積み立てた分がゴールで<strong>3倍</strong>（1年目の分）。毎年の強制ストップでも積み立てられる')
+      + row('ねらい目', '早く始めるほど大きく増える。途中で減ることはない')
+      + row('買い方', '金額のボタンを押す'),
+    bond: () => row('効果', '国にお金を貸して<strong>利子</strong>をもらう。決算で元本と利子が戻る')
+      + row('注意', '「財政悪化」「金融危機」で国債を失うことがある（保険では防げない）')
+      + row('買い方', '口数を入れて、買いたい国債のボタンを押す'),
+  };
+  return G_[kind] ? `<div class="bg-box">${G_[kind]()}</div>` : '';
+}
+function buildGuideFirst(kind, p){ return buyGuide(kind, p); }
 function promptBuyGold(p, cell, nextFn) {
     showModal({
-        type:'t-info', tag:cell.name, title:'金を購入しますか？(1口20万)', desc: buildHint('gold') + buildDesc(cell, '現在1口20万で購入できます。制限なし！'), extra:`<input type="number" id="gq" value="1" min="1" class="tinp">`,
+        type:'t-info', tag:cell.name, title:'金を購入しますか？(1口20万)', desc: buildGuideFirst('gold', p) + buildHint('gold') + buildDesc(cell, ''), extra:`<input type="number" id="gq" value="1" min="1" class="tinp">`,
         acts:[{lbl:'買う', p:true, fn:()=>{ 
             let q = parseInt(document.getElementById('gq').value)||0; 
             if(q<=0) return;
@@ -5491,7 +5617,7 @@ function promptBuyIPO(p, cell, nextFn) {
         ? '【フリーター特権】1口<strong>10万円</strong>・最大<strong>5口</strong>・判定有利（🎲4で上場・5〜6でユニコーン）！'
         : '1口20万円、最大3口まで購入可能。ゴール時のサイコロ判定で、🎲1〜4: 倒産(0円) / 🎲5: 上場(200万) / 🎲6: ユニコーン(2000万)。';
     showModal({
-        type:'t-info', tag:'IPO', title:`未上場株を買う(1口${unit/10000}万)`, desc: buildHint('ipo') + buildDesc(cell, freNote),
+        type:'t-info', tag:'IPO', title:`未上場株を買う(1口${unit/10000}万)`, desc: buildGuideFirst('ipo', p) + buildHint('ipo') + buildDesc(cell, freNote),
         extra:`<input type="number" id="iq" value="1" min="1" max="${maxK}" class="tinp">`,
         acts:[{lbl:'買う', p:true, fn:()=> {
             let q = parseInt(document.getElementById('iq').value)||0;
@@ -5507,7 +5633,7 @@ function promptBuyIPO(p, cell, nextFn) {
 }
 
 function promptNisa(p, cell, nextFn) {
-    showModal({type:'t-info', tag:cell.name, title:'積立NISA', desc: buildHint('nisa') + buildDesc(cell, '10万円まで積み立て可能。ゴール時に3倍になります。<br>いくら積み立てますか？'), acts:[
+    showModal({type:'t-info', tag:cell.name, title:'積立NISA', desc: buildGuideFirst('nisa', p) + buildHint('nisa') + buildDesc(cell, '10万円まで積み立て可能。ゴール時に3倍になります。<br>いくら積み立てますか？'), acts:[
         {lbl:'10万円', p:true, fn:()=>{ confirmPurchase(p, 100000, 'NISAに10万円積み立てます。', ()=>{addNisa(p, 100000, 1); renderPlayers(); showModal({type:'t-info', tag:'購入完了', title:'NISA積立完了', desc:`10万円積み立てました。`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); nextFn(); }}]});}, ()=>promptNisa(p, cell, nextFn)); }},
         {lbl:'5万円', p:false, fn:()=>{ confirmPurchase(p, 50000, 'NISAに5万円積み立てます。', ()=>{addNisa(p, 50000, 1); renderPlayers(); showModal({type:'t-info', tag:'購入完了', title:'NISA積立完了', desc:`5万円積み立てました。`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); nextFn(); }}]});}, ()=>promptNisa(p, cell, nextFn)); }},
         {lbl:'やめる', p:false, fn:()=>{ closeModal(); nextFn(); }}
@@ -7629,8 +7755,14 @@ async function waitingPollTick() {
         if(isHost) toast('👑 あなたがホストになりました');
       }
     }
+    // 前のゲームが終わったまま（ほかの人が「もう一度プレイ」を押す前）は、開始扱いにしない
+    const _prevOver = !!(room.started && room.gameState && room.gameState.gameOver);
+    if(_prevOver) {
+      const gwm = document.getElementById('guest-wait-msg');
+      if(gwm && !isHost) gwm.textContent = '🔁 前のゲームの結果画面から、みんなが戻ってくるのを待っています…';
+    }
     // ゲームが開始されたら移行
-    if(room.started && room.gameState) {
+    if(room.started && room.gameState && !_prevOver) {
       clearInterval(pollTimer);
       pollTimer = null;
       // gameStateのcolorはCOLORS配列のオブジェクトとして復元
@@ -8019,7 +8151,14 @@ function goToWaiting() {
   if(pollTimer) clearInterval(pollTimer);
   showScreen('waiting-screen');
   { const _jp = _syncJobPrefUI(); if(_jp && roomCode && myId) fbPatch(`rooms/${roomCode}/players/${myId}`, { jobPref:_jp }).catch(()=>{}); }
-  if(!rqHidden() && !window._rqWaitShown){ window._rqWaitShown = true; setTimeout(()=>{ if(!_gameEntered) openRuleQuick({ auto:true }); }, 600); }
+  if(!window._rqWaitShown){
+    window._rqWaitShown = true;
+    setTimeout(async ()=>{
+      if(_gameEntered) return;
+      if(!rqHidden()) await openRuleQuick({ auto:true });
+      if(!_gameEntered) openJobPrefPicker();
+    }, 600);
+  }
   document.getElementById('w-code').textContent = roomCode;
   document.getElementById('host-start-area').style.display = isHost ? 'block' : 'none';
   document.getElementById('guest-wait-msg').style.display = isHost ? 'none' : 'block';

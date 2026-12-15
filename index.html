@@ -1998,7 +1998,7 @@ body.peeking #peek-back { display:block; }
 <!-- ═══ ルール早わかり（ゲーム開始時・ゲーム中の「ルール」ボタン） ═══ -->
 <div id="rq-overlay" role="dialog" aria-modal="true" aria-label="ルール早わかり">
   <div class="rq-card">
-    <div class="rq-head"><b>ルール早わかり</b><span class="rq-pg" id="rq-pg">1/4</span></div>
+    <div class="rq-head"><b id="rq-ttl">ルール早わかり</b><span class="rq-pg" id="rq-pg">1/4</span></div>
     <div class="rq-body" id="rq-body"></div>
     <div class="rq-foot">
       <div class="rq-dots" id="rq-dots"></div>
@@ -2372,6 +2372,23 @@ function goTitle(){
   try { clearLocalSave(); } catch(e){}
   location.href = location.pathname;
 }
+// はじめてこのゲームを開いた人（招待リンクで来た人も）には、オープニングのあと必ず「ルール早わかり」を出す
+window.addEventListener('load', () => {
+  let first = false; try { first = !localStorage.getItem('biribato_first_v1'); } catch(e){}
+  if(!first) return;
+  let n = 0;
+  const wait = setInterval(() => {
+    const op = document.getElementById('op');
+    const opGone = !op || op.style.display === 'none';
+    if(++n > 40 || opGone){
+      clearInterval(wait);
+      if(document.getElementById('game-screen')?.style.display === 'block') return; // すでにゲーム中
+      try { localStorage.setItem('biribato_first_v1', '1'); } catch(e){}
+      const viaInvite = new URLSearchParams(location.search).get('room');
+      openRuleQuick({ auto:true, first:true, invite: !!viaInvite });
+    }
+  }, 300);
+});
 // オンラインの「もう一度プレイ」：再読み込み後、同じルームの待合室に自動で戻る
 window.addEventListener('load', () => {
   let o = null; try { o = JSON.parse(sessionStorage.getItem('biribato_again_online') || 'null'); sessionStorage.removeItem('biribato_again_online'); } catch(e){}
@@ -2956,8 +2973,10 @@ function rqPages(o){
 }
 function openRuleQuick(opt){
   _rqOpt = opt || {};
+  window._rqShownSession = true; // 同じ回で何度も出さない（初回表示→ゲーム開始時など）
   _rqIdx = 0;
-  const hw = document.getElementById('rq-hide-wrap'); if(hw) hw.style.display = _rqOpt.atStart || _rqOpt.auto ? '' : 'none';
+  const hw = document.getElementById('rq-hide-wrap'); if(hw) hw.style.display = (_rqOpt.atStart || _rqOpt.auto) && !_rqOpt.first ? '' : 'none';
+  const tt = document.getElementById('rq-ttl'); if(tt) tt.textContent = _rqOpt.invite ? 'ようこそ！まずはルール早わかり' : _rqOpt.first ? 'はじめての人へ：ルール早わかり' : 'ルール早わかり';
   const hc = document.getElementById('rq-hide'); if(hc) hc.checked = rqHidden();
   rqRender();
   document.getElementById('rq-overlay').classList.add('open');
@@ -3322,7 +3341,7 @@ async function startGame(){
   document.getElementById('game-screen').style.display='block'; setGameOwl(true);
   buildBoard(); 
   // 初めての人向け：職業ルーレットの前にルール早わかり（練習プレイ・「次から表示しない」なら出さない）
-  if(!window._tutorial && !rqHidden()) await openRuleQuick({ atStart:true, short: G.shortMode });
+  if(!window._tutorial && !rqHidden() && !window._rqShownSession) await openRuleQuick({ atStart:true, short: G.shortMode });
   
   for(let i=0;i<_pc;i++){
     const nm = document.getElementById(`ni-${i}`).value||`Player${i+1}`;
@@ -8155,7 +8174,7 @@ function goToWaiting() {
     window._rqWaitShown = true;
     setTimeout(async ()=>{
       if(_gameEntered) return;
-      if(!rqHidden()) await openRuleQuick({ auto:true });
+      if(!rqHidden() && !window._rqShownSession) await openRuleQuick({ auto:true });
       if(!_gameEntered) openJobPrefPicker();
     }, 600);
   }

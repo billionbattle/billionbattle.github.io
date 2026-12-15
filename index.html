@@ -1151,6 +1151,21 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
 .tut-skip-row{ display:flex;justify-content:space-between;align-items:center;gap:12px; }
 .tut-skip{ text-align:center;font-size:12px;font-weight:800;color:var(--text2);cursor:pointer;text-decoration:underline; }
 .tut-skip:first-child{ color:#7c3aed; }
+/* ─── 宝くじガチャ ─── */
+.lt-grid{ display:grid; gap:6px; grid-template-columns:repeat(5,minmax(0,1fr)); }
+.lt-grid.lt-n1{ grid-template-columns:minmax(0,110px); justify-content:center; }
+.lt-t{ perspective:400px; height:62px; }
+.lt-in{ position:relative; width:100%; height:100%; transition:transform .35s; transform-style:preserve-3d; }
+.lt-t.open .lt-in{ transform:rotateY(180deg); }
+.lt-f,.lt-b{ position:absolute; inset:0; border:3px solid var(--border); border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; backface-visibility:hidden; -webkit-backface-visibility:hidden; font-weight:900; }
+.lt-f{ background:repeating-linear-gradient(45deg,#fde047 0 8px,#facc15 8px 16px); font-size:22px; }
+.lt-b{ background:#f1f5f9; color:var(--text2); transform:rotateY(180deg); font-size:12px; line-height:1.2; }
+.lt-b b{ font-size:15px; } .lt-b small{ font-size:10.5px; }
+.lt-t.g4 .lt-b{ background:#dcfce7; color:#166534; }
+.lt-t.g3 .lt-b{ background:#bbf7d0; color:#166534; }
+.lt-t.g2 .lt-b{ background:#fde047; color:var(--text); box-shadow:0 0 0 3px #f59e0b; }
+.lt-t.g1 .lt-b{ background:#ff6b6b; color:#fff; box-shadow:0 0 0 4px #fde047; }
+@media (prefers-reduced-motion:reduce){ .lt-in{ transition:none; } }
 /* ─── 通過ボーナス ─── */
 #pass-pop{ position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:900;background:#fff;border:4px solid var(--border);
   border-radius:20px;box-shadow:6px 6px 0 var(--border);padding:12px 22px 14px;text-align:center;min-width:220px;max-width:calc(100vw - 32px);
@@ -2051,7 +2066,7 @@ const CELLS = [
   {i:23, type:'event',  name:'女性首相誕生', sub:'全員ボーナス', forced:false, info:'歴史的快挙で市場がご祝儀相場に！全員にボーナスが配られます。'},
   {i:24, type:'forced', name:'強制ストップ', sub:'2年目終わり', forced:true, info:'2年目の決算。ハプニング発生後、給料を受け取ります。その後投資メニューが開きます。'},
   {i:25, type:'tax',    name:'連帯保証人', sub:'友達破産-30万/市場', isMarket:true, forced:false, info:'他人の借金を肩代わりするリスク。保証人には要注意！'},
-  {i:26, type:'event',  name:'宝くじ当選', sub:'+50万円', forced:false, info:'運も実力のうち！一獲千金のチャンス。'},
+  {i:26, type:'event',  name:'宝くじ', sub:'1口1万円のガチャ', forced:false, info:'【金融知識】宝くじは法律で、当せん金の合計が売上の半分以下と決まっています。たくさん買うほど、平均すると損をします。'},
   {i:27, type:'ipo',    name:'未上場株', sub:'ゴールで判定', forced:false, info:'【金融知識】IPO株（未上場株）は、上場すれば何倍にも跳ね上がりますが、上場できず紙切れになるリスクもあります。'},
   {i:28, type:'market', name:'国債好調', sub:'持ち国債数×2万', forced:false, info:'国債が好調！保有している国債1口につき2万円のボーナスがもらえます。'},
   {i:29, type:'event',  name:'不動産売却＋イベント', sub:'5倍売却＋カード', forced:false, info:'イベントカードを引き、所有不動産を5倍で売却できる。'},
@@ -3599,6 +3614,72 @@ async function spinRoulette(title, items, typeClass, finalDelay=1000, fixedResul
   });
 }
 
+// ─── 宝くじ（マス26）：1口1万円を何口買うか選ぶ → 1枚ずつめくるガチャ ───
+// 1口あたりの期待値は約4,900円（還元率 約49%。現実の宝くじの還元率 約46%に合わせて「買うほど平均では損」）
+const LOTTO_PRIZES = [
+  {p:0.002, amt:1000000, lbl:'1等', cls:'g1'},
+  {p:0.010, amt:100000,  lbl:'2等', cls:'g2'},
+  {p:0.030, amt:30000,   lbl:'3等', cls:'g3'},
+  {p:0.100, amt:10000,   lbl:'4等', cls:'g4'},
+];
+function lottoDraw(){
+  let r = Math.random();
+  for(const z of LOTTO_PRIZES){ if(r < z.p) return z; r -= z.p; }
+  return null;
+}
+function playLottery(p, cell, nextFn){
+  return new Promise(done => {
+    const opts = [1, 5, 10].filter(n => n === 1 || p.cash >= n * 10000);
+    const acts = opts.map(n => ({ lbl:`🎫 ${n}口買う（${n}万円）`, p: n === 5, fn:()=>{ closeModal(); lottoRun(p, n, nextFn).then(done); } }));
+    acts.push({ lbl:'買わない', p:false, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじは買わなかった`); nextFn(); done(); } });
+    const tbl = LOTTO_PRIZES.map(z => `<span style="display:inline-block;margin:2px;padding:2px 8px;border:2px solid var(--border);border-radius:8px;background:#fff;font-size:11.5px;font-weight:900">${z.lbl} ${z.amt>=10000?(z.amt/10000)+'万円':z.amt+'円'}</span>`).join('');
+    showModal({ type:'t-event', tag:'🎫 宝くじ', title:'何口買う？', fullScreen:true,
+      desc: buildDesc(cell, `1口 <strong>1万円</strong>。1枚ずつめくって当たりを探そう！<div style="margin-top:6px;text-align:center">${tbl}</div><div style="margin-top:4px;font-size:12px">1等が出るのは500枚に1枚くらい。現金: <strong>${fmtM(p.cash)}</strong></div>`),
+      acts });
+  });
+}
+function lottoRun(p, n, nextFn){
+  return new Promise(resolve => {
+    const cost = n * 10000;
+    p.cash -= cost;
+    const res = Array.from({length:n}, () => lottoDraw());
+    const won = res.reduce((s, z) => s + (z ? z.amt : 0), 0);
+    const best = res.filter(Boolean).sort((a,b)=>b.amt-a.amt)[0] || null;
+    const tickets = res.map((_, i) => `<div class="lt-t" id="lt-${i}"><div class="lt-in"><div class="lt-f">🎫</div><div class="lt-b"></div></div></div>`).join('');
+    showModal({ type:'t-event', tag:'🎫 宝くじ', title:`${n}口（${n}万円）買った！`, fullScreen:true, suppressBroadcast:true,
+      desc:`<div class="lt-grid lt-n${n}">${tickets}</div><div id="lt-sum" style="margin-top:10px;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums">当せん金 ¥0</div>`,
+      acts:[] });
+    broadcastLive({ type:'t-event', tag:'🎫 宝くじ', title:`${p.name}：${n}口買った`, _rouletteSync:true,
+      rouletteItems: ['ハズレ','4等','3等','2等','1等'], spinMs: fx(700 + n*420), startTs: Date.now() }, true).catch(()=>{});
+    let i = 0, sum = 0;
+    const flip = () => {
+      if(i >= n){ setTimeout(finish, fx(900)); return; }
+      const z = res[i], el = document.getElementById('lt-'+i);
+      if(el){
+        el.querySelector('.lt-b').innerHTML = z ? `<b>${z.lbl}</b><small>${z.amt>=10000?(z.amt/10000)+'万円':z.amt+'円'}</small>` : '<span>ハズレ</span>';
+        el.classList.add('open'); if(z) el.classList.add(z.cls);
+      }
+      if(z){ sum += z.amt; const t = document.getElementById('lt-sum'); if(t) t.textContent = `当せん金 ${fmtM(sum)}`; }
+      i++;
+      // 大当たりの前はためる
+      const next = res[i];
+      setTimeout(flip, fx(next && next.amt >= 100000 ? 1100 : 420));
+    };
+    setTimeout(flip, fx(700));
+    function finish(){
+      p.cash += won;
+      const diff = won - cost;
+      log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじ${n}口 → 当せん金${fmtM(won)} <span class="${diff>=0?'lp':'lm'}">${diff>=0?'+':''}${fmtM(diff)}</span>`);
+      renderAll();
+      broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'🎫 結果！', title: best ? `${best.lbl}が当たった！` : 'ぜんぶハズレ…',
+        desc:`${n}口 ${fmtM(cost)} → 当せん金 ${fmtM(won)}`, eff:`${diff>=0?'+':''}${fmtM(diff)}`, effc: diff>=0?'plus':'minus', _rouletteFinal:true }, true).catch(()=>{});
+      showModal({ type: diff>=0?'t-event':'t-happen', tag:'🎫 宝くじの結果', title: best ? `${best.lbl}（${best.amt>=10000?(best.amt/10000)+'万円':best.amt+'円'}）が当たった！` : 'ぜんぶハズレ…',
+        desc:`<div style="font-size:14px;font-weight:900">${n}口 ${fmtM(cost)} → 当せん金 <span style="color:${won>0?'#16a34a':'var(--text2)'}">${fmtM(won)}</span></div>` + cardTipHtml('宝くじ'),
+        eff:`${diff>=0?'+':''}${diff.toLocaleString()}円`, effc: diff>=0?'plus':'minus',
+        acts:[{ lbl: diff>=0 ? 'やったー！' : 'くやしい…', p:true, fn:()=>{ closeModal(); if(p.cash < 0) afterForcedPayment(p, nextFn); else nextFn(); resolve(); } }] });
+    }
+  });
+}
 // ─── ビットコイン（マス18）：いくら入れるか選ぶ → 値動きチャートを見守る → 結果 ───
 // 出目で倍率が決まる（期待値はプラスだが、半分の確率で元本割れ）
 const BTC_OUTCOMES = [
@@ -4080,6 +4161,20 @@ function botPickButton(btns){
     return wantSell ? hi : lo;
   }
 
+  // 宝くじ：かんたん=1口、ふつう=5口（なければ1口）、つよい=買わない（平均では損だと知っている）
+  const _lotto = btns.filter(b => /口買う/.test(L(b)));
+  if(_lotto.length){
+    if(lv === 'hard') return find(['買わない']) || _lotto[0];
+    if(lv === 'easy') return _lotto[0];
+    return _lotto.find(b => /5口/.test(L(b))) || _lotto[0];
+  }
+  // ビットコイン：かんたん=5万 or 見送る、ふつう=10万（なければ最小）、つよい=いちばん大きく
+  const _btc = btns.filter(b => /万円入れる/.test(L(b)));
+  if(_btc.length){
+    if(lv === 'hard') return _btc[_btc.length-1];
+    if(lv === 'easy') return Math.random() < 0.5 ? _btc[0] : (find(['見送る']) || _btc[0]);
+    return _btc.find(b => /10万/.test(L(b))) || _btc[0];
+  }
   // ショートモードの取引チャンス
   if(find(['売買する']) && find(['見送る'])){
     const price = (G.market && G.market.stockPrice) || 50000;
@@ -4567,6 +4662,7 @@ function resolveBonds(p, isGoal=false) {
 const CARD_TIPS = {
   '銀行破綻':'<strong>ペイオフ（預金保険制度）</strong>：銀行がつぶれても、1つの銀行につき1人あたり<strong>元本1,000万円とその利息</strong>までは守られます。利息のつかない決済用預金は全額保護。',
   '確定申告を忘れた':'自分で申告が必要なのは、たとえば副業の所得が年20万円をこえる会社員、フリーランス、投資の利益が出た人（特定口座の「源泉徴収あり」なら原則不要）など。期限は毎年3月15日ごろです。',
+  '宝くじ':'法律（当せん金付証票法）で、当せん金の合計は売上の5割までと決まっていて、実際の還元率は約46%。買うほど平均では損をするので、「夢を少しだけ買う」くらいがちょうどいいです。',
   '金融危機':'国の借金が大きくなりすぎると、国債の値段が大きく下がることがあります（2010年ごろのギリシャ危機など）。国債にも「国の信用」というリスクがあります。',
   'インフレで現金が目減り':'物価が年2%上がり続けると、35年ほどで同じお金で買えるものは約半分に。現金だけでなく、いろいろな形でお金を持つ理由のひとつです。',
   '信用収縮':'2008年のリーマンショックでは、銀行がお金を貸すのを一気にしぶり、借金のある会社や人が苦しくなりました。これが<strong>信用収縮</strong>です。',
@@ -5852,7 +5948,7 @@ async function processCell(p, cell){
       break;
     }
     case 25: p.cash-=300000; showModal({type:'t-happen', tag:cell.name, title:'友達が破産...', desc:buildDesc(cell), eff:'-300,000円', effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
-    case 26: p.cash+=500000; showModal({type:'t-event', tag:cell.name, title:'宝くじ当選', desc:buildDesc(cell), eff:'+500,000円', effc:'plus', acts:[{lbl:'やったー！',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
+    case 26: await playLottery(p, cell, nextFn); break;
     case 27: promptBuyIPO(p, cell, nextFn); break;
     case 28: {
       const bu27 = (p.bonds||[]).reduce((s,b)=>s+(b.units||0),0);

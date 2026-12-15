@@ -1130,11 +1130,11 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
 #tutorial-overlay.open{ display:flex; }
 .tut-card{ background:#fff;border:4px solid var(--border);border-radius:24px;
   box-shadow:8px 8px 0 var(--border);width:100%;max-width:440px;
-  padding:22px;display:flex;flex-direction:column;gap:14px;max-height:92vh; }
+  padding:22px;display:flex;flex-direction:column;gap:14px;max-height:92vh;height:min(640px,92vh); } /* 高さ固定：スライドごとに「次へ」の位置が動かないように */
 .tut-dots{ display:flex;gap:6px;justify-content:center;flex-wrap:wrap; }
 .tut-dot{ width:8px;height:8px;border-radius:50%;background:#e2e8f0;border:2px solid var(--border);transition:all .2s; }
 .tut-dot.on{ background:var(--purple);width:22px;border-radius:8px; }
-.tut-body{ text-align:center;overflow-y:auto; }
+.tut-body{ text-align:center;overflow-y:auto;flex:1;min-height:0; }
 .tut-icon{ font-size:52px;line-height:1;margin-bottom:6px; }
 .tut-title{ font-size:20px;font-weight:900;margin-bottom:8px; }
 .tut-text{ font-size:14px;font-weight:700;color:var(--text2);line-height:1.85;text-align:left; }
@@ -1161,6 +1161,7 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
 .lt-f{ background:repeating-linear-gradient(45deg,#fde047 0 8px,#facc15 8px 16px); font-size:22px; }
 .lt-b{ background:#f1f5f9; color:var(--text2); transform:rotateY(180deg); font-size:12px; line-height:1.2; }
 .lt-b b{ font-size:15px; } .lt-b small{ font-size:10.5px; }
+.lt-t.g5 .lt-b{ background:#ecfdf5; color:#166534; }
 .lt-t.g4 .lt-b{ background:#dcfce7; color:#166534; }
 .lt-t.g3 .lt-b{ background:#bbf7d0; color:#166534; }
 .lt-t.g2 .lt-b{ background:#fde047; color:var(--text); box-shadow:0 0 0 3px #f59e0b; }
@@ -1182,7 +1183,7 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
   padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); }
 #rq-overlay.open{ display:flex; }
 .rq-card{ background:#fff;border:4px solid var(--border);border-radius:22px;box-shadow:6px 6px 0 var(--border);
-  width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;overflow:hidden; }
+  width:100%;max-width:440px;max-height:100%;height:min(640px,100%);display:flex;flex-direction:column;overflow:hidden; } /* 高さ固定：ページごとにボタン位置が動かない */
 .rq-head{ background:var(--gold);border-bottom:4px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:8px; }
 .rq-head b{ font-size:15px;font-weight:900; }
 .rq-head .rq-pg{ margin-left:auto;font-size:12px;font-weight:900;background:#fff;border:2px solid var(--border);border-radius:20px;padding:1px 9px; }
@@ -2066,7 +2067,7 @@ const CELLS = [
   {i:23, type:'event',  name:'女性首相誕生', sub:'全員ボーナス', forced:false, info:'歴史的快挙で市場がご祝儀相場に！全員にボーナスが配られます。'},
   {i:24, type:'forced', name:'強制ストップ', sub:'2年目終わり', forced:true, info:'2年目の決算。ハプニング発生後、給料を受け取ります。その後投資メニューが開きます。'},
   {i:25, type:'tax',    name:'連帯保証人', sub:'友達破産-30万/市場', isMarket:true, forced:false, info:'他人の借金を肩代わりするリスク。保証人には要注意！'},
-  {i:26, type:'event',  name:'宝くじ', sub:'1口1万円のガチャ', forced:false, info:'【金融知識】宝くじは法律で、当せん金の合計が売上の半分以下と決まっています。たくさん買うほど、平均すると損をします。'},
+  {i:26, type:'event',  name:'宝くじ', sub:'1口1万円・1等5000万', forced:false, info:'【金融知識】宝くじは法律で、当せん金の合計が売上の半分以下と決まっています。たくさん買うほど、平均すると損をします。'},
   {i:27, type:'ipo',    name:'未上場株', sub:'ゴールで判定', forced:false, info:'【金融知識】IPO株（未上場株）は、上場すれば何倍にも跳ね上がりますが、上場できず紙切れになるリスクもあります。'},
   {i:28, type:'market', name:'国債好調', sub:'持ち国債数×2万', forced:false, info:'国債が好調！保有している国債1口につき2万円のボーナスがもらえます。'},
   {i:29, type:'event',  name:'不動産売却＋イベント', sub:'5倍売却＋カード', forced:false, info:'イベントカードを引き、所有不動産を5倍で売却できる。'},
@@ -2250,7 +2251,7 @@ function quickPlayCPU(lv){
     ov.style.cssText = 'position:fixed;inset:0;z-index:9650;background:rgba(45,52,54,.72);display:flex;align-items:center;justify-content:center;padding:16px';
     const opt = (k, ic, nm, d) => `<button onclick="document.getElementById('qp-ov').remove(); quickPlayCPU('${k}')" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border:3px solid var(--border);border-radius:14px;background:${k===cur?'#fffbeb':'#fff'};box-shadow:0 3px 0 var(--border);font-family:inherit;cursor:pointer;margin-top:8px">
         <span style="font-size:26px">${ic}</span><span><b style="font-size:15px;display:block">${nm}${k===cur?' <small style="color:var(--text2)">（前回）</small>':''}</b><small style="font-size:12px;font-weight:800;color:var(--text2)">${d}</small></span></button>`;
-    ov.innerHTML = `<div class="rq-card" style="padding:14px 16px 16px;max-width:400px">
+    ov.innerHTML = `<div class="rq-card" style="padding:14px 16px 16px;max-width:400px;height:auto">
       <div style="font-size:18px;font-weight:900">🤖 CPUとすぐ遊ぶ</div>
       <div style="font-size:12px;font-weight:800;color:var(--text2);margin-top:2px">CPU3人と対戦（ショートモード・約15分）。CPUの強さは？</div>
       ${opt('easy','🐣','かんたん','借金はしない。手持ちの範囲で少しだけ投資')}
@@ -2841,7 +2842,7 @@ function renderTutSlide(){
   document.getElementById('tut-prev').disabled = _tutIdx === 0;
   const next = document.getElementById('tut-next');
   const last = _tutIdx === TUT_SLIDES.length - 1;
-  next.textContent = last ? '🎲 練習プレイを始める' : '次へ →';
+  next.textContent = last ? '🎲 練習スタート' : '次へ →';
   next.classList.toggle('go', last);
   next.classList.toggle('primary', !last);
   document.querySelector('.tut-body').scrollTop = 0;
@@ -3616,11 +3617,13 @@ async function spinRoulette(title, items, typeClass, finalDelay=1000, fixedResul
 
 // ─── 宝くじ（マス26）：1口1万円を何口買うか選ぶ → 1枚ずつめくるガチャ ───
 // 1口あたりの期待値は約4,900円（還元率 約49%。現実の宝くじの還元率 約46%に合わせて「買うほど平均では損」）
+// 1等5000万×1/5万=1,000円、2等100万×0.05%=500円、3等10万×0.5%=500円、4等3万×3%=900円、5等1万×20%=2,000円
 const LOTTO_PRIZES = [
-  {p:0.002, amt:1000000, lbl:'1等', cls:'g1'},
-  {p:0.010, amt:100000,  lbl:'2等', cls:'g2'},
-  {p:0.030, amt:30000,   lbl:'3等', cls:'g3'},
-  {p:0.100, amt:10000,   lbl:'4等', cls:'g4'},
+  {p:0.00002, amt:50000000, lbl:'1等', cls:'g1'},
+  {p:0.0005,  amt:1000000,  lbl:'2等', cls:'g2'},
+  {p:0.005,   amt:100000,   lbl:'3等', cls:'g3'},
+  {p:0.03,    amt:30000,    lbl:'4等', cls:'g4'},
+  {p:0.20,    amt:10000,    lbl:'5等', cls:'g5'},
 ];
 function lottoDraw(){
   let r = Math.random();
@@ -3634,7 +3637,7 @@ function playLottery(p, cell, nextFn){
     acts.push({ lbl:'買わない', p:false, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじは買わなかった`); nextFn(); done(); } });
     const tbl = LOTTO_PRIZES.map(z => `<span style="display:inline-block;margin:2px;padding:2px 8px;border:2px solid var(--border);border-radius:8px;background:#fff;font-size:11.5px;font-weight:900">${z.lbl} ${z.amt>=10000?(z.amt/10000)+'万円':z.amt+'円'}</span>`).join('');
     showModal({ type:'t-event', tag:'🎫 宝くじ', title:'何口買う？', fullScreen:true,
-      desc: buildDesc(cell, `1口 <strong>1万円</strong>。1枚ずつめくって当たりを探そう！<div style="margin-top:6px;text-align:center">${tbl}</div><div style="margin-top:4px;font-size:12px">1等が出るのは500枚に1枚くらい。現金: <strong>${fmtM(p.cash)}</strong></div>`),
+      desc: buildDesc(cell, `1口 <strong>1万円</strong>。1枚ずつめくって当たりを探そう！<div style="margin-top:6px;text-align:center">${tbl}</div><div style="margin-top:4px;font-size:12px">1等（5,000万円）は<strong>5万枚に1枚</strong>。平均すると1口で約5,000円しか戻りません。現金: <strong>${fmtM(p.cash)}</strong></div>`),
       acts });
   });
 }
@@ -3650,7 +3653,7 @@ function lottoRun(p, n, nextFn){
       desc:`<div class="lt-grid lt-n${n}">${tickets}</div><div id="lt-sum" style="margin-top:10px;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums">当せん金 ¥0</div>`,
       acts:[] });
     broadcastLive({ type:'t-event', tag:'🎫 宝くじ', title:`${p.name}：${n}口買った`, _rouletteSync:true,
-      rouletteItems: ['ハズレ','4等','3等','2等','1等'], spinMs: fx(700 + n*420), startTs: Date.now() }, true).catch(()=>{});
+      rouletteItems: ['ハズレ','5等','4等','3等','2等','1等'], spinMs: fx(700 + n*420), startTs: Date.now() }, true).catch(()=>{});
     let i = 0, sum = 0;
     const flip = () => {
       if(i >= n){ setTimeout(finish, fx(900)); return; }
@@ -4662,7 +4665,7 @@ function resolveBonds(p, isGoal=false) {
 const CARD_TIPS = {
   '銀行破綻':'<strong>ペイオフ（預金保険制度）</strong>：銀行がつぶれても、1つの銀行につき1人あたり<strong>元本1,000万円とその利息</strong>までは守られます。利息のつかない決済用預金は全額保護。',
   '確定申告を忘れた':'自分で申告が必要なのは、たとえば副業の所得が年20万円をこえる会社員、フリーランス、投資の利益が出た人（特定口座の「源泉徴収あり」なら原則不要）など。期限は毎年3月15日ごろです。',
-  '宝くじ':'法律（当せん金付証票法）で、当せん金の合計は売上の5割までと決まっていて、実際の還元率は約46%。買うほど平均では損をするので、「夢を少しだけ買う」くらいがちょうどいいです。',
+  '宝くじ':'法律（当せん金付証票法）で、当せん金の合計は売上の5割までと決まっていて、実際の還元率は約46%。1万円買っても平均で戻るのは約4,600円です。年末ジャンボの1等（7億円）は<strong>2,000万枚に1枚</strong>（このゲームの1等は5万枚に1枚なので、現実よりずっと当たりやすい）。なお、宝くじの当せん金に税金はかかりません。「夢を少しだけ買う」くらいがちょうどいいです。',
   '金融危機':'国の借金が大きくなりすぎると、国債の値段が大きく下がることがあります（2010年ごろのギリシャ危機など）。国債にも「国の信用」というリスクがあります。',
   'インフレで現金が目減り':'物価が年2%上がり続けると、35年ほどで同じお金で買えるものは約半分に。現金だけでなく、いろいろな形でお金を持つ理由のひとつです。',
   '信用収縮':'2008年のリーマンショックでは、銀行がお金を貸すのを一気にしぶり、借金のある会社や人が苦しくなりました。これが<strong>信用収縮</strong>です。',

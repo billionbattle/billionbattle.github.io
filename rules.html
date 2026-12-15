@@ -262,6 +262,18 @@ body{
 .ix-l{display:flex;flex-wrap:wrap;gap:6px}
 .ix-l a{display:inline-block;padding:5px 11px;border:2px solid var(--border);border-radius:20px;background:#fff;color:var(--text);font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 var(--border)}
 .ix-l a:active{transform:translateY(2px);box-shadow:none}
+
+/* フリーター：選べる職業ではないので、2つのカードの下に横長で */
+.free-box{margin-top:16px;border:3px dashed #d97706;border-radius:18px;padding:12px;background:#fffbeb}
+.free-head{font-size:14px;font-weight:900;color:#b45309;margin-bottom:8px}
+.free-box .job-card{max-width:none}
+@media(min-width:700px){ .free-box .skill-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} }
+
+/* 各章の「ここだけ覚えればOK」 */
+.pt-box{border:3px solid var(--border);border-radius:14px;background:#fffbeb;padding:10px 14px 10px;margin:0 0 14px;box-shadow:0 3px 0 var(--border)}
+.pt-h{display:inline-block;font-size:12px;font-weight:900;background:var(--red);color:#fff;border-radius:20px;padding:2px 10px;margin-bottom:6px}
+.pt-box ul{margin:0;padding-left:1.2em}
+.pt-box li{font-size:15px;font-weight:800;line-height:1.7}
 @media(max-width:600px){
   .st-step{grid-template-columns:36px minmax(0,1fr);gap:10px}
   .st-n{width:36px;height:36px;font-size:18px;border-width:3px}
@@ -457,7 +469,7 @@ body{
 <div class="bm-c" style="grid-area:8/6/span 1/span 1;background:#fef08a"><i>23</i><b>女性首相誕生</b><small>全員ボーナス</small></div>
 <div class="bm-c bm-stop" style="grid-area:8/5/span 1/span 1;background:#fecaca"><i>24</i><b>🚦2年目おわり</b><small>決算・全員止まる</small></div>
 <div class="bm-c" style="grid-area:8/4/span 1/span 1;background:#ffedd5"><i>25</i><b>連帯保証人</b><small>友達破産-30万/市場</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:8/3/span 1/span 1;background:#fef08a"><i>26</i><b>宝くじ</b><small>1口1万円のガチャ</small></div>
+<div class="bm-c" style="grid-area:8/3/span 1/span 1;background:#fef08a"><i>26</i><b>宝くじ</b><small>1口1万円・1等5000万</small></div>
 <div class="bm-c" style="grid-area:8/2/span 1/span 1;background:#e9d5ff"><i>27</i><b>未上場株</b><small>ゴールで判定</small></div>
 <div class="bm-c" style="grid-area:8/1/span 1/span 1;background:#bae6fd"><i>28</i><b>国債好調</b><small>持ち国債数×2万</small></div>
 <div class="bm-c" style="grid-area:7/1/span 1/span 1;background:#fef08a"><i>29</i><b>不動産売却＋イベント</b><small>5倍売却＋カード</small></div>
@@ -487,6 +499,7 @@ body{
       <div class="section-sub">Overview</div>
     </div>
   </div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>3〜6人で遊ぶ（1人でもCPUと遊べる）</li><li>ショートは約15〜20分、ふつうは45〜60分</li><li>ゴールで<strong>総資産がいちばん多い人</strong>の勝ち</li></ul></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
     <div class="info-box gold" style="text-align:center">
       <div style="font-size:28px;margin-bottom:4px">👥</div>
@@ -545,6 +558,7 @@ body{
       <div class="section-sub">Winning Conditions</div>
     </div>
   </div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>総資産＝現金＋株＋国債＋<strong>不動産×3</strong>＋金など−借金</li><li>ゴールで全部を現金にしてくらべる</li></ul></div>
   <p style="font-size:14px;font-weight:700;line-height:1.8">ゲーム期間である<strong>3年（スタートからゴールまで）</strong>が終了した時点で、<strong>総資産が最も多いプレイヤー</strong>の勝利！</p>
   <div class="win-box">
     <div style="font-size:13px;font-weight:900;color:var(--text2);margin-bottom:4px">💰 総資産の計算式</div>
@@ -561,6 +575,7 @@ body{
       <div class="section-sub">Turn Sequence</div>
     </div>
   </div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>サイコロ → 進む → 止まったマスの指示</li><li><strong>📈市場マス</strong>：相場が変わって、株を売り買いできる</li><li>年の終わりは<strong>強制ストップ</strong>（全員止まる）</li></ul></div>
   <p style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:12px">プレイヤーは時計回りに手番を行います。自分の番が来たら以下の順に行います。</p>
   <div class="flow">
     <div class="flow-step">
@@ -607,19 +622,8 @@ body{
       <div class="section-sub">Occupations</div>
     </div>
   </div>
-  <p style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:12px">ゲームスタート時にランダムで決定。一度決まった職業は<strong>変更不可</strong>（例外：AIリストラ）。</p>
-
-  <!-- 人数別配分 -->
-  <div class="info-box" style="margin-bottom:14px">
-    <strong>👥 プレイ人数別・職業配分</strong>
-    <table class="ratio-table" style="margin-top:10px">
-      <tr><th>人数</th><th>🏢 会社員</th><th>📈 投資家</th></tr>
-      <tr><td>3人</td><td>2人</td><td>1人</td></tr>
-      <tr><td>4人</td><td>2人</td><td>2人</td></tr>
-      <tr><td>5人</td><td>3人</td><td>2人</td></tr>
-      <tr><td>6人</td><td>3人</td><td>3人</td></tr>
-    </table>
-  </div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li><strong>会社員</strong>＝給料が安定した守り型、<strong>投資家</strong>＝相場を動かせる攻め型</li><li>開始時に自分で選ぶ（おまかせも可）</li><li>会社員はマス19で<strong>フリーター</strong>に転落することも</li></ul></div>
+  <p style="font-size:14px;font-weight:700;color:var(--text2);margin-bottom:12px">ゲーム開始時に<strong>会社員か投資家を自分で選びます</strong>（「おまかせ」ならルーレット）。CPUとおまかせの人で、会社員と投資家がだいたい半々になるように決まります。</p>
 
   <div class="job-grid">
     <!-- 会社員 -->
@@ -670,6 +674,10 @@ body{
       </div>
     </div>
 
+  </div>
+
+  <div class="free-box">
+    <div class="free-head">⚠️ 途中でなるかもしれない職業</div>
     <!-- フリーター -->
     <div class="job-card">
       <div class="job-card-head" style="background:linear-gradient(135deg,#fde047,#d97706)">
@@ -708,6 +716,7 @@ body{
       <div class="section-sub">マス10（1年目終わり）・マス24（2年目終わり）・マス42（ゴール）</div>
     </div>
   </div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>マス10・マス24・ゴールは<strong>全員ここで止まる</strong></li><li>給料・配当・国債の利子をもらう → 次の年の保険 → 株の売買</li></ul></div>
   <div class="forced-flow">
     <div class="forced-step">
       <div class="forced-step-num">1</div>
@@ -756,6 +765,7 @@ body{
       <div class="section-sub">Assets &amp; Investment</div>
     </div>
   </div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>株は相場しだい（10株で2万〜8万円）。<strong>安く買って高く売る</strong></li><li>国債は手堅く利子、不動産は<strong>ゴールで3倍</strong></li><li>NISA・金・未上場株・ビットコインもある</li></ul></div>
 
   <div class="asset-grid">
     <div class="asset-card" style="border-color:var(--blue);background:#f0f9ff">
@@ -889,6 +899,7 @@ body{
       <div class="section-sub">Finance &amp; Risks</div>
     </div>
   </div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>お金が足りないと<strong>借金</strong>（投資家は利子20%、会社員・フリーターは0%）</li><li><strong>保険</strong>は年3万円でハプニングの一部を防ぐ</li><li>借金が上限をこえると<strong>破産</strong></li></ul></div>
 
   <div style="font-size:14px;font-weight:900;margin-bottom:10px">📊 借入限度額</div>
   <div class="debt-cards">
@@ -941,6 +952,7 @@ body{
       <div class="section-sub">引いた本人が基本的に得をするカード</div>
     </div>
   </div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>黄色いマスで引く。だいたい<strong>得をする</strong>カード</li><li>株や国債の数が条件のカードもある</li></ul></div>
   <table class="card-table">
     <tr>
       <th>カード名</th>
@@ -1024,6 +1036,7 @@ body{
       <div class="section-sub">保険加入の有無で被害が変わります</div>
     </div>
   </div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>ピンクのマスで引く<strong>痛い出来事</strong></li><li><strong>保険</strong>に入っていれば防げるものがある</li></ul></div>
   <table class="card-table">
     <tr>
       <th>カード名</th>

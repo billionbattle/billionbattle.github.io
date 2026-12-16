@@ -687,7 +687,7 @@ budoux/module/parser.js:
     <div class="vr-tiles">
       <div class="vr-tile"><b>国債</b><span>利子が手堅く入る（1年債+25%）</span><small>財政悪化・金融危機で失うことも</small></div>
       <div class="vr-tile"><b>不動産</b><span>ゴールで<strong>3倍</strong></span><small>火災・地震でいちばん高い物件を失うことも</small></div>
-      <div class="vr-tile"><b>金</b><span>デフレで高い（20万→最大60万）</span><small>株と反対に動く守りの資産</small></div>
+      <div class="vr-tile"><b>金</b><span>デフレで高い（20万→最大60万）</span><small>株と反対に動く守りの資産（ゲームのルール。現実のハイパーインフレでは金はむしろ上がりやすい）</small></div>
       <div class="vr-tile"><b>NISA</b><span>早く積むほど増える（最大3倍）</span><small>1年に1マス：マス6（10万まで・3倍）・マス13（20万まで・2.5倍）・マス34（30万まで・2倍）</small></div>
       <div class="vr-tile"><b>未上場株</b><span>当たれば1口200万〜2,000万</span><small>外れると0円</small></div>
       <div class="vr-tile"><b>ビットコイン</b><span>値動きがとても大きい</span><small>マス18。入れたお金が×0.2〜×3のどれかに。暗号資産で、国のお金のような価値の保証はない</small></div>
@@ -704,7 +704,7 @@ budoux/module/parser.js:
       <div class="vr-note"><div class="vr-meter"><i style="width:33%">1年目 100万</i><i style="width:33%">2年目 200万</i><i style="width:34%">3年目 300万</i></div>
         <span><b>借金</b>：現金がマイナス＝借金。上限は年ごとに増える。借りた分に、その場で利子がかかります（投資家20%、会社員・フリーター5%）。ゴールの清算でも残りの借金に同じ利子</span></div>
     </div>
-    <div class="vr-note" style="margin-top:10px"><span><b>固定費</b>：毎月かならず出ていくお金。<b>スマホ代</b>（毎年。1年目はマス5、2・3年目は年の終わりの強制ストップで払う。大手プランは年6万円、<b>格安プランに乗りかえると</b>手数料1万円のあと年2.4万円）、<b>サブスク</b>（マス12・年3〜10万円）、<b>保険料</b>（マス36・年3.6万円）。小さく見えても1年分だと大きい</span></div>
+    <div class="vr-note" style="margin-top:10px"><span><b>固定費</b>：毎月かならず出ていくお金。<b>スマホ代</b>（毎年。1年目はマス5、2・3年目は年の終わりの強制ストップで払う。大手プランは年6万円、<b>格安プランに乗りかえると</b>手数料1万円のあと年2.4万円）、<b>サブスク</b>（マス12・年3〜10万円）、<b>入りすぎた保険の保険料</b>（マス36・年3.6万円。決算で入るゲームの保険とは別）。小さく見えても1年分だと大きい</span></div>
     <h3 class="vr-h3">借金が上限をこえたら？</h3>
     <div class="vr-dflow">
       <div class="vr-fs"><b>買い物</b><small>上限をこえる買い物は、はじめからできない</small></div>
@@ -722,15 +722,15 @@ budoux/module/parser.js:
     <h2>カード</h2>
     <div class="vr-cards">
       <div class="vr-deck ev"><div class="vr-dh">イベント（黄色いマス）</div>
-        <div><b>特別定額給付金</b>引いた人+20万・他+10万</div><div><b>出世</b>会社員+40万／フリーター→会社員</div>
+        <div><b>特別定額給付金</b>引いた人+20万・他+10万（引いた人が多めにもらえるカード）</div><div><b>出世</b>会社員+40万／フリーター→会社員</div>
         <div><b>クラウドファンディング</b>全員から15万ずつ（1年目は出ない）</div><div><b>不動産価格上昇</b>1軒を4倍で売れる</div>
         <div><b>増配／配当金廃止</b>次の配当が2倍／0円</div><div><b>株主優待①②</b>保険1万円／不動産10万円引き</div>
-        <div><b>金利上昇／マイナス金利</b>借金の利子が上がる／戻る</div><div><b>市場操作</b>だれかの次の相場を決める</div>
+        <div><b>金利上昇／マイナス金利</b>借金の利子が上がる／戻る</div><div><b>市場操作</b>だれかの次の相場を決める（現実では相場操縦＝犯罪。ゲームだけのルール）</div>
       </div>
       <div class="vr-deck hp"><div class="vr-dh">ハプニング（ピンクのマス）</div>
         <div><b>交通事故</b>−30万 <i>保険○</i></div><div><b>緊急入院</b>−15万 <i>保険○</i></div>
         <div><b>クレカ不正利用</b>−20万 <i>保険○</i></div><div><b>巨大地震</b>いちばん高い不動産 <i>保険○</i></div>
-        <div><b>給料未払い</b>次の給料0円 <i class="x">保険×</i></div><div><b>追徴課税</b>−20万（会社員は免除）<i class="x">保険×</i></div>
+        <div><b>給料未払い</b>次にもらう決算の給料が0円（会社員なら2年目50万・3年目60万） <i class="x">保険×</i></div><div><b>追徴課税</b>−20万（会社員は免除）<i class="x">保険×</i></div>
         <div><b>金融危機</b>国債の1/3 <i class="x">保険×</i></div><div><b>銀行破綻</b>現金は100万まで <i class="x">保険×</i></div>
       </div>
     </div>
@@ -770,14 +770,14 @@ budoux/module/parser.js:
 <div class="bm-c" style="grid-area:1/5/span 1/span 1;background:#fef08a"><i>3</i><b><span class="sg">イベント</span><wbr><span class="sg">カード</span></b><small><span class="sg">市場取引</span></small><em>📈</em></div>
 <div class="bm-c" style="grid-area:1/6/span 1/span 1;background:#fecdd3"><i>4</i><b><span class="sg">競馬に</span><wbr><span class="sg">行った</span></b><small><span class="sg">サイコロ勝負！</span></small></div>
 <div class="bm-c" style="grid-area:1/7/span 1/span 1;background:#ffedd5"><i>5</i><b><span class="sg">スマホ代</span></b><small><span class="sg">月5,000円</span><wbr><span class="sg">×12か月 /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
-<div class="bm-c" style="grid-area:1/8/span 1/span 1;background:#99f6e4"><i>6</i><b><span class="sg">積立NISA</span><wbr><span class="sg">開始</span></b><small><span class="sg">NISA（ゴールで3倍）</span></small></div>
+<div class="bm-c" style="grid-area:1/8/span 1/span 1;background:#99f6e4"><i>6</i><b><span class="sg">積立NISA</span><wbr><span class="sg">開始</span></b><small><span class="sg">NISA（1年目分は3倍）</span></small></div>
 <div class="bm-c" style="grid-area:1/9/span 1/span 1;background:#bbf7d0"><i>7</i><b><span class="sg">単発の</span><wbr><span class="sg">副業</span></b><small><span class="sg">+3万円</span></small></div>
 <div class="bm-c" style="grid-area:1/10/span 1/span 1;background:#bbf7d0"><i>8</i><b><span class="sg">社内コンペ</span><wbr><span class="sg">入賞</span></b><small><span class="sg">会社員+10万/</span><wbr><span class="sg">市場</span></small><em>📈</em></div>
 <div class="bm-c" style="grid-area:1/11/span 1/span 1;background:#fed7aa"><i>9</i><b><span class="sg">不動産を</span><wbr><span class="sg">買える</span></b><small><span class="sg">20/</span><wbr><span class="sg">30/</span><wbr><span class="sg">50万から</span></small></div>
 <div class="bm-c" style="grid-area:1/12/span 1/span 1;background:#fef08a"><i>10</i><b><span class="sg">イベント</span><wbr><span class="sg">カード</span></b><small><span class="sg">市場取引</span></small><em>📈</em></div>
 <div class="bm-c bm-stop" style="grid-area:2/12/span 1/span 1;background:#fecaca"><i>11</i><b><span class="sg">🚦1年目</span><wbr><span class="sg">おわり</span></b><small><span class="sg">決算・</span><wbr><span class="sg">全員止まる</span></small></div>
 <div class="bm-c" style="grid-area:3/12/span 1/span 1;background:#ffedd5"><i>12</i><b><span class="sg">サブスク</span><wbr><span class="sg">解約忘れ</span></b><small><span class="sg">3〜10万円払う</span></small></div>
-<div class="bm-c" style="grid-area:4/12/span 1/span 1;background:#e2e8f0"><i>13</i><b><span class="sg">サウナで</span><wbr><span class="sg">整う</span></b><small><span class="sg">1回休み・</span><wbr><span class="sg">NISA /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:4/12/span 1/span 1;background:#e2e8f0"><i>13</i><b><span class="sg">サウナで</span><wbr><span class="sg">整う</span></b><small><span class="sg">1回休み・</span><wbr><span class="sg">NISA（2.5倍） /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
 <div class="bm-c" style="grid-area:5/12/span 1/span 1;background:#bae6fd"><i>14</i><b><span class="sg">決算</span><wbr><span class="sg">発表</span></b><small><span class="sg">サイコロで持ち株±3割</span></small></div>
 <div class="bm-c" style="grid-area:6/12/span 1/span 1;background:#fecdd3"><i>15</i><b><span class="sg">奪い取り</span><wbr><span class="sg">チャンス</span></b><small><span class="sg">他プレイヤーから奪う</span></small></div>
 <div class="bm-c" style="grid-area:7/12/span 1/span 1;background:#fef08a"><i>16</i><b><span class="sg">イベント</span><wbr><span class="sg">カード</span></b><small><span class="sg">市場取引</span></small><em>📈</em></div>
@@ -798,7 +798,7 @@ budoux/module/parser.js:
 <div class="bm-c" style="grid-area:5/1/span 1/span 1;background:#fecdd3"><i>31</i><b><span class="sg">ハプニング</span></b><small><span class="sg">カードを引く</span></small></div>
 <div class="bm-c" style="grid-area:4/1/span 1/span 1;background:#fef08a"><i>32</i><b><span class="sg">イベント</span><wbr><span class="sg">カード</span></b><small><span class="sg">市場取引</span></small><em>📈</em></div>
 <div class="bm-c" style="grid-area:3/1/span 1/span 1;background:#fecdd3"><i>33</i><b><span class="sg">火災</span><wbr><span class="sg">発生</span></b><small><span class="sg">最高額の不動産失う</span></small></div>
-<div class="bm-c" style="grid-area:3/2/span 1/span 1;background:#fef08a"><i>34</i><b><span class="sg">遺産</span><wbr><span class="sg">相続</span></b><small><span class="sg">サイコロ</span><wbr><span class="sg">×30万・</span><wbr><span class="sg">NISA</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:3/2/span 1/span 1;background:#fef08a"><i>34</i><b><span class="sg">遺産</span><wbr><span class="sg">相続</span></b><small><span class="sg">サイコロ</span><wbr><span class="sg">×30万・</span><wbr><span class="sg">NISA（2倍）</span></small><em>📈</em></div>
 <div class="bm-c bm-pass" style="grid-area:3/3/span 1/span 1;background:#bbf7d0"><i>35</i><b><span class="sg">【通過】</span><wbr><span class="sg">退職金</span></b><small><span class="sg">会社員+200万 /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
 <div class="bm-c" style="grid-area:3/4/span 1/span 1;background:#ffedd5"><i>36</i><b><span class="sg">保険の</span><wbr><span class="sg">見直し</span></b><small><span class="sg">月3,000円</span><wbr><span class="sg">×12か月</span></small></div>
 <div class="bm-c" style="grid-area:3/5/span 1/span 1;background:#fde047"><i>37</i><b><span class="sg">金を</span><wbr><span class="sg">買える</span></b><small><span class="sg">ゴールで換金</span></small></div>
@@ -1431,12 +1431,12 @@ budoux/module/parser.js:
       <th>効果</th>
     </tr>
     <tr>
-      <td style="font-weight:900;font-family:'Nunito',sans-serif">39</td>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">40</td>
       <td><span class="tag tag-noins">保険対象外</span>財政悪化</td>
       <td>保有国債の<strong>総口数の半分</strong>を失う（端数切り捨て）</td>
     </tr>
     <tr>
-      <td style="font-weight:900;font-family:'Nunito',sans-serif">40</td>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">41</td>
       <td><span class="tag tag-noins">保険対象外</span>株価大暴落</td>
       <td>保有株の<strong>半分</strong>が消滅する（端数切り捨て）／<strong>保険でも防げない</strong></td>
     </tr>

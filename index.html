@@ -10047,6 +10047,33 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 .mg-howto-step .mg-n { flex:none; width:24px; height:24px; border-radius:50%; background:var(--border); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; margin-top:2px; }
 .mg-skiprow { display:flex; align-items:center; gap:8px; margin-top:16px; font-size:12.5px; font-weight:900; cursor:pointer; user-select:none; }
 .mg-skiprow input { width:18px; height:18px; accent-color:var(--border); }
+/* ── 結果カード・結果画面（全ミニゲーム共通）── */
+#mg-root .mg-nw { white-space:nowrap; }
+#mg-root .up { color:#16a34a; } #mg-root .dn { color:var(--red); }
+#mg-root .mg-turnres .r { align-items:baseline; }
+#mg-root .mg-turnres .r > span { min-width:0; }
+#mg-root .mg-turnres .r > b { flex:none; }
+#mg-root .mg-turnres h4 { line-height:1.5; }
+.mg-res-sub { font-size:11px; font-weight:700; color:var(--text2); line-height:1.5; margin-top:4px; padding-top:4px; border-top:1px dashed #e2e8f0; }
+.mg-alloc .mg-tbtn { width:auto; min-width:52px; height:auto; min-height:42px; padding:4px 6px; font-size:13px; line-height:1.1; }
+.mg-alloc .mg-val { width:auto; min-width:44px; font-size:14px; white-space:nowrap; }
+.mg-asset .mg-tbtn { white-space:nowrap; }
+.mg-dbest { font-weight:900; background:var(--gold); border:2px solid var(--border); border-radius:8px; padding:1px 8px; white-space:nowrap; }
+.mg-final .mg-result-big { margin:0; }
+.mg-final .mg-result-rank { margin-bottom:2px; }
+.mg-final-num { text-align:center; font-size:28px; font-weight:900; line-height:1.3; }
+.mg-final-sub { text-align:center; font-size:13px; font-weight:800; color:var(--text2); margin-top:2px; line-height:1.6; }
+.mg-final-best { width:max-content; margin:6px auto 0; font-size:11px; font-weight:900; background:var(--gold); border:2px solid var(--border); border-radius:10px; padding:1px 10px; }
+.mg-final-learn { display:flex; gap:6px; align-items:flex-start; background:#fffbeb; border:3px solid #fde047; border-radius:12px; padding:8px 10px; font-size:12.5px; font-weight:800; line-height:1.6; margin-top:12px; }
+.mg-final-learn .ic { flex:none; margin-top:3px; }
+.mg-btn-row { display:flex; gap:8px; }
+.mg-btn-row .mg-btn { flex:1; padding:11px 6px; }
+.mg-cmp-bar > span:last-child { margin-left:auto; }
+.mg-tot-ft { text-align:right; font-size:12.5px; font-weight:800; color:var(--text2); line-height:1.4; }
+.mg-tot-ft b { color:var(--text); }
+#mg-root .mg-turnres .tot { margin-top:4px; }
+.mg-hdr .mg-back { white-space:nowrap; flex:none; }
+.mg-hdr .mg-httl { min-width:0; line-height:1.3; }
 </style>
 
 <div id="mg-root">
@@ -10106,7 +10133,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <div id="mg-ins-body"></div>
   </div>
   <div class="mg-scr" id="mg-scr-bud">
-    <div class="mg-hdr"><button class="mg-back" onclick="MG.goMenu()">← 戻る</button><div class="mg-httl"><svg class="ic"><use href="#ic-house"></use></svg> 家計やりくり12ヶ月</div><button class="mg-back mg-hbtn" onclick="MG.showHowto('bud','とじる')">❓ 遊び方</button></div>
+    <div class="mg-hdr"><button class="mg-back" onclick="MG.goMenu()">← 戻る</button><div class="mg-httl"><svg class="ic"><use href="#ic-house"></use></svg> 家計やりくり</div><button class="mg-back mg-hbtn" onclick="MG.showHowto('bud','とじる')">❓ 遊び方</button></div>
     <div id="mg-bud-body"></div>
   </div>
   <div class="mg-scr" id="mg-scr-scam">
@@ -10114,7 +10141,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <div id="mg-scam-body"></div>
   </div>
   <div class="mg-scr" id="mg-scr-pf">
-    <div class="mg-hdr"><button class="mg-back" onclick="MG.goMenu()">← 戻る</button><div class="mg-httl"><svg class="ic"><use href="#ic-coin"></use></svg> ポートフォリオ・バランス</div><button class="mg-back mg-hbtn" onclick="MG.showHowto('pf','とじる')">❓ 遊び方</button></div>
+    <div class="mg-hdr"><button class="mg-back" onclick="MG.goMenu()">← 戻る</button><div class="mg-httl"><svg class="ic"><use href="#ic-coin"></use></svg> ポートフォリオ</div><button class="mg-back mg-hbtn" onclick="MG.showHowto('pf','とじる')">❓ 遊び方</button></div>
     <div id="mg-pf-body"></div>
   </div>
   <div class="mg-scr" id="mg-scr-cmp">
@@ -10131,6 +10158,34 @@ const $ = id => document.getElementById(id);
 const fmtM = n => (n < 0 ? '-¥' : '¥') + Math.abs(Math.round(n)).toLocaleString();
 const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random()*a.length)];
+// 金額は途中で改行させない
+const M = n => `<span class="mg-nw">${fmtM(n)}</span>`;
+// 増減（+緑 / −赤 / ±0）
+const SG = v => { const r = Math.round(v); return r > 0 ? `<b class="up mg-nw">+${fmtM(r)}</b>` : r < 0 ? `<b class="dn mg-nw">−${fmtM(-r)}</b>` : '<b class="mg-nw">±¥0</b>'; };
+const PCT = r => { const p = Math.round(r*100); return p > 0 ? `+${p}%` : p < 0 ? `−${-p}%` : '±0%'; };
+// 1ターン（1ラウンド・1ヶ月・1年）の結果カード。rows: [[ラベル, 増減HTML]], tot: [前, 後, ラベル]
+function resCard(title, rows, tot, sub){
+  return `<div class="mg-turnres"><h4>${title}</h4>
+    ${rows.map(r=>`<div class="r"><span>${r[0]}</span>${r[1]}</div>`).join('')}
+    ${tot ? `<div class="r tot"><span>${tot[2]||'総資産'}</span>${SG(tot[1]-tot[0])}</div><div class="mg-tot-ft">${M(tot[0])} → <b>${M(tot[1])}</b></div>` : ''}
+    ${sub ? `<div class="mg-res-sub">${sub}</div>` : ''}</div>`;
+}
+// 結果画面：数字・学び1行・ボタンだけ
+function finalScreen(o){
+  return `<div class="mg-panel mg-final">
+    <div class="mg-result-big">${icoAll(o.ic)}</div>
+    <div class="mg-result-rank">${o.rank}</div>
+    <div class="mg-final-num">${o.num}</div>
+    ${o.sub ? `<div class="mg-final-sub">${o.sub}</div>` : ''}
+    ${o.best ? '<div class="mg-final-best">自己ベスト更新</div>' : ''}
+    ${o.extra || ''}
+    <div class="mg-final-learn">${IC('hint')}<span>${o.learn}</span></div>
+    <button class="mg-btn" onclick="${o.again}">${IC('refresh')} もう一度</button>
+    <div class="mg-btn-row"><button class="mg-btn mg-sec" onclick="${o.reselect}">むずかしさを変える</button><button class="mg-btn mg-sec" onclick="MG.goMenu()">メニューへ</button></div>
+  </div>`;
+}
+// 難易度ボタンの中身
+const diffBtnHtml = (d, best) => `${icoAll(d.ic)} <b>${d.nm}</b>　<small class="mg-dbest">ベスト: ${best}</small><br><small style="font-weight:700;color:var(--text2)">${d.ds}</small>`;
 
 const STORE_KEY = 'tousika_mini_v1';
 function loadBests(){ try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e){ return {}; } }
@@ -10163,7 +10218,7 @@ function stampCheck(prevSt){
     if(panel){
       const d = document.createElement('div');
       d.className = 'mg-stamp-get';
-      d.innerHTML = `${IC(newly[0].ic)} <b>スタンプGET！</b>「${newly[0].nm}」合格 — 本編の<b>${newly[0].link}</b>はもうバッチリ！`;
+      d.innerHTML = `${IC(newly[0].ic)} <b>スタンプGET！</b>「${newly[0].nm}」合格`;
       panel.prepend(d);
     }
   }
@@ -10243,40 +10298,41 @@ function close(){ $('mg-root').classList.remove('on'); const ov=$('mg-howto-ov')
 // ── 遊び方（スキップ設定つき）──
 const HOWTO = {
   quiz:{ic:'🧠', ttl:'金融クイズ 遊び方', steps:[
-    '難易度（かんたん / ふつう / むずかしい）をえらぶ',
-    '10問のクイズに挑戦！4択か○×で答えよう',
-    '答えるとすぐに解説が出る。読めば知識が身につく！',
-    '正解数で称号ゲット。難易度ごとの自己ベストを更新しよう']},
+    'むずかしさ（かんたん / ふつう / むずかしい）をえらぶ',
+    '10問のクイズに4択か○×で答える',
+    '答えるとすぐに○×と理由が出る',
+    '正解数で称号。むずかしさごとに自己ベストが残る']},
   mkt:{ic:'📈', ttl:'相場チャレンジ 遊び方', steps:[
-    '元手100万円。5ターンで資産を増やそう',
-    '毎ターン相場が変わる：デフレは金🪙が高く、インフレは株📈が高い！',
-    '「買う」「売る」ボタンで売り買い。押すたびにいくら動くかボタンに書いてある。国債は毎ターン利子+10%で安定',
-    '最終ターンの後は、選べない相場で全資産を強制精算。売り時も実力！']},
+    '元手100万円。5ターン（かんたんは6ターン）で増やそう',
+    '毎ターン相場が変わる。デフレは金が高く株が安い。インフレはその逆',
+    '「買う」「売る」ボタンで売り買い。ボタンに動く金額が書いてある。国債は1口10万円・毎ターン利子1,500円',
+    'ターンを終えると、相場がどう動いて資産がいくら増減したかが出る',
+    '最後のターンのあと最終相場が決まり、全部売って精算。売り時も実力！']},
   ins:{ic:'🛡️', ttl:'保険ディフェンス 遊び方', steps:[
-    '毎ラウンド給料をもらう（5〜20万円で毎月変動！）。そのあと保険（3万円）に入るか選ぶ',
-    'ハプニングカードをめくる。保険に入っていれば「保険対象」の被害はゼロに！',
-    '「保険対象外」のカードは保険でも防げないので注意',
-    '現金がマイナスになったら破産。10ラウンド生き残って資産を競おう']},
+    '毎ラウンド給料が入る（5〜20万円）。そのあと保険（3万円）に入るか決める',
+    'ハプニングカードをめくる。保険に入っていれば「保険対象」の損は0円',
+    '税金や詐欺など「保険対象外」は保険でも防げない',
+    '毎ラウンド、お金の動きが出る。現金がマイナスになったら破産。10ラウンド生き残ろう']},
   scam:{ic:'⚠️', ttl:'詐欺を見抜け！ 遊び方', steps:[
-    '届いたメッセージや広告を読んで「あやしい！」か「だいじょうぶ」を選ぶ',
-    '全10問。答えるとすぐ解説つき。本物にもまぎらわしいものがあるぞ',
-    'ヒント：「絶対もうかる」「今だけ」「先にお金」は詐欺の3大ワード',
-    '10問全問正解で「詐欺ハンター」の称号！']},
+    '届いたメッセージを読んで「あやしい」か「だいじょうぶ」を選ぶ',
+    '全10問。答えるとすぐ○×と理由が出る。本物もまざっている',
+    'ヒント：「絶対もうかる」「今だけ」「先にお金」は詐欺のサイン',
+    '全問正解で「詐欺ハンター」']},
   pf:{ic:'💰', ttl:'ポートフォリオ・バランス 遊び方', steps:[
-    '毎ラウンド、総資産を株・国債・金・不動産の4つに配分する（合計10口）',
-    '配分を決めると「今年のニュース」が発生！資産ごとに値上がり・値下がり',
-    '全5ラウンド。1つに全部入れると事件直撃で大ダメージ…',
-    '「分散投資」でどんな年でも生き残り、資産を増やそう！']},
+    '総資産を10口に分けて、株・国債・金・不動産に配分する（−1口／+1口）',
+    '配分を決めると、その年のニュースで値段が動く',
+    '毎年、資産ごとにいくら増えた・減ったかが出る。全5年',
+    '1つに集中すると大きく増えることも大きく減ることもある。分けておくと大崩れしにくい']},
   cmp:{ic:'💹', ttl:'複利マラソン 遊び方', steps:[
-    '毎年30万円の使い道を選ぶ：積立投資／貯金／一発勝負',
-    '積立投資は年ごとに増減あり。でも利益にも利益がつく（＝複利）',
-    '一発勝負は約2倍か大損のバクチ。貯金は安全だけど増えない',
-    '10年後の総資産で勝負！「時間×複利」の力を体感しよう']},
+    '毎年30万円の使い道を選ぶ：積立投資・貯金・一発勝負',
+    '積立投資は毎年の相場で増減する。前の年までの利益にも利益がつく（複利）',
+    '貯金は増えも減りもしない。一発勝負は当たれば大きいが、平均すると損',
+    '毎年お金の動きが出る。10年後に「全部貯金」「全部積立」と比べよう']},
   bud:{ic:'🏠', ttl:'家計やりくり 遊び方', steps:[
-    '毎月の自由なお金10万円を「貯金・投資・娯楽」に配分する',
-    '投資📈は増えたり減ったり（長期では有利）。娯楽🎮は幸福度アップ',
-    '幸福度が低いとストレス浪費が発生！現金マイナスは利子5%の借金に',
-    '12ヶ月後の総資産で勝負。お金と幸せのバランスが極意！']},
+    '毎月、給料25万円から生活費15万円が引かれる。残り10万円を貯金・投資・娯楽に分ける（1万円ずつ）',
+    '投資は毎月増えたり減ったりする。娯楽に使うと幸福度が上がる',
+    '幸福度が30より下がると衝動買いが起きやすい。現金がマイナスだと借金の利子5%',
+    '毎月お金の動きが出る。12ヶ月後の総資産で勝負']},
 };
 function getSkip(g){ return !!((loadBests().skip)||{})[g]; }
 function setSkip(g, v){ const b = loadBests(); b.skip = b.skip || {}; b.skip[g] = v; localStorage.setItem(STORE_KEY, JSON.stringify(b)); }
@@ -10306,13 +10362,15 @@ function openGame(g){
   if(!getSkip(g)) showHowto(g);
 }
 
-// 本編と同じ市場定義（＋金価格）
+// ミニゲーム用の市場（相場の名前と向きは本編と同じ。値段の幅は本編より小さくしてある）
+// 本編の値幅（株4倍・金12倍）のままだと、安く買って高く売るだけで5ターンで10倍以上になってしまうため。
+// 株（10株）4万〜6万円、金（1個）8万〜12万円。株と金は逆に動く。
 const MARKETS = [
-  {id:'severe_deflation', name:'深刻なデフレ',   stockPrice:20000, gold:600000, emoji:'🔻'},
-  {id:'deflation',        name:'デフレ',         stockPrice:30000, gold:500000, emoji:'📉'},
-  {id:'stable',           name:'市場安定',        stockPrice:50000, gold:200000, emoji:'📊'},
-  {id:'inflation',        name:'インフレ',        stockPrice:70000, gold:100000, emoji:'📈'},
-  {id:'hyperinflation',   name:'ハイパーインフレ', stockPrice:80000, gold:50000,  emoji:'💸'},
+  {id:'severe_deflation', name:'深刻なデフレ',   stockPrice:40000, gold:120000, emoji:'🔻'},
+  {id:'deflation',        name:'デフレ',         stockPrice:45000, gold:110000, emoji:'📉'},
+  {id:'stable',           name:'市場安定',        stockPrice:50000, gold:100000, emoji:'📊'},
+  {id:'inflation',        name:'インフレ',        stockPrice:55000, gold:90000,  emoji:'📈'},
+  {id:'hyperinflation',   name:'ハイパーインフレ', stockPrice:60000, gold:80000,  emoji:'💸'},
 ];
 const MARKET_POOL = [0,1,1,2,2,3,3,4];
 
@@ -10425,7 +10483,7 @@ function quizStart(){
   const b = loadBests();
   $('mg-quiz-body').innerHTML = `
     <div class="mg-panel">
-      <div class="mg-qtxt" style="text-align:center">難易度をえらぼう！</div>
+      <div class="mg-qtxt" style="text-align:center">むずかしさをえらぼう！</div>
       <div id="mg-quiz-diffs"></div>
     </div>`;
   const box = $('mg-quiz-diffs');
@@ -10433,7 +10491,7 @@ function quizStart(){
     const btn = document.createElement('button');
     btn.className = 'mg-choice';
     const best = b['quiz_'+d.id];
-    btn.innerHTML = `${icoAll(d.ic)} <b>${d.nm}</b>　<small style="font-weight:900;background:var(--gold);border:2px solid var(--border);border-radius:8px;padding:1px 8px">ベスト: ${best!==undefined?best+'/10':'-'}</small><br><small style="font-weight:700;color:var(--text2)">${d.ds}（全${QUIZ_POOL.filter(q=>q.d===d.id).length}問からランダム10問）</small>`;
+    btn.innerHTML = diffBtnHtml(Object.assign({}, d, {ds: `${d.ds}（全${QUIZ_POOL.filter(q=>q.d===d.id).length}問から10問）`}), best!==undefined?best+'/10':'-');
     btn.onclick = ()=> quizBegin(d.id);
     box.appendChild(btn);
   });
@@ -10471,8 +10529,8 @@ function quizAnswer(ci, btn){
     b.onclick = null;
   });
   $('mg-quiz-expl').innerHTML = `
-    <div class="mg-expl"><strong>${correct?'<svg class="ic"><use href="#ic-maru"></use></svg> 正解！':'<svg class="ic"><use href="#ic-batsu"></use></svg> 残念…'}</strong><br><svg class="ic"><use href="#ic-hint"></use></svg> ${q.e}</div>
-    <button class="mg-btn" id="mg-quiz-next">${QZ.i===9?'結果を見る 🏁':'次の問題 ▶'}</button>`;
+    <div class="mg-expl"><strong>${correct?`${IC('maru')} 正解！`:`${IC('batsu')} 不正解　正解は「${escHtml(q.c[q.a])}」`}</strong><br>${q.e}</div>
+    <button class="mg-btn" id="mg-quiz-next">${QZ.i===9?`${IC('flag')} 結果を見る`:'次の問題 ▶'}</button>`;
   $('mg-quiz-next').onclick = quizNext;
 }
 function quizNext(){
@@ -10484,27 +10542,24 @@ function quizResult(){
   const dn = QUIZ_DIFFS.find(x=>x.id===QZ.d).nm;
   const rank = s===10?['👑','金融マスター！']: s>=8?['🥇','金融上級者！']: s>=6?['🥈','なかなかの知識！']: s>=4?['🥉','伸びしろあり！']:['📖','これから一緒に学ぼう！'];
   const isBest = saveBestChecked('quiz_'+QZ.d, s);
-  $('mg-quiz-body').innerHTML = `
-    <div class="mg-panel">
-      <div class="mg-result-big">${icoAll(rank[0])}</div>
-      <div class="mg-result-rank">【${dn}】${s} / 10問正解　${rank[1]}</div>
-      <div class="mg-result-note">${isBest?'🎉 自己ベスト更新！':''}<br>クイズの知識は本編のマスや投資メニューでそのまま活きるよ！</div>
-      <button class="mg-btn" onclick="MG.quizBegin('${QZ.d}')"><svg class="ic"><use href="#ic-refresh"></use></svg> もう一度（${dn}・問題は毎回変わる）</button>
-      <button class="mg-btn mg-grn" onclick="MG.close()"><svg class="ic"><use href="#ic-dice"></use></svg> 本編で腕試し！</button>
-      <button class="mg-btn mg-sec" onclick="MG.quizStart()">難易度をえらび直す</button>
-      <button class="mg-btn mg-sec" onclick="MG.goMenu()">メニューへ戻る</button>
-    </div>`;
+  $('mg-quiz-body').innerHTML = finalScreen({
+    ic: rank[0], rank: rank[1], num: `${s} / 10問正解`, sub: `むずかしさ：${dn}`, best: isBest,
+    learn: s>=8 ? (QZ.d==='h' ? '問題は毎回変わる。全問正解をねらおう。' : '次はむずかしさを1つ上げてみよう。') : 'まちがえた問題の理由を思い出してから、もう一度やると覚えやすい。',
+    again: `MG.quizBegin('${QZ.d}')`, reselect: 'MG.quizStart()'
+  });
 }
 
 // ═══ ② 相場チャレンジ ═══
 let MK = null;
+// 国債：1口10万円、毎ターン利子1,500円（1.5%）。安全だけど大きくは増えない
+const BOND_P = 100000, BOND_I = 1500;
 // 難易度: 相場プール（インデックス）とランク閾値
 const MKT_POOLS = { e:[1,2,2,2,2,3], n:[0,1,1,2,2,3,3,4], h:[0,0,1,2,3,4,4] };
-const MKT_RANKS = { e:[1500000,1300000,1100000,950000], n:[1600000,1350000,1100000,900000], h:[1800000,1450000,1150000,900000] };
+const MKT_RANKS = { e:[1350000,1200000,1080000,950000], n:[1600000,1350000,1150000,950000], h:[1800000,1450000,1150000,900000] };
 const MKT_DIFFS = [
   {id:'e', nm:'かんたん',   ic:'🌱', ds:'相場おだやか・6ターン。じっくり練習！'},
   {id:'n', nm:'ふつう',     ic:'🔥', ds:'標準ルール。5ターンで読み切れ！'},
-  {id:'h', nm:'むずかしい', ic:'👑', ds:'相場大あれ！暴落も高騰も日常茶飯事'},
+  {id:'h', nm:'むずかしい', ic:'👑', ds:'相場が大きくゆれる。暴落も高騰もよく来る'},
 ];
 const _man = v => v===undefined ? '-' : Math.round(v/10000)+'万';
 function mktStart(){
@@ -10515,13 +10570,13 @@ function mktStart(){
     const btn = document.createElement('button');
     btn.className = 'mg-choice';
     const best = b[d.id==='n' ? 'mkt' : 'mkt_'+d.id];
-    btn.innerHTML = `${icoAll(d.ic)} <b>${d.nm}</b>　<small style="font-weight:900;background:var(--gold);border:2px solid var(--border);border-radius:8px;padding:1px 8px">ベスト: ${best!==undefined?fmtM(best):'-'}</small><br><small style="font-weight:700;color:var(--text2)">${d.ds}</small>`;
+    btn.innerHTML = diffBtnHtml(d, best!==undefined?fmtM(best):'-');
     btn.onclick = ()=> mktBegin(d.id);
     box.appendChild(btn);
   });
 }
 function mktBegin(d){
-  MK = { turn:1, maxTurn: d==='e'?6:5, cash:1000000, stocks:0, gold:0, bonds:0, market: MARKETS[2], done:false, d };
+  MK = { turn:1, maxTurn: d==='e'?6:5, cash:1000000, stocks:0, gold:0, bonds:0, market: MARKETS[2], done:false, d, prev:null };
   mktSpin(true);
 }
 function mktSpin(first){
@@ -10530,58 +10585,56 @@ function mktSpin(first){
   for(let i=0;i<8;i++) seq.push(MARKETS[pick(pool)]);
   const final = MARKETS[pick(pool)];
   let k = 0;
-  $('mg-mkt-body').innerHTML = `<div class="mg-panel"><div class="mg-mkt-banner" id="mg-mkt-spin">🎰 相場が動く…</div></div>`;
+  $('mg-mkt-body').innerHTML = `<div class="mg-panel"><div class="mg-mkt-banner" id="mg-mkt-spin">相場が動く…</div></div>`;
   const t = setInterval(()=>{
     if(!$('mg-mkt-spin')){ clearInterval(t); return; }
     if(k < seq.length){ $('mg-mkt-spin').innerHTML = icoAll(seq[k].emoji) + ' ' + seq[k].name; k++; }
     else { clearInterval(t); MK.market = final; mktRender(first); }
   }, 110);
 }
+function mktTotal(m){ return MK.cash + MK.stocks*m.stockPrice + MK.gold*m.gold + MK.bonds*BOND_P; }
+// 前のターンで何が起きたか（相場の変化・株や金の値段の変化・国債の利子・総資産の増減）
+function mktTurnCard(P, m, total, title){
+  const cls = m.stockPrice>P.mkt.stockPrice ? 'up' : m.stockPrice<P.mkt.stockPrice ? 'dn' : '';
+  const rows = [];
+  if(P.stocks){ const v = P.stocks*m.stockPrice; rows.push([`株 ${P.stocks*10}株：${M(P.sv)} → ${M(v)}`, SG(v-P.sv)]); }
+  if(P.gold){ const v = P.gold*m.gold; rows.push([`金 ${P.gold}個：${M(P.gv)} → ${M(v)}`, SG(v-P.gv)]); }
+  if(P.bonds) rows.push([`国債 ${P.bonds}口の利子`, SG(P.interest)]);
+  if(!rows.length) rows.push(['何も持っていなかったので変化なし', SG(0)]);
+  return resCard(`${title}<br>相場 ${escHtml(P.mkt.name)} → <span class="${cls}">${escHtml(m.name)}</span>`, rows, [P.total, total]);
+}
 function mktRender(first){
   const m = MK.market;
-  const total = MK.cash + MK.stocks*m.stockPrice + MK.gold*m.gold + MK.bonds*50000;
-  // 前のターンで何が起きたか（相場の変化・株や金の値段の変化・国債の利子・総資産の増減）
-  let res = '';
-  const P = MK.prev;
-  if(P && !first){
-    const sgn = v => v > 0 ? `<b class="up">+${fmtM(v)}</b>` : v < 0 ? `<b class="dn">−${fmtM(-v)}</b>` : '<b>±0</b>';
-    const sNow = P.stocks*m.stockPrice, gNow = P.gold*m.gold, dT = total - P.total;
-    res = `<div class="mg-turnres"><h4>${MK.turn-1}ターン目の結果：相場 ${escHtml(P.mkt.name)} → <span class="${m.stockPrice>P.mkt.stockPrice?'up':m.stockPrice<P.mkt.stockPrice?'dn':''}">${escHtml(m.name)}</span></h4>
-      ${P.stocks ? `<div class="r"><span>株 ${P.stocks*10}株：${fmtM(P.sv)} → ${fmtM(sNow)}</span>${sgn(sNow-P.sv)}</div>` : ''}
-      ${P.gold ? `<div class="r"><span>金 ${P.gold}個：${fmtM(P.gv)} → ${fmtM(gNow)}</span>${sgn(gNow-P.gv)}</div>` : ''}
-      ${P.bonds ? `<div class="r"><span>国債 ${P.bonds}口の利子</span>${sgn(P.interest)}</div>` : ''}
-      ${!P.stocks && !P.gold && !P.bonds ? `<div class="r"><span>何も持っていなかったので、相場が動いても変わらない</span><b>±0</b></div>` : ''}
-      <div class="r tot"><span>総資産 ${fmtM(P.total)} → ${fmtM(total)}</span>${sgn(dT)}</div></div>`;
-  }
+  const total = mktTotal(m);
+  const res = (MK.prev && !first) ? mktTurnCard(MK.prev, m, total, `${MK.turn-1}ターン目の結果`) : '';
+  const tb = (kind, dir, unit, price, dis) =>
+    `<button class="mg-tbtn ${dir>0?'mg-buy':'mg-sell'}" ${dis?'disabled':''} onclick="MG.mktTrade('${kind}',${dir})">${dir>0?'買う':'売る'} ${unit}<small>${dir>0?'−':'+'}${fmtM(price)}</small></button>`;
   $('mg-mkt-body').innerHTML = res + `
     <div class="mg-mkt-banner"><span class="mg-mkt-tag">いまの相場</span>${icoAll(m.emoji)} ${m.name}　<small style="font-size:11px">ターン ${MK.turn}/${MK.maxTurn}</small></div>
     <div class="mg-stat-row">
-      <div class="mg-stat"><div class="mg-lb">💵 現金</div><div class="mg-vl ${MK.cash<0?'mg-minus':''}">${fmtM(MK.cash)}</div></div>
-      <div class="mg-stat"><div class="mg-lb">📊 総資産(時価)</div><div class="mg-vl">${fmtM(total)}</div></div>
+      <div class="mg-stat"><div class="mg-lb">現金</div><div class="mg-vl ${MK.cash<0?'mg-minus':''}">${fmtM(MK.cash)}</div></div>
+      <div class="mg-stat"><div class="mg-lb">総資産（いまの値段）</div><div class="mg-vl">${fmtM(total)}</div></div>
     </div>
     <div class="mg-panel" style="padding:12px">
       <div class="mg-asset">
-        <div class="mg-anm">株<small>10株 ＝ <b>${fmtM(m.stockPrice)}</b>（いまの相場）</small><small>持っている：<b>${MK.stocks*10}株</b> ＝ ${fmtM(MK.stocks*m.stockPrice)}</small></div>
-        <button class="mg-tbtn mg-sell" ${MK.stocks<1?'disabled':''} onclick="MG.mktTrade('stocks',-1)">売る<br>10株<small>+${fmtM(m.stockPrice)}</small></button>
-        <button class="mg-tbtn mg-buy" ${MK.cash<m.stockPrice?'disabled':''} onclick="MG.mktTrade('stocks',1)">買う<br>10株<small>−${fmtM(m.stockPrice)}</small></button>
+        <div class="mg-anm">株<small>10株 <b>${fmtM(m.stockPrice)}</b></small><small>持っている <b>${MK.stocks*10}株</b>（${M(MK.stocks*m.stockPrice)}）</small></div>
+        ${tb('stocks',-1,'10株',m.stockPrice,MK.stocks<1)}${tb('stocks',1,'10株',m.stockPrice,MK.cash<m.stockPrice)}
       </div>
       <div class="mg-asset">
-        <div class="mg-anm">金（ゴールド）<small>1個 ＝ <b>${fmtM(m.gold)}</b>（いまの相場）</small><small>持っている：<b>${MK.gold}個</b> ＝ ${fmtM(MK.gold*m.gold)}</small></div>
-        <button class="mg-tbtn mg-sell" ${MK.gold<1?'disabled':''} onclick="MG.mktTrade('gold',-1)">売る<br>1個<small>+${fmtM(m.gold)}</small></button>
-        <button class="mg-tbtn mg-buy" ${MK.cash<m.gold?'disabled':''} onclick="MG.mktTrade('gold',1)">買う<br>1個<small>−${fmtM(m.gold)}</small></button>
+        <div class="mg-anm">金（ゴールド）<small>1個 <b>${fmtM(m.gold)}</b></small><small>持っている <b>${MK.gold}個</b>（${M(MK.gold*m.gold)}）</small></div>
+        ${tb('gold',-1,'1個',m.gold,MK.gold<1)}${tb('gold',1,'1個',m.gold,MK.cash<m.gold)}
       </div>
       <div class="mg-asset">
-        <div class="mg-anm">国債<small>1口 ＝ <b>5万円</b>。毎ターン利子 5,000円（+10%）</small><small>持っている：<b>${MK.bonds}口</b> ＝ ${fmtM(MK.bonds*50000)}（利子 ${fmtM(MK.bonds*5000)}/ターン）</small></div>
-        <button class="mg-tbtn mg-sell" ${MK.bonds<1?'disabled':''} onclick="MG.mktTrade('bonds',-1)">売る<br>1口<small>+5万円</small></button>
-        <button class="mg-tbtn mg-buy" ${MK.cash<50000?'disabled':''} onclick="MG.mktTrade('bonds',1)">買う<br>1口<small>−5万円</small></button>
+        <div class="mg-anm">国債<small>1口 <b>${fmtM(BOND_P)}</b>・利子 <b>${fmtM(BOND_I)}</b>/ターン</small><small>持っている <b>${MK.bonds}口</b>（${M(MK.bonds*BOND_P)}）</small></div>
+        ${tb('bonds',-1,'1口',BOND_P,MK.bonds<1)}${tb('bonds',1,'1口',BOND_P,MK.cash<BOND_P)}
       </div>
-      <div class="mg-note"><svg class="ic"><use href="#ic-hint"></use></svg>デフレは金が高い。インフレは株が高い。「安く買って高く売る」が基本。国債はコツコツ安定。</div>
-      <button class="mg-btn" onclick="MG.mktNextTurn()">${MK.turn===MK.maxTurn ? '🏁 最終決算へ（全資産を売却）' : '⏭️ このターンを終える（相場が動く）'}</button>
+      <div class="mg-note">${IC('hint')} デフレは金が高く株が安い。インフレはその逆。安いときに買って、高いときに売ろう。</div>
+      <button class="mg-btn" onclick="MG.mktNextTurn()">${MK.turn===MK.maxTurn ? `${IC('flag')} 最終決算へ（全部売って精算）` : 'このターンを終える（相場が動く） ▶'}</button>
     </div>`;
 }
 function mktTrade(kind, dir){
   const m = MK.market;
-  const price = kind==='stocks' ? m.stockPrice : kind==='gold' ? m.gold : 50000;
+  const price = kind==='stocks' ? m.stockPrice : kind==='gold' ? m.gold : BOND_P;
   if(dir>0 && MK.cash >= price){ MK.cash -= price; MK[kind]++; }
   if(dir<0 && MK[kind] >= 1){ MK.cash += price; MK[kind]--; }
   mktRender();
@@ -10589,33 +10642,24 @@ function mktTrade(kind, dir){
 function mktNextTurn(){
   // ターンの結果を見せるために、相場が動く前の状態を覚えておく
   const m0 = MK.market;
-  MK.prev = { mkt: m0, stocks: MK.stocks, gold: MK.gold, bonds: MK.bonds, sv: MK.stocks*m0.stockPrice, gv: MK.gold*m0.gold, total: MK.cash + MK.stocks*m0.stockPrice + MK.gold*m0.gold + MK.bonds*50000, interest: MK.bonds * 5000 };
-  if(MK.bonds > 0) MK.cash += MK.bonds * 5000;
+  MK.prev = { mkt: m0, stocks: MK.stocks, gold: MK.gold, bonds: MK.bonds, sv: MK.stocks*m0.stockPrice, gv: MK.gold*m0.gold, total: mktTotal(m0), interest: MK.bonds * BOND_I };
+  if(MK.bonds > 0) MK.cash += MK.bonds * BOND_I;
   if(MK.turn === MK.maxTurn){ mktFinal(); return; }
   MK.turn++;
   mktSpin();
 }
 function mktFinal(){
   const final = MARKETS[pick(MKT_POOLS[MK.d] || MARKET_POOL)];
-  const sv = MK.stocks*final.stockPrice, gv = MK.gold*final.gold, bv = MK.bonds*50000;
-  const total = MK.cash + sv + gv + bv;
+  const total = mktTotal(final);
   const diff = total - 1000000;
   const R = MKT_RANKS[MK.d] || MKT_RANKS.n;
   const rank = total>=R[0]?['👑','伝説の投資家！']: total>=R[1]?['🥇','敏腕トレーダー！']: total>=R[2]?['🥈','堅実な運用！']: total>=R[3]?['🥉','あと一歩！']:['💦','相場は厳しい…'];
   const isBest = saveBestChecked(MK.d==='n' ? 'mkt' : 'mkt_'+MK.d, total);
-  $('mg-mkt-body').innerHTML = `
-    <div class="mg-mkt-banner"><svg class="ic"><use href="#ic-flag"></use></svg> 最終決算の相場：${icoAll(final.emoji)} ${final.name}</div>
-    <div class="mg-panel">
-      <div class="mg-result-big">${icoAll(rank[0])}</div>
-      <div class="mg-result-rank">総資産 ${fmtM(total)}<br><span style="font-size:14px;color:${diff>=0?'#16a34a':'var(--red)'}">（${diff>=0?'+':''}${fmtM(diff)}）</span></div>
-      <div class="mg-result-note">${rank[1]} ${isBest?'🎉 自己ベスト更新！':''}<br>
-        内訳：現金${fmtM(MK.cash)} / 株${fmtM(sv)} / 金${fmtM(gv)} / 国債${fmtM(bv)}<br>
-        💡 最後の相場は選べない…だから「売り時」も実力のうち！<br>📈 この売買、本編の「市場マス」でライバルと駆け引きしながら体験できる！</div>
-      <button class="mg-btn" onclick="MG.mktBegin('${MK.d}')"><svg class="ic"><use href="#ic-refresh"></use></svg> もう一度</button>
-      <button class="mg-btn mg-grn" onclick="MG.close()"><svg class="ic"><use href="#ic-dice"></use></svg> 本編で腕試し！</button>
-      <button class="mg-btn mg-sec" onclick="MG.mktStart()">むずかしさをえらび直す</button>
-      <button class="mg-btn mg-sec" onclick="MG.goMenu()">メニューへ戻る</button>
-    </div>`;
+  $('mg-mkt-body').innerHTML = mktTurnCard(MK.prev, final, total, `最終決算（全部売って精算）`) + finalScreen({
+    ic: rank[0], rank: rank[1], num: M(total), sub: `元手 ${M(1000000)} から ${SG(diff)}`, best: isBest,
+    learn: '株と金は逆に動く。安いときに買い、高いときに売るのが基本。',
+    again: `MG.mktBegin('${MK.d}')`, reselect: 'MG.mktStart()'
+  });
 }
 
 // ═══ ③ 保険ディフェンス ═══
@@ -10626,12 +10670,12 @@ const INS_DECK = [
   {name:'緊急入院',         ins:true,  val:-200000, desc:'入院費を支払う。'},
   {name:'ロストバッゲージ', ins:true,  val:-120000, desc:'旅行の荷物が消えた。'},
   {name:'スマホ画面バキバキ', ins:true, val:-80000, desc:'ポケットから落とした…'},
-  {name:'追徴課税',         ins:false, val:-200000, desc:'税金の申告漏れ。保険では防げない！'},
-  {name:'投資詐欺',         ins:false, val:-250000, desc:'「絶対もうかる」は絶対ウソ。保険でも防げない！'},
-  {name:'平穏な日々',       ins:null,  val:0, desc:'何も起きなかった。それが一番の幸せ。'},
-  {name:'平穏な日々',       ins:null,  val:0, desc:'何も起きなかった。保険料だけが飛んでいく…？'},
+  {name:'追徴課税',         ins:false, val:-200000, desc:'税金の申告漏れ。'},
+  {name:'投資詐欺',         ins:false, val:-250000, desc:'「絶対もうかる」は絶対ウソ。'},
+  {name:'平穏な日々',       ins:null,  val:0, desc:'何も起きなかった。それが一番。'},
+  {name:'平穏な日々',       ins:null,  val:0, desc:'何も起きなかった。保険料だけが出ていく…？'},
   {name:'平穏な日々',       ins:null,  val:0, desc:'今日も無事に終わった。'},
-  {name:'臨時ボーナス',     ins:null,  val:100000, desc:'ラッキー！臨時収入ゲット。'},
+  {name:'臨時ボーナス',     ins:null,  val:100000, desc:'ラッキー！臨時収入。'},
 ];
 const INS_ROUNDS = 10, INS_COST = 30000;
 const INS_DIFFS = [
@@ -10649,7 +10693,7 @@ function insStart(){
     const btn = document.createElement('button');
     btn.className = 'mg-choice';
     const best = b[d.id==='n' ? 'ins' : 'ins_'+d.id];
-    btn.innerHTML = `${icoAll(d.ic)} <b>${d.nm}</b>　<small style="font-weight:900;background:var(--gold);border:2px solid var(--border);border-radius:8px;padding:1px 8px">ベスト: ${best!==undefined?fmtM(best):'-'}</small><br><small style="font-weight:700;color:var(--text2)">${d.ds}</small>`;
+    btn.innerHTML = diffBtnHtml(d, best!==undefined?fmtM(best):'-');
     btn.onclick = ()=> insBegin(d.id);
     box.appendChild(btn);
   });
@@ -10663,57 +10707,60 @@ function insBegin(d){
     let removed = 0;
     deck = deck.filter(c => { if(c.val===0 && removed < -cfg.calm){ removed++; return false; } return true; });
   }
-  IN_ = { round:1, cash:cfg.cash, paid:0, saved:0, sal:100000, d, deck };
+  IN_ = { round:1, cash:cfg.cash, cash0:cfg.cash, paid:0, saved:0, sal:100000, d, deck };
   insAsk();
 }
+function insStat(){
+  return `<div class="mg-stat-row">
+      <div class="mg-stat"><div class="mg-lb">ラウンド</div><div class="mg-vl">${IN_.round}/${INS_ROUNDS}</div></div>
+      <div class="mg-stat"><div class="mg-lb">現金</div><div class="mg-vl ${IN_.cash<0?'mg-minus':''}">${fmtM(IN_.cash)}</div></div>
+    </div>`;
+}
 function insAsk(){
+  IN_.cash0 = IN_.cash;
   IN_.sal = (5 + Math.floor(Math.random() * 16)) * 10000; // 給料は毎月変動（5〜20万円）
   const salHigh = IN_.sal >= 150000, salLow = IN_.sal <= 80000;
-  $('mg-ins-body').innerHTML = `
-    <div class="mg-stat-row">
-      <div class="mg-stat"><div class="mg-lb">ラウンド</div><div class="mg-vl">${IN_.round}/${INS_ROUNDS}</div></div>
-      <div class="mg-stat"><div class="mg-lb">💵 現金</div><div class="mg-vl ${IN_.cash<0?'mg-minus':''}">${fmtM(IN_.cash)}</div></div>
-    </div>
+  $('mg-ins-body').innerHTML = insStat() + `
     <div class="mg-panel">
-      <div class="mg-qtxt">💰 今月の給料は <b style="color:${salHigh?'#16a34a':salLow?'var(--red)':'var(--text)'}">+${fmtM(IN_.sal)}</b>${salHigh?'（多い月！）':salLow?'（少ない月…）':''}。<br>保険（${fmtM(INS_COST)}）に入る？</div>
-      <div class="mg-note"><svg class="ic"><use href="#ic-shield"></use></svg>保険は「保険対象」のハプニングの損失をゼロにする。ただし対象外のカードは防げない！給料は毎月変わる。</div>
-      <button class="mg-btn mg-grn" onclick="MG.insDraw(true)"><svg class="ic"><use href="#ic-shield"></use></svg> 保険に入る（-${fmtM(INS_COST)}）</button>
-      <button class="mg-btn mg-sec" onclick="MG.insDraw(false)">💪 入らない（節約する）</button>
+      <div class="mg-qtxt">今月の給料 <b class="mg-nw" style="color:${salHigh?'#16a34a':salLow?'var(--red)':'var(--text)'}">+${fmtM(IN_.sal)}</b>${salHigh?'（多い月）':salLow?'（少ない月）':''}<br>保険に入る？</div>
+      <div class="mg-note">${IC('shield')} 保険に入ると、「保険対象」のハプニングの損が0円になる。税金や詐欺など「対象外」は防げない。</div>
+      <button class="mg-btn mg-grn" onclick="MG.insDraw(true)">${IC('shield')} 保険に入る <span class="mg-nw">−${fmtM(INS_COST)}</span></button>
+      <button class="mg-btn mg-sec" onclick="MG.insDraw(false)">入らない <span class="mg-nw">¥0</span></button>
     </div>`;
   IN_.cash += IN_.sal;
 }
 function insDraw(insured){
-  if(insured){ IN_.cash -= INS_COST; IN_.paid += INS_COST; }
+  const rows = [['給料', SG(IN_.sal)]];
+  if(insured){ IN_.cash -= INS_COST; IN_.paid += INS_COST; rows.push(['保険料', SG(-INS_COST)]); }
   const card = pick(IN_.deck || INS_DECK);
-  let cls='mg-good', eff='±0', effCls='', note='';
-  if(card.val > 0){ IN_.cash += card.val; eff = '+'+fmtM(card.val); effCls='mg-plus'; }
+  let cls='mg-good', eff=SG(0), note='';
+  if(card.val > 0){ IN_.cash += card.val; eff = SG(card.val); rows.push([card.name, SG(card.val)]); }
   else if(card.val < 0){
-    if(insured && card.ins){ IN_.saved += -card.val; cls='mg-shield'; eff='🛡️ 保険で無効化！ (0円)'; note=`本来なら ${fmtM(-card.val)} の損失だった！`; }
-    else {
-      IN_.cash += card.val; cls='mg-bad'; eff = fmtM(card.val); effCls='mg-minus';
-      if(insured && card.ins===false) note='⚠️ このハプニングは保険対象外だった…';
-      if(!insured && card.ins) note='😱 保険に入っていれば防げた…';
+    if(insured && card.ins){
+      IN_.saved += -card.val; cls='mg-shield'; eff=`${IC('shield')} 保険で <span class="mg-nw">¥0</span>`;
+      rows.push([`${card.name}（保険で¥0）`, SG(0)]);
+      note = `保険が ${M(-card.val)} の損を防いだ`;
+    } else {
+      IN_.cash += card.val; cls='mg-bad'; eff = SG(card.val);
+      rows.push([card.name, SG(card.val)]);
+      if(insured && card.ins===false) note='保険対象外なので、保険では防げない';
+      if(!insured && card.ins) note=`保険に入っていれば ¥0 だった（保険料は ${M(INS_COST)}）`;
     }
-  }
+  } else rows.push([card.name, SG(0)]);
   const dead = IN_.cash < 0;
-  $('mg-ins-body').innerHTML = `
-    <div class="mg-stat-row">
-      <div class="mg-stat"><div class="mg-lb">ラウンド</div><div class="mg-vl">${IN_.round}/${INS_ROUNDS}</div></div>
-      <div class="mg-stat"><div class="mg-lb">💵 現金</div><div class="mg-vl ${IN_.cash<0?'mg-minus':''}">${fmtM(IN_.cash)}</div></div>
-    </div>
-    <div class="mg-panel">
-      <div style="text-align:center;font-weight:900;font-size:13px">${insured?'🛡️ 保険加入中で…':'保険なしで…'} カードをめくった！</div>
-      <div class="mg-card-face ${cls}">
-        <div class="mg-card-tag ${card.val<0?'t-happen':'t-event'}">${card.val<0?'ハプニング':'イベント'}</div>
-        <div class="mg-cnm">${card.val<0?'⚡':''}${card.name}</div>
-        <div class="mg-cds">${card.desc}${card.ins===false && card.val<0 ? '<br><b style="color:var(--red)">（保険対象外）</b>':''}</div>
-        <div class="mg-ceff ${effCls}">${eff}</div>
-        ${note?`<div class="mg-cds" style="margin-top:6px"><b>${note}</b></div>`:''}
+  $('mg-ins-body').innerHTML = insStat() + `
+    <div class="mg-panel" style="padding:14px 12px">
+      <div class="mg-card-face ${cls}" style="margin-top:6px">
+        <div class="mg-card-tag ${card.val<0?'t-happen':'t-event'}">${card.val<0?'ハプニング':'イベント'}${card.ins===false && card.val<0 ? '（保険対象外）':''}</div>
+        <div class="mg-cnm">${card.name}</div>
+        <div class="mg-cds">${card.desc}</div>
+        <div class="mg-ceff">${eff}</div>
       </div>
-      ${dead
-        ? `<button class="mg-btn mg-red" onclick="MG.insResult(false)"><svg class="ic"><use href="#ic-boom"></use></svg> 破産…（結果を見る）</button>`
-        : `<button class="mg-btn" onclick="MG.insNext()">${IN_.round===INS_ROUNDS?'🏁 結果を見る':'次のラウンドへ ▶'}</button>`}
-    </div>`;
+    </div>
+    ${resCard(`${IN_.round}ラウンド目の結果（${insured?'保険あり':'保険なし'}）`, rows, [IN_.cash0, IN_.cash, '現金'], note)}
+    ${dead
+      ? `<button class="mg-btn mg-red" onclick="MG.insResult(false)">${IC('boom')} 現金がマイナス…破産（結果へ）</button>`
+      : `<button class="mg-btn" onclick="MG.insNext()">${IN_.round===INS_ROUNDS?`${IC('flag')} 結果を見る`:'次のラウンドへ ▶'}</button>`}`;
 }
 function insNext(){
   IN_.round++;
@@ -10722,30 +10769,29 @@ function insNext(){
 function insResult(survived){
   const s = IN_.cash;
   const R = INS_RANKS[IN_.d] || INS_RANKS.n;
-  const rank = !survived?['💥','リスク管理は難しい…']: s>=R[0]?['👑','完璧なリスク管理！']: s>=R[1]?['🥇','見事な判断力！']: s>=R[2]?['🥈','しっかり生き残った！']:['🥉','ギリギリセーフ！'];
+  const rank = !survived?['💥','破産…']: s>=R[0]?['👑','完璧なリスク管理！']: s>=R[1]?['🥇','見事な判断力！']: s>=R[2]?['🥈','しっかり生き残った！']:['🥉','ギリギリセーフ！'];
   const isBest = survived ? saveBestChecked(IN_.d==='n' ? 'ins' : 'ins_'+IN_.d, s) : false;
-  $('mg-ins-body').innerHTML = `
-    <div class="mg-panel">
-      <div class="mg-result-big">${icoAll(rank[0])}</div>
-      <div class="mg-result-rank">${survived?`生存！ 最終資産 ${fmtM(s)}`:`ラウンド${IN_.round}で破産…`}</div>
-      <div class="mg-result-note">${rank[1]} ${isBest?'🎉 自己ベスト更新！':''}<br>
-        支払った保険料：${fmtM(IN_.paid)}　/　保険が防いだ損失：${fmtM(IN_.saved)}<br>
-        💡 ${IN_.saved > IN_.paid ? '今回は保険が大活躍！でも毎回そうとは限らない。' : '今回は保険料の方が高くついた。それでも「破産しない」ことに価値がある！'}<br>🛡️ 本編では毎年の決算で保険に入るか選べる。ハプニングに備えろ！</div>
-      <button class="mg-btn" onclick="MG.insBegin('${IN_.d}')"><svg class="ic"><use href="#ic-refresh"></use></svg> もう一度</button>
-      <button class="mg-btn mg-grn" onclick="MG.close()"><svg class="ic"><use href="#ic-dice"></use></svg> 本編で腕試し！</button>
-      <button class="mg-btn mg-sec" onclick="MG.insStart()">むずかしさをえらび直す</button>
-      <button class="mg-btn mg-sec" onclick="MG.goMenu()">メニューへ戻る</button>
-    </div>`;
+  $('mg-ins-body').innerHTML = finalScreen({
+    ic: rank[0], rank: rank[1], best: isBest,
+    num: survived ? M(s) : `${IN_.round}ラウンド目で破産`,
+    sub: `保険料 ${SG(-IN_.paid)}　防いだ損 <b class="mg-nw">${fmtM(IN_.saved)}</b>`,
+    learn: !survived ? '現金が少ないときほど、大きな損に備える保険が大事。'
+         : IN_.saved > IN_.paid ? '今回は保険で得をした。でも毎回そうとは限らない。'
+         : '保険料のほうが多かった。それでも破産を防ぐのが保険の役目。',
+    again: `MG.insBegin('${IN_.d}')`, reselect: 'MG.insStart()'
+  });
 }
 
 // ═══ ④ 家計やりくり12ヶ月 ═══
 const BUD_INCOME = 250000, BUD_LIVING = 150000, BUD_FREE = 100000;
+// 投資の月ごとの値動き（平均で月+1%ほど。減る月もある）
+const BUD_RET = [-0.08,-0.05,-0.03,0,0.02,0.03,0.04,0.06,0.10];
 const BUD_DIFFS = [
   {id:'e', nm:'かんたん',   ic:'🌱', ds:'ボーナス3回・イベント少なめ',          bonus:[4,8,12], evP:0.22, stressP:0.35},
   {id:'n', nm:'ふつう',     ic:'🔥', ds:'標準の1年（ボーナス2回）',              bonus:[6,12],   evP:0.30, stressP:0.50},
   {id:'h', nm:'むずかしい', ic:'👑', ds:'ボーナス1回・出費多発の試練の年！',      bonus:[12],     evP:0.42, stressP:0.60},
 ];
-const BUD_RANKS = { e:[1150000,850000,550000,280000], n:[1200000,900000,600000,300000], h:[1000000,750000,500000,250000] };
+const BUD_RANKS = { e:[1650000,1500000,1300000,1000000], n:[1450000,1300000,1100000,850000], h:[1200000,1050000,850000,600000] };
 let BD = null;
 function budStart(){
   const b = loadBests();
@@ -10755,46 +10801,41 @@ function budStart(){
     const btn = document.createElement('button');
     btn.className = 'mg-choice';
     const best = b[d.id==='n' ? 'bud' : 'bud_'+d.id];
-    btn.innerHTML = `${icoAll(d.ic)} <b>${d.nm}</b>　<small style="font-weight:900;background:var(--gold);border:2px solid var(--border);border-radius:8px;padding:1px 8px">ベスト: ${best!==undefined?fmtM(best):'-'}</small><br><small style="font-weight:700;color:var(--text2)">${d.ds}</small>`;
+    btn.innerHTML = diffBtnHtml(d, best!==undefined?fmtM(best):'-');
     btn.onclick = ()=> budBegin(d.id);
     box.appendChild(btn);
   });
 }
 function budBegin(d){
-  BD = { month:1, cash:100000, invest:0, happy:50, alloc:{save:4, inv:3, fun:3}, log:[], d, cfg: BUD_DIFFS.find(x=>x.id===d) };
+  BD = { month:1, cash:100000, invest:0, happy:50, alloc:{save:4, inv:3, fun:3}, res:'', d, cfg: BUD_DIFFS.find(x=>x.id===d) };
   budRender();
 }
 function budRender(){
   const a = BD.alloc, total = (a.save+a.inv+a.fun);
-  $('mg-bud-body').innerHTML = `
+  const row = (k, nm, ds) => `
+      <div class="mg-alloc">
+        <div class="mg-anm">${nm}<small>${ds}</small></div>
+        <button class="mg-tbtn mg-sell" ${a[k]<=0?'disabled':''} onclick="MG.budAdj('${k}',-1)">−1万</button><div class="mg-val">${a[k]}万円</div><button class="mg-tbtn mg-buy" ${total>=10?'disabled':''} onclick="MG.budAdj('${k}',1)">+1万</button>
+      </div>`;
+  $('mg-bud-body').innerHTML = BD.res + `
     <div class="mg-stat-row">
-      <div class="mg-stat"><div class="mg-lb">📅 月</div><div class="mg-vl">${BD.month}/12</div></div>
-      <div class="mg-stat"><div class="mg-lb">💵 現金</div><div class="mg-vl ${BD.cash<0?'mg-minus':''}">${fmtM(BD.cash)}</div></div>
-      <div class="mg-stat"><div class="mg-lb">📈 投資残高</div><div class="mg-vl">${fmtM(BD.invest)}</div></div>
+      <div class="mg-stat"><div class="mg-lb">月</div><div class="mg-vl">${BD.month}/12</div></div>
+      <div class="mg-stat"><div class="mg-lb">現金</div><div class="mg-vl ${BD.cash<0?'mg-minus':''}">${fmtM(BD.cash)}</div></div>
+      <div class="mg-stat"><div class="mg-lb">投資</div><div class="mg-vl">${fmtM(BD.invest)}</div></div>
     </div>
     <div class="mg-panel" style="padding:12px">
-      <div style="font-weight:900;font-size:13px">😊 幸福度</div>
+      <div style="font-weight:900;font-size:13px">幸福度 ${BD.happy}</div>
       <div class="mg-meter"><div style="width:${BD.happy}%;background:${BD.happy>=60?'var(--green)':BD.happy>=30?'var(--gold)':'var(--red)'}"></div></div>
-      <div class="mg-note">幸福度が低いと「ストレス浪費」が起きやすくなる！${BD.cfg.bonus.includes(BD.month)?'<br><b style="color:#b45309">🎁 今月はボーナス月（+20万円）！</b>':''}</div>
+      <div class="mg-note">30より下がると衝動買いが起きやすい。${BD.cfg.bonus.includes(BD.month)?'<br><b style="color:#b45309">今月はボーナス月（<span class="mg-nw">+¥200,000</span>）</b>':''}</div>
     </div>
     <div class="mg-panel" style="padding:12px">
-      <div style="font-weight:900;font-size:13px;margin-bottom:2px">今月の給料 ${fmtM(BUD_INCOME)}（生活費 -${fmtM(BUD_LIVING)} は自動）</div>
-      <div class="mg-note" style="margin-top:0">残り ${fmtM(BUD_FREE)} を1万円単位で配分しよう（合計10）</div>
-      <div class="mg-alloc">
-        <div class="mg-anm">🏦 貯金<small>安全。イベント出費に備える</small></div>
-        <button class="mg-tbtn mg-sell" onclick="MG.budAdj('save',-1)">−</button><div class="mg-val">${a.save}万</div><button class="mg-tbtn mg-buy" onclick="MG.budAdj('save',1)">＋</button>
-      </div>
-      <div class="mg-alloc">
-        <div class="mg-anm">📈 投資<small>増えるかも、減るかも（長期で有利）</small></div>
-        <button class="mg-tbtn mg-sell" onclick="MG.budAdj('inv',-1)">−</button><div class="mg-val">${a.inv}万</div><button class="mg-tbtn mg-buy" onclick="MG.budAdj('inv',1)">＋</button>
-      </div>
-      <div class="mg-alloc">
-        <div class="mg-anm">🎮 娯楽<small>幸福度アップ。人生には潤いも必要</small></div>
-        <button class="mg-tbtn mg-sell" onclick="MG.budAdj('fun',-1)">−</button><div class="mg-val">${a.fun}万</div><button class="mg-tbtn mg-buy" onclick="MG.budAdj('fun',1)">＋</button>
-      </div>
-      <button class="mg-btn" ${total!==10?'disabled':''} onclick="MG.budNextMonth()">${total===10 ? `📅 ${BD.month}月を過ごす ▶` : `あと${10-total>0?10-total+'万円配分して':'配分を'+(total-10)+'万円減らして'}ね`}</button>
-    </div>
-    ${BD.log.length?`<div class="mg-panel" style="padding:8px 12px;max-height:180px;overflow-y:auto">${BD.log.map(l=>`<div class="mg-log-line">${l}</div>`).join('')}</div>`:''}`;
+      <div style="font-weight:900;font-size:13px">${BD.month}月：給料 ${M(BUD_INCOME)} − 生活費 ${M(BUD_LIVING)}</div>
+      <div class="mg-note" style="margin-top:2px">残りの <b class="mg-nw">${fmtM(BUD_FREE)}</b> を分けよう（いま ${total}/10万円）</div>
+      ${row('save','貯金','現金のまま。急な出費に備える')}
+      ${row('inv','投資','毎月増えたり減ったりする')}
+      ${row('fun','娯楽','使うと幸福度が上がる')}
+      <button class="mg-btn" ${total!==10?'disabled':''} onclick="MG.budNextMonth()">${total===10 ? `${BD.month}月を過ごす ▶` : total<10 ? `あと${10-total}万円 分けてね` : `${total-10}万円 減らしてね`}</button>
+    </div>`;
 }
 function budAdj(k, d){
   const a = BD.alloc, total = a.save+a.inv+a.fun;
@@ -10803,93 +10844,61 @@ function budAdj(k, d){
   a[k]+=d; budRender();
 }
 function budNextMonth(){
-  const a = BD.alloc, m = BD.month, logs=[];
-  BD._cashB = BD.cash; BD._investB = BD.invest; BD._happyB = BD.happy;
+  const a = BD.alloc, m = BD.month, rows = [];
+  const tot0 = BD.cash + BD.invest, h0 = BD.happy;
   const isBonus = BD.cfg.bonus.includes(m);
-  let income = BUD_INCOME + (isBonus ? 200000 : 0);
-  if(isBonus) logs.push(`🎁 ボーナス月！ <b class="mg-p">+${fmtM(200000)}</b>`);
-  BD.cash += income - BUD_LIVING - (a.inv+a.fun)*10000;
+  rows.push(['給料 − 生活費', SG(BUD_INCOME - BUD_LIVING)]);
+  if(isBonus){ BD.cash += 200000; rows.push(['ボーナス', SG(200000)]); }
+  BD.cash += BUD_INCOME - BUD_LIVING - (a.inv+a.fun)*10000;
   BD.invest += a.inv*10000;
   BD.happy = Math.max(0, Math.min(100, BD.happy + a.fun*4 - 8));
-  if(a.fun===0) logs.push('😞 娯楽ゼロの月…幸福度が下がった');
+  rows.push([a.fun ? `娯楽に使った（幸福度 ${BD.happy>=h0?'+':''}${BD.happy-h0}）` : `娯楽なし（幸福度 ${BD.happy-h0}）`, SG(-a.fun*10000)]);
   if(BD.invest > 0){
-    const r = pick([-0.2,-0.1,-0.1,0,0,0.1,0.1,0.1,0.2,0.2,0.3]);
+    const r = pick(BUD_RET);
     const gain = Math.round(BD.invest*r);
     BD.invest += gain;
-    if(gain!==0) logs.push(`📈 投資が${r>0?'上昇':'下落'} <b class="${gain>0?'mg-p':'mg-m'}">${gain>0?'+':''}${fmtM(gain)}</b>（${r>0?'+':''}${Math.round(r*100)}%）`);
+    rows.push([`投資の値動き（${PCT(r)}）`, SG(gain)]);
   }
   if(Math.random() < BD.cfg.evP){
     const evPool = [
-      {n:'💻 家電が故障！', v:-50000},{n:'💒 冠婚葬祭のご祝儀', v:-30000},
-      {n:'🤒 風邪で病院へ', v:-20000},{n:'🎊 フリマで売れた！', v:+20000},
+      {n:'家電が故障', v:-50000},{n:'冠婚葬祭のご祝儀', v:-30000},
+      {n:'風邪で病院へ', v:-20000},{n:'フリマで売れた', v:+20000},
     ];
-    if(BD.d==='h') evPool.push({n:'🚗 車の修理…', v:-80000},{n:'📱 スマホが水没！', v:-70000});
+    if(BD.d==='h') evPool.push({n:'車の修理', v:-80000},{n:'スマホが水没', v:-70000});
     const ev = pick(evPool);
     BD.cash += ev.v;
-    logs.push(`${ev.n} <b class="${ev.v>0?'mg-p':'mg-m'}">${ev.v>0?'+':''}${fmtM(ev.v)}</b>`);
+    rows.push([ev.n, SG(ev.v)]);
   }
   if(BD.happy < 30 && Math.random() < BD.cfg.stressP){
     BD.cash -= 50000;
-    logs.push(`😫 ストレスで衝動買い！ <b class="mg-m">-${fmtM(50000)}</b>`);
+    rows.push(['ストレスで衝動買い', SG(-50000)]);
   }
   if(BD.cash < 0){
     const int = Math.round(Math.abs(BD.cash)*0.05);
     BD.cash -= int;
-    logs.push(`💳 借金の利子(5%) <b class="mg-m">-${fmtM(int)}</b>`);
+    rows.push(['借金の利子（5%）', SG(-int)]);
   }
-  BD.log.unshift(`<b>── ${m}月 ──</b> ${logs.join('　')||'穏やかな1ヶ月だった'}`);
+  BD.res = resCard(`${m}月の結果`, rows, [tot0, BD.cash + BD.invest],
+    `現金 ${M(BD.cash)}／投資 ${M(BD.invest)}（今月 ${M(a.inv*10000)} 積み立て）`);
   BD.month++;
-  budShowMonth(m, logs);
-}
-function budShowMonth(m, logs){
-  const isLast = BD.month > 12;
-  const total = BD.cash + BD.invest;
-  const a = BD.alloc;
-  const dRow = (label, before, after) => {
-    const d = after - before;
-    return `<div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13.5px;margin-top:8px;gap:8px">
-      <span style="flex:none">${label}</span>
-      <span style="text-align:right">${fmtM(before)} → <b>${fmtM(after)}</b> <span style="color:${d>=0?'#16a34a':'var(--red)'}">(${d>=0?'+':''}${fmtM(d)})</span></span>
-    </div>`;
-  };
-  const ov = document.createElement('div'); ov.className='mg-howto-ov'; ov.id='mg-bud-month-ov';
-  ov.innerHTML = `<div class="mg-howto-bx">
-    <h2>📅 ${m}月のけっか</h2>
-    <div style="font-size:12px;font-weight:700;color:var(--text2);text-align:center;margin-bottom:8px">
-      💰 給料 +${fmtM(BUD_INCOME)}（生活費 -${fmtM(BUD_LIVING)}）／ 配分：🏦${a.save}万・📈${a.inv}万・🎮${a.fun}万</div>
-    <div style="border:3px solid var(--border);border-radius:12px;padding:8px 10px;background:#fffbeb">
-      ${logs.length ? logs.map(l=>`<div style="font-size:12.5px;font-weight:700;line-height:1.6;padding:3px 0">${l}</div>`).join('') : '<div style="font-size:12.5px;font-weight:700;padding:3px 0">😌 穏やかな1ヶ月だった</div>'}
-    </div>
-    ${dRow('💵 現金', BD._cashB, BD.cash)}
-    ${dRow('📈 投資残高', BD._investB, BD.invest)}
-    <div style="display:flex;justify-content:space-between;font-weight:900;font-size:13.5px;margin-top:8px">
-      <span>${BD.happy>=60?'😊':BD.happy>=30?'😐':'😞'} 幸福度</span>
-      <span>${BD._happyB} → <b>${BD.happy}</b> <span style="color:${BD.happy>=BD._happyB?'#16a34a':'var(--red)'}">(${BD.happy>=BD._happyB?'+':''}${BD.happy-BD._happyB})</span></span>
-    </div>
-    <div style="text-align:center;font-weight:900;font-size:17px;margin-top:14px;background:var(--bg2);border:3px solid var(--border);border-radius:12px;padding:8px">📊 総資産 ${fmtM(total)}</div>
-    <button class="mg-btn" id="mg-bud-month-next">${isLast ? '🏁 1年のけっかを見る' : `翌月（${BD.month}月）へ ▶`}</button>
-  </div>`;
-  document.body.appendChild(ov);
-  $('mg-bud-month-next').onclick = ()=>{ ov.remove(); if(isLast) budResult(); else budRender(); };
+  if(BD.month > 12){
+    $('mg-bud-body').innerHTML = BD.res + `<button class="mg-btn" onclick="MG.budResult()">${IC('flag')} 1年の結果を見る</button>`;
+    $('mg-root').scrollTo(0,0);
+  } else { budRender(); $('mg-root').scrollTo(0,0); }
 }
 function budResult(){
   const total = BD.cash + BD.invest;
-  const happyBonus = BD.happy>=60 ? '😊 幸福度も高い、理想的な1年！' : BD.happy>=30 ? '😐 もう少し潤いがあってもいいかも？' : '😞 お金はあっても心が疲れた1年…';
   const R = BUD_RANKS[BD.d] || BUD_RANKS.n;
   const rank = total>=R[0]?['👑','家計の達人！']: total>=R[1]?['🥇','堅実なやりくり！']: total>=R[2]?['🥈','まずまずの1年！']: total>=R[3]?['🥉','来年がんばろう！']:['💦','家計は火の車…'];
   const isBest = saveBestChecked(BD.d==='n' ? 'bud' : 'bud_'+BD.d, total);
-  $('mg-bud-body').innerHTML = `
-    <div class="mg-panel">
-      <div class="mg-result-big">${icoAll(rank[0])}</div>
-      <div class="mg-result-rank">1年後の総資産 ${fmtM(total)}</div>
-      <div class="mg-result-note">${rank[1]} ${isBest?'🎉 自己ベスト更新！':''}<br>
-        現金 ${fmtM(BD.cash)} ＋ 投資 ${fmtM(BD.invest)}　/　最終幸福度 ${BD.happy}<br>${happyBonus}<br>
-        💡 貯金・投資・楽しみのバランスこそ家計の極意！<br>🏦 この配分感覚は、本編の投資メニュー（株・国債・不動産・金）でそのまま活きる！</div>
-      <button class="mg-btn" onclick="MG.budBegin('${BD.d}')"><svg class="ic"><use href="#ic-refresh"></use></svg> もう一度</button>
-      <button class="mg-btn mg-grn" onclick="MG.close()"><svg class="ic"><use href="#ic-dice"></use></svg> 本編で腕試し！</button>
-      <button class="mg-btn mg-sec" onclick="MG.budStart()">むずかしさをえらび直す</button>
-      <button class="mg-btn mg-sec" onclick="MG.goMenu()">メニューへ戻る</button>
-    </div>`;
+  $('mg-bud-body').innerHTML = finalScreen({
+    ic: rank[0], rank: rank[1], num: M(total), best: isBest,
+    sub: `現金 ${M(BD.cash)}＋投資 ${M(BD.invest)}　幸福度 ${BD.happy}`,
+    learn: BD.happy>=60 ? 'お金も幸福度も守れた。貯める・増やす・楽しむのバランスが大事。'
+         : BD.happy>=30 ? 'もう少し楽しみに使ってもよかったかも。お金と幸せはどちらも大事。'
+         : '幸福度が低いと衝動買いでかえって損をする。楽しみにも少し使おう。',
+    again: `MG.budBegin('${BD.d}')`, reselect: 'MG.budStart()'
+  });
 }
 
 // ═══ ⑤ 詐欺を見抜け！ ═══
@@ -10938,7 +10947,7 @@ function scamStart(){
     const btn = document.createElement('button');
     btn.className = 'mg-choice';
     const best = b[d.id==='n' ? 'scam' : 'scam_'+d.id];
-    btn.innerHTML = `${icoAll(d.ic)} <b>${d.nm}</b>　<small style="font-weight:900;background:var(--gold);border:2px solid var(--border);border-radius:8px;padding:1px 8px">ベスト: ${best!==undefined?best+'/10':'-'}</small><br><small style="font-weight:700;color:var(--text2)">${d.ds}</small>`;
+    btn.innerHTML = diffBtnHtml(d, best!==undefined?best+'/10':'-');
     btn.onclick = ()=> scamBegin(d.id);
     box.appendChild(btn);
   });
@@ -10949,11 +10958,11 @@ function scamQ(){
   const q = SC.qs[SC.i];
   $('mg-scam-body').innerHTML = `${_scamStat()}
     <div class="mg-panel">
-      <div style="font-weight:900;font-size:13px;margin-bottom:8px">📩 こんなメッセージが届いた…</div>
+      <div style="font-weight:900;font-size:13px;margin-bottom:8px">こんなメッセージが届いた</div>
       <div class="mg-scam-msg">${q.t}</div>
-      ${SC.d==='e'?`<div class="mg-note"><svg class="ic"><use href="#ic-seed"></use></svg>ヒント：「絶対もうかる」「今だけ」「先にお金」「暗証番号を入力」は詐欺のサイン！</div>`:''}
-      <button class="mg-btn mg-red" onclick="MG.scamAns(true)">🚨 あやしい！（詐欺だ）</button>
-      <button class="mg-btn mg-grn" onclick="MG.scamAns(false)">😊 だいじょうぶ（本物）</button>
+      ${SC.d==='e'?`<div class="mg-note">${IC('seed')} ヒント：「絶対もうかる」「今だけ」「先にお金」「暗証番号を入力」は詐欺のサイン</div>`:''}
+      <button class="mg-btn mg-red" onclick="MG.scamAns(true)">${IC('warn')} あやしい（詐欺）</button>
+      <button class="mg-btn mg-grn" onclick="MG.scamAns(false)">${IC('check')} だいじょうぶ（本物）</button>
     </div>`;
 }
 function scamAns(saidScam){
@@ -10963,8 +10972,8 @@ function scamAns(saidScam){
   $('mg-scam-body').innerHTML = `${_scamStat()}
     <div class="mg-panel">
       <div class="mg-scam-msg">${q.t}</div>
-      <div class="mg-expl"><strong>${correct?'<svg class="ic"><use href="#ic-maru"></use></svg> 見抜いた！':'<svg class="ic"><use href="#ic-batsu"></use></svg> だまされた…'}</strong> 正解はこれ、<b>${q.scam?'詐欺':'本物'}</b>。<br><svg class="ic"><use href="#ic-hint"></use></svg> ${q.e}</div>
-      <button class="mg-btn" onclick="MG.scamNext()">${SC.i===9?'結果を見る ▶':'次のメッセージ ▶'}</button>
+      <div class="mg-expl"><strong>${correct?`${IC('maru')} 正解！`:`${IC('batsu')} 不正解`}　これは<b>${q.scam?'詐欺':'本物'}</b></strong><br>${q.e}</div>
+      <button class="mg-btn" onclick="MG.scamNext()">${SC.i===9?`${IC('flag')} 結果を見る`:'次のメッセージ ▶'}</button>
     </div>`;
 }
 function scamNext(){ SC.i++; if(SC.i>=10) scamEnd(); else scamQ(); }
@@ -10973,43 +10982,37 @@ function scamEnd(){
   const dn = SCAM_DIFFS.find(x=>x.id===SC.d).nm;
   const rank = s===10?['👑','詐欺ハンター！']: s>=8?['🥇','鋭い金融センサー！']: s>=6?['🥈','なかなかの防御力！']: s>=4?['🥉','油断は禁物！']:['💦','カモられ注意報…'];
   const isBest = saveBestChecked(SC.d==='n' ? 'scam' : 'scam_'+SC.d, s);
-  $('mg-scam-body').innerHTML = `
-    <div class="mg-panel">
-      <div class="mg-result-big">${icoAll(rank[0])}</div>
-      <div class="mg-result-rank">【${dn}】${s}/10 見抜いた！</div>
-      <div class="mg-result-note">${rank[1]} ${isBest?'🎉 自己ベスト更新！':''}<br>
-        <svg class="ic"><use href="#ic-hint"></use></svg> 「絶対もうかる」「今だけ」「先にお金」が出たら詐欺と思え！<br>
-        <svg class="ic"><use href="#ic-shield"></use></svg> 本編のハプニング「投資詐欺」は保険でも防げない。近づかないのが一番の防御！</div>
-      <button class="mg-btn" onclick="MG.scamBegin('${SC.d}')"><svg class="ic"><use href="#ic-refresh"></use></svg> もう一度（${dn}・問題は毎回変わる）</button>
-      <button class="mg-btn mg-grn" onclick="MG.close()"><svg class="ic"><use href="#ic-dice"></use></svg> 本編で腕試し！</button>
-      <button class="mg-btn mg-sec" onclick="MG.scamStart()">むずかしさをえらび直す</button>
-      <button class="mg-btn mg-sec" onclick="MG.goMenu()">メニューへ戻る</button>
-    </div>`;
+  $('mg-scam-body').innerHTML = finalScreen({
+    ic: rank[0], rank: rank[1], num: `${s} / 10 見抜いた`, sub: `むずかしさ：${dn}`, best: isBest,
+    learn: '「絶対もうかる」「今だけ」「先にお金」が出たら、まず詐欺を疑う。',
+    again: `MG.scamBegin('${SC.d}')`, reselect: 'MG.scamStart()'
+  });
 }
 
 // ═══ ⑥ ポートフォリオ・バランス ═══
 const PF_ASSETS = [
-  {k:'st', nm:'📈 株',     ds:'値動き大。好景気に強い'},
-  {k:'bd', nm:'🏛️ 国債',   ds:'ほぼ減らない安定枠'},
-  {k:'gl', nm:'🪙 金',     ds:'暴落・デフレに強い'},
-  {k:'es', nm:'🏠 不動産', ds:'ブームで伸びる。災害に弱い'},
+  {k:'st', nm:'株',     ds:'値動き大。好景気に強い'},
+  {k:'bd', nm:'国債',   ds:'ほぼ減らない安定枠'},
+  {k:'gl', nm:'金',     ds:'暴落・デフレに強い'},
+  {k:'es', nm:'不動産', ds:'ブームで伸びる。災害に弱い'},
 ];
+// 平均の伸びは 株≧不動産≒国債≒金 になるよう調整（1つだけ持てば必ず得、にならないように）
 const PF_EVENTS = [
-  {n:'📉 株式市場が大暴落！',     m:{st:0.55, bd:1.05, gl:1.30, es:0.90}},
-  {n:'📈 好景気で株価が急上昇！', m:{st:1.40, bd:1.02, gl:0.85, es:1.15}},
-  {n:'💸 インフレが進行！',       m:{st:1.25, bd:0.95, gl:0.80, es:1.10}},
-  {n:'🔻 デフレで物価が下落…',    m:{st:0.75, bd:1.03, gl:1.40, es:0.90}},
-  {n:'💥 巨大地震が発生！',       m:{st:0.90, bd:1.02, gl:1.15, es:0.55}},
-  {n:'🏠 不動産ブーム到来！',     m:{st:1.05, bd:1.00, gl:0.95, es:1.35}},
-  {n:'😌 おだやかな1年だった',    m:{st:1.05, bd:1.05, gl:1.00, es:1.03}},
-  {n:'🌍 世界金融危機…！',        m:{st:0.40, bd:1.00, gl:1.45, es:0.55}},
-  {n:'🚀 空前の大バブル！',       m:{st:1.70, bd:1.02, gl:0.80, es:1.45}},
+  {n:'株式市場が大暴落',     ic:'📉', m:{st:0.65, bd:1.04, gl:1.20, es:0.90}},
+  {n:'好景気で株価が急上昇', ic:'📈', m:{st:1.45, bd:1.02, gl:0.88, es:1.15}},
+  {n:'インフレが進行',       ic:'💸', m:{st:1.25, bd:0.97, gl:0.85, es:1.10}},
+  {n:'デフレで物価が下落',   ic:'🔻', m:{st:0.85, bd:1.03, gl:1.20, es:0.92}},
+  {n:'巨大地震が発生',       ic:'💥', m:{st:0.92, bd:1.02, gl:1.10, es:0.65}},
+  {n:'不動産ブーム到来',     ic:'🏠', m:{st:1.08, bd:1.01, gl:0.95, es:1.35}},
+  {n:'おだやかな1年',        ic:'📊', m:{st:1.10, bd:1.03, gl:1.00, es:1.05}},
+  {n:'世界金融危機',         ic:'🔻', m:{st:0.40, bd:1.02, gl:1.25, es:0.55}},
+  {n:'空前の大バブル',       ic:'🚀', m:{st:1.80, bd:1.00, gl:0.75, es:1.45}},
 ];
 // 難易度: イベントプール（インデックス）とランク閾値。7=金融危機/8=大バブルはむずかしい専用
-const PF_POOLS = { e:[1,2,3,5,6,6,1,5,6,2], n:[0,1,2,3,4,5,6], h:[0,0,1,2,3,4,4,5,7,8,7,8] };
-const PF_RANKS = { e:[1450000,1280000,1100000,980000], n:[1500000,1300000,1100000,950000], h:[1600000,1350000,1050000,850000] };
+const PF_POOLS = { e:[0,1,2,3,4,5,6,6,6,6], n:[0,1,2,3,4,5,6], h:[0,0,1,2,3,4,4,5,7,8,7,8] };
+const PF_RANKS = { e:[1300000,1200000,1080000,970000], n:[1300000,1180000,1060000,920000], h:[1350000,1180000,1000000,820000] };
 const PF_DIFFS = [
-  {id:'e', nm:'かんたん',   ic:'🌱', ds:'おだやかな5年間。大事件は起きにくい'},
+  {id:'e', nm:'かんたん',   ic:'🌱', ds:'おだやかな年が多い5年間'},
   {id:'n', nm:'ふつう',     ic:'🔥', ds:'標準の5年間。暴落も地震も起こりうる'},
   {id:'h', nm:'むずかしい', ic:'👑', ds:'激動の5年間！金融危機も大バブルも来る'},
 ];
@@ -11022,28 +11025,28 @@ function pfStart(){
     const btn = document.createElement('button');
     btn.className = 'mg-choice';
     const best = b[d.id==='n' ? 'pf' : 'pf_'+d.id];
-    btn.innerHTML = `${icoAll(d.ic)} <b>${d.nm}</b>　<small style="font-weight:900;background:var(--gold);border:2px solid var(--border);border-radius:8px;padding:1px 8px">ベスト: ${best!==undefined?fmtM(best):'-'}</small><br><small style="font-weight:700;color:var(--text2)">${d.ds}</small>`;
+    btn.innerHTML = diffBtnHtml(d, best!==undefined?fmtM(best):'-');
     btn.onclick = ()=> pfBegin(d.id);
     box.appendChild(btn);
   });
 }
 function pfBegin(d){ PF = { round:1, max:5, total:1000000, alloc:{st:3, bd:3, gl:2, es:2}, d }; pfRender(); }
 function pfRender(){
-  const a = PF.alloc, total = a.st+a.bd+a.gl+a.es;
+  const a = PF.alloc, total = a.st+a.bd+a.gl+a.es, per = Math.round(PF.total/10);
   $('mg-pf-body').innerHTML = `
     <div class="mg-stat-row">
-      <div class="mg-stat"><div class="mg-lb">ラウンド</div><div class="mg-vl">${PF.round}/${PF.max}</div></div>
-      <div class="mg-stat"><div class="mg-lb">📊 総資産</div><div class="mg-vl">${fmtM(PF.total)}</div></div>
+      <div class="mg-stat"><div class="mg-lb">年</div><div class="mg-vl">${PF.round}/${PF.max}</div></div>
+      <div class="mg-stat"><div class="mg-lb">総資産</div><div class="mg-vl">${fmtM(PF.total)}</div></div>
     </div>
     <div class="mg-panel" style="padding:12px">
-      <div style="font-weight:900;font-size:13px;margin-bottom:2px">資産を10口に分けて配分しよう（1口=${fmtM(Math.round(PF.total/10))}）</div>
+      <div style="font-weight:900;font-size:13px">総資産を10口に分けよう（1口 ${M(per)}）</div>
       ${PF_ASSETS.map(x=>`
       <div class="mg-alloc">
-        <div class="mg-anm">${x.nm}<small>${x.ds}</small></div>
-        <button class="mg-tbtn mg-sell" onclick="MG.pfAdj('${x.k}',-1)">−</button><div class="mg-val">${a[x.k]}口</div><button class="mg-tbtn mg-buy" onclick="MG.pfAdj('${x.k}',1)">＋</button>
+        <div class="mg-anm">${x.nm}<small>${x.ds}</small><small><b>${M(per*a[x.k])}</b></small></div>
+        <button class="mg-tbtn mg-sell" ${a[x.k]<=0?'disabled':''} onclick="MG.pfAdj('${x.k}',-1)">−1口</button><div class="mg-val">${a[x.k]}口</div><button class="mg-tbtn mg-buy" ${total>=10?'disabled':''} onclick="MG.pfAdj('${x.k}',1)">+1口</button>
       </div>`).join('')}
-      <div class="mg-note"><svg class="ic"><use href="#ic-hint"></use></svg>どんな事件が起きるかは配分してからのお楽しみ。1つに全部入れると…？</div>
-      <button class="mg-btn" ${total!==10?'disabled':''} onclick="MG.pfNext()">${total===10?'この配分で1年すごす ▶':`あと${10-total>0?10-total+'口配分して':'配分を'+(total-10)+'口減らして'}ね`}</button>
+      <div class="mg-note">${IC('hint')} どんなニュースが来るかは、決めたあとに分かる。</div>
+      <button class="mg-btn" ${total!==10?'disabled':''} onclick="MG.pfNext()">${total===10?'この配分で1年すごす ▶': total<10 ? `あと${10-total}口 分けてね` : `${total-10}口 減らしてね`}</button>
     </div>`;
 }
 function pfAdj(k, d){
@@ -11057,55 +11060,46 @@ function pfNext(){
   const a = PF.alloc, per = PF.total/10;
   const before = PF.total;
   let nt = 0;
-  const rows = PF_ASSETS.map(x=>{
-    const v0 = per*a[x.k], v1 = v0*ev.m[x.k]; nt += v1;
-    const pct = Math.round((ev.m[x.k]-1)*100);
-    return `<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;padding:3px 0"><span>${x.nm} ${a[x.k]}口</span><span style="color:${pct>=0?'#16a34a':'var(--red)'}">${pct>=0?'+':''}${pct}%（${v1>=v0?'+':''}${fmtM(Math.round(v1-v0))}）</span></div>`;
-  }).join('');
+  const rows = [];
+  PF_ASSETS.forEach(x=>{
+    const v0 = Math.round(per*a[x.k]), v1 = Math.round(per*a[x.k]*ev.m[x.k]); nt += v1;
+    if(!a[x.k]) return;
+    rows.push([`${x.nm} ${a[x.k]}口（${PCT(ev.m[x.k]-1)}）：${M(v0)} → ${M(v1)}`, SG(v1-v0)]);
+  });
   PF.total = Math.round(nt);
   const isLast = PF.round >= PF.max;
   $('mg-pf-body').innerHTML = `
-    <div class="mg-panel">
-      <div class="mg-mkt-banner">${icoAll(ev.n)}</div>
-      <div style="border:3px solid var(--border);border-radius:12px;padding:8px 12px;background:#fffbeb">${rows}</div>
-      <div style="text-align:center;font-weight:900;font-size:16px;margin-top:10px;background:var(--bg2);border:3px solid var(--border);border-radius:12px;padding:8px">📊 ${fmtM(before)} → <b>${fmtM(PF.total)}</b> <span style="color:${PF.total>=before?'#16a34a':'var(--red)'}">(${PF.total>=before?'+':''}${fmtM(PF.total-before)})</span></div>
-      <button class="mg-btn" onclick="${isLast?'MG.pfEnd()':'MG.pfCont()'}">${isLast?'🏁 結果を見る ▶':'次のラウンドへ ▶'}</button>
-    </div>`;
+    <div class="mg-mkt-banner">${icoAll(ev.ic)} ${ev.n}</div>
+    ${resCard(`${PF.round}年目の結果`, rows, [before, PF.total])}
+    <button class="mg-btn" onclick="${isLast?'MG.pfEnd()':'MG.pfCont()'}">${isLast?`${IC('flag')} 結果を見る`:'次の年へ ▶'}</button>`;
   PF.round++;
 }
 function pfCont(){ pfRender(); }
 function pfEnd(){
   const total = PF.total;
-  const dn = PF_DIFFS.find(x=>x.id===PF.d).nm;
   const R = PF_RANKS[PF.d] || PF_RANKS.n;
-  const rank = total>=R[0]?['👑','分散投資の達人！']: total>=R[1]?['🥇','見事なバランス感覚！']: total>=R[2]?['🥈','堅実に増やした！']: total>=R[3]?['🥉','よく守った！']:['💦','一極集中はキケン…'];
+  const rank = total>=R[0]?['👑','分散投資の達人！']: total>=R[1]?['🥇','見事なバランス感覚！']: total>=R[2]?['🥈','堅実に増やした！']: total>=R[3]?['🥉','よく守った！']:['💦','集中しすぎた？'];
   const isBest = saveBestChecked(PF.d==='n' ? 'pf' : 'pf_'+PF.d, total);
-  $('mg-pf-body').innerHTML = `
-    <div class="mg-panel">
-      <div class="mg-result-big">${icoAll(rank[0])}</div>
-      <div class="mg-result-rank">【${dn}】5年後の総資産 ${fmtM(total)}</div>
-      <div class="mg-result-note">${rank[1]} ${isBest?'🎉 自己ベスト更新！':''}<br>
-        <svg class="ic"><use href="#ic-hint"></use></svg> 「タマゴは1つのカゴに盛るな」— 分散していれば、どんな事件が来ても全滅しない！<br>
-        <svg class="ic"><use href="#ic-chart"></use></svg> 本編でも株・国債・金・不動産に分けて持つのが生き残りのコツ！</div>
-      <button class="mg-btn" onclick="MG.pfBegin('${PF.d}')"><svg class="ic"><use href="#ic-refresh"></use></svg> もう一度</button>
-      <button class="mg-btn mg-grn" onclick="MG.close()"><svg class="ic"><use href="#ic-dice"></use></svg> 本編で腕試し！</button>
-      <button class="mg-btn mg-sec" onclick="MG.pfStart()">むずかしさをえらび直す</button>
-      <button class="mg-btn mg-sec" onclick="MG.goMenu()">メニューへ戻る</button>
-    </div>`;
+  $('mg-pf-body').innerHTML = finalScreen({
+    ic: rank[0], rank: rank[1], num: M(total), best: isBest,
+    sub: `5年前の ${M(1000000)} から ${SG(total-1000000)}`,
+    learn: '値動きのちがう資産に分けておくと、どんな年でも大崩れしにくい。',
+    again: `MG.pfBegin('${PF.d}')`, reselect: 'MG.pfStart()'
+  });
 }
 
 // ═══ ⑦ 複利マラソン ═══
-// 難易度: 利回りプール・一発勝負の勝率/配当・比較バーの「毎年積立なら」・ランク閾値
+// 難易度: 利回りプール・一発勝負の勝率/配当・ランク閾値
 const CMP_DIFFS = [
   {id:'e', nm:'かんたん',   ic:'🌱', ds:'相場おだやか。マイナスの年なし！',
    pool:[0, 0.03, 0.05, 0.05, 0.08, 0.08, 0.10, 0.12], win:0.55, hit:540000, miss:60000,
-   ideal:4100000, ranks:[3900000,3500000,3200000,3000000]},
+   ranks:[3900000,3500000,3200000,3000000]},
   {id:'n', nm:'ふつう',     ic:'🔥', ds:'標準。たまの下落も長期でカバー',
    pool:[-0.05, 0.03, 0.05, 0.08, 0.08, 0.10, 0.15], win:0.5, hit:540000, miss:45000,
-   ideal:4600000, ranks:[4300000,3800000,3300000,3000000]},
+   ranks:[4300000,3800000,3300000,3000000]},
   {id:'h', nm:'むずかしい', ic:'👑', ds:'大荒れ相場！暴落の年もじっと我慢…',
    pool:[-0.20, -0.10, 0.03, 0.08, 0.10, 0.15, 0.25], win:0.45, hit:600000, miss:30000,
-   ideal:3900000, ranks:[3800000,3400000,3000000,2600000]},
+   ranks:[3800000,3400000,3000000,2600000]},
 ];
 let CM = null;
 function cmpStart(){
@@ -11116,85 +11110,74 @@ function cmpStart(){
     const btn = document.createElement('button');
     btn.className = 'mg-choice';
     const best = b[d.id==='n' ? 'cmp' : 'cmp_'+d.id];
-    btn.innerHTML = `${icoAll(d.ic)} <b>${d.nm}</b>　<small style="font-weight:900;background:var(--gold);border:2px solid var(--border);border-radius:8px;padding:1px 8px">ベスト: ${best!==undefined?fmtM(best):'-'}</small><br><small style="font-weight:700;color:var(--text2)">${d.ds}</small>`;
+    btn.innerHTML = diffBtnHtml(d, best!==undefined?fmtM(best):'-');
     btn.onclick = ()=> cmpBegin(d.id);
     box.appendChild(btn);
   });
 }
-function cmpBegin(d){ CM = { year:1, max:10, cash:0, invest:0, saveOnly:0, d, cfg: CMP_DIFFS.find(x=>x.id===d) }; cmpRender(); }
+// allInv = 毎年ぜんぶ積立投資にしていた場合（同じ相場で計算して最後に比べる）
+function cmpBegin(d){ CM = { year:1, max:10, cash:0, invest:0, saveOnly:0, allInv:0, d, cfg: CMP_DIFFS.find(x=>x.id===d) }; cmpRender(); }
 function cmpRender(){
   const c = CM.cfg;
   $('mg-cmp-body').innerHTML = `
     <div class="mg-stat-row">
       <div class="mg-stat"><div class="mg-lb">年</div><div class="mg-vl">${CM.year}/${CM.max}</div></div>
-      <div class="mg-stat"><div class="mg-lb">💵 現金</div><div class="mg-vl">${fmtM(CM.cash)}</div></div>
-      <div class="mg-stat"><div class="mg-lb">📈 投資残高</div><div class="mg-vl">${fmtM(CM.invest)}</div></div>
+      <div class="mg-stat"><div class="mg-lb">貯金</div><div class="mg-vl">${fmtM(CM.cash)}</div></div>
+      <div class="mg-stat"><div class="mg-lb">投資</div><div class="mg-vl">${fmtM(CM.invest)}</div></div>
     </div>
     <div class="mg-panel" style="padding:12px">
-      <div class="mg-qtxt">今年の30万円、どうする？</div>
-      <button class="mg-btn mg-grn" onclick="MG.cmpChoose('inv')">📈 積立投資に30万円<br><small style="font-weight:700">相場しだいで増減。利益にも利益がつく</small></button>
-      <button class="mg-btn" onclick="MG.cmpChoose('cash')">🏦 貯金に30万円<br><small style="font-weight:700">絶対減らない。でも増えもしない</small></button>
-      <button class="mg-btn mg-red" onclick="MG.cmpChoose('gmb')">🎰 一発勝負に30万円<br><small style="font-weight:700">勝率${Math.round(c.win*100)}%：30万→${fmtM(c.hit)} or ${fmtM(c.miss)}に…！</small></button>
+      <div class="mg-qtxt">${CM.year}年目の30万円、どうする？</div>
+      <button class="mg-btn mg-grn" onclick="MG.cmpChoose('inv')">積立投資に入れる <span class="mg-nw">¥300,000</span><br><small style="font-weight:700">投資全体が今年の相場で増減する</small></button>
+      <button class="mg-btn" onclick="MG.cmpChoose('cash')">貯金する <span class="mg-nw">¥300,000</span><br><small style="font-weight:700">増えも減りもしない</small></button>
+      <button class="mg-btn mg-red" onclick="MG.cmpChoose('gmb')">一発勝負に賭ける <span class="mg-nw">¥300,000</span><br><small style="font-weight:700">勝率${Math.round(c.win*100)}%：<span class="mg-nw">${fmtM(c.hit)}</span> か <span class="mg-nw">${fmtM(c.miss)}</span> になる</small></button>
     </div>`;
 }
 function cmpChoose(k){
-  const logs = [];
-  if(k==='inv'){ CM.invest += 300000; logs.push('📈 30万円を積立投資へ'); }
-  if(k==='cash'){ CM.cash += 300000; logs.push('🏦 30万円を貯金へ'); }
+  const tot0 = CM.cash + CM.invest;
+  const rows = [];
+  if(k==='inv'){ CM.invest += 300000; rows.push(['30万円を積立投資へ', SG(300000)]); }
+  if(k==='cash'){ CM.cash += 300000; rows.push(['30万円を貯金', SG(300000)]); }
   if(k==='gmb'){
     const win = Math.random() < CM.cfg.win;
-    CM.cash += win ? CM.cfg.hit : CM.cfg.miss;
-    logs.push(win ? `🎰 一発勝負…大当たり！ <b class="mg-p">30万→${fmtM(CM.cfg.hit)}</b>` : `🎰 一発勝負…大ハズレ… <b class="mg-m">30万→${fmtM(CM.cfg.miss)}</b>`);
+    const got = win ? CM.cfg.hit : CM.cfg.miss;
+    CM.cash += got;
+    rows.push([`一発勝負に30万円 → ${win?'当たり':'はずれ'}（${M(got)}）`, SG(got)]);
   }
   // 相場変動（投資残高全体に複利で効く）
-  let gainTxt = '';
+  const r = pick(CM.cfg.pool);
+  const pct = PCT(r);
   if(CM.invest > 0){
-    const r = pick(CM.cfg.pool);
     const gain = Math.round(CM.invest * r);
+    rows.push([`投資 ${M(CM.invest)} が今年の相場で ${pct}`, SG(gain)]);
     CM.invest += gain;
-    gainTxt = `<div style="font-size:13px;font-weight:800;margin-top:8px">今年の相場：<b style="color:${r>=0?'#16a34a':'var(--red)'}">${r>=0?'+':''}${Math.round(r*100)}%</b> → 投資残高が <b class="${gain>=0?'mg-p':'mg-m'}">${gain>=0?'+':''}${fmtM(gain)}</b>（これが複利！残高ぜんぶに利回りがつく）</div>`;
   }
+  CM.allInv = Math.round((CM.allInv + 300000) * (1 + r));
   CM.saveOnly += 300000; // 比較用：全部貯金だった場合
   const isLast = CM.year >= CM.max;
   $('mg-cmp-body').innerHTML = `
-    <div class="mg-panel">
-      <div class="mg-mkt-banner">📅 ${CM.year}年目のけっか</div>
-      <div style="border:3px solid var(--border);border-radius:12px;padding:8px 12px;background:#fffbeb;font-size:12.5px;font-weight:800">${logs.join('<br>')}${gainTxt}</div>
-      <div style="text-align:center;font-weight:900;font-size:16px;margin-top:10px;background:var(--bg2);border:3px solid var(--border);border-radius:12px;padding:8px">📊 総資産 ${fmtM(CM.cash + CM.invest)}</div>
-      <button class="mg-btn" onclick="${isLast?'MG.cmpEnd()':'MG.cmpCont()'}">${isLast?'🏁 10年のけっかを見る ▶':`翌年（${CM.year+1}年目）へ ▶`}</button>
-    </div>`;
+    ${resCard(`${CM.year}年目の結果（相場 ${pct}）`, rows, [tot0, CM.cash + CM.invest],
+      CM.invest > 0 ? '前の年までの利益にも、今年の利回りがつく（複利）' : '')}
+    <button class="mg-btn" onclick="${isLast?'MG.cmpEnd()':'MG.cmpCont()'}">${isLast?`${IC('flag')} 10年の結果を見る`:`${CM.year+1}年目へ ▶`}</button>`;
   CM.year++;
 }
 function cmpCont(){ cmpRender(); }
 function cmpEnd(){
   const total = CM.cash + CM.invest;
-  const c = CM.cfg, dn = c.nm;
-  // 比較: 全部貯金=300万 / 毎年積立し続けた場合の目安（難易度ごとの平均利回りで複利）
-  const IDEAL = c.ideal;
+  const c = CM.cfg;
   const R = c.ranks;
   const rank = total>=R[0]?['👑','複利マスター！']: total>=R[1]?['🥇','時間を味方につけた！']: total>=R[2]?['🥈','コツコツの勝利！']: total>=R[3]?['🥉','貯金派だった？']:['💦','ギャンブルは怖い…'];
   const isBest = saveBestChecked(CM.d==='n' ? 'cmp' : 'cmp_'+CM.d, total);
-  const bar = (label, v, color) => `<div class="mg-cmp-bar"><span>${label}</span><div class="bar" style="width:${Math.min(100, Math.round(v/IDEAL*100))*2}px;background:${color}"></div><span>${fmtM(v)}</span></div>`;
-  $('mg-cmp-body').innerHTML = `
-    <div class="mg-panel">
-      <div class="mg-result-big">${icoAll(rank[0])}</div>
-      <div class="mg-result-rank">【${dn}】10年後の総資産 ${fmtM(total)}</div>
-      <div style="margin-top:10px">
-        ${bar('あなた', total, 'var(--gold)')}
-        ${bar('全部貯金なら', CM.saveOnly, '#cbd5e1')}
-        ${bar('毎年積立なら', IDEAL, 'var(--green)')}
-      </div>
-      <div class="mg-result-note" style="margin-top:10px">${rank[1]} ${isBest?'🎉 自己ベスト更新！':''}<br>
-        <svg class="ic"><use href="#ic-hint"></use></svg> 複利＝「利益にも利益がつく」こと。早く始めて長く続けるほど、雪だるま式に増える！<br>
-        <svg class="ic"><use href="#ic-chart"></use></svg> 本編のNISAマスがまさにこれ。1年目から積み立てるのが最強！</div>
-      <button class="mg-btn" onclick="MG.cmpBegin('${CM.d}')"><svg class="ic"><use href="#ic-refresh"></use></svg> もう一度</button>
-      <button class="mg-btn mg-grn" onclick="MG.close()"><svg class="ic"><use href="#ic-dice"></use></svg> 本編で腕試し！</button>
-      <button class="mg-btn mg-sec" onclick="MG.cmpStart()">むずかしさをえらび直す</button>
-      <button class="mg-btn mg-sec" onclick="MG.goMenu()">メニューへ戻る</button>
-    </div>`;
+  const mx = Math.max(total, CM.saveOnly, CM.allInv, 1);
+  const bar = (label, v, color) => `<div class="mg-cmp-bar"><span>${label}</span><div class="bar" style="width:${Math.max(4, Math.round(v/mx*110))}px;background:${color}"></div><span class="mg-nw">${fmtM(v)}</span></div>`;
+  $('mg-cmp-body').innerHTML = finalScreen({
+    ic: rank[0], rank: rank[1], num: M(total), best: isBest,
+    extra: `<div style="margin-top:10px">${bar('あなた', total, 'var(--gold)')}${bar('全部貯金なら', CM.saveOnly, '#cbd5e1')}${bar('全部積立なら', CM.allInv, 'var(--green)')}</div>`,
+    learn: '積立は利益にも利益がつく（複利）。早く始めて長く続けるほど大きくなる。',
+    again: `MG.cmpBegin('${CM.d}')`, reselect: 'MG.cmpStart()'
+  });
 }
 
-window.MG = { open, close, openGame, goMenu, showHowto, quizStart, quizBegin, mktStart, mktBegin, mktTrade, mktNextTurn, insStart, insBegin, insDraw, insNext, insResult, budStart, budBegin, budAdj, budNextMonth, debut, scamStart, scamBegin, scamAns, scamNext, pfStart, pfBegin, pfAdj, pfNext, pfCont, pfEnd, cmpStart, cmpBegin, cmpChoose, cmpCont, cmpEnd };
+window.MG = { open, close, openGame, goMenu, showHowto, quizStart, quizBegin, mktStart, mktBegin, mktTrade, mktNextTurn, insStart, insBegin, insDraw, insNext, insResult, budStart, budBegin, budAdj, budNextMonth, budResult, debut, scamStart, scamBegin, scamAns, scamNext, pfStart, pfBegin, pfAdj, pfNext, pfCont, pfEnd, cmpStart, cmpBegin, cmpChoose, cmpCont, cmpEnd };
 })();
 </script>
 </body>

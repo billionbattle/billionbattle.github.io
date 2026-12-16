@@ -10074,6 +10074,20 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 #mg-root .mg-turnres .tot { margin-top:4px; }
 .mg-hdr .mg-back { white-space:nowrap; flex:none; }
 .mg-hdr .mg-httl { min-width:0; line-height:1.3; }
+/* ── SVGビジュアル（全ミニゲーム共通）── */
+.mg-svg { display:block; width:100%; height:auto; margin:0 auto; overflow:visible; }
+.mg-svg text { font-family:inherit; font-weight:800; }
+.mg-viz { background:#fff; border:3px solid var(--border); border-radius:14px; padding:6px 8px; margin-bottom:12px; box-shadow:3px 3px 0 var(--border); }
+.mg-viz-ttl { font-size:11.5px; font-weight:900; color:var(--text2); margin:0 0 2px 2px; }
+.mg-turnres .mg-svg { margin:2px 0 4px; }
+.mg-panel .mg-viz { box-shadow:none; }
+.mg-verdict { display:flex; align-items:center; gap:8px; border:3px solid var(--border); border-radius:12px; padding:6px 10px; font-size:12.5px; font-weight:800; line-height:1.5; margin-bottom:10px; background:#fff; }
+.mg-verdict.ok { background:#dcfce7; } .mg-verdict.ng { background:#fee2e2; } .mg-verdict.mid { background:#fef9c3; }
+.mg-verdict svg { flex:none; width:34px; height:34px; }
+.mg-risk-face { border:4px solid var(--border); border-radius:16px; padding:12px 12px 8px; box-shadow:4px 4px 0 var(--border); background:#fff; position:relative; margin-top:14px; }
+.mg-risk-face .mg-cnm { font-size:18px; font-weight:900; text-align:center; }
+.mg-risk-face .mg-cds { font-size:12px; font-weight:700; color:var(--text2); text-align:center; margin-top:2px; }
+.mg-btn small.mg-bsub { display:block; font-size:11px; font-weight:700; margin-top:2px; }
 </style>
 
 <div id="mg-root">
@@ -10095,7 +10109,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     </button>
     <button class="mg-mcard mg-c3" onclick="MG.openGame('ins')">
       <span class="mg-ic"><svg class="ic"><use href="#ic-shield"></use></svg></span><div class="mg-nm">保険ディフェンス</div>
-      <div class="mg-ds">ハプニング10連発を生き残れ！保険に「入る/入らない」の判断力ゲーム。（約4分）</div>
+      <div class="mg-ds">毎月のリスクを見て、保険に入る？入らない？10ヶ月を生き残る判断力ゲーム。（約4分）</div>
       <span class="mg-bst" id="mg-best-ins">ベスト: -</span>
     </button>
     <button class="mg-mcard mg-c4" onclick="MG.openGame('bud')">
@@ -10164,8 +10178,8 @@ const M = n => `<span class="mg-nw">${fmtM(n)}</span>`;
 const SG = v => { const r = Math.round(v); return r > 0 ? `<b class="up mg-nw">+${fmtM(r)}</b>` : r < 0 ? `<b class="dn mg-nw">−${fmtM(-r)}</b>` : '<b class="mg-nw">±¥0</b>'; };
 const PCT = r => { const p = Math.round(r*100); return p > 0 ? `+${p}%` : p < 0 ? `−${-p}%` : '±0%'; };
 // 1ターン（1ラウンド・1ヶ月・1年）の結果カード。rows: [[ラベル, 増減HTML]], tot: [前, 後, ラベル]
-function resCard(title, rows, tot, sub){
-  return `<div class="mg-turnres"><h4>${title}</h4>
+function resCard(title, rows, tot, sub, viz){
+  return `<div class="mg-turnres"><h4>${title}</h4>${viz||''}
     ${rows.map(r=>`<div class="r"><span>${r[0]}</span>${r[1]}</div>`).join('')}
     ${tot ? `<div class="r tot"><span>${tot[2]||'総資産'}</span>${SG(tot[1]-tot[0])}</div><div class="mg-tot-ft">${M(tot[0])} → <b>${M(tot[1])}</b></div>` : ''}
     ${sub ? `<div class="mg-res-sub">${sub}</div>` : ''}</div>`;
@@ -10187,6 +10201,123 @@ function finalScreen(o){
 // 難易度ボタンの中身
 const diffBtnHtml = (d, best) => `${icoAll(d.ic)} <b>${d.nm}</b>　<small class="mg-dbest">ベスト: ${best}</small><br><small style="font-weight:700;color:var(--text2)">${d.ds}</small>`;
 
+// ── SVGビジュアル部品（外部ライブラリなし・390px幅のスマホに収まるサイズ）──
+const CL = { bd:'#2d3436', tx2:'#636e72', g:'#4ade80', gD:'#16a34a', r:'#ff6b6b', b:'#4facfe', y:'#fde047', yD:'#eab308', o:'#ff9f43', t:'#2dd4bf', p:'#d8b4fe', gr:'#cbd5e1', bg:'#f8fafc' };
+const SV = (w, h, inner, lbl) => `<svg class="mg-svg" viewBox="0 0 ${w} ${h}" role="img"${lbl?` aria-label="${lbl}"`:''}>${inner}</svg>`;
+const TX = (x, y, s, o={}) => `<text x="${x}" y="${y}" font-size="${o.fs||11}" text-anchor="${o.a||'start'}" fill="${o.c||CL.bd}"${o.w?` font-weight="${o.w}"`:''}>${s}</text>`;
+const man = v => { const m = v/10000; return (Math.abs(m) >= 100 ? Math.round(m) : Math.round(m*10)/10) + '万'; };
+// 折れ線グラフ。series:[{vals:[数値|null], c:色, nm:名前, dash}], n:横の枠数, xl:横ラベル, cur:今の位置, ref:{v,nm}基準線
+function lineChart(o){
+  const W = o.w||340, H = o.h||150, L = o.l||18, Rr = o.r||74, T = 12, B = 22;
+  const n = o.n, ymin = o.ymin, ymax = o.ymax;
+  const x = i => L + (n<=1 ? 0 : i*(W-L-Rr)/(n-1));
+  const y = v => T + (ymax-v)/(ymax-ymin)*(H-T-B);
+  let s = `<rect x="1.5" y="1.5" width="${W-3}" height="${H-3}" rx="10" fill="${CL.bg}" stroke="${CL.gr}" stroke-width="1.5"/>`;
+  if(o.cur !== undefined && o.cur !== null) s += `<rect x="${x(o.cur)-12}" y="${T-6}" width="24" height="${H-T-B+12}" rx="7" fill="${CL.y}" opacity=".55"/>`;
+  if(o.ref) s += `<line x1="${L}" x2="${W-Rr}" y1="${y(o.ref.v)}" y2="${y(o.ref.v)}" stroke="${CL.tx2}" stroke-width="1.5" stroke-dasharray="4 4"/>` + TX(W-Rr-10, y(o.ref.v)-5, o.ref.nm, {fs:10, a:'end', c:CL.tx2});
+  (o.xl||[]).forEach((t,i)=>{ if(t!=='' && t!==undefined) s += TX(x(i), H-7, t, {fs:10, a:'middle', c: i===o.cur ? CL.bd : CL.tx2}); });
+  const ends = [];
+  o.series.forEach(se=>{
+    let path = '', last = null;
+    se.vals.forEach((v,i)=>{ if(v===null || v===undefined){ return; } path += (path ? ' L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); last = i; });
+    if(path) s += `<path d="${path}" fill="none" stroke="${CL.bd}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"${se.dash?' stroke-dasharray="1 8"':''}/><path d="${path}" fill="none" stroke="${se.c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"${se.dash?' stroke-dasharray="1 8"':''}/>`;
+    se.vals.forEach((v,i)=>{ if(v!==null && v!==undefined && !se.dash) s += `<circle cx="${x(i)}" cy="${y(v)}" r="${i===o.cur?5.5:4}" fill="${se.c}" stroke="${CL.bd}" stroke-width="2"/>`; });
+    if(last !== null) ends.push({ y: y(se.vals[last]), x: x(last), t: se.nm + (se.lab ? ' ' + se.lab(se.vals[last]) : ''), c: se.c });
+  });
+  // 右端ラベル（重ならないようにずらす）
+  ends.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++) if(ends[i].y - ends[i-1].y < 14) ends[i].y = ends[i-1].y + 14;
+  ends.forEach(e=>{ const lx = Math.max(e.x + 14, W-Rr + 8); s += `<rect x="${lx-4}" y="${e.y-7}" width="6" height="14" rx="2" fill="${e.c}" stroke="${CL.bd}" stroke-width="1.5"/>` + TX(lx+5, e.y+4, e.t, {fs:10.5}); });
+  return SV(W, H, s, o.lbl);
+}
+// 増減の矢印バー。items:[{nm, r:変化率, note}]
+function chgBars(items, o={}){
+  const W = 340, RH = 22, H = items.length*RH + 4, cx = 158, half = 82;
+  const mx = Math.max(o.max||0.1, ...items.map(it=>Math.abs(it.r)));
+  let s = `<line x1="${cx}" x2="${cx}" y1="0" y2="${H}" stroke="${CL.gr}" stroke-width="2"/>`;
+  items.forEach((it,i)=>{
+    const yc = 2 + i*RH + RH/2, len = Math.max(3, Math.abs(it.r)/mx*half), up = it.r > 0.0005, dn = it.r < -0.0005;
+    const col = up ? CL.g : dn ? CL.r : CL.gr;
+    s += TX(cx-half-8, yc+4, it.nm, {fs:11.5, a:'end'});
+    if(up) s += `<path d="M${cx} ${yc-6} H${cx+len-7} V${yc-9} L${cx+len} ${yc} L${cx+len-7} ${yc+9} V${yc+6} H${cx} Z" fill="${col}" stroke="${CL.bd}" stroke-width="2" stroke-linejoin="round"/>`;
+    else if(dn) s += `<path d="M${cx} ${yc-6} H${cx-len+7} V${yc-9} L${cx-len} ${yc} L${cx-len+7} ${yc+9} V${yc+6} H${cx} Z" fill="${col}" stroke="${CL.bd}" stroke-width="2" stroke-linejoin="round"/>`;
+    else s += `<rect x="${cx-3}" y="${yc-6}" width="6" height="12" rx="2" fill="${col}" stroke="${CL.bd}" stroke-width="2"/>`;
+    const tx = up ? cx+len+6 : dn ? cx+8 : cx+10;
+    s += TX(dn ? cx+8 : tx, yc+4, PCT(it.r) + (it.note ? ' ' + it.note : ''), {fs:11, c: up ? CL.gD : dn ? '#dc2626' : CL.tx2});
+  });
+  return SV(W, H, s, '増減');
+}
+// 横1本の積み上げバー。parts:[{nm, v, c}]
+function stackBar(parts, o={}){
+  const W = 340, H = o.h||46, tot = parts.reduce((a,p)=>a+Math.max(0,p.v),0) || 1;
+  let x = 4, s = '';
+  const bw = W-8;
+  parts.forEach(p=>{ const w = Math.max(0,p.v)/tot*bw; if(w>0.5){ s += `<rect x="${x}" y="4" width="${w}" height="18" fill="${p.c}"/>`; if(w>34) s += TX(x+w/2, 17, Math.round(p.v/tot*100)+'%', {fs:10, a:'middle'}); x += w; } });
+  s += `<rect x="4" y="4" width="${bw}" height="18" rx="6" fill="none" stroke="${CL.bd}" stroke-width="2.5"/>`;
+  let lx = 6;
+  parts.forEach(p=>{ s += `<rect x="${lx}" y="${H-14}" width="10" height="10" rx="2" fill="${p.c}" stroke="${CL.bd}" stroke-width="1.5"/>` + TX(lx+14, H-5, p.nm, {fs:10.5}); lx += 14 + p.nm.length*11 + 14; });
+  return SV(W, H, s, o.lbl||'内訳');
+}
+// 円弧（ゲージ用）。角度は左=180°→右=0°
+const _pt = (cx,cy,r,deg) => [cx + r*Math.cos(deg*Math.PI/180), cy - r*Math.sin(deg*Math.PI/180)];
+const _arc = (cx,cy,r,d0,d1,c,w) => { const a=_pt(cx,cy,r,d0), b=_pt(cx,cy,r,d1); return `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} A${r} ${r} 0 0 1 ${b[0].toFixed(1)} ${b[1].toFixed(1)}" fill="none" stroke="${c}" stroke-width="${w}"/>`; };
+// 半円ゲージ。zones:[[上限, 色]], v:値, max
+function gauge(cx, cy, r, v, max, zones, big, small){
+  let s = _arc(cx,cy,r,180,0,CL.bd,17), prev = 0;
+  zones.forEach(z=>{ s += _arc(cx,cy,r,180-prev/max*180,180-Math.min(z[0],max)/max*180,z[1],11); prev = z[0]; });
+  const deg = 180 - Math.max(0,Math.min(v,max))/max*180, tip = _pt(cx,cy,r-4,deg);
+  s += `<line x1="${cx}" y1="${cy}" x2="${tip[0].toFixed(1)}" y2="${tip[1].toFixed(1)}" stroke="${CL.bd}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="${CL.bd}"/>`;
+  s += TX(cx, cy+19, big, {fs:15, a:'middle', w:900});
+  if(small) s += TX(cx, cy+32, small, {fs:9.5, a:'middle', c:CL.tx2});
+  return s;
+}
+// ○×の進み具合（10マス）＋正解数バー。st:['ok'|'ng'|'mid'], cur:今の問題
+function progStrip(st, n, cur, barLabel){
+  const W = 340, sp = W/n, H = barLabel ? 52 : 34;
+  let s = '';
+  for(let i=0;i<n;i++){
+    const cx = sp*i + sp/2, cy = 16, k = st[i];
+    if(k==='ok') s += `<circle cx="${cx}" cy="${cy}" r="13" fill="${CL.g}" stroke="${CL.bd}" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="6" fill="none" stroke="${CL.bd}" stroke-width="3"/>`;
+    else if(k==='ng') s += `<circle cx="${cx}" cy="${cy}" r="13" fill="${CL.r}" stroke="${CL.bd}" stroke-width="2.5"/><path d="M${cx-5} ${cy-5} L${cx+5} ${cy+5} M${cx+5} ${cy-5} L${cx-5} ${cy+5}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`;
+    else if(k==='mid') s += `<circle cx="${cx}" cy="${cy}" r="13" fill="${CL.y}" stroke="${CL.bd}" stroke-width="2.5"/><path d="M${cx-5} ${cy} H${cx+5}" stroke="${CL.bd}" stroke-width="3.5" stroke-linecap="round"/>`;
+    else if(i===cur) s += `<circle cx="${cx}" cy="${cy}" r="13" fill="#fff" stroke="${CL.yD}" stroke-width="4"/>` + TX(cx, cy+4, i+1, {fs:11, a:'middle', w:900});
+    else s += `<circle cx="${cx}" cy="${cy}" r="12" fill="#fff" stroke="${CL.gr}" stroke-width="2" stroke-dasharray="3 3"/>` + TX(cx, cy+4, i+1, {fs:10, a:'middle', c:CL.tx2});
+  }
+  if(barLabel){
+    const ok = st.filter(k=>k==='ok'||k==='mid').length;
+    s += `<rect x="4" y="36" width="${W-8}" height="12" rx="6" fill="#eef2f7" stroke="${CL.bd}" stroke-width="2"/>`;
+    if(ok) s += `<rect x="4" y="36" width="${(W-8)*ok/n}" height="12" rx="6" fill="${CL.g}" stroke="${CL.bd}" stroke-width="2"/>`;
+    s += TX(W/2, 46, `${barLabel} ${ok}/${n}`, {fs:9.5, a:'middle', w:900});
+  }
+  return SV(W, H, s, '進み具合');
+}
+// 大きな○×バッジ
+const okBadge = ok => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${ok?CL.g:CL.r}" stroke="${CL.bd}" stroke-width="3"/>${ok?`<circle cx="20" cy="20" r="8" fill="none" stroke="${CL.bd}" stroke-width="4"/>`:`<path d="M13 13 L27 27 M27 13 L13 27" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}</svg>`;
+// 盾アイコン（保険あり＝青＋チェック／なし＝灰色＋×）
+const shieldIc = (on, w=34) => `<svg viewBox="0 0 40 44" width="${w}" height="${w*1.1}" aria-hidden="true"><path d="M20 3 L36 9 V21 C36 31 29 38 20 41 C11 38 4 31 4 21 V9 Z" fill="${on?CL.b:'#e2e8f0'}" stroke="${CL.bd}" stroke-width="3" stroke-linejoin="round"/>${on?`<path d="M12 22 L18 28 L29 15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M14 15 L26 29 M26 15 L14 29" stroke="${CL.tx2}" stroke-width="4" stroke-linecap="round"/>`}</svg>`;
+// ドーナツ（配分）。parts:[{nm, v, c}]
+function donut(parts, center, sub){
+  const W = 340, H = 124, cx = 64, cy = 62, r = 44, tot = parts.reduce((a,p)=>a+p.v,0) || 1;
+  let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${CL.bd}" stroke-width="28"/>`, a0 = 90;
+  parts.forEach(p=>{
+    if(!p.v) return;
+    const sweep = p.v/tot*360;
+    if(sweep >= 359.9){ s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${p.c}" stroke-width="22"/>`; }
+    else { const a=_pt(cx,cy,r,a0), b=_pt(cx,cy,r,a0-sweep); s += `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} A${r} ${r} 0 ${sweep>180?1:0} 1 ${b[0].toFixed(1)} ${b[1].toFixed(1)}" fill="none" stroke="${p.c}" stroke-width="22"/>`; const e=_pt(cx,cy,r+11,a0-sweep), f=_pt(cx,cy,r-11,a0-sweep); s += `<line x1="${e[0].toFixed(1)}" y1="${e[1].toFixed(1)}" x2="${f[0].toFixed(1)}" y2="${f[1].toFixed(1)}" stroke="${CL.bd}" stroke-width="2"/>`; }
+    a0 -= sweep;
+  });
+  s += TX(cx, cy+2, center, {fs:15, a:'middle', w:900}) + (sub ? TX(cx, cy+16, sub, {fs:9.5, a:'middle', c:CL.tx2}) : '');
+  parts.forEach((p,i)=>{
+    const y = 20 + i*26;
+    s += `<rect x="140" y="${y-11}" width="16" height="16" rx="4" fill="${p.c}" stroke="${CL.bd}" stroke-width="2"/>` + TX(164, y+2, p.nm, {fs:12.5});
+    s += `<rect x="222" y="${y-8}" width="80" height="10" rx="5" fill="#eef2f7" stroke="${CL.gr}" stroke-width="1"/>`;
+    if(p.v) s += `<rect x="222" y="${y-8}" width="${p.v/tot*80}" height="10" rx="5" fill="${p.c}" stroke="${CL.bd}" stroke-width="1.5"/>`;
+    s += TX(338, y+2, Math.round(p.v/tot*100)+'%', {fs:10.5, a:'end'});
+  });
+  return SV(W, H, s, '配分');
+}
+const vizBox = (inner, ttl) => `<div class="mg-viz">${ttl?`<div class="mg-viz-ttl">${ttl}</div>`:''}${inner}</div>`;
+
 const STORE_KEY = 'tousika_mini_v1';
 function loadBests(){ try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e){ return {}; } }
 function saveBest(game, score){
@@ -10196,17 +10327,24 @@ function saveBest(game, score){
 }
 // ── 投資家見習い免許（スタンプカード）──────────────────
 // 各ミニゲーム＝本編の1技能。4つ合格で免許→デビュー戦（おまかせ設定の本編）へ
+// 合格ラインはシミュレーションで調整（適当に遊ぶと合格しにくく、考えて遊ぶと合格しやすい）
+const MKT_PASS = 1300000, BUD_PASS = 1350000, BUD_PASS_HAPPY = 40, QUIZ_PASS = 7, INS_PASS_MISS = 2;
 const STAMPS = [
-  {id:'quiz', ic:'question', nm:'金融クイズ',       cond:'ふつう以上で6問正解',       link:'投資の用語',        pass:b=> (b.quiz_n||0)>=6 || (b.quiz_h||0)>=6},
-  {id:'mkt',  ic:'chart',    nm:'相場チャレンジ',   cond:'ふつう以上で110万円',       link:'市場マスの売買',    pass:b=> (b.mkt||0)>=1100000 || (b.mkt_h||0)>=1100000},
-  {id:'ins',  ic:'shield',   nm:'保険ディフェンス', cond:'ふつう以上で10R生存',       link:'決算の保険えらび',  pass:b=> b.ins!==undefined || b.ins_h!==undefined},
-  {id:'bud',  ic:'house',    nm:'家計やりくり',     cond:'ふつう以上で資産60万円',    link:'資産のバランス配分', pass:b=> (b.bud||0)>=600000 || (b.bud_h||0)>=600000},
+  {id:'quiz', ic:'question', nm:'金融クイズ',       cond:`ふつう以上で${QUIZ_PASS}問正解`,     link:'投資の用語',        pass:b=> (b.quiz_n||0)>=QUIZ_PASS || (b.quiz_h||0)>=QUIZ_PASS},
+  {id:'mkt',  ic:'chart',    nm:'相場チャレンジ',   cond:`ふつう以上で${MKT_PASS/10000}万円`,   link:'市場マスの売買',    pass:b=> (b.mkt||0)>=MKT_PASS || (b.mkt_h||0)>=MKT_PASS},
+  {id:'ins',  ic:'shield',   nm:'保険ディフェンス', cond:`ふつう以上・判断ミス${INS_PASS_MISS}回以内で生存`, link:'決算の保険えらび',  pass:b=> !!b.ins_pass},
+  {id:'bud',  ic:'house',    nm:'家計やりくり',     cond:`ふつう以上で${BUD_PASS/10000}万＋幸福度${BUD_PASS_HAPPY}`, link:'資産のバランス配分', pass:b=> !!b.bud_pass},
 ];
-function stampState(){ const b=loadBests(); return STAMPS.map(s=>s.pass(b)); }
+// 一度とったスタンプは記録して、合格ラインが変わっても消えないようにする（免許交付済みなら全部）
+function stampState(){ const b=loadBests(), got=b.stamps||{}; return STAMPS.map(s=> !!b._licShown || !!got[s.id] || s.pass(b)); }
+function markPass(key){ const b = loadBests(); if(!b[key]){ b[key] = true; localStorage.setItem(STORE_KEY, JSON.stringify(b)); } }
+function recordStamps(){ const b = loadBests(); b.stamps = b.stamps || {}; let ch = false; STAMPS.forEach(s=>{ if(!b.stamps[s.id] && s.pass(b)){ b.stamps[s.id] = true; ch = true; } }); if(ch) localStorage.setItem(STORE_KEY, JSON.stringify(b)); }
 function isLicensed(){ return stampState().every(Boolean); }
-function saveBestChecked(game, score){
+function saveBestChecked(game, score, passKey){
   const prev = stampState();
+  if(passKey) markPass(passKey);
   const r = saveBest(game, score);
+  recordStamps();
   setTimeout(()=>stampCheck(prev), 0); // 結果画面の描画後にスタンプ判定
   return r;
 }
@@ -10306,13 +10444,15 @@ const HOWTO = {
     '元手100万円。5ターン（かんたんは6ターン）で増やそう',
     '毎ターン相場が変わる。デフレは金が高く株が安い。インフレはその逆',
     '「買う」「売る」ボタンで売り買い。ボタンに動く金額が書いてある。国債は1口10万円・毎ターン利子1,500円',
+    'グラフで株と金の値段の流れが見える。点線が平均。平均より安いときが買いどき',
     'ターンを終えると、相場がどう動いて資産がいくら増減したかが出る',
     '最後のターンのあと最終相場が決まり、全部売って精算。売り時も実力！']},
   ins:{ic:'🛡️', ttl:'保険ディフェンス 遊び方', steps:[
-    '毎ラウンド給料が入る（5〜20万円）。そのあと保険（3万円）に入るか決める',
-    'ハプニングカードをめくる。保険に入っていれば「保険対象」の損は0円',
-    '税金や詐欺など「保険対象外」は保険でも防げない',
-    '毎ラウンド、お金の動きが出る。現金がマイナスになったら破産。10ラウンド生き残ろう']},
+    '毎ラウンド給料（10〜15万円）が入る。そのあと「今月のリスク」が出る',
+    'リスクごとに「起きる確率」「起きたら損する金額」「保険料」がちがう。見てから入るか決める',
+    '保険料は平均の損より少し高い（保険会社の取り分）。小さな損まで全部保険にすると損をする',
+    '現金で払えない大きな損に無防備だと、1回で破産することも。毎回「判断◎/×」が出る',
+    '10ラウンド生き残ろう。税金や詐欺など「保険対象外」の出来事もある']},
   scam:{ic:'⚠️', ttl:'詐欺を見抜け！ 遊び方', steps:[
     '届いたメッセージを読んで「あやしい」か「だいじょうぶ」を選ぶ',
     '全10問。答えるとすぐ○×と理由が出る。本物もまざっている',
@@ -10332,7 +10472,7 @@ const HOWTO = {
     '毎月、給料25万円から生活費15万円が引かれる。残り10万円を貯金・投資・娯楽に分ける（1万円ずつ）',
     '投資は毎月増えたり減ったりする。娯楽に使うと幸福度が上がる',
     '幸福度が30より下がると衝動買いが起きやすい。現金がマイナスだと借金の利子5%',
-    '毎月お金の動きが出る。12ヶ月後の総資産で勝負']},
+    '毎月お金の動きが出る。12ヶ月後の総資産で勝負（幸福度も見られる）']},
 };
 function getSkip(g){ return !!((loadBests().skip)||{})[g]; }
 function setSkip(g, v){ const b = loadBests(); b.skip = b.skip || {}; b.skip[g] = v; localStorage.setItem(STORE_KEY, JSON.stringify(b)); }
@@ -10497,7 +10637,7 @@ function quizStart(){
   });
 }
 function quizBegin(d){
-  QZ = { qs: shuffle(QUIZ_POOL.filter(q=>q.d===d)).slice(0,10), i:0, score:0, d };
+  QZ = { qs: shuffle(QUIZ_POOL.filter(q=>q.d===d)).slice(0,10), i:0, score:0, d, hist:[] };
   quizRenderQ();
 }
 function quizRenderQ(){
@@ -10505,7 +10645,8 @@ function quizRenderQ(){
   const order = shuffle(q.c.map((_,i)=>i));
   $('mg-quiz-body').innerHTML = `
     <div class="mg-panel">
-      <div class="mg-qtag">【${QUIZ_DIFFS.find(x=>x.id===QZ.d).nm}】第${QZ.i+1}問 / 10　${q.c.length===2?'○×':'4択'}　正解数: ${QZ.score}</div>
+      <div id="mg-quiz-strip">${progStrip(QZ.hist, 10, QZ.i, '正解')}</div>
+      <div class="mg-qtag" style="margin-top:6px">【${QUIZ_DIFFS.find(x=>x.id===QZ.d).nm}】第${QZ.i+1}問 / 10　${q.c.length===2?'○×':'4択'}</div>
       <div class="mg-qtxt">${q.q}</div>
       <div id="mg-quiz-choices"></div>
       <div id="mg-quiz-expl"></div>
@@ -10522,6 +10663,8 @@ function quizAnswer(ci, btn){
   const q = QZ.qs[QZ.i];
   const correct = ci === q.a;
   if(correct) QZ.score++;
+  QZ.hist[QZ.i] = correct ? 'ok' : 'ng';
+  $('mg-quiz-strip').innerHTML = progStrip(QZ.hist, 10, -1, '正解');
   document.querySelectorAll('#mg-quiz-choices .mg-choice').forEach(b=>{
     if(b.textContent === q.c[q.a]) b.classList.add('mg-ok');
     else if(b===btn) b.classList.add('mg-ng');
@@ -10529,7 +10672,7 @@ function quizAnswer(ci, btn){
     b.onclick = null;
   });
   $('mg-quiz-expl').innerHTML = `
-    <div class="mg-expl"><strong>${correct?`${IC('maru')} 正解！`:`${IC('batsu')} 不正解　正解は「${escHtml(q.c[q.a])}」`}</strong><br>${q.e}</div>
+    <div class="mg-expl" style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:40px">${okBadge(correct)}</span><span><strong>${correct?'正解！':`不正解　正解は「${escHtml(q.c[q.a])}」`}</strong><br>${q.e}</span></div>
     <button class="mg-btn" id="mg-quiz-next">${QZ.i===9?`${IC('flag')} 結果を見る`:'次の問題 ▶'}</button>`;
   $('mg-quiz-next').onclick = quizNext;
 }
@@ -10544,6 +10687,7 @@ function quizResult(){
   const isBest = saveBestChecked('quiz_'+QZ.d, s);
   $('mg-quiz-body').innerHTML = finalScreen({
     ic: rank[0], rank: rank[1], num: `${s} / 10問正解`, sub: `むずかしさ：${dn}`, best: isBest,
+    extra: `<div style="margin-top:10px">${progStrip(QZ.hist, 10, -1)}</div>${QZ.d!=='e' ? `<div class="mg-final-sub">${s>=QUIZ_PASS?'免許スタンプの合格ライン達成！':`合格ラインは${QUIZ_PASS}問正解`}</div>` : ''}`,
     learn: s>=8 ? (QZ.d==='h' ? '問題は毎回変わる。全問正解をねらおう。' : '次はむずかしさを1つ上げてみよう。') : 'まちがえた問題の理由を思い出してから、もう一度やると覚えやすい。',
     again: `MG.quizBegin('${QZ.d}')`, reselect: 'MG.quizStart()'
   });
@@ -10555,7 +10699,8 @@ let MK = null;
 const BOND_P = 100000, BOND_I = 1500;
 // 難易度: 相場プール（インデックス）とランク閾値
 const MKT_POOLS = { e:[1,2,2,2,2,3], n:[0,1,1,2,2,3,3,4], h:[0,0,1,2,3,4,4] };
-const MKT_RANKS = { e:[1350000,1200000,1080000,950000], n:[1600000,1350000,1150000,950000], h:[1800000,1450000,1150000,900000] };
+// ランク閾値（シミュレーション：ふつうで「毎ターン平均より安いほうへ乗りかえ」の中央値≒166万、適当な売買≒101万）
+const MKT_RANKS = { e:[1500000,1300000,1150000,1050000], n:[2000000,1600000,MKT_PASS,1100000], h:[2500000,1900000,1400000,1100000] };
 const MKT_DIFFS = [
   {id:'e', nm:'かんたん',   ic:'🌱', ds:'相場おだやか・6ターン。じっくり練習！'},
   {id:'n', nm:'ふつう',     ic:'🔥', ds:'標準ルール。5ターンで読み切れ！'},
@@ -10576,7 +10721,7 @@ function mktStart(){
   });
 }
 function mktBegin(d){
-  MK = { turn:1, maxTurn: d==='e'?6:5, cash:1000000, stocks:0, gold:0, bonds:0, market: MARKETS[2], done:false, d, prev:null };
+  MK = { turn:1, maxTurn: d==='e'?6:5, cash:1000000, stocks:0, gold:0, bonds:0, market: MARKETS[2], done:false, d, prev:null, hist:[] };
   mktSpin(true);
 }
 function mktSpin(first){
@@ -10589,8 +10734,23 @@ function mktSpin(first){
   const t = setInterval(()=>{
     if(!$('mg-mkt-spin')){ clearInterval(t); return; }
     if(k < seq.length){ $('mg-mkt-spin').innerHTML = icoAll(seq[k].emoji) + ' ' + seq[k].name; k++; }
-    else { clearInterval(t); MK.market = final; mktRender(first); }
+    else { clearInterval(t); MK.market = final; MK.hist[MK.turn-1] = final; mktRender(first); }
   }, 110);
+}
+// 株と金の値段の流れ（平均=100として表示）。fin=最終決算の相場
+function mktChart(fin){
+  const n = MK.maxTurn + 1, H = MK.hist.slice();
+  if(fin) H[MK.maxTurn] = fin;
+  const st = [], gd = [];
+  for(let i=0;i<n;i++){ st.push(H[i] ? H[i].stockPrice/500 : null); gd.push(H[i] ? H[i].gold/1000 : null); }
+  const xl = []; for(let i=0;i<MK.maxTurn;i++) xl.push((i+1)+'T'); xl.push('決算');
+  return lineChart({ n, xl, ymin:74, ymax:126, cur: fin ? MK.maxTurn : MK.turn-1, ref:{v:100, nm:'平均'}, lbl:'株と金の値段の流れ',
+    series:[ {vals:st, c:CL.g, nm:'株', lab:v=>man(v*500)}, {vals:gd, c:CL.yD, nm:'金', lab:v=>man(v*1000)} ] });
+}
+function mktHold(m){
+  return stackBar([
+    {nm:'現金', v:Math.max(0,MK.cash), c:CL.gr}, {nm:'株', v:MK.stocks*m.stockPrice, c:CL.g},
+    {nm:'金', v:MK.gold*m.gold, c:CL.yD}, {nm:'国債', v:MK.bonds*BOND_P, c:CL.b}], {lbl:'持っている資産の内訳'});
 }
 function mktTotal(m){ return MK.cash + MK.stocks*m.stockPrice + MK.gold*m.gold + MK.bonds*BOND_P; }
 // 前のターンで何が起きたか（相場の変化・株や金の値段の変化・国債の利子・総資産の増減）
@@ -10601,7 +10761,9 @@ function mktTurnCard(P, m, total, title){
   if(P.gold){ const v = P.gold*m.gold; rows.push([`金 ${P.gold}個：${M(P.gv)} → ${M(v)}`, SG(v-P.gv)]); }
   if(P.bonds) rows.push([`国債 ${P.bonds}口の利子`, SG(P.interest)]);
   if(!rows.length) rows.push(['何も持っていなかったので変化なし', SG(0)]);
-  return resCard(`${title}<br>相場 ${escHtml(P.mkt.name)} → <span class="${cls}">${escHtml(m.name)}</span>`, rows, [P.total, total]);
+  const bars = [{nm:'株', r:m.stockPrice/P.mkt.stockPrice-1, note:P.stocks?'保有':''}, {nm:'金', r:m.gold/P.mkt.gold-1, note:P.gold?'保有':''}];
+  if(P.bonds) bars.push({nm:'国債', r:BOND_I/BOND_P, note:'利子'});
+  return resCard(`${title}<br>相場 ${escHtml(P.mkt.name)} → <span class="${cls}">${escHtml(m.name)}</span>`, rows, [P.total, total], '', chgBars(bars, {max:0.25}));
 }
 function mktRender(first){
   const m = MK.market;
@@ -10615,6 +10777,7 @@ function mktRender(first){
       <div class="mg-stat"><div class="mg-lb">現金</div><div class="mg-vl ${MK.cash<0?'mg-minus':''}">${fmtM(MK.cash)}</div></div>
       <div class="mg-stat"><div class="mg-lb">総資産（いまの値段）</div><div class="mg-vl">${fmtM(total)}</div></div>
     </div>
+    ${vizBox(mktChart() + mktHold(m), '値段の流れ（点線＝平均。下にあるほど安い）')}
     <div class="mg-panel" style="padding:12px">
       <div class="mg-asset">
         <div class="mg-anm">株<small>10株 <b>${fmtM(m.stockPrice)}</b></small><small>持っている <b>${MK.stocks*10}株</b>（${M(MK.stocks*m.stockPrice)}）</small></div>
@@ -10657,33 +10820,44 @@ function mktFinal(){
   const isBest = saveBestChecked(MK.d==='n' ? 'mkt' : 'mkt_'+MK.d, total);
   $('mg-mkt-body').innerHTML = mktTurnCard(MK.prev, final, total, `最終決算（全部売って精算）`) + finalScreen({
     ic: rank[0], rank: rank[1], num: M(total), sub: `元手 ${M(1000000)} から ${SG(diff)}`, best: isBest,
-    learn: '株と金は逆に動く。安いときに買い、高いときに売るのが基本。',
+    extra: `<div style="margin-top:10px">${mktChart(final)}</div>${MK.d!=='e' ? `<div class="mg-final-sub">${total>=MKT_PASS?'免許スタンプの合格ライン達成！':`合格ラインは ${M(MKT_PASS)}`}</div>` : ''}`,
+    learn: '株と金は逆に動く。平均より安いときに買い、高くなったら乗りかえるのが基本。',
     again: `MG.mktBegin('${MK.d}')`, reselect: 'MG.mktStart()'
   });
 }
 
 // ═══ ③ 保険ディフェンス ═══
-const INS_DECK = [
-  {name:'巨大地震発生',     ins:true,  val:-500000, desc:'家に大きな被害が…'},
-  {name:'交通事故',         ins:true,  val:-350000, desc:'修理費と治療費を支払う。'},
-  {name:'クレカ不正利用',   ins:true,  val:-250000, desc:'身に覚えのない請求が…'},
-  {name:'緊急入院',         ins:true,  val:-200000, desc:'入院費を支払う。'},
-  {name:'ロストバッゲージ', ins:true,  val:-120000, desc:'旅行の荷物が消えた。'},
-  {name:'スマホ画面バキバキ', ins:true, val:-80000, desc:'ポケットから落とした…'},
-  {name:'追徴課税',         ins:false, val:-200000, desc:'税金の申告漏れ。'},
-  {name:'投資詐欺',         ins:false, val:-250000, desc:'「絶対もうかる」は絶対ウソ。'},
-  {name:'平穏な日々',       ins:null,  val:0, desc:'何も起きなかった。それが一番。'},
-  {name:'平穏な日々',       ins:null,  val:0, desc:'何も起きなかった。保険料だけが出ていく…？'},
-  {name:'平穏な日々',       ins:null,  val:0, desc:'今日も無事に終わった。'},
-  {name:'臨時ボーナス',     ins:null,  val:100000, desc:'ラッキー！臨時収入。'},
+// 毎ラウンド「今月のリスク」を見てから保険に入るか決める。
+// 保険料は平均の損（確率×損失）より高い＝入るほど平均では損。小さな損ほど割高。
+// ただし現金で払えない大きな損に無防備だと1回で破産する。→「払えない損だけ保険、払える損は貯金で」が最善。
+// lv: 1=小さな損・よく起きる / 2=中くらい / 3=大きな損・まれ
+const INS_RISKS = [
+  {lv:1, nm:'スマホの画面割れ',     p:0.35, loss:30000,  prem:20000,  desc:'落として画面がバキバキに。'},
+  {lv:1, nm:'自転車の盗難',         p:0.30, loss:40000,  prem:25000,  desc:'駅前に止めていたら…。'},
+  {lv:1, nm:'旅行の荷物が行方不明', p:0.30, loss:50000,  prem:30000,  desc:'空港でスーツケースが出てこない。'},
+  {lv:2, nm:'ケガで入院',           p:0.25, loss:200000, prem:60000,  desc:'1週間の入院と通院。'},
+  {lv:2, nm:'車の事故で修理',       p:0.20, loss:300000, prem:70000,  desc:'ぶつけて車が大きくへこんだ。'},
+  {lv:3, nm:'大きな病気で長期入院', p:0.20, loss:500000, prem:105000, desc:'手術と長い入院が必要に。'},
+  {lv:3, nm:'自転車で人にケガ（賠償）', p:0.15, loss:600000, prem:95000, desc:'相手の治療費を払う責任がある。'},
+  {lv:3, nm:'火事で家財が焼けた',   p:0.12, loss:800000, prem:100000, desc:'家具も家電も買い直し。'},
 ];
-const INS_ROUNDS = 10, INS_COST = 30000;
+const INS_LV = { 1:{nm:'小さな損・よく起きる', c:'#dcfce7'}, 2:{nm:'中くらいの損', c:'#fef9c3'}, 3:{nm:'大きな損・めったに起きない', c:'#fee2e2'} };
+// 保険では防げない出来事（ラウンドの最後に起きることがある）
+const INS_OTHER = [
+  {p:0.03, nm:'追徴課税（申告漏れ）', v:-100000, out:true},
+  {p:0.03, nm:'投資詐欺にあった',     v:-100000, out:true},
+  {p:0.08, nm:'臨時ボーナス',         v:+100000},
+];
+const INS_ROUNDS = 10;
+// 判定の目安：損が現金の半分を超える＝払えない（保険で備える）／2割以下＝貯金で払える（入らない）
+const INS_HI = 0.5, INS_LO = 0.2;
 const INS_DIFFS = [
-  {id:'e', nm:'かんたん',   ic:'🌱', ds:'初期資金50万・平穏な日が多め',        cash:500000, calm:+2},
-  {id:'n', nm:'ふつう',     ic:'🔥', ds:'初期資金30万。標準の運試し',          cash:300000, calm:0},
-  {id:'h', nm:'むずかしい', ic:'👑', ds:'初期資金15万・ハプニング多発！',      cash:150000, calm:-2},
+  {id:'e', nm:'かんたん',   ic:'🌱', ds:'初期資金50万・小さなリスクが多め',   cash:500000, w:[4,3,2]},
+  {id:'n', nm:'ふつう',     ic:'🔥', ds:'初期資金30万。標準の10ヶ月',         cash:300000, w:[3,3,3]},
+  {id:'h', nm:'むずかしい', ic:'👑', ds:'初期資金15万・大きなリスクが多め！', cash:150000, w:[2,3,4]},
 ];
-const INS_RANKS = { e:[1100000,900000,650000], n:[1000000,800000,550000], h:[850000,650000,450000] };
+// ランク閾値（シミュレーション：ふつうで「払えない損だけ保険」の中央値≒101万）
+const INS_RANKS = { e:[1650000,1400000,1100000], n:[1300000,1100000,850000], h:[1000000,800000,600000] };
 let IN_ = null;
 function insStart(){
   const b = loadBests();
@@ -10700,64 +10874,96 @@ function insStart(){
 }
 function insBegin(d){
   const cfg = INS_DIFFS.find(x=>x.id===d);
-  let deck = INS_DECK.slice();
-  if(cfg.calm > 0){
-    for(let i=0;i<cfg.calm;i++) deck.push({name:'平穏な日々', ins:null, val:0, desc:'今日ものんびり過ごせた。'});
-  } else if(cfg.calm < 0){
-    let removed = 0;
-    deck = deck.filter(c => { if(c.val===0 && removed < -cfg.calm){ removed++; return false; } return true; });
-  }
-  IN_ = { round:1, cash:cfg.cash, cash0:cfg.cash, paid:0, saved:0, sal:100000, d, deck };
+  IN_ = { round:1, cash:cfg.cash, cash0:cfg.cash, paid:0, saved:0, lost:0, miss:0, over:0, under:0, verd:[], sal:0, d, cfg, risk:null };
   insAsk();
+}
+function insPickRisk(){
+  const w = IN_.cfg.w, lvs = [];
+  [1,2,3].forEach((l,i)=>{ for(let k=0;k<w[i];k++) lvs.push(l); });
+  const lv = pick(lvs);
+  return pick(INS_RISKS.filter(r=>r.lv===lv));
+}
+// 判定：'ok'=良い判断 / 'mid'=どちらでもよい / 'ng'=判断ミス
+function insJudge(cash, rk, buy){
+  if(rk.loss > cash*INS_HI) return buy ? ['ok','現金の半分を超える損に保険で備えた'] : ['ng','現金の半分を超える損に無防備だった'];
+  if(rk.loss <= cash*INS_LO) return buy ? ['ng','貯金で払える小さな損に保険＝入りすぎ'] : ['ok','貯金で払える損は自分で払う。保険料の節約'];
+  return ['mid', buy ? 'どちらでもよい場面。安心を買った' : 'どちらでもよい場面。貯金で受けとめる'];
 }
 function insStat(){
   return `<div class="mg-stat-row">
       <div class="mg-stat"><div class="mg-lb">ラウンド</div><div class="mg-vl">${IN_.round}/${INS_ROUNDS}</div></div>
       <div class="mg-stat"><div class="mg-lb">現金</div><div class="mg-vl ${IN_.cash<0?'mg-minus':''}">${fmtM(IN_.cash)}</div></div>
+      <div class="mg-stat"><div class="mg-lb">判断ミス</div><div class="mg-vl ${IN_.miss>INS_PASS_MISS?'mg-minus':''}">${IN_.miss}回</div></div>
     </div>`;
+}
+// リスクの見える化：左＝起きる確率のメーター、右＝現金と損・保険料の大きさ比べ
+function insRiskViz(rk, cash){
+  const W = 340, H = 118;
+  const zones = [[0.15, CL.g], [0.3, CL.y], [0.5, CL.r]];
+  const per = Math.round(1/rk.p);
+  let s = gauge(64, 66, 46, rk.p, 0.5, zones, `約${Math.round(rk.p*100)}%`, `${per}回に1回くらい`);
+  s += TX(64, 12, '起きる確率', {fs:10.5, a:'middle', c:CL.tx2});
+  const mx = Math.max(cash, rk.loss, 1), bx = 182, bw = 150;
+  const bar = (y, nm, v, c, extra) => TX(bx-6, y+12, nm, {fs:10.5, a:'end'}) +
+    `<rect x="${bx}" y="${y}" width="${Math.max(3, Math.max(0,v)/mx*bw)}" height="16" rx="5" fill="${c}" stroke="${CL.bd}" stroke-width="2"/>` +
+    TX(bx+4, y+30, `${man(v)}${extra||''}`, {fs:10.5, c:CL.bd});
+  s += bar(4, '今の現金', cash, CL.b);
+  s += `<line x1="${bx+cash*INS_HI/mx*bw}" x2="${bx+cash*INS_HI/mx*bw}" y1="2" y2="22" stroke="${CL.bd}" stroke-width="2" stroke-dasharray="3 2"/>`;
+  s += bar(42, '起きたら損', rk.loss, CL.r, rk.loss > cash ? '（払えない！）' : rk.loss > cash*INS_HI ? '（現金の半分超）' : '');
+  s += bar(80, '保険料', rk.prem, CL.g, `（平均の損 ${man(rk.p*rk.loss)}）`);
+  return SV(W, H, s, 'リスクの大きさ');
 }
 function insAsk(){
   IN_.cash0 = IN_.cash;
-  IN_.sal = (5 + Math.floor(Math.random() * 16)) * 10000; // 給料は毎月変動（5〜20万円）
-  const salHigh = IN_.sal >= 150000, salLow = IN_.sal <= 80000;
-  $('mg-ins-body').innerHTML = insStat() + `
-    <div class="mg-panel">
-      <div class="mg-qtxt">今月の給料 <b class="mg-nw" style="color:${salHigh?'#16a34a':salLow?'var(--red)':'var(--text)'}">+${fmtM(IN_.sal)}</b>${salHigh?'（多い月）':salLow?'（少ない月）':''}<br>保険に入る？</div>
-      <div class="mg-note">${IC('shield')} 保険に入ると、「保険対象」のハプニングの損が0円になる。税金や詐欺など「対象外」は防げない。</div>
-      <button class="mg-btn mg-grn" onclick="MG.insDraw(true)">${IC('shield')} 保険に入る <span class="mg-nw">−${fmtM(INS_COST)}</span></button>
-      <button class="mg-btn mg-sec" onclick="MG.insDraw(false)">入らない <span class="mg-nw">¥0</span></button>
-    </div>`;
+  IN_.sal = (10 + Math.floor(Math.random() * 6)) * 10000; // 給料は毎月10〜15万円
   IN_.cash += IN_.sal;
+  const rk = IN_.risk = insPickRisk(), lv = INS_LV[rk.lv];
+  const ratio = rk.prem / (rk.p*rk.loss);
+  $('mg-ins-body').innerHTML = insStat() + `
+    <div class="mg-panel" style="padding:12px">
+      <div style="font-weight:900;font-size:13px">今月の給料 <b class="up mg-nw">+${fmtM(IN_.sal)}</b> が入った</div>
+      <div class="mg-risk-face" style="background:${lv.c}">
+        <div class="mg-card-tag t-happen">今月のリスク：${lv.nm}</div>
+        <div class="mg-cnm">${rk.nm}</div>
+        <div class="mg-cds">${rk.desc}</div>
+        <div style="margin-top:6px">${insRiskViz(rk, IN_.cash)}</div>
+      </div>
+      <div class="mg-note">${IC('hint')} 保険料は平均の損の <b>約${ratio.toFixed(1)}倍</b>。点線は現金の半分。</div>
+      <button class="mg-btn mg-grn" onclick="MG.insDraw(true)">${IC('shield')} 保険に入る <span class="mg-nw">−${fmtM(rk.prem)}</span><small class="mg-bsub">起きても損は¥0</small></button>
+      <button class="mg-btn mg-sec" onclick="MG.insDraw(false)">入らない <span class="mg-nw">¥0</span><small class="mg-bsub">起きたら <span class="mg-nw">−${fmtM(rk.loss)}</span></small></button>
+    </div>`;
 }
 function insDraw(insured){
+  const rk = IN_.risk; if(!rk) return;
+  IN_.risk = null; // 二度押し防止
+  const cashAtDecision = IN_.cash;
   const rows = [['給料', SG(IN_.sal)]];
-  if(insured){ IN_.cash -= INS_COST; IN_.paid += INS_COST; rows.push(['保険料', SG(-INS_COST)]); }
-  const card = pick(IN_.deck || INS_DECK);
-  let cls='mg-good', eff=SG(0), note='';
-  if(card.val > 0){ IN_.cash += card.val; eff = SG(card.val); rows.push([card.name, SG(card.val)]); }
-  else if(card.val < 0){
-    if(insured && card.ins){
-      IN_.saved += -card.val; cls='mg-shield'; eff=`${IC('shield')} 保険で <span class="mg-nw">¥0</span>`;
-      rows.push([`${card.name}（保険で¥0）`, SG(0)]);
-      note = `保険が ${M(-card.val)} の損を防いだ`;
-    } else {
-      IN_.cash += card.val; cls='mg-bad'; eff = SG(card.val);
-      rows.push([card.name, SG(card.val)]);
-      if(insured && card.ins===false) note='保険対象外なので、保険では防げない';
-      if(!insured && card.ins) note=`保険に入っていれば ¥0 だった（保険料は ${M(INS_COST)}）`;
-    }
-  } else rows.push([card.name, SG(0)]);
+  const [vk, vt] = insJudge(cashAtDecision, rk, insured);
+  IN_.verd.push(vk); if(vk==='ng'){ IN_.miss++; if(insured) IN_.over++; else IN_.under++; }
+  if(insured){ IN_.cash -= rk.prem; IN_.paid += rk.prem; rows.push(['保険料', SG(-rk.prem)]); }
+  const hit = Math.random() < rk.p;
+  let cls, eff, note = '';
+  if(hit && insured){ IN_.saved += rk.loss; cls='mg-shield'; eff=`保険で <span class="mg-nw">¥0</span>`; rows.push([`${rk.nm}（保険で¥0）`, SG(0)]); note = `保険が ${M(rk.loss)} の損を防いだ`; }
+  else if(hit){ IN_.cash -= rk.loss; IN_.lost += rk.loss; cls='mg-bad'; eff=SG(-rk.loss); rows.push([rk.nm, SG(-rk.loss)]); note = `保険に入っていれば ${M(rk.prem)} ですんだ`; }
+  else { cls='mg-good'; eff='起きなかった'; rows.push([`${rk.nm}は起きなかった`, SG(0)]); if(insured) note = `保険料 ${M(rk.prem)} は戻らない（掛け捨て）。それも保険のしくみ`; }
+  // 保険では防げない出来事
+  let other = null; const u = Math.random(); let acc = 0;
+  for(const o of INS_OTHER){ acc += o.p; if(u < acc){ other = o; break; } }
+  if(other){ IN_.cash += other.v; rows.push([other.nm + (other.out?'（保険対象外）':''), SG(other.v)]); }
   const dead = IN_.cash < 0;
+  const vcls = vk, vic = vk==='ok' ? okBadge(true) : vk==='ng' ? okBadge(false) : `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${CL.y}" stroke="${CL.bd}" stroke-width="3"/><path d="M12 20 H28" stroke="${CL.bd}" stroke-width="5" stroke-linecap="round"/></svg>`;
   $('mg-ins-body').innerHTML = insStat() + `
-    <div class="mg-panel" style="padding:14px 12px">
-      <div class="mg-card-face ${cls}" style="margin-top:6px">
-        <div class="mg-card-tag ${card.val<0?'t-happen':'t-event'}">${card.val<0?'ハプニング':'イベント'}${card.ins===false && card.val<0 ? '（保険対象外）':''}</div>
-        <div class="mg-cnm">${card.name}</div>
-        <div class="mg-cds">${card.desc}</div>
-        <div class="mg-ceff">${eff}</div>
+    <div class="mg-panel" style="padding:12px">
+      <div class="mg-card-face ${cls}" style="margin-top:6px;display:flex;align-items:center;gap:12px;text-align:left">
+        <div class="mg-card-tag ${hit?'t-happen':'t-event'}">${hit?'ハプニング発生':'セーフ'}</div>
+        ${shieldIc(insured, 46)}
+        <div style="flex:1;min-width:0"><div class="mg-cnm" style="font-size:16px">${rk.nm}</div>
+        <div class="mg-cds" style="margin-top:2px">${insured?'保険あり':'保険なし'}</div>
+        <div class="mg-ceff" style="font-size:18px;margin-top:2px">${eff}</div></div>
       </div>
     </div>
-    ${resCard(`${IN_.round}ラウンド目の結果（${insured?'保険あり':'保険なし'}）`, rows, [IN_.cash0, IN_.cash, '現金'], note)}
+    <div class="mg-verdict ${vcls}">${vic}<span><b>${vk==='ok'?'良い判断':vk==='ng'?'判断ミス':'どちらでもOK'}</b>：${vt}</span></div>
+    ${resCard(`${IN_.round}ラウンド目の結果`, rows, [IN_.cash0, IN_.cash, '現金'], note, progStrip(IN_.verd, INS_ROUNDS, -1))}
     ${dead
       ? `<button class="mg-btn mg-red" onclick="MG.insResult(false)">${IC('boom')} 現金がマイナス…破産（結果へ）</button>`
       : `<button class="mg-btn" onclick="MG.insNext()">${IN_.round===INS_ROUNDS?`${IC('flag')} 結果を見る`:'次のラウンドへ ▶'}</button>`}`;
@@ -10769,15 +10975,21 @@ function insNext(){
 function insResult(survived){
   const s = IN_.cash;
   const R = INS_RANKS[IN_.d] || INS_RANKS.n;
+  const pass = survived && IN_.d !== 'e' && IN_.miss <= INS_PASS_MISS;
   const rank = !survived?['💥','破産…']: s>=R[0]?['👑','完璧なリスク管理！']: s>=R[1]?['🥇','見事な判断力！']: s>=R[2]?['🥈','しっかり生き残った！']:['🥉','ギリギリセーフ！'];
-  const isBest = survived ? saveBestChecked(IN_.d==='n' ? 'ins' : 'ins_'+IN_.d, s) : false;
+  const isBest = survived ? saveBestChecked(IN_.d==='n' ? 'ins' : 'ins_'+IN_.d, s, pass ? 'ins_pass' : null) : false;
+  const W = 340, mx = Math.max(IN_.paid, IN_.lost, IN_.saved, 1);
+  const bar = (y, nm, v, c) => TX(96, y+12, nm, {fs:11, a:'end'}) + `<rect x="102" y="${y}" width="${Math.max(3, v/mx*150)}" height="16" rx="5" fill="${c}" stroke="${CL.bd}" stroke-width="2"/>` + TX(108 + Math.max(3, v/mx*150), y+12, man(v), {fs:11});
+  const costViz = SV(W, 68, bar(2,'払った保険料',IN_.paid,CL.g) + bar(25,'自腹の損',IN_.lost,CL.r) + bar(48,'保険が防いだ損',IN_.saved,CL.b), '保険のお金');
   $('mg-ins-body').innerHTML = finalScreen({
     ic: rank[0], rank: rank[1], best: isBest,
     num: survived ? M(s) : `${IN_.round}ラウンド目で破産`,
-    sub: `保険料 ${SG(-IN_.paid)}　防いだ損 <b class="mg-nw">${fmtM(IN_.saved)}</b>`,
-    learn: !survived ? '現金が少ないときほど、大きな損に備える保険が大事。'
-         : IN_.saved > IN_.paid ? '今回は保険で得をした。でも毎回そうとは限らない。'
-         : '保険料のほうが多かった。それでも破産を防ぐのが保険の役目。',
+    sub: `判断ミス <b>${IN_.miss}回</b>${IN_.d!=='e' ? (pass ? '　免許スタンプ合格ライン達成！' : `（合格は破産せず${INS_PASS_MISS}回以内）`) : ''}`,
+    extra: `<div style="margin-top:10px">${progStrip(IN_.verd, INS_ROUNDS, -1)}${costViz}</div>`,
+    learn: !survived ? '現金で払えない大きな損こそ保険の出番。1回で生活が壊れるのを防ぐ。'
+         : IN_.over > IN_.under ? '払える小さな損まで保険に入ると、保険料で損をする。入りすぎに注意。'
+         : IN_.under ? '払えない損に無防備でも助かったのは運。大きな損には保険で備えよう。'
+         : '保険は「めったに起きないけど起きたら困る大きな損」に備えるもの。入りすぎも損。',
     again: `MG.insBegin('${IN_.d}')`, reselect: 'MG.insStart()'
   });
 }
@@ -10791,7 +11003,36 @@ const BUD_DIFFS = [
   {id:'n', nm:'ふつう',     ic:'🔥', ds:'標準の1年（ボーナス2回）',              bonus:[6,12],   evP:0.30, stressP:0.50},
   {id:'h', nm:'むずかしい', ic:'👑', ds:'ボーナス1回・出費多発の試練の年！',      bonus:[12],     evP:0.42, stressP:0.60},
 ];
-const BUD_RANKS = { e:[1650000,1500000,1300000,1000000], n:[1450000,1300000,1100000,850000], h:[1200000,1050000,850000,600000] };
+// ランク閾値（シミュレーション：ふつうで「娯楽2〜3万・残りを投資と貯金」の中央値≒144万、でたらめな配分≒126万）
+const BUD_RANKS = { e:[1750000,1600000,1450000,1250000], n:[1550000,1450000,BUD_PASS,1200000], h:[1250000,1120000,1000000,850000] };
+// 12ヶ月の配分（貯金・投資・娯楽）の積み上げ棒グラフ。今月は案（うすく表示）
+function budColumns(preview){
+  const W = 340, H = 128, top = 24, ch = 84, sp = W/12, cw = 18;
+  let s = '';
+  [['貯金',CL.b],['投資',CL.g],['娯楽',CL.o]].forEach((k,i)=>{ s += `<rect x="${6+i*62}" y="3" width="11" height="11" rx="2" fill="${k[1]}" stroke="${CL.bd}" stroke-width="1.5"/>` + TX(21+i*62, 13, k[0], {fs:10.5}); });
+  s += TX(W-2, 13, '1本＝10万円', {fs:9.5, a:'end', c:CL.tx2});
+  for(let m=1;m<=12;m++){
+    const x = sp*(m-1) + (sp-cw)/2;
+    const a = BD.hist[m-1] || (m===BD.month && preview ? preview : null);
+    const isPrev = !BD.hist[m-1] && a;
+    if(a){
+      let y = top + ch;
+      [['save',CL.b],['inv',CL.g],['fun',CL.o]].forEach(([k,c])=>{ const h = a[k]/10*ch; if(h>0){ y -= h; s += `<rect x="${x}" y="${y}" width="${cw}" height="${h}" fill="${c}"${isPrev?' opacity=".45"':''}/>`; } });
+      s += `<rect x="${x}" y="${top}" width="${cw}" height="${ch}" rx="4" fill="none" stroke="${CL.bd}" stroke-width="${isPrev?2:2.5}"${isPrev?' stroke-dasharray="4 3"':''}/>`;
+    } else s += `<rect x="${x}" y="${top}" width="${cw}" height="${ch}" rx="4" fill="#fff" stroke="${CL.gr}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+    if(BD.cfg.bonus.includes(m)) s += `<circle cx="${x+cw/2}" cy="${top-4}" r="4" fill="${CL.y}" stroke="${CL.bd}" stroke-width="1.5"/>`;
+    s += TX(x+cw/2, H-4, m, {fs:10, a:'middle', c: m===BD.month ? CL.bd : CL.tx2, w: m===BD.month ? 900 : undefined});
+  }
+  return SV(W, H, s, '毎月の配分');
+}
+function budHappy(){
+  const h = BD.happy;
+  let s = gauge(70, 64, 48, h, 100, [[30, CL.r], [60, CL.y], [100, CL.g]], `${h}`, '幸福度');
+  s += TX(140, 26, h>=60 ? 'ごきげん！' : h>=30 ? 'ふつう' : 'ストレス大', {fs:14, w:900, c: h>=30 ? CL.bd : '#dc2626'});
+  s += TX(140, 46, '30より下＝衝動買いが起きやすい', {fs:10, c:CL.tx2});
+  s += TX(140, 62, '娯楽1万円で＋4、毎月−8', {fs:10, c:CL.tx2});
+  return SV(340, 100, s, '幸福度');
+}
 let BD = null;
 function budStart(){
   const b = loadBests();
@@ -10807,7 +11048,7 @@ function budStart(){
   });
 }
 function budBegin(d){
-  BD = { month:1, cash:100000, invest:0, happy:50, alloc:{save:4, inv:3, fun:3}, res:'', d, cfg: BUD_DIFFS.find(x=>x.id===d) };
+  BD = { month:1, cash:100000, invest:0, happy:50, alloc:{save:4, inv:3, fun:3}, res:'', d, cfg: BUD_DIFFS.find(x=>x.id===d), hist:[] };
   budRender();
 }
 function budRender(){
@@ -10823,11 +11064,7 @@ function budRender(){
       <div class="mg-stat"><div class="mg-lb">現金</div><div class="mg-vl ${BD.cash<0?'mg-minus':''}">${fmtM(BD.cash)}</div></div>
       <div class="mg-stat"><div class="mg-lb">投資</div><div class="mg-vl">${fmtM(BD.invest)}</div></div>
     </div>
-    <div class="mg-panel" style="padding:12px">
-      <div style="font-weight:900;font-size:13px">幸福度 ${BD.happy}</div>
-      <div class="mg-meter"><div style="width:${BD.happy}%;background:${BD.happy>=60?'var(--green)':BD.happy>=30?'var(--gold)':'var(--red)'}"></div></div>
-      <div class="mg-note">30より下がると衝動買いが起きやすい。${BD.cfg.bonus.includes(BD.month)?'<br><b style="color:#b45309">今月はボーナス月（<span class="mg-nw">+¥200,000</span>）</b>':''}</div>
-    </div>
+    ${vizBox(budHappy() + budColumns(a) + (BD.cfg.bonus.includes(BD.month)?'<div class="mg-note" style="margin-top:2px"><b style="color:#b45309">今月はボーナス月（<span class="mg-nw">+¥200,000</span>）</b>　黄色の丸＝ボーナス月</div>':'<div class="mg-note" style="margin-top:2px">黄色の丸＝ボーナス月</div>'))}
     <div class="mg-panel" style="padding:12px">
       <div style="font-weight:900;font-size:13px">${BD.month}月：給料 ${M(BUD_INCOME)} − 生活費 ${M(BUD_LIVING)}</div>
       <div class="mg-note" style="margin-top:2px">残りの <b class="mg-nw">${fmtM(BUD_FREE)}</b> を分けよう（いま ${total}/10万円）</div>
@@ -10853,11 +11090,14 @@ function budNextMonth(){
   BD.invest += a.inv*10000;
   BD.happy = Math.max(0, Math.min(100, BD.happy + a.fun*4 - 8));
   rows.push([a.fun ? `娯楽に使った（幸福度 ${BD.happy>=h0?'+':''}${BD.happy-h0}）` : `娯楽なし（幸福度 ${BD.happy-h0}）`, SG(-a.fun*10000)]);
+  BD.hist[m-1] = {save:a.save, inv:a.inv, fun:a.fun};
+  let vz = '';
   if(BD.invest > 0){
     const r = pick(BUD_RET);
     const gain = Math.round(BD.invest*r);
     BD.invest += gain;
     rows.push([`投資の値動き（${PCT(r)}）`, SG(gain)]);
+    vz = chgBars([{nm:'投資', r}], {max:0.1});
   }
   if(Math.random() < BD.cfg.evP){
     const evPool = [
@@ -10879,7 +11119,7 @@ function budNextMonth(){
     rows.push(['借金の利子（5%）', SG(-int)]);
   }
   BD.res = resCard(`${m}月の結果`, rows, [tot0, BD.cash + BD.invest],
-    `現金 ${M(BD.cash)}／投資 ${M(BD.invest)}（今月 ${M(a.inv*10000)} 積み立て）`);
+    `現金 ${M(BD.cash)}／投資 ${M(BD.invest)}（今月 ${M(a.inv*10000)} 積み立て）`, vz);
   BD.month++;
   if(BD.month > 12){
     $('mg-bud-body').innerHTML = BD.res + `<button class="mg-btn" onclick="MG.budResult()">${IC('flag')} 1年の結果を見る</button>`;
@@ -10890,10 +11130,12 @@ function budResult(){
   const total = BD.cash + BD.invest;
   const R = BUD_RANKS[BD.d] || BUD_RANKS.n;
   const rank = total>=R[0]?['👑','家計の達人！']: total>=R[1]?['🥇','堅実なやりくり！']: total>=R[2]?['🥈','まずまずの1年！']: total>=R[3]?['🥉','来年がんばろう！']:['💦','家計は火の車…'];
-  const isBest = saveBestChecked(BD.d==='n' ? 'bud' : 'bud_'+BD.d, total);
+  const pass = BD.d !== 'e' && total >= BUD_PASS && BD.happy >= BUD_PASS_HAPPY;
+  const isBest = saveBestChecked(BD.d==='n' ? 'bud' : 'bud_'+BD.d, total, pass ? 'bud_pass' : null);
   $('mg-bud-body').innerHTML = finalScreen({
     ic: rank[0], rank: rank[1], num: M(total), best: isBest,
-    sub: `現金 ${M(BD.cash)}＋投資 ${M(BD.invest)}　幸福度 ${BD.happy}`,
+    sub: `現金 ${M(BD.cash)}＋投資 ${M(BD.invest)}`,
+    extra: `<div style="margin-top:8px">${budHappy()}${budColumns(null)}</div>${BD.d!=='e' ? `<div class="mg-final-sub">${pass ? '免許スタンプの合格ライン達成！' : `合格は ${M(BUD_PASS)} 以上＋幸福度${BUD_PASS_HAPPY}以上`}</div>` : ''}`,
     learn: BD.happy>=60 ? 'お金も幸福度も守れた。貯める・増やす・楽しむのバランスが大事。'
          : BD.happy>=30 ? 'もう少し楽しみに使ってもよかったかも。お金と幸せはどちらも大事。'
          : '幸福度が低いと衝動買いでかえって損をする。楽しみにも少し使おう。',
@@ -10952,8 +11194,12 @@ function scamStart(){
     box.appendChild(btn);
   });
 }
-function scamBegin(d){ SC = { qs: shuffle(SCAM_POOL.filter(SCAM_FILTER[d])).slice(0,10), i:0, score:0, d }; scamQ(); }
-function _scamStat(){ return `<div class="mg-stat-row"><div class="mg-stat"><div class="mg-lb">メッセージ</div><div class="mg-vl">${SC.i+1}/10</div></div><div class="mg-stat"><div class="mg-lb">見抜いた数</div><div class="mg-vl">${SC.score}</div></div></div>`; }
+function scamBegin(d){ SC = { qs: shuffle(SCAM_POOL.filter(SCAM_FILTER[d])).slice(0,10), i:0, score:0, d, hist:[] }; scamQ(); }
+function _scamStat(){ return vizBox(progStrip(SC.hist, 10, SC.hist[SC.i] ? -1 : SC.i, '見抜いた')); }
+// 詐欺か本物かのスタンプ（警告の三角／盾）
+const scamMark = isScam => `<svg viewBox="0 0 44 40" width="44" height="40" aria-hidden="true">${isScam
+  ? `<path d="M22 3 L41 36 H3 Z" fill="${CL.r}" stroke="${CL.bd}" stroke-width="3" stroke-linejoin="round"/><path d="M22 14 V24" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><circle cx="22" cy="30" r="2.6" fill="#fff"/>`
+  : `<path d="M22 3 L38 9 V19 C38 29 31 35 22 38 C13 35 6 29 6 19 V9 Z" fill="${CL.g}" stroke="${CL.bd}" stroke-width="3" stroke-linejoin="round"/><path d="M14 20 L20 26 L30 14" fill="none" stroke="${CL.bd}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`}</svg>`;
 function scamQ(){
   const q = SC.qs[SC.i];
   $('mg-scam-body').innerHTML = `${_scamStat()}
@@ -10969,10 +11215,11 @@ function scamAns(saidScam){
   const q = SC.qs[SC.i];
   const correct = saidScam === q.scam;
   if(correct) SC.score++;
+  SC.hist[SC.i] = correct ? 'ok' : 'ng';
   $('mg-scam-body').innerHTML = `${_scamStat()}
     <div class="mg-panel">
-      <div class="mg-scam-msg">${q.t}</div>
-      <div class="mg-expl"><strong>${correct?`${IC('maru')} 正解！`:`${IC('batsu')} 不正解`}　これは<b>${q.scam?'詐欺':'本物'}</b></strong><br>${q.e}</div>
+      <div class="mg-scam-msg" style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none">${scamMark(q.scam)}</span><span style="min-width:0">${q.t}</span></div>
+      <div class="mg-expl" style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:40px">${okBadge(correct)}</span><span><strong>${correct?'正解！':'不正解'}　これは<b>${q.scam?'詐欺':'本物'}</b></strong><br>${q.e}</span></div>
       <button class="mg-btn" onclick="MG.scamNext()">${SC.i===9?`${IC('flag')} 結果を見る`:'次のメッセージ ▶'}</button>
     </div>`;
 }
@@ -10984,6 +11231,7 @@ function scamEnd(){
   const isBest = saveBestChecked(SC.d==='n' ? 'scam' : 'scam_'+SC.d, s);
   $('mg-scam-body').innerHTML = finalScreen({
     ic: rank[0], rank: rank[1], num: `${s} / 10 見抜いた`, sub: `むずかしさ：${dn}`, best: isBest,
+    extra: `<div style="margin-top:10px">${progStrip(SC.hist, 10, -1)}</div>`,
     learn: '「絶対もうかる」「今だけ」「先にお金」が出たら、まず詐欺を疑う。',
     again: `MG.scamBegin('${SC.d}')`, reselect: 'MG.scamStart()'
   });
@@ -10991,11 +11239,19 @@ function scamEnd(){
 
 // ═══ ⑥ ポートフォリオ・バランス ═══
 const PF_ASSETS = [
-  {k:'st', nm:'株',     ds:'値動き大。好景気に強い'},
-  {k:'bd', nm:'国債',   ds:'ほぼ減らない安定枠'},
-  {k:'gl', nm:'金',     ds:'暴落・デフレに強い'},
-  {k:'es', nm:'不動産', ds:'ブームで伸びる。災害に弱い'},
+  {k:'st', nm:'株',     ds:'値動き大。好景気に強い',     c:'#4ade80'},
+  {k:'bd', nm:'国債',   ds:'ほぼ減らない安定枠',         c:'#4facfe'},
+  {k:'gl', nm:'金',     ds:'暴落・デフレに強い',         c:'#eab308'},
+  {k:'es', nm:'不動産', ds:'ブームで伸びる。災害に弱い', c:'#ff9f43'},
 ];
+// 総資産の推移（0年目＝100万円）
+function pfLine(){
+  const vals = PF.hist.slice(); while(vals.length < PF.max+1) vals.push(null);
+  const mx = Math.max(...PF.hist, 1000000), mn = Math.min(...PF.hist, 1000000);
+  const pad = Math.max(60000, (mx-mn)*0.15);
+  return lineChart({ n:PF.max+1, h:120, xl:['開始','1年','2年','3年','4年','5年'], ymin:(mn-pad)/10000, ymax:(mx+pad)/10000, cur:PF.hist.length-1,
+    ref:{v:100, nm:'元手'}, lbl:'総資産の推移', series:[{vals:vals.map(v=>v===null?null:v/10000), c:CL.p, nm:'資産', lab:v=>Math.round(v)+'万'}] });
+}
 // 平均の伸びは 株≧不動産≒国債≒金 になるよう調整（1つだけ持てば必ず得、にならないように）
 const PF_EVENTS = [
   {n:'株式市場が大暴落',     ic:'📉', m:{st:0.65, bd:1.04, gl:1.20, es:0.90}},
@@ -11030,7 +11286,7 @@ function pfStart(){
     box.appendChild(btn);
   });
 }
-function pfBegin(d){ PF = { round:1, max:5, total:1000000, alloc:{st:3, bd:3, gl:2, es:2}, d }; pfRender(); }
+function pfBegin(d){ PF = { round:1, max:5, total:1000000, alloc:{st:3, bd:3, gl:2, es:2}, d, hist:[1000000] }; pfRender(); }
 function pfRender(){
   const a = PF.alloc, total = a.st+a.bd+a.gl+a.es, per = Math.round(PF.total/10);
   $('mg-pf-body').innerHTML = `
@@ -11038,6 +11294,7 @@ function pfRender(){
       <div class="mg-stat"><div class="mg-lb">年</div><div class="mg-vl">${PF.round}/${PF.max}</div></div>
       <div class="mg-stat"><div class="mg-lb">総資産</div><div class="mg-vl">${fmtM(PF.total)}</div></div>
     </div>
+    ${vizBox(donut(PF_ASSETS.map(x=>({nm:x.nm, v:a[x.k], c:x.c})), `${total}口`, total===10 ? '配分OK' : 'あと'+(10-total)+'口') + (PF.hist.length>1 ? pfLine() : ''), 'いまの配分')}
     <div class="mg-panel" style="padding:12px">
       <div style="font-weight:900;font-size:13px">総資産を10口に分けよう（1口 ${M(per)}）</div>
       ${PF_ASSETS.map(x=>`
@@ -11067,10 +11324,12 @@ function pfNext(){
     rows.push([`${x.nm} ${a[x.k]}口（${PCT(ev.m[x.k]-1)}）：${M(v0)} → ${M(v1)}`, SG(v1-v0)]);
   });
   PF.total = Math.round(nt);
+  PF.hist.push(PF.total);
   const isLast = PF.round >= PF.max;
+  const arrows = chgBars(PF_ASSETS.map(x=>({nm:x.nm, r:ev.m[x.k]-1, note: a[x.k] ? `${a[x.k]}口` : ''})), {max:0.4});
   $('mg-pf-body').innerHTML = `
     <div class="mg-mkt-banner">${icoAll(ev.ic)} ${ev.n}</div>
-    ${resCard(`${PF.round}年目の結果`, rows, [before, PF.total])}
+    ${resCard(`${PF.round}年目の結果`, rows, [before, PF.total], '', arrows)}
     <button class="mg-btn" onclick="${isLast?'MG.pfEnd()':'MG.pfCont()'}">${isLast?`${IC('flag')} 結果を見る`:'次の年へ ▶'}</button>`;
   PF.round++;
 }
@@ -11083,6 +11342,7 @@ function pfEnd(){
   $('mg-pf-body').innerHTML = finalScreen({
     ic: rank[0], rank: rank[1], num: M(total), best: isBest,
     sub: `5年前の ${M(1000000)} から ${SG(total-1000000)}`,
+    extra: `<div style="margin-top:10px">${pfLine()}</div>`,
     learn: '値動きのちがう資産に分けておくと、どんな年でも大崩れしにくい。',
     again: `MG.pfBegin('${PF.d}')`, reselect: 'MG.pfStart()'
   });
@@ -11116,7 +11376,18 @@ function cmpStart(){
   });
 }
 // allInv = 毎年ぜんぶ積立投資にしていた場合（同じ相場で計算して最後に比べる）
-function cmpBegin(d){ CM = { year:1, max:10, cash:0, invest:0, saveOnly:0, allInv:0, d, cfg: CMP_DIFFS.find(x=>x.id===d) }; cmpRender(); }
+function cmpBegin(d){ CM = { year:1, max:10, cash:0, invest:0, saveOnly:0, allInv:0, d, cfg: CMP_DIFFS.find(x=>x.id===d), hist:[{you:0, all:0, save:0}] }; cmpRender(); }
+// 成長カーブ：あなた／全部積立なら／全部貯金なら
+function cmpCurve(){
+  const n = CM.max+1, H = CM.hist;
+  const col = k => { const v = H.map(h=>h[k]/10000); while(v.length<n) v.push(null); return v; };
+  const mx = Math.max(...H.map(h=>Math.max(h.you,h.all,h.save)), 300000*CM.max*0.5)/10000;
+  const xl = []; for(let i=0;i<n;i++) xl.push(i%2===0 ? (i===0?'0':i+'年') : '');
+  return lineChart({ n, h:150, r:104, xl, ymin:0, ymax:mx*1.08, cur:H.length-1, lbl:'10年の成長カーブ',
+    series:[ {vals:col('save'), c:CL.gr, nm:'全部貯金', lab:v=>Math.round(v)+'万'},
+             {vals:col('all'), c:CL.g, nm:'全部積立', lab:v=>Math.round(v)+'万'},
+             {vals:col('you'), c:CL.o, nm:'あなた', lab:v=>Math.round(v)+'万'} ] });
+}
 function cmpRender(){
   const c = CM.cfg;
   $('mg-cmp-body').innerHTML = `
@@ -11125,6 +11396,7 @@ function cmpRender(){
       <div class="mg-stat"><div class="mg-lb">貯金</div><div class="mg-vl">${fmtM(CM.cash)}</div></div>
       <div class="mg-stat"><div class="mg-lb">投資</div><div class="mg-vl">${fmtM(CM.invest)}</div></div>
     </div>
+    ${CM.hist.length>1 ? vizBox(cmpCurve(), 'ここまでの成長（同じ相場で比べた場合）') : ''}
     <div class="mg-panel" style="padding:12px">
       <div class="mg-qtxt">${CM.year}年目の30万円、どうする？</div>
       <button class="mg-btn mg-grn" onclick="MG.cmpChoose('inv')">積立投資に入れる <span class="mg-nw">¥300,000</span><br><small style="font-weight:700">投資全体が今年の相場で増減する</small></button>
@@ -11153,10 +11425,11 @@ function cmpChoose(k){
   }
   CM.allInv = Math.round((CM.allInv + 300000) * (1 + r));
   CM.saveOnly += 300000; // 比較用：全部貯金だった場合
+  CM.hist.push({you: CM.cash + CM.invest, all: CM.allInv, save: CM.saveOnly});
   const isLast = CM.year >= CM.max;
   $('mg-cmp-body').innerHTML = `
     ${resCard(`${CM.year}年目の結果（相場 ${pct}）`, rows, [tot0, CM.cash + CM.invest],
-      CM.invest > 0 ? '前の年までの利益にも、今年の利回りがつく（複利）' : '')}
+      CM.invest > 0 ? '前の年までの利益にも、今年の利回りがつく（複利）' : '', chgBars([{nm:'今年の相場', r}], {max:0.25}))}
     <button class="mg-btn" onclick="${isLast?'MG.cmpEnd()':'MG.cmpCont()'}">${isLast?`${IC('flag')} 10年の結果を見る`:`${CM.year+1}年目へ ▶`}</button>`;
   CM.year++;
 }
@@ -11167,11 +11440,9 @@ function cmpEnd(){
   const R = c.ranks;
   const rank = total>=R[0]?['👑','複利マスター！']: total>=R[1]?['🥇','時間を味方につけた！']: total>=R[2]?['🥈','コツコツの勝利！']: total>=R[3]?['🥉','貯金派だった？']:['💦','ギャンブルは怖い…'];
   const isBest = saveBestChecked(CM.d==='n' ? 'cmp' : 'cmp_'+CM.d, total);
-  const mx = Math.max(total, CM.saveOnly, CM.allInv, 1);
-  const bar = (label, v, color) => `<div class="mg-cmp-bar"><span>${label}</span><div class="bar" style="width:${Math.max(4, Math.round(v/mx*110))}px;background:${color}"></div><span class="mg-nw">${fmtM(v)}</span></div>`;
   $('mg-cmp-body').innerHTML = finalScreen({
     ic: rank[0], rank: rank[1], num: M(total), best: isBest,
-    extra: `<div style="margin-top:10px">${bar('あなた', total, 'var(--gold)')}${bar('全部貯金なら', CM.saveOnly, '#cbd5e1')}${bar('全部積立なら', CM.allInv, 'var(--green)')}</div>`,
+    extra: `<div style="margin-top:10px">${cmpCurve()}</div>`,
     learn: '積立は利益にも利益がつく（複利）。早く始めて長く続けるほど大きくなる。',
     again: `MG.cmpBegin('${CM.d}')`, reselect: 'MG.cmpStart()'
   });

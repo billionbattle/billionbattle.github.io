@@ -456,7 +456,11 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .rf-learn h3 { font-size:15px; font-weight:900; margin:0 0 6px; }
 .rf-lc { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 8px; padding:7px 0; border-top:2px dashed #cbd5e1; }
 .rf-lc:first-of-type { border-top:none; }
-.rf-lc .ic2 { grid-row:span 2; width:10px; height:10px; border-radius:50%; background:var(--red); margin-top:5px; }
+.rf-lc .ic2 { grid-row:span 2; width:26px; height:26px; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+.rf-lc .ic2 .ic { width:22px; height:22px; }
+.rf-yen { margin-left:auto; color:#b45309; white-space:nowrap; font-size:16px; }
+.rf-nm { min-width:0; }
+.rf-av.rf-koma { border:none; background:none; width:auto; height:auto; }
 .rf-lc b { font-size:13px; }
 .rf-lc span { font-size:12px; font-weight:700; line-height:1.6; color:var(--text2); }
 .rf-tip { font-size:12.5px; line-height:1.6; font-weight:700; padding:6px 8px; background:#fffbeb; border-radius:10px; margin-top:4px; }
@@ -1285,6 +1289,27 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .hchip.none { background:#f1f5f9; color:var(--text2); border-color:#cbd5e1; }
 .mob-pcard-koma { flex-shrink:0; display:flex; align-items:center; }
 .mob-pcard-koma svg { display:block; }
+.ins-cover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px;text-align:left}
+.ins-cover>div{border:2px solid var(--border);border-radius:10px;padding:5px 7px;font-size:11px;font-weight:800;line-height:1.5}
+.ins-cover .ok{background:#ecfdf5}.ins-cover .ng{background:#fef2f2}
+.ins-cover b{display:block;font-size:12px;margin-bottom:2px}.ins-cover .ok b{color:#047857}.ins-cover .ng b{color:#b91c1c}
+.ins-cover span{display:inline-block;margin-right:6px;white-space:nowrap}
+.ins-cover .ok span::before{content:'○ ';color:#047857}.ins-cover .ng span::before{content:'× ';color:#b91c1c}
+.mg-anm small{display:block}
+.mg-anm small b{white-space:nowrap}
+.mg-tbtn small{display:block;font-size:9.5px;font-weight:800;white-space:nowrap;line-height:1.1;margin-top:1px}
+.mg-asset .mg-tbtn{width:auto;min-width:68px;height:auto;min-height:44px;padding:4px 6px;font-size:14px;line-height:1.1}
+.mg-turnres{border:3px solid var(--border);border-radius:14px;background:#fff;padding:8px 12px;margin-bottom:10px;animation:mgPopIn .25s ease both}
+.mg-turnres h4{margin:0 0 4px;font-size:14px}
+.mg-turnres .r{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:800;padding:2px 0;border-top:1px dashed #e2e8f0}
+.mg-turnres .r:first-of-type{border-top:none}
+.mg-turnres .r b{white-space:nowrap}
+.mg-turnres .up{color:#16a34a}.mg-turnres .dn{color:var(--red)}
+.mg-turnres .tot{font-size:15px;margin-top:4px}
+.rg-sum strong,.rg-sum b{white-space:nowrap}
+.tq-chips a.debt{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+.tq-chips a.debt small{font-size:10px;font-weight:800}
+.mkt-list .mk-h{font-size:10px;color:var(--text2);border-bottom:1px dashed #cbd5e1}
 .mbtn.mbtn-dis{opacity:.4;filter:grayscale(1);cursor:not-allowed;position:relative}
 .mbtn.mbtn-dis::after{content:attr(data-why);position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:9.5px;font-weight:800;color:var(--text2);white-space:nowrap}
 #mbox.bot-turn .macts .mbtn{pointer-events:none}
@@ -1675,6 +1700,18 @@ budoux/module/parser.js:
   var mine = new WeakSet();
   var OPEN = /[（「『【〔［｛〈《(\[¥￥]/, CLOSE = /[、。，．）」』】〕］｝〉》ー・：；！？!?),.%％円万億]/;
   var NOBRK_EL = { BR:1, WBR:1, 'BX-W':1, INPUT:1, SELECT:1, TEXTAREA:1 };
+  // 数字・金額（¥23,503,952 や 8.7倍）の途中と、開きかっこ「（」の直後では改行しない
+  var NUMEND = /[0-9０-９¥￥,，.．]$/, NUMSTART = /^[0-9０-９,，.．%％]/, OPENEND = /[（「『【〔［｛〈《(\[]$/;
+  function fixParts(ps){
+    if(!ps || ps.length < 2) return ps;
+    var out = [ps[0]];
+    for(var i = 1; i < ps.length; i++){
+      var prev = out[out.length - 1], cur = ps[i];
+      if((NUMEND.test(prev) && NUMSTART.test(cur)) || OPENEND.test(prev)) out[out.length - 1] = prev + cur;
+      else out.push(cur);
+    }
+    return out;
+  }
   function collect(root, out){
     if(!root) return;
     if(root.nodeType === 3) { out.push(root); return; }
@@ -1691,6 +1728,7 @@ budoux/module/parser.js:
       var s = t.nodeValue, p = t.parentNode;
       if(!s || s.length < 4 || !JP.test(s) || !p || p.nodeType !== 1 || SKIP[p.nodeName] || p.namespaceURI === SVGNS || p.isContentEditable) continue;
       var parts; try { parts = window.__bxParse(s); } catch(e){ continue; }
+      parts = fixParts(parts);
       mine.add(t);
       if(parts && (parts.length > 1 || (t.nextSibling && t.nextSibling.nodeType === 1) || (t.previousSibling && t.previousSibling.nodeType === 1))) jobs.push([t, p, parts]);
     }
@@ -2389,6 +2427,15 @@ budoux/module/parser.js:
       </div>
       <div class="toggle" id="fastfx-toggle" onclick="toggleFastFx()"></div>
     </div>
+    <div class="sp-row" style="flex-wrap:wrap">
+      <div class="sp-info">
+        <div class="sp-label">CPUの速さ</div>
+        <div class="sp-desc">CPUの番の進み方（ゲームの途中でも変えられます）</div>
+      </div>
+      <div class="qp-seg" id="cpu-speed-seg" style="min-width:210px">
+        <button data-v="slow" onclick="setCpuSpeed('slow');_syncCpuSpeedUI()">ゆっくり</button><button data-v="normal" onclick="setCpuSpeed('normal');_syncCpuSpeedUI()">ふつう</button><button data-v="fast" onclick="setCpuSpeed('fast');_syncCpuSpeedUI()">はやい</button>
+      </div>
+    </div>
     <div class="sp-row">
       <div class="sp-info">
         <div class="sp-label"><svg class="ic"><use href="#ic-book"></use></svg> ルールブック</div>
@@ -2623,7 +2670,7 @@ function quickPlayCPU(lv){
   if(!lv){
     document.getElementById('qp-ov')?.remove();
     const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } };
-    window._qp = { lv: get('tousika_quick_lv','normal'), short: get('qp_short','1') === '1', real: get('qp_real','0') === '1', cpus: parseInt(get('qp_cpus','3')) || 3 };
+    window._qp = { lv: get('tousika_quick_lv','normal'), short: get('qp_short','1') === '1', real: get('qp_real','0') === '1', cpus: parseInt(get('qp_cpus','3')) || 3, spd: get('cpu_speed','normal') };
     const ov = document.createElement('div');
     ov.id = 'qp-ov';
     ov.style.cssText = 'position:fixed;inset:0;z-index:9650;background:rgba(45,52,54,.72);display:flex;align-items:center;justify-content:center;padding:16px';
@@ -2633,6 +2680,7 @@ function quickPlayCPU(lv){
       <div class="qp-row"><span>相場</span><div class="qp-seg" data-k="real"><button data-v="0">ゲームらしく大きく動く</button><button data-v="1">リアル寄り（安定）</button></div></div>
       <div class="qp-row"><span>CPU</span><div class="qp-seg" data-k="cpus"><button data-v="1">1人</button><button data-v="2">2人</button><button data-v="3">3人</button><button data-v="5">5人</button></div></div>
       <div class="qp-row"><span>強さ</span><div class="qp-seg" data-k="lv"><button data-v="easy">かんたん</button><button data-v="normal">ふつう</button><button data-v="hard">つよい</button></div></div>
+      <div class="qp-row"><span>CPUの速さ</span><div class="qp-seg" data-k="spd"><button data-v="slow">ゆっくり</button><button data-v="normal">ふつう</button><button data-v="fast">はやい</button></div></div>
       <div class="qp-note" id="qp-note"></div>
       <button class="qp-go" onclick="quickPlayCPU(window._qp.lv)">はじめる</button>
       <button class="qp-cancel" onclick="document.getElementById('qp-ov').remove()">やめる</button></div>`;
@@ -2656,6 +2704,7 @@ function quickPlayCPU(lv){
   }
   const Q = window._qp || { short:true, real:false, cpus:3 };
   try { localStorage.setItem('qp_short', Q.short?'1':'0'); localStorage.setItem('qp_real', Q.real?'1':'0'); localStorage.setItem('qp_cpus', String(Q.cpus)); } catch(e){}
+  setCpuSpeed(Q.spd || 'normal');
   document.getElementById('qp-ov')?.remove();
   try { localStorage.setItem('tousika_quick_lv', lv); } catch(e){}
   useLocalMode();
@@ -2734,7 +2783,7 @@ window.addEventListener('load', () => {
       try { window.skipOP && window.skipOP(); } catch(e){}
       LOCAL_MODE = false;
       FB_URL = (typeof BAKED_FB_URL !== 'undefined' && BAKED_FB_URL) || localStorage.getItem('fbUrl') || FB_URL;
-      if(!myId) myId = localStorage.getItem('myId');
+      if(!myId) myId = (function(){ try { return sessionStorage.getItem('myId'); } catch(e){ return null; } })() || localStorage.getItem('myId');
       myName = o.name || localStorage.getItem('tousika_myname') || 'Player';
       const room = await fbGet(`rooms/${o.code}`);
       if(!room || room === '__PERMISSION_DENIED__'){ toast('ルームが見つかりませんでした'); return; }
@@ -2866,7 +2915,7 @@ window._fastFx = localStorage.getItem('tousika_fastfx') === '1';
 // 演出の長さ：サクサクモードは0.4倍。ローカルでCPUの番のときは0.55倍（待ち時間を短く。ショート15分以内が目標）
 function fx(ms){
   if(window._fastFx && LOCAL_MODE) return Math.max(30, Math.round(ms * 0.4));
-  try { if(LOCAL_MODE && typeof isBotActing === 'function' && isBotActing()) return Math.max(30, Math.round(ms * 0.55)); } catch(e){}
+  try { if(LOCAL_MODE && typeof isBotActing === 'function' && isBotActing()) return Math.max(30, Math.round(ms * (typeof cpuSpeed === 'function' ? cpuSpeed().fx : 0.8))); } catch(e){}
   return ms;
 }
 const sleep = ms => new Promise(r=>setTimeout(r, fx(ms)));
@@ -3242,7 +3291,7 @@ const TUT_SLIDES = [
     🥇 <strong>金</strong>・🚀 <strong>IPO</strong>・💹 <strong>積立NISA</strong> など</div>
     💡 <strong>かんたん解説モード</strong>をONにすると、買うときに各商品の説明が出ます。` },
   { icon:'🚦', title:'強制ストップ（決算）',
-    html:`各年の終わり（マス11・24・ゴール）は全員が止まる大事なポイント。<br>
+    html:`各年の終わり（マス11・25・ゴール）は全員が止まる大事なポイント。<br>
     <div class="tut-illu">💰 給料・株の配当をもらう<br>📈 株や国債を売り買いできる<br>📊 ここで市場カードを引いて相場が決まる</div>
     ここで投資の成果が一気に現れます。` },
   { icon:'🃏', title:'カードと保険',
@@ -3286,7 +3335,7 @@ function rqPages(o){
   return [
     `<div class="rq-t">ゴールした時、<em>資産がいちばん多い人</em>の勝ち</div>
      <div class="rq-road">
-       <div class="rq-node"><i>▶</i>スタート<small>所持金10万円</small></div>
+       <div class="rq-node"><i>▶</i>スタート<small>はじめのお金 <b style="white-space:nowrap">10万円</b></small></div>
        <div class="rq-node stop"><i>11</i>1年目の決算<small>マス11</small></div>
        <div class="rq-node stop"><i>25</i>2年目の決算<small>マス25</small></div>
        <div class="rq-node goal"><i>43</i>ゴール<small>3年目の決算</small></div>
@@ -3797,8 +3846,8 @@ function chooseJob(p, many, left){
     // left：あといくつ選べるか（定員）。いっぱいの職業はボタンを出さない
     const L = left || { emp:9, inv:9 };
     const acts = [];
-    if(L.emp > 0) acts.push({lbl:`会社員にする${L.emp < 9 ? `（あと${L.emp}人）` : ''}`, p:true, fn:()=>{ closeModal(); res('emp'); }});
-    if(L.inv > 0) acts.push({lbl:`投資家にする${L.inv < 9 ? `（あと${L.inv}人）` : ''}`, p:true, fn:()=>{ closeModal(); res('inv'); }});
+    if(L.emp > 0) acts.push({lbl:`会社員にする${L.emp < 9 ? `（あと${L.emp}人まで）` : ''}`, p:true, fn:()=>{ closeModal(); res('emp'); }});
+    if(L.inv > 0) acts.push({lbl:`投資家にする${L.inv < 9 ? `（あと${L.inv}人まで）` : ''}`, p:true, fn:()=>{ closeModal(); res('inv'); }});
     acts.push({lbl:'おまかせ', p:false, fn:()=>{ closeModal(); res(null); }});
     const full = L.emp <= 0 ? '会社員' : L.inv <= 0 ? '投資家' : '';
     showModal({ type:'t-info', tag:'職業をえらぶ', title: many ? `${p.name} さん、どっちで遊ぶ？` : 'どっちで遊ぶ？', fullScreen:true,
@@ -3952,9 +4001,12 @@ function buildBoard(){
       <div class="dh-title"><svg class="ic"><use href="#ic-chart"></use></svg> 現在の市場</div>
       <div class="mkt-now" id="cp-mv"><svg class="ic"><use href="#ic-chart"></use></svg> 物価安定</div>
       <div class="mkt-list">
-        <div><span><svg class="ic"><use href="#ic-chart"></use></svg> インフレ</span><span>(株¥70,000 / 金10万)</span></div>
-        <div><span><svg class="ic"><use href="#ic-chart"></use></svg> 安定</span><span>(株¥50,000 / 金20万)</span></div>
-        <div><span><svg class="ic"><use href="#ic-chartdn"></use></svg> デフレ</span><span>(株¥30,000 / 金50万)</span></div>
+        <div class="mk-h"><span>相場</span><span>株10株 ／ 金1口</span></div>
+        <div><span>ハイパーインフレ</span><span>8万 ／ 5万</span></div>
+        <div><span>インフレ</span><span>7万 ／ 10万</span></div>
+        <div><span>市場安定</span><span>5万 ／ 20万</span></div>
+        <div><span>デフレ</span><span>3万 ／ 50万</span></div>
+        <div><span>深刻なデフレ</span><span>2万 ／ 60万</span></div>
       </div>
     </div>
     <div class="turn-announce" id="turn-ann" style="grid-area: 6 / 2 / 8 / 5;"></div>
@@ -4201,9 +4253,10 @@ function renderAll(){
     // ローカル: Bot手番中はサイコロをグレーアウト（Botのタイマー起動はpointer-eventsの影響を受けない）
     const diceArea = document.getElementById('dice-area');
     const rollHint = document.querySelector('#dice-area .roll-hint');
-    const _botTurn = LOCAL_MODE && !!curP?.isBot;
-    if(diceArea) diceArea.classList.toggle('disabled', _botTurn || (typeof isMoving!=='undefined' && isMoving));
-    if(rollHint) rollHint.innerHTML = _botTurn ? 'CPUの番…' : 'タップして振る！';
+    const _botTurn = !!curP?.isBot;
+    const _otherTurn = !LOCAL_MODE && !curP?.isBot && curP?.id !== myId; // オンライン：ほかの人の番
+    if(diceArea) diceArea.classList.toggle('disabled', _botTurn || _otherTurn || (typeof isMoving!=='undefined' && isMoving));
+    if(rollHint) rollHint.innerHTML = _botTurn ? 'CPUの番…' : _otherTurn ? `${escHtml(curP.name)}の番…` : 'タップして振る！';
   }
 
   // ─ モバイル縦画面のみ下部バー更新 ─
@@ -4236,11 +4289,11 @@ function renderAll(){
     // サイコロ有効/無効
     const mobDiceArea = document.getElementById('mob-dice-area');
     if(mobDiceArea) {
-      const mobActive = isMyTurn() && !(LOCAL_MODE && curP.isBot);
+      const mobActive = isMyTurn() && !curP.isBot; // CPUの番は（オンラインのホストでも）押せない見た目に
       mobDiceArea.style.opacity = mobActive ? '1' : '0.45';
       mobDiceArea.style.pointerEvents = mobActive ? 'auto' : 'none';
       const mh = document.getElementById('mob-roll-hint');
-      if(mh && !isMoving) mh.textContent = curP.isBot ? 'CPU' : (mobActive ? 'TAP!' : '待機中');
+      if(mh && !isMoving) mh.textContent = curP.isBot ? 'CPU' : (mobActive ? '振る！' : '相手の番');
     }
   }
 }
@@ -4393,8 +4446,8 @@ const BTC_OUTCOMES = [
 function playBitcoin(p, cell, nextFn){
   return new Promise(done => {
     const stakes = [50000, 100000, 200000].filter(s => p.cash >= s);
-    const acts = stakes.map(s => ({ lbl:`${s/10000}万円入れる`, p: s === stakes[stakes.length-1], fn:()=>{ closeModal(); btcRun(p, s, nextFn).then(done); } }));
-    acts.push({ lbl: stakes.length ? '見送る' : 'お金が足りないので見送る', p: !stakes.length, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🪙 ビットコインは見送り`); nextFn(); done(); } });
+    const acts = stakes.map(s => ({ lbl:`${s/10000}万円入れる（${fmtM(s*0.2)}〜${fmtM(s*3)}）`, p: false, fn:()=>{ closeModal(); btcRun(p, s, nextFn).then(done); } }));
+    acts.push({ lbl: stakes.length ? '見送る（入れない）' : 'お金が足りないので見送る', p: false, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🪙 ビットコインは見送り`); nextFn(); done(); } });
     const tbl = BTC_OUTCOMES.map((o,i)=>`<span style="display:inline-block;min-width:31%;margin:2px 0;padding:2px 4px;border:2px solid var(--border);border-radius:8px;background:${o.m<1?'#fee2e2':o.m>1?'#dcfce7':'#f1f5f9'};font-size:11px;font-weight:900">🎲${i+1} ${o.ic}×${o.m}</span>`).join(' ');
     showModal({
       type:'t-info', tag:'ビットコイン', title:'いくら入れる？', fullScreen:true,
@@ -4771,7 +4824,17 @@ async function checkTurnTimeout(){
 }
 
 // Botの操作テンポ（ms）。大きいほどゆっくり。window._botDelay で調整可能
-window._botDelay = window._botDelay || { roll: 600, think: 1300 };
+// CPUのスピード（ゆっくり／ふつう／はやい）。演出の倍率・考える時間・選んだボタンを光らせる時間
+const CPU_SPEEDS = {
+  slow:   { roll: 1100, think: 2600, fx: 1.0,  pick: 1300, nm:'ゆっくり' },
+  normal: { roll: 800,  think: 1800, fx: 0.8,  pick: 1000, nm:'ふつう' },
+  fast:   { roll: 500,  think: 1100, fx: 0.55, pick: 650,  nm:'はやい' },
+};
+function cpuSpeed(){ let k = 'normal'; try { k = localStorage.getItem('cpu_speed') || 'normal'; } catch(e){} return CPU_SPEEDS[k] || CPU_SPEEDS.normal; }
+function _syncCpuSpeedUI(){ let k='normal'; try { k = localStorage.getItem('cpu_speed') || 'normal'; } catch(e){} document.querySelectorAll('#cpu-speed-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === k)); }
+setTimeout(() => { try { _syncCpuSpeedUI(); } catch(e){} }, 0);
+function setCpuSpeed(k){ try { localStorage.setItem('cpu_speed', k); } catch(e){} const sp = CPU_SPEEDS[k] || CPU_SPEEDS.normal; window._botDelay = { roll: sp.roll, think: sp.think }; }
+window._botDelay = window._botDelay || { roll: cpuSpeed().roll, think: cpuSpeed().think };
 // オンラインは他の人が動きを追えるよう、Botをゆっくりにする（ローカルは従来どおり）
 function _botDelayNow(){
   const d = window._botDelay;
@@ -4833,7 +4896,7 @@ function botRespond(){
   if(btns.length > 1){
     btns.forEach(b => b.classList.toggle('bot-dim', b !== btn));
     btn.classList.add('bot-chose');
-    setTimeout(() => { if(btn.isConnected && isBotActing()){ try{ btn.click(); }catch(e){} } }, fx(800));
+    setTimeout(() => { if(btn.isConnected && isBotActing()){ try{ btn.click(); }catch(e){} } }, (typeof cpuSpeed === 'function' ? cpuSpeed().pick : 1000));
   } else { try{ btn.click(); }catch(e){} }
 }
 
@@ -5161,7 +5224,7 @@ async function onRoll(){
           await new Promise(r22 => {
             showModal({
               type:'t-info', tag:'🏠 不動産購入チャンス', title:'通過！不動産を購入しますか？',
-              desc: buildDesc(CELLS[17], '通過でも不動産を購入できます。<br>ゴール時に購入額の3倍で売却！'),
+              desc: buildDesc(CELLS[17], `通過でも不動産を購入できます。物件は<strong>30万・40万・60万円</strong>${p.job==='emp' ? '（会社員は10万円引き）' : ''}。<br>ゴールで買った値段の3倍で売れます。`),
               acts:[
                 {lbl:'購入する', p:true, fn:()=>{ closeModal(); promptBuyEstateAsync(p, CELLS[17], [300000, 400000, 600000]).then(r22); }},
                 {lbl:'買わない', p:false, fn:()=>{ closeModal(); r22(); }}
@@ -5546,6 +5609,7 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
     aBox.appendChild(b);
   });
 
+  try { if(typeof renderPlayers === 'function' && document.getElementById('game-screen')?.style.display === 'block') renderPlayers(); } catch(e){} // 金額・持ち物の表示を最新に
   document.getElementById('modal').classList.add('show');
   // CPUの番は、ボタンを押せないように見せて「CPUが考え中…」と出す（人が押すものではないので）
   try { document.getElementById('mbox').classList.toggle('bot-turn', typeof isBotActing === 'function' && isBotActing()); } catch(e){}
@@ -5761,7 +5825,8 @@ function tqCalc(){
     <div class="tq-row"><span class="tq-k buy">買うと</span><span class="tq-v">${buyLine}</span></div>
     <div class="tq-row"><span class="tq-k sell">売ると</span><span class="tq-v">${sellLine}</span></div>
     ${rateNote}
-    <div class="tq-chips">買える目安：<a onclick="tqSet(${m.cash||0})">手持ちで${m.cash||0}株</a><a onclick="tqSet(${m.debt||0})">借金して${m.debt||0}株</a>　持ち株 <a onclick="tqSet(${p.stocks||0})">${p.stocks||0}株</a></div>`;
+    ${q > (m.cash||0) && q > 0 ? `<div class="tq-note">借金で買うと、相場が下がったときの損も大きくなります。</div>` : ''}
+    <div class="tq-chips">買える目安：<a onclick="tqSet(${m.cash||0})">手持ちで${m.cash||0}株</a><a class="debt" onclick="tqSet(${m.debt||0})">借金して${m.debt||0}株<small>（利子${Math.round(rate*100)}%）</small></a>　持ち株 <a onclick="tqSet(${p.stocks||0})">${p.stocks||0}株</a></div>`;
 }
 // 株の売買画面の「株のメリット」：はじめの2回は開いた状態、そのあとはたたんでおく（押せば開く）
 function stockGuideFor(p){
@@ -5807,7 +5872,7 @@ function openTrade(p, cell, mode, isForced=false, isFollow=false){
         if(q<=0||q%10!==0){alert('10株単位で入力してください');return;}
         const cost=(q/10)*price;
         confirmPurchase(p, cost, `株を${q}株（${fmtM(cost)}）購入します。`, () => {
-            p.stocks+=q; log(`<span style="color:${p.color.bg}">${p.name}</span> 株購入`);
+            p.stocks+=q; stkBuy(p, q, cost); log(`<span style="color:${p.color.bg}">${p.name}</span> 株 ${q}株を購入（${fmtM(cost)}）`);
             if(!LOCAL_MODE) pushState();
             showTradeResult(p, cell, `株を${q}株購入しました。`, isForced, isFollow);
         }, () => { openTrade(p, cell, mode, isForced, isFollow); });
@@ -5816,7 +5881,7 @@ function openTrade(p, cell, mode, isForced=false, isFollow=false){
         const q = parseInt(document.getElementById('tq').value);
         if(q<=0||q%10!==0){alert('10株単位で入力してください');return;}
         if(p.stocks<q){alert('株が足りません');return;}
-        const inc=(q/10)*price; p.cash+=inc; p.stocks-=q; log(`<span style="color:${p.color.bg}">${p.name}</span> 株売却`);
+        const inc=(q/10)*price; p.cash+=inc; p.stocks-=q; stkSell(p, q, inc); log(`<span style="color:${p.color.bg}">${p.name}</span> 株 ${q}株を売却（${fmtM(inc)}）`);
         if(!LOCAL_MODE) pushState();
         showTradeResult(p, cell, `株を${q}株売却しました。`, isForced, isFollow);
       }},
@@ -5962,7 +6027,7 @@ window.openBonds = function(p, cell) {
     window._bqP = p; setTimeout(() => { bqCalc('1yr'); bqCalc('2yr'); }, 0);
     showModal({
         type: 't-info', tag: '国債', title: '国債の購入', fullScreen: true,
-        desc: buildGuideFirst('bond', p) + buildHint(p.forcedN===1?'bond2yr':'bond1yr') + buildDesc(cell, `国債は国にお金を貸す仕組みで、定期的に利子がもらえます。<br>・1年債：次回の決算で満期(元本+利子25%)。毎決算で現金化でき流動性が高い<br>・2年債：次回決算で利子30%、次々回で満期(元本+利子30%)＝合計+60%。2決算ロックの代わり高利回り<br><br>手持ち現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span>`),
+        desc: buildGuideFirst('bond', p) + buildHint(p.forcedN===1?'bond2yr':'bond1yr') + `<div style="font-size:12.5px;font-weight:800">手持ち現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span><small style="display:block;color:var(--text2);font-weight:700">現実の国債の利子は年1%前後。ゲームでは分かりやすく大きくしています</small></div>`,
         extra: extraHtml,
         acts: [{lbl: '投資メニューに戻る', p: false, fn: () => doForcedInvestmentMenu(p, cell)}]
     });
@@ -6025,7 +6090,7 @@ function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
 
         let acts = options.map(price => {
             let cost = Math.max(0, price - totalDisc);
-            return {lbl: `${price/10000}万`, p:true, fn: () => {
+            return {lbl: totalDisc > 0 ? `${price/10000}万の物件（払うのは${cost/10000}万）` : `${price/10000}万の物件`, p:true, fn: () => {
                 confirmPurchase(p, cost, `${price/10000}万円の物件を購入します。${totalDisc>0?`<br>（割引適用: -${totalDisc/10000}万円）`:''}`, () => {
                     if(!p.estates) p.estates = []; p.estates.push({price: price});
                     if(useEstDisc) p.estDisc = false; // 使った時だけ消費（後で使う選択時は温存）
@@ -6045,6 +6110,12 @@ function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
     });
 }
 
+// 保険で防げるもの・防げないものの一覧（入る前に見せる）。カードの定義から作るので、数字やカードを変えても自動でそろう
+function insCoverHtml(){
+  const ok = HAPPS.filter(h => h.ins).map(h => h.name).concat(['火災発生（マス33）']);
+  const ng = HAPPS.filter(h => !h.ins).map(h => h.name).concat(['株価大暴落（マス41）','財政悪化（マス40）','2年目おわりのハプニング']);
+  return `<div class="ins-cover"><div class="ok"><b>防げる</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
+}
 function promptInsurance(p, year, cell, descText) {
     const baseCost   = (p.job==='fre') ? 10000 : 30000; // フリーターは保険料半額以下（1万円）
     const hasInsDisc = p.insCost !== undefined && p.insCost < baseCost;
@@ -6083,7 +6154,7 @@ function promptInsurance(p, year, cell, descText) {
         : '';
     showModal({
         type:'t-forced', tag:'強制ストップ', title:`${year-1}年目終わり`,
-        desc: buildHint('insurance') + buildDesc(cell, descText + discHint),
+        desc: buildHint('insurance') + insCoverHtml() + buildDesc(cell, descText + discHint),
         acts
     });
 }
@@ -6285,7 +6356,7 @@ function buyGuide(kind, p){
       return row('効果', '<strong>安く買って高く売る</strong>と、その差がもうけ。値段（10株）は相場で2万〜8万円と<strong>4倍</strong>も変わる')
         + `<div class="bg-gold">${tbl}</div>`
         + row('ねらい目', `${verdict}。デフレで買って、インフレで売るのが基本`)
-        + row('配当', `持っているだけで、決算（マス11・24・ゴール）ごとに<strong>10株につき1,000円</strong>${lots ? `（いまの${p.stocks}株なら <strong>${fmtM(lots*1000)}</strong>）` : '（100株なら1万円）'}`)
+        + row('配当', `持っているだけで、決算（マス11・25・ゴール）ごとに<strong>10株につき1,000円</strong>${lots ? `（いまの${p.stocks}株なら <strong>${fmtM(lots*1000)}</strong>）` : '（100株なら1万円）'}`)
         + row('注意', '「株価大暴落」（マス41）で持ち株が半分に。ゴールのときの相場で値段が決まる');
     },
   };
@@ -6323,7 +6394,7 @@ function promptBuyGold(p, cell, nextFn) {
             if(q<=0) return;
             let cost = q*200000;
             confirmPurchase(p, cost, `金を${q}口（${fmtM(cost)}）購入します。`, () => {
-                p.gold+=q; renderPlayers();
+                p.gold+=q; p.goldCost = (p.goldCost || 0) + cost; renderPlayers();
                 showModal({type:'t-info', tag:'購入完了', title:'金購入完了', desc:`金を${q}口購入しました！`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); nextFn(); }}]});
             }, () => { promptBuyGold(p, cell, nextFn); });
         }}, {lbl:'買わない', p:false, fn:()=>{ closeModal(); nextFn(); }}]
@@ -6351,7 +6422,7 @@ function promptBuyIPO(p, cell, nextFn) {
             if(q>maxK||p.ipo+q>maxK){alert(`最大${maxK}口までです（あと${Math.max(0,maxK-p.ipo)}口）`);return;}
             let cost = q*unit;
             confirmPurchase(p, cost, `未上場株を${q}口（${fmtM(cost)}）購入します。`, () => {
-                p.ipo+=q; markCellBought(p, cell); renderPlayers();
+                p.ipo+=q; p.ipoCost = (p.ipoCost || 0) + cost; markCellBought(p, cell); renderPlayers();
                 showModal({type:'t-info', tag:'購入完了', title:'未上場株購入完了', desc:`未上場株を${q}口購入しました！`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); nextFn(); }}]});
             }, () => { promptBuyIPO(p, cell, nextFn); });
         }}, {lbl:'買わない', p:false, fn:()=>{closeModal(); nextFn();}}]
@@ -6605,7 +6676,7 @@ function showForcedSell(p, maxDebt, nextFn) {
     if(q <= 0 || q % 10 !== 0) { alert('10株単位で入力してください'); return; }
     if(q > p.stocks) { alert(`保有株数(${p.stocks}株)を超えています`); return; }
     const price = Math.floor((q/10)*sp);
-    p.cash += price; p.stocks -= q;
+    p.cash += price; p.stocks -= q; stkSell(p, q, price);
     sold.push({label:`📈 株 ${q}株（今の相場）`, amount:price});
     log(`<span style="color:${p.color?.bg||'#888'}">${p.name}</span> 株${q}株売却(追証) <span class="lp">+${fmtM(price)}</span>`);
     refreshForcedSellModal();
@@ -7295,11 +7366,22 @@ function applyDebtInterest(p) {
 }
 
 // ─── プレイヤー個別清算 ───
+// ふりかえり用：株の「買った値段の合計（取得原価）」と「売って確定したもうけ」を記録
+function stkBuy(p, q, cost){ p.stkCost = (p.stkCost || 0) + cost; }
+function stkSell(p, q, proceeds){
+  const have = (p.stocks || 0) + q; // 売る前の株数
+  const avg = have > 0 ? (p.stkCost || 0) / have : 0;
+  p.stkPL = (p.stkPL || 0) + (proceeds - avg * q);
+  p.stkCost = Math.max(0, (p.stkCost || 0) - avg * q);
+}
 async function settlePlayer(p) {
   const c = p.color;
   const plan = (G.settlementPlan || {})[p.id] || {};
   // ふりかえり用の内訳（清算前の現金と、資産ごとの換金額）
-  p.brk = { start: p.cash, stocks: 0, bonds: 0, estates: 0, ipo: 0, ipoHad: p.ipo || 0, gold: 0, nisa: 0, interest: 0 };
+  p.brk = { start: p.cash, stocks: 0, bonds: 0, estates: 0, ipo: 0, ipoHad: p.ipo || 0, gold: 0, nisa: 0, interest: 0,
+    // 買った値段（もうけ＝売った額−買った値段 を出すため）
+    cost: { stocks: p.stkCost || 0, estates: pEstates(p).reduce((a,e)=>a+(e.price||0),0), ipo: p.ipoCost != null ? p.ipoCost : (p.ipo||0)*200000, gold: p.goldCost != null ? p.goldCost : (p.gold||0)*200000, bonds: pBonds(p).reduce((a,b)=>a+(b.units||0),0)*5000, nisa: p.nisaAmt || 0 },
+    stkPL: p.stkPL || 0 };
 
   // ① 手番の引き渡しカード（そのプレイヤーが操作）
   await waitForSettleAction({
@@ -7612,12 +7694,17 @@ async function shareResult(){
 function reflectionTips(p){
   const k = p.brk || {}, tips = [];
   const yen = v => fmtM(Math.round(v||0));
-  const parts = [['不動産', k.estates], ['株', k.stocks], ['未上場株', k.ipo], ['金', k.gold], ['国債', k.bonds], ['積立NISA', k.nisa]].filter(x => (x[1]||0) > 0).sort((a,b)=>b[1]-a[1]);
+  // もうけ＝（ゴールで売った額 − 買った値段）＋ゲーム中に売って確定したもうけ。売った額そのものではない
+  const c0 = k.cost || {};
+  const gain = (sold, cost) => (sold || 0) - (cost || 0);
+  const parts = [['不動産', gain(k.estates, c0.estates)], ['株', gain(k.stocks, c0.stocks) + (k.stkPL || 0)], ['未上場株', gain(k.ipo, c0.ipo)], ['金', gain(k.gold, c0.gold)], ['国債', gain(k.bonds, c0.bonds)], ['積立NISA', gain(k.nisa, c0.nisa)]].filter(x => (x[1]||0) > 0).sort((a,b)=>b[1]-a[1]);
   if(p.isBankrupt) tips.push('💥 借金の上限を超えて脱落。支払いマスに備えて、現金や売りやすい資産を少し残しておくのが安全です。');
   if(parts.length){
     const [nm, v] = parts[0];
     const why = { '不動産':'不動産はゴールで購入額の3倍。早めに買うほど効きます。', '株':'安い市場で買い、高い市場で売るのが株の基本。', '未上場株':'未上場株は当たれば大きい分、0円になる確率も高いハイリスク投資。', '金':'金はデフレ（不況）に強い資産。株と値動きが逆になりやすいのが特徴です。', '国債':'国債は値動きがない代わりに利子は控えめ。守りの資産です。', '積立NISA':'積立NISAは早く積むほど増える（1年目3倍〜3年目2倍）。コツコツ長く積み立てる力です。' }[nm];
-    tips.push(`💰 いちばん増えたのは<strong>${nm}（+${yen(v)}）</strong>。${why}`);
+    tips.push(`💰 いちばんもうかったのは<strong>${nm}（もうけ +${yen(v)}）</strong>。${why}<small style="display:block;color:var(--text2)">もうけ＝売った額 − 買った値段</small>`);
+  } else if(!p.isBankrupt && ((k.estates||0)+(k.stocks||0)+(k.ipo||0)+(k.gold||0)+(k.bonds||0)+(k.nisa||0)) > 0) {
+    tips.push('📉 投資したものは、買った値段より増えませんでした。安いときに買う・長く持つ・分けて持つ、を試してみよう。');
   } else if(!p.isBankrupt) {
     tips.push('💴 ほぼ現金だけでゴール。現金は減らない代わりに増えません。少しずつでも投資に回すと結果が変わります。');
   }
@@ -7692,9 +7779,9 @@ function openReflection(){
     const tips = reflectionTips(p).map(t => `<div class="rf-tip">${t}</div>`).join('');
     const c = p.color || {bg:'#888', tx:'#fff'};
     return `<div class="rf-card" style="border-color:${c.bg}">
-      <div class="rf-head"><span class="rf-av" style="background:${c.bg};color:${c.tx||'#fff'}">${escHtml(p.name[0]||'?')}</span>
-        <span>${['🥇','🥈','🥉','4位','5位','6位'][i]} ${escHtml(p.name)} <small style="color:var(--text2)">${jobName(p.job)}${p.isBot?'・CPU':''}</small></span>
-        <span style="margin-left:auto;color:var(--gold)">${fmtM(p.cash)}</span></div>
+      <div class="rf-head"><span class="rf-av rf-koma">${komaSvg(c.bg, 22)}</span>
+        <span class="rf-nm"><b>${i+1}位</b> ${escHtml(p.name)} <small style="color:var(--text2)">${jobName(p.job)}${p.isBot?'・CPU':''}</small></span>
+        <span class="rf-yen">${fmtM(p.cash)}</span></div>
       ${seg.length ? `<div class="rf-bar">${bar}</div><div class="rf-legend">${leg}</div>` : ''}
       ${tips}</div>`;
   }).join('');
@@ -8141,6 +8228,35 @@ async function fbPatch(path, data) {
 let _isPushing = false; // 書き込み中フラグ
 async function pushState() {
   if(LOCAL_MODE || !roomCode || !FB_URL) return;
+  // 便乗の売買（自分の番ではない）のときは、全体を上書きせず「自分の持ち物」だけを最新の状態に重ねて書く。
+  // 全体を上書きすると、相手がすでに次の手番へ進めた内容（手番・ほかの人の金額）を古い内容で巻き戻してしまっていた
+  if(!isMyTurn() && !window._mySettlementActive && window._myFollowTradeActive){
+    try {
+      const me = G.players.find(p => p && p.id === myId);
+      const remote = await fbGet(`rooms/${roomCode}/gameState`);
+      if(me && remote && remote !== '__PERMISSION_DENIED__' && remote.players){
+        const arr = Array.isArray(remote.players) ? remote.players : Object.values(remote.players);
+        const idx = arr.findIndex(p => p && p.id === myId);
+        if(idx >= 0){
+          arr[idx] = JSON.parse(JSON.stringify(me));
+          remote.players = arr;
+          remote.version = Math.max(remote.version || 0, G.version || 0) + 1;
+          _isPushing = true;
+          try {
+            const ok = await fbSet(`rooms/${roomCode}/gameState`, remote);
+            if(ok){
+              Object.assign(G, remote);
+              G.players = (typeof _restorePlayers === 'function') ? _restorePlayers(arr) : arr;
+              if(G.market && G.market.id) G.market = MARKETS.find(m => m.id === G.market.id) || G.market;
+              lastVersion = G.version; _dot('#4ade80', 300);
+              try { renderAll(); } catch(e){}
+              return;
+            }
+          } finally { _isPushing = false; }
+        }
+      }
+    } catch(e){ console.warn('[pushState merge]', e); }
+  }
   G.version = (G.version || 0) + 1;
   const newVersion = G.version;
   const gs = JSON.parse(JSON.stringify(G));
@@ -8439,10 +8555,10 @@ async function livePollTick() {
         // ★同一招待(ts)を処理済みなら再表示しない（二重操作・古い招待の再発火を防止）。
         //   ※手番(gameState)と招待(live)は別チャンネル同期のため、G.ciとの厳格一致は使わない
         //     （同期ラグで正規招待が誤って弾かれ「便乗が発動しない」原因になっていたため）
-        if(window._followInviteTs === live.ts) return;
+        if(window._followInviteTs === (live.liveId || live.ts)) return;
         // 期限切れ(30分超)の招待は無視（万一古い招待が残っていても誤発動を防ぐ安全弁。タイマーと同値）
         if(live.ts && Math.abs(Date.now() - live.ts) > 300000) return; // 5分以上前の招待は無視（時計のずれは数十秒まで許す）
-        window._followInviteTs = live.ts;
+        window._followInviteTs = live.liveId || live.ts;
         const me = G.players.find(p => p.id === myId);
         if(!me) return;
         // 便乗はゲーム通して2回まで。使い切っていたら自動でパス通知
@@ -8718,12 +8834,20 @@ async function cleanupOldRooms() {
   } catch(e) {}
 }
 
+// プレイヤーIDはタブごと（sessionStorage）。同じブラウザで2つ目のタブを開いても別の人として参加できる
+// （前は全タブで同じIDを使っていたので、2つ目のタブで参加するとホストの席が上書きされていた）
+function getTabPlayerId(){
+  let id = null;
+  try { id = sessionStorage.getItem('myId'); } catch(e){}
+  if(!id){
+    id = Math.random().toString(36).slice(2,10);
+    try { sessionStorage.setItem('myId', id); } catch(e){}
+  }
+  try { localStorage.setItem('myId', id); } catch(e){}
+  return id;
+}
 function goToLobby() {
-  myId = localStorage.getItem('myId') || (()=>{
-    const id = Math.random().toString(36).slice(2,10);
-    localStorage.setItem('myId', id);
-    return id;
-  })();
+  myId = getTabPlayerId();
   cleanupOldRooms(); // 古いルームを掃除（ランキングは保持）
   showScreen('lobby-screen');
   // 前回の名前をそのまま使う（毎回入力しなくていい）
@@ -8762,7 +8886,7 @@ async function randomMatch() {
   const name = document.getElementById('lobby-name').value.trim();
   if(name) { try { localStorage.setItem('tousika_myname', name); } catch(e) {} }
   if(!name) { alert('プレイヤー名を入力してください'); return; }
-  if(!myId) myId = localStorage.getItem('myId') || (()=>{ const id=Math.random().toString(36).slice(2,10); localStorage.setItem('myId',id); return id; })();
+  if(!myId) myId = getTabPlayerId();
   myName = name;
 
   const btn = document.querySelector('#lobby-screen .ob-btn-purple');
@@ -8909,7 +9033,18 @@ async function joinRoom() {
     return;
   }
   if(!room) { alert(`❌ ルーム「${code}」が見つかりません。\nルームコードを確認してください。`); return; }
-  if(room.started) { alert('このルームはすでにゲームが開始されています'); return; }
+  if(room.started) {
+    // 自分がこのゲームの参加者なら、そのまま盤面に戻る（再読み込みで招待画面に戻ってしまった場合など）
+    const gp = room.gameState && room.gameState.players;
+    if(gp && Object.values(gp).some(p => p && p.id === myId)) {
+      toast('ゲームに戻ります…');
+      await _doRejoin({ roomCode: code, myId, myName: name, isHost: room.host === myId, FB_URL, ts: Date.now() });
+      return;
+    }
+    toast('このルームはもうゲームが始まっています（途中からは参加できません）');
+    alert('このルームはもうゲームが始まっています。途中からは参加できません。');
+    return;
+  }
   const cnt = Object.keys(room.players||{}).length;
   if(cnt >= 6) { alert('このルームは満員です（最大6人）'); return; }
 
@@ -9150,9 +9285,9 @@ function enterGame() {
     _syncLastState = 'ゲーム開始';
     console.log('[enterGame] room='+roomCode+' fb='+!!FB_URL+' id='+myId+' v='+G.version);
     // ★ セッション情報を保存（更新ボタン対策）
-    localStorage.setItem('session', JSON.stringify({
-      roomCode, myId, myName, isHost, FB_URL, ts: Date.now()
-    }));
+    const _sessJson = JSON.stringify({ roomCode, myId, myName, isHost, FB_URL, ts: Date.now() });
+    localStorage.setItem('session', _sessJson);
+    try { sessionStorage.setItem('session', _sessJson); } catch(e){} // このタブの再読み込みでは、このタブのセッションを優先
     if(!isMyTurn()) toast('🔄 同期開始 room:'+roomCode);
   }
 
@@ -9196,7 +9331,8 @@ function goOnlineMode() {
 window.addEventListener('load', () => {
   // Firebaseの接続先はゲームに組み込み済み（招待リンクで来た人に設定画面を出さない）
   const savedFb   = (typeof BAKED_FB_URL !== 'undefined' && BAKED_FB_URL) || localStorage.getItem('fbUrl');
-  const sessionRaw = localStorage.getItem('session');
+  let sessionRaw = null; try { sessionRaw = sessionStorage.getItem('session'); } catch(e){}
+  if(!sessionRaw) sessionRaw = localStorage.getItem('session');
   const roomParam = new URLSearchParams(location.search).get('room');
 
   // ★ ゲーム中に更新ボタンを押した場合の自動復帰
@@ -10102,7 +10238,7 @@ const HOWTO = {
   mkt:{ic:'📈', ttl:'相場チャレンジ 遊び方', steps:[
     '元手100万円。5ターンで資産を増やそう',
     '毎ターン相場が変わる：デフレは金🪙が高く、インフレは株📈が高い！',
-    '「＋」で買う、「−」で売る。国債🏛️は毎ターン利子+10%で安定',
+    '「買う」「売る」ボタンで売り買い。押すたびにいくら動くかボタンに書いてある。国債は毎ターン利子+10%で安定',
     '最終ターンの後は、選べない相場で全資産を強制精算。売り時も実力！']},
   ins:{ic:'🛡️', ttl:'保険ディフェンス 遊び方', steps:[
     '毎ラウンド給料をもらう（5〜20万円で毎月変動！）。そのあと保険（3万円）に入るか選ぶ',
@@ -10392,7 +10528,20 @@ function mktSpin(first){
 function mktRender(first){
   const m = MK.market;
   const total = MK.cash + MK.stocks*m.stockPrice + MK.gold*m.gold + MK.bonds*50000;
-  $('mg-mkt-body').innerHTML = `
+  // 前のターンで何が起きたか（相場の変化・株や金の値段の変化・国債の利子・総資産の増減）
+  let res = '';
+  const P = MK.prev;
+  if(P && !first){
+    const sgn = v => v > 0 ? `<b class="up">+${fmtM(v)}</b>` : v < 0 ? `<b class="dn">−${fmtM(-v)}</b>` : '<b>±0</b>';
+    const sNow = P.stocks*m.stockPrice, gNow = P.gold*m.gold, dT = total - P.total;
+    res = `<div class="mg-turnres"><h4>${MK.turn-1}ターン目の結果：相場 ${escHtml(P.mkt.name)} → <span class="${m.stockPrice>P.mkt.stockPrice?'up':m.stockPrice<P.mkt.stockPrice?'dn':''}">${escHtml(m.name)}</span></h4>
+      ${P.stocks ? `<div class="r"><span>株 ${P.stocks*10}株：${fmtM(P.sv)} → ${fmtM(sNow)}</span>${sgn(sNow-P.sv)}</div>` : ''}
+      ${P.gold ? `<div class="r"><span>金 ${P.gold}個：${fmtM(P.gv)} → ${fmtM(gNow)}</span>${sgn(gNow-P.gv)}</div>` : ''}
+      ${P.bonds ? `<div class="r"><span>国債 ${P.bonds}口の利子</span>${sgn(P.interest)}</div>` : ''}
+      ${!P.stocks && !P.gold && !P.bonds ? `<div class="r"><span>何も持っていなかったので、相場が動いても変わらない</span><b>±0</b></div>` : ''}
+      <div class="r tot"><span>総資産 ${fmtM(P.total)} → ${fmtM(total)}</span>${sgn(dT)}</div></div>`;
+  }
+  $('mg-mkt-body').innerHTML = res + `
     <div class="mg-mkt-banner"><span class="mg-mkt-tag">いまの相場</span>${icoAll(m.emoji)} ${m.name}　<small style="font-size:11px">ターン ${MK.turn}/${MK.maxTurn}</small></div>
     <div class="mg-stat-row">
       <div class="mg-stat"><div class="mg-lb">💵 現金</div><div class="mg-vl ${MK.cash<0?'mg-minus':''}">${fmtM(MK.cash)}</div></div>
@@ -10400,21 +10549,21 @@ function mktRender(first){
     </div>
     <div class="mg-panel" style="padding:12px">
       <div class="mg-asset">
-        <div class="mg-anm">📈 株（10株単位）<small>いま ${fmtM(m.stockPrice)}/10株・保有 ${MK.stocks}口</small></div>
-        <button class="mg-tbtn mg-sell" ${MK.stocks<1?'disabled':''} onclick="MG.mktTrade('stocks',-1)">−</button>
-        <button class="mg-tbtn mg-buy" ${MK.cash<m.stockPrice?'disabled':''} onclick="MG.mktTrade('stocks',1)">＋</button>
+        <div class="mg-anm">株<small>10株 ＝ <b>${fmtM(m.stockPrice)}</b>（いまの相場）</small><small>持っている：<b>${MK.stocks*10}株</b> ＝ ${fmtM(MK.stocks*m.stockPrice)}</small></div>
+        <button class="mg-tbtn mg-sell" ${MK.stocks<1?'disabled':''} onclick="MG.mktTrade('stocks',-1)">売る<br>10株<small>+${fmtM(m.stockPrice)}</small></button>
+        <button class="mg-tbtn mg-buy" ${MK.cash<m.stockPrice?'disabled':''} onclick="MG.mktTrade('stocks',1)">買う<br>10株<small>−${fmtM(m.stockPrice)}</small></button>
       </div>
       <div class="mg-asset">
-        <div class="mg-anm">🪙 金（ゴールド）<small>いま ${fmtM(m.gold)}/個・保有 ${MK.gold}個</small></div>
-        <button class="mg-tbtn mg-sell" ${MK.gold<1?'disabled':''} onclick="MG.mktTrade('gold',-1)">−</button>
-        <button class="mg-tbtn mg-buy" ${MK.cash<m.gold?'disabled':''} onclick="MG.mktTrade('gold',1)">＋</button>
+        <div class="mg-anm">金（ゴールド）<small>1個 ＝ <b>${fmtM(m.gold)}</b>（いまの相場）</small><small>持っている：<b>${MK.gold}個</b> ＝ ${fmtM(MK.gold*m.gold)}</small></div>
+        <button class="mg-tbtn mg-sell" ${MK.gold<1?'disabled':''} onclick="MG.mktTrade('gold',-1)">売る<br>1個<small>+${fmtM(m.gold)}</small></button>
+        <button class="mg-tbtn mg-buy" ${MK.cash<m.gold?'disabled':''} onclick="MG.mktTrade('gold',1)">買う<br>1個<small>−${fmtM(m.gold)}</small></button>
       </div>
       <div class="mg-asset">
-        <div class="mg-anm">🏛️ 国債（1口5万円）<small>毎ターン利子+10%（5千円/口）・保有 ${MK.bonds}口</small></div>
-        <button class="mg-tbtn mg-sell" ${MK.bonds<1?'disabled':''} onclick="MG.mktTrade('bonds',-1)">−</button>
-        <button class="mg-tbtn mg-buy" ${MK.cash<50000?'disabled':''} onclick="MG.mktTrade('bonds',1)">＋</button>
+        <div class="mg-anm">国債<small>1口 ＝ <b>5万円</b>。毎ターン利子 5,000円（+10%）</small><small>持っている：<b>${MK.bonds}口</b> ＝ ${fmtM(MK.bonds*50000)}（利子 ${fmtM(MK.bonds*5000)}/ターン）</small></div>
+        <button class="mg-tbtn mg-sell" ${MK.bonds<1?'disabled':''} onclick="MG.mktTrade('bonds',-1)">売る<br>1口<small>+5万円</small></button>
+        <button class="mg-tbtn mg-buy" ${MK.cash<50000?'disabled':''} onclick="MG.mktTrade('bonds',1)">買う<br>1口<small>−5万円</small></button>
       </div>
-      <div class="mg-note"><svg class="ic"><use href="#ic-hint"></use></svg>デフレは金が高い！インフレは株が高い！「安く買って高く売る」が基本。国債はコツコツ安定。</div>
+      <div class="mg-note"><svg class="ic"><use href="#ic-hint"></use></svg>デフレは金が高い。インフレは株が高い。「安く買って高く売る」が基本。国債はコツコツ安定。</div>
       <button class="mg-btn" onclick="MG.mktNextTurn()">${MK.turn===MK.maxTurn ? '🏁 最終決算へ（全資産を売却）' : '⏭️ このターンを終える（相場が動く）'}</button>
     </div>`;
 }
@@ -10426,6 +10575,9 @@ function mktTrade(kind, dir){
   mktRender();
 }
 function mktNextTurn(){
+  // ターンの結果を見せるために、相場が動く前の状態を覚えておく
+  const m0 = MK.market;
+  MK.prev = { mkt: m0, stocks: MK.stocks, gold: MK.gold, bonds: MK.bonds, sv: MK.stocks*m0.stockPrice, gv: MK.gold*m0.gold, total: MK.cash + MK.stocks*m0.stockPrice + MK.gold*m0.gold + MK.bonds*50000, interest: MK.bonds * 5000 };
   if(MK.bonds > 0) MK.cash += MK.bonds * 5000;
   if(MK.turn === MK.maxTurn){ mktFinal(); return; }
   MK.turn++;

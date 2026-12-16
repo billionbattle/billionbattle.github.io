@@ -447,6 +447,18 @@ budoux/module/parser.js:
   var mine = new WeakSet();
   var OPEN = /[（「『【〔［｛〈《(\[¥￥]/, CLOSE = /[、。，．）」』】〕］｝〉》ー・：；！？!?),.%％円万億]/;
   var NOBRK_EL = { BR:1, WBR:1, 'BX-W':1, INPUT:1, SELECT:1, TEXTAREA:1 };
+  // 数字・金額（¥23,503,952 や 8.7倍）の途中と、開きかっこ「（」の直後では改行しない
+  var NUMEND = /[0-9０-９¥￥,，.．]$/, NUMSTART = /^[0-9０-９,，.．%％]/, OPENEND = /[（「『【〔［｛〈《(\[]$/;
+  function fixParts(ps){
+    if(!ps || ps.length < 2) return ps;
+    var out = [ps[0]];
+    for(var i = 1; i < ps.length; i++){
+      var prev = out[out.length - 1], cur = ps[i];
+      if((NUMEND.test(prev) && NUMSTART.test(cur)) || OPENEND.test(prev)) out[out.length - 1] = prev + cur;
+      else out.push(cur);
+    }
+    return out;
+  }
   function collect(root, out){
     if(!root) return;
     if(root.nodeType === 3) { out.push(root); return; }
@@ -463,6 +475,7 @@ budoux/module/parser.js:
       var s = t.nodeValue, p = t.parentNode;
       if(!s || s.length < 4 || !JP.test(s) || !p || p.nodeType !== 1 || SKIP[p.nodeName] || p.namespaceURI === SVGNS || p.isContentEditable) continue;
       var parts; try { parts = window.__bxParse(s); } catch(e){ continue; }
+      parts = fixParts(parts);
       mine.add(t);
       if(parts && (parts.length > 1 || (t.nextSibling && t.nextSibling.nodeType === 1) || (t.previousSibling && t.previousSibling.nodeType === 1))) jobs.push([t, p, parts]);
     }

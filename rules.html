@@ -256,6 +256,16 @@ body{
 .bm-mini em,.bm-c em{position:absolute;left:3px;bottom:1px;font-style:normal;font-size:10px}
 
 /* ─── さくいん ─── */
+.ix-hit{animation:ixHit 1s ease 3;border-radius:8px;outline:3px solid #f59e0b;outline-offset:3px;background:#fef9c3!important}
+@keyframes ixHit{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.0)}50%{box-shadow:0 0 0 8px rgba(245,158,11,.35)}}
+.ix-l a.ix-on{background:var(--gold)!important;border-color:var(--border)}
+#ix-pop{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;z-index:300;background:#fff;border:3px solid var(--border);border-radius:16px;box-shadow:5px 5px 0 var(--border);padding:10px 14px;transform:translateY(140%);transition:transform .25s}
+#ix-pop.show{transform:none}
+#ix-pop .ixp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ix-pop .ixp-h b{font-size:16px;font-weight:900;background:var(--gold);border-radius:8px;padding:1px 8px}
+#ix-pop button{border:2px solid var(--border);background:#fff;border-radius:50%;width:30px;height:30px;font-size:16px;font-weight:900;cursor:pointer}
+#ix-pop p{margin:6px 0 0;font-size:14px;font-weight:700;line-height:1.65;color:var(--text)}
+@media (prefers-reduced-motion: reduce){.ix-hit{animation:none}}
 .ix-g{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:2px dashed #e2e8f0}
 .ix-g:first-of-type{border-top:none}
 .ix-h{width:36px;height:36px;border-radius:50%;background:var(--gold);border:3px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
@@ -376,8 +386,10 @@ body{
 .bm-scroll{overflow-x:auto;padding:12px 4px 6px;-webkit-overflow-scrolling:touch}
 .bm-grid{display:grid;grid-template-columns:repeat(12,minmax(60px,1fr));grid-template-rows:repeat(8,64px);gap:6px;min-width:780px}
 .bm-c{position:relative;border:3px solid var(--border);border-radius:9px;box-shadow:0 3px 0 var(--border);padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;min-width:0}
-.bm-c b{font-size:10.5px;font-weight:900}
-.bm-c small{font-size:9px;font-weight:800;color:var(--text2);margin-top:2px}
+.bm-c b{font-size:10.5px;font-weight:900;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}
+.bm-c b .sg{white-space:nowrap}
+.bm-c small .sg{white-space:normal}
+.bm-c small{font-size:9px;font-weight:800;color:var(--text2);margin-top:2px;line-height:1.2;overflow-wrap:anywhere;max-width:100%}
 .bm-c.bm-stop{background:repeating-linear-gradient(135deg,#fecaca 0 8px,#fde2e2 8px 16px)!important;border-color:var(--red);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--red),0 3px 0 var(--border)}
 .bm-c.bm-stop b{color:#b91c1c;font-size:11.5px}
 .bm-c.bm-pass{border-color:#16a34a}
@@ -560,7 +572,7 @@ budoux/module/parser.js:
       <g transform="translate(612 18)"><path d="M0 0 V52" stroke="#2d3436" stroke-width="4"/><path d="M0 2 H28 V22 H0" fill="#fde047" stroke="#2d3436" stroke-width="3"/></g>
       <text x="20" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">スタート</text>
       <text x="210" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">マス11</text>
-      <text x="400" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">マス24</text>
+      <text x="400" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">マス25</text>
       <text x="612" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">ゴール42</text>
     </svg>
     <div class="vr-stack" aria-label="総資産の内訳の例">
@@ -581,7 +593,7 @@ budoux/module/parser.js:
       <div class="vr-job" style="--c:#bfdbfe">
         <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="22" width="48" height="34" rx="6" fill="#93c5fd" stroke="#2d3436" stroke-width="4"/><path d="M24 22 V15 a5 5 0 0 1 5-5 h6 a5 5 0 0 1 5 5 V22" fill="none" stroke="#2d3436" stroke-width="4"/><rect x="8" y="34" width="48" height="6" fill="#60a5fa" stroke="#2d3436" stroke-width="3"/></svg>
         <b>会社員</b><small>守り</small>
-        <ul><li class="g">給料が決まっている（退職金200万も）</li><li class="g">借金の利子0%</li><li class="b">マス19でフリーターに転落することも</li></ul>
+        <ul><li class="g">給料が決まっている（退職金200万も）</li><li class="g">借金の利子5%（投資家は20%）</li><li class="b">マス19でフリーターに転落することも</li></ul>
       </div>
       <div class="vr-job" style="--c:#bbf7d0">
         <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="52" height="48" rx="6" fill="#bbf7d0" stroke="#2d3436" stroke-width="4"/><polyline points="14,44 24,34 32,40 46,20 52,16" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -652,7 +664,7 @@ budoux/module/parser.js:
       <div style="background:#fef3c7">保険</div><b>→</b>
       <div style="background:#fde047">株・国債の売買</div>
     </div>
-    <p class="vr-cap">マス11（1年目おわり）とマス24（2年目おわり）。ゴールでは全部をお金にかえて清算。</p>
+    <p class="vr-cap">マス11（1年目おわり）とマス25（2年目おわり）。ゴールでは全部をお金にかえて清算。</p>
   </section>
 
   <section class="vr-ch" id="v-invest">
@@ -662,9 +674,10 @@ budoux/module/parser.js:
       <div class="vr-tile"><b>国債</b><span>利子が手堅く入る（1年債+25%）</span><small>財政悪化・金融危機で失うことも</small></div>
       <div class="vr-tile"><b>不動産</b><span>ゴールで<strong>3倍</strong></span><small>火災・地震でいちばん高い物件を失うことも</small></div>
       <div class="vr-tile"><b>金</b><span>デフレで高い（20万→最大60万）</span><small>株と反対に動く守りの資産</small></div>
-      <div class="vr-tile"><b>NISA</b><span>早く積むほど増える（最大3倍）</span><small>1年に1マス：マス6（10万まで・3倍）・マス13（20万まで・2.5倍）・マス33（30万まで・2倍）</small></div>
+      <div class="vr-tile"><b>NISA</b><span>早く積むほど増える（最大3倍）</span><small>1年に1マス：マス6（10万まで・3倍）・マス13（20万まで・2.5倍）・マス34（30万まで・2倍）</small></div>
       <div class="vr-tile"><b>未上場株</b><span>当たれば1口200万〜2,000万</span><small>外れると0円</small></div>
-      <div class="vr-tile"><b>ビットコイン・宝くじ</b><span>一発勝負</span><small>平均すると損しやすい</small></div>
+      <div class="vr-tile"><b>ビットコイン</b><span>値動きがとても大きい</span><small>マス18。入れたお金が×0.2〜×3のどれかに。暗号資産で、国のお金のような価値の保証はない</small></div>
+      <div class="vr-tile"><b>宝くじ</b><span>投資ではなく「夢を買う」もの</span><small>マス23。1口1万円。当たりに回るのは売上の約半分なので、平均すると約4,900円しか戻らない</small></div>
     </div>
   </section>
 
@@ -675,7 +688,7 @@ budoux/module/parser.js:
       <div class="vr-note"><svg viewBox="0 0 64 64" class="vr-ic" aria-hidden="true"><path d="M32 6 L54 14 V30 C54 44 44 54 32 58 C20 54 10 44 10 30 V14 Z" fill="#bbf7d0" stroke="#2d3436" stroke-width="4"/><path d="M22 32 L30 40 L44 24" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span><b>保険</b>：年3万円（フリーター1万円）。事故・入院・地震などのハプニングを防ぐ</span></div>
       <div class="vr-note"><div class="vr-meter"><i style="width:33%">1年目 100万</i><i style="width:33%">2年目 200万</i><i style="width:34%">3年目 300万</i></div>
-        <span><b>借金</b>：現金がマイナス＝借金。上限は年ごとに増える。投資家は<b>借りた分の20%</b>がその場で利子になり、ゴールの清算でも残りの借金に20%。会社員・フリーターは0%</span></div>
+        <span><b>借金</b>：現金がマイナス＝借金。上限は年ごとに増える。借りた分に、その場で利子がかかります（投資家20%、会社員・フリーター5%）。ゴールの清算でも残りの借金に同じ利子</span></div>
     </div>
     <h3 class="vr-h3">借金が上限をこえたら？</h3>
     <div class="vr-dflow">
@@ -733,52 +746,53 @@ budoux/module/parser.js:
     </div>
   </div>
   <div class="bm-legend">
-    <span><b style="background:#fef08a"></b>いいこと</span><span><b style="background:#fecdd3"></b>ハプニング・痛い</span><span><b style="background:#bbf7d0"></b>収入</span><span><b style="background:#ffedd5"></b>支払い</span><span><b style="background:#fed7aa"></b>不動産</span><span><b style="background:#e9d5ff"></b>ビットコイン・未上場株</span><span><b style="background:#99f6e4"></b>NISA</span><span><b style="background:#bae6fd"></b>ボーナス</span><span><b class="bm-lstop"></b>強制ストップ</span><span>📈 市場マス</span>
+    <span><b style="background:#fef08a"></b>いいこと</span><span><b style="background:#fecdd3"></b>ハプニング・痛い</span><span><b style="background:#bbf7d0"></b>収入</span><span><b style="background:#c7d2fe"></b>金利</span><span><b style="background:#ffedd5"></b>支払い</span><span><b style="background:#fed7aa"></b>不動産</span><span><b style="background:#e9d5ff"></b>ビットコイン・未上場株</span><span><b style="background:#99f6e4"></b>NISA</span><span><b style="background:#bae6fd"></b>ボーナス</span><span><b class="bm-lstop"></b>強制ストップ</span><span>📈 市場マス</span>
   </div>
   <div class="bm-scroll"><div class="bm-grid">
-<div class="bm-c bm-big" style="grid-area:1/1/span 2/span 2;background:#bbf7d0"><i>0</i><b>スタート</b><small>1年度 職業決定</small></div>
-<div class="bm-c" style="grid-area:1/3/span 1/span 1;background:#fef08a"><i>1</i><b>就職・独立祝い</b><small>+5万円</small></div>
-<div class="bm-c" style="grid-area:1/4/span 1/span 1;background:#ffedd5"><i>2</i><b>会社の飲み会</b><small>会社員は-1万円</small></div>
-<div class="bm-c" style="grid-area:1/5/span 1/span 1;background:#fef08a"><i>3</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:1/6/span 1/span 1;background:#fecdd3"><i>4</i><b>競馬に行った</b><small>サイコロ勝負！</small></div>
-<div class="bm-c" style="grid-area:1/7/span 1/span 1;background:#fecdd3"><i>5</i><b>旅行で無駄遣い</b><small>-3万円 / 市場</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:1/8/span 1/span 1;background:#99f6e4"><i>6</i><b>積立NISA開始</b><small>NISA（ゴールで3倍）</small></div>
-<div class="bm-c" style="grid-area:1/9/span 1/span 1;background:#bbf7d0"><i>7</i><b>単発の副業</b><small>+3万円</small></div>
-<div class="bm-c" style="grid-area:1/10/span 1/span 1;background:#bbf7d0"><i>8</i><b>社内コンペ入賞</b><small>会社員+10万/市場</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:1/11/span 1/span 1;background:#fed7aa"><i>9</i><b>不動産を買える</b><small>20/30/50万から</small></div>
-<div class="bm-c" style="grid-area:1/12/span 1/span 1;background:#fef08a"><i>10</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
-<div class="bm-c bm-stop" style="grid-area:2/12/span 1/span 1;background:#fecaca"><i>11</i><b>🚦1年目おわり</b><small>決算・全員止まる</small></div>
-<div class="bm-c" style="grid-area:3/12/span 1/span 1;background:#ffedd5"><i>12</i><b>サブスク解約忘れ</b><small>3〜10万円払う</small></div>
-<div class="bm-c" style="grid-area:4/12/span 1/span 1;background:#e2e8f0"><i>13</i><b>サウナで整う</b><small>1回休み・NISA / 市場</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:5/12/span 1/span 1;background:#bae6fd"><i>14</i><b>決算発表</b><small>サイコロで持ち株±3割</small></div>
-<div class="bm-c" style="grid-area:6/12/span 1/span 1;background:#fecdd3"><i>15</i><b>奪い取りチャンス</b><small>他プレイヤーから奪う</small></div>
-<div class="bm-c" style="grid-area:7/12/span 1/span 1;background:#fef08a"><i>16</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
-<div class="bm-c bm-pass" style="grid-area:8/12/span 1/span 1;background:#bbf7d0"><i>17</i><b>【通過】2年目給料</b><small>不動産 / 市場</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:8/11/span 1/span 1;background:#e9d5ff"><i>18</i><b>ビットコイン</b><small>いくら入れる？</small></div>
-<div class="bm-c" style="grid-area:8/10/span 1/span 1;background:#fecdd3"><i>19</i><b>AIに職を奪われる</b><small>リストラ/イベント</small></div>
-<div class="bm-c bm-pass" style="grid-area:8/9/span 1/span 1;background:#bbf7d0"><i>20</i><b>【通過】中間ボーナス</b><small>会社員+50万 / 市場</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:8/8/span 1/span 1;background:#fecdd3"><i>21</i><b>市場が荒れている</b><small>ハプニングカード</small></div>
-<div class="bm-c" style="grid-area:8/7/span 1/span 1;background:#ffedd5"><i>22</i><b>確定申告忘れる</b><small>会社員-5万/他-20万</small></div>
-<div class="bm-c" style="grid-area:8/6/span 1/span 1;background:#fef08a"><i>23</i><b>宝くじ</b><small>1口1万円・1等5000万</small></div>
-<div class="bm-c bm-stop" style="grid-area:8/5/span 1/span 1;background:#fecaca"><i>24</i><b>🚦2年目おわり</b><small>決算・全員止まる</small></div>
-<div class="bm-c" style="grid-area:8/4/span 1/span 1;background:#ffedd5"><i>25</i><b>連帯保証人</b><small>友達破産-30万/市場</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:8/3/span 1/span 1;background:#fef08a"><i>26</i><b>女性首相誕生</b><small>全員ボーナス</small></div>
-<div class="bm-c" style="grid-area:8/2/span 1/span 1;background:#e9d5ff"><i>27</i><b>未上場株</b><small>ゴールで判定</small></div>
-<div class="bm-c" style="grid-area:8/1/span 1/span 1;background:#bae6fd"><i>28</i><b>金利上昇</b><small>国債+／借金の20%を払う</small></div>
-<div class="bm-c" style="grid-area:7/1/span 1/span 1;background:#fef08a"><i>29</i><b>不動産売却＋イベント</b><small>5倍売却＋カード</small></div>
-<div class="bm-c" style="grid-area:6/1/span 1/span 1;background:#fecdd3"><i>30</i><b>ハプニング</b><small>カードを引く</small></div>
-<div class="bm-c" style="grid-area:5/1/span 1/span 1;background:#fef08a"><i>31</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:4/1/span 1/span 1;background:#fecdd3"><i>32</i><b>火災発生</b><small>最高額の不動産失う</small></div>
-<div class="bm-c" style="grid-area:3/1/span 1/span 1;background:#fef08a"><i>33</i><b>遺産相続</b><small>サイコロ×30万・NISA</small><em>📈</em></div>
-<div class="bm-c bm-pass" style="grid-area:3/2/span 1/span 1;background:#bbf7d0"><i>34</i><b>【通過】退職金</b><small>会社員+200万 / 市場</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:3/3/span 1/span 1;background:#fef08a"><i>35</i><b>国債売却＋イベント</b><small>2倍売却＋カード</small></div>
-<div class="bm-c" style="grid-area:3/4/span 1/span 1;background:#fde047"><i>36</i><b>金を買える</b><small>ゴールで換金</small></div>
-<div class="bm-c" style="grid-area:3/5/span 1/span 1;background:#fecdd3"><i>37</i><b>市場が荒れている</b><small>ハプニングを引く</small></div>
-<div class="bm-c" style="grid-area:3/6/span 1/span 1;background:#fef08a"><i>38</i><b>ふるさと納税＋イベント</b><small>寄付と返礼品＋カード</small></div>
-<div class="bm-c" style="grid-area:3/7/span 1/span 1;background:#fecdd3"><i>39</i><b>財政悪化</b><small>国債を半分失う</small></div>
-<div class="bm-c" style="grid-area:3/8/span 1/span 1;background:#fecdd3"><i>40</i><b>株価大暴落</b><small>持ち株半分失う</small></div>
-<div class="bm-c" style="grid-area:3/9/span 1/span 1;background:#fecdd3"><i>41</i><b>インフレで目減り</b><small>現金の15%が減る</small></div>
-<div class="bm-c bm-big" style="grid-area:4/8/span 3/span 3;background:#fef08a"><i>42</i><b>GOAL</b><small>待機</small></div>
+<div class="bm-c bm-big" style="grid-area:1/1/span 2/span 2;background:#bbf7d0"><i>0</i><b><span class="sg">スタート</span></b><small><span class="sg">1年度 職業決定</span></small></div>
+<div class="bm-c" style="grid-area:1/3/span 1/span 1;background:#fef08a"><i>1</i><b><span class="sg">就職・</span><wbr><span class="sg">独立祝い</span></b><small><span class="sg">+5万円</span></small></div>
+<div class="bm-c" style="grid-area:1/4/span 1/span 1;background:#ffedd5"><i>2</i><b><span class="sg">会社の</span><wbr><span class="sg">飲み会</span></b><small><span class="sg">会社員は-1万円</span></small></div>
+<div class="bm-c" style="grid-area:1/5/span 1/span 1;background:#fef08a"><i>3</i><b><span class="sg">イベント</span><wbr><span class="sg">カード</span></b><small><span class="sg">市場取引</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:1/6/span 1/span 1;background:#fecdd3"><i>4</i><b><span class="sg">競馬に</span><wbr><span class="sg">行った</span></b><small><span class="sg">サイコロ勝負！</span></small></div>
+<div class="bm-c" style="grid-area:1/7/span 1/span 1;background:#fecdd3"><i>5</i><b><span class="sg">旅行で</span><wbr><span class="sg">無駄遣い</span></b><small><span class="sg">-3万円 /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:1/8/span 1/span 1;background:#99f6e4"><i>6</i><b><span class="sg">積立NISA</span><wbr><span class="sg">開始</span></b><small><span class="sg">NISA（ゴールで3倍）</span></small></div>
+<div class="bm-c" style="grid-area:1/9/span 1/span 1;background:#bbf7d0"><i>7</i><b><span class="sg">単発の</span><wbr><span class="sg">副業</span></b><small><span class="sg">+3万円</span></small></div>
+<div class="bm-c" style="grid-area:1/10/span 1/span 1;background:#bbf7d0"><i>8</i><b><span class="sg">社内コンペ</span><wbr><span class="sg">入賞</span></b><small><span class="sg">会社員+10万/</span><wbr><span class="sg">市場</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:1/11/span 1/span 1;background:#fed7aa"><i>9</i><b><span class="sg">不動産を</span><wbr><span class="sg">買える</span></b><small><span class="sg">20/</span><wbr><span class="sg">30/</span><wbr><span class="sg">50万から</span></small></div>
+<div class="bm-c" style="grid-area:1/12/span 1/span 1;background:#fef08a"><i>10</i><b><span class="sg">イベント</span><wbr><span class="sg">カード</span></b><small><span class="sg">市場取引</span></small><em>📈</em></div>
+<div class="bm-c bm-stop" style="grid-area:2/12/span 1/span 1;background:#fecaca"><i>11</i><b><span class="sg">🚦1年目</span><wbr><span class="sg">おわり</span></b><small><span class="sg">決算・</span><wbr><span class="sg">全員止まる</span></small></div>
+<div class="bm-c" style="grid-area:3/12/span 1/span 1;background:#ffedd5"><i>12</i><b><span class="sg">サブスク</span><wbr><span class="sg">解約忘れ</span></b><small><span class="sg">3〜10万円払う</span></small></div>
+<div class="bm-c" style="grid-area:4/12/span 1/span 1;background:#e2e8f0"><i>13</i><b><span class="sg">サウナで</span><wbr><span class="sg">整う</span></b><small><span class="sg">1回休み・</span><wbr><span class="sg">NISA /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:5/12/span 1/span 1;background:#bae6fd"><i>14</i><b><span class="sg">決算</span><wbr><span class="sg">発表</span></b><small><span class="sg">サイコロで持ち株±3割</span></small></div>
+<div class="bm-c" style="grid-area:6/12/span 1/span 1;background:#fecdd3"><i>15</i><b><span class="sg">奪い取り</span><wbr><span class="sg">チャンス</span></b><small><span class="sg">他プレイヤーから奪う</span></small></div>
+<div class="bm-c" style="grid-area:7/12/span 1/span 1;background:#fef08a"><i>16</i><b><span class="sg">イベント</span><wbr><span class="sg">カード</span></b><small><span class="sg">市場取引</span></small><em>📈</em></div>
+<div class="bm-c bm-pass" style="grid-area:8/12/span 1/span 1;background:#bbf7d0"><i>17</i><b><span class="sg">【通過】</span><wbr><span class="sg">2年目給料</span></b><small><span class="sg">不動産 /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:8/11/span 1/span 1;background:#e9d5ff"><i>18</i><b><span class="sg">ビット</span><wbr><span class="sg">コイン</span></b><small><span class="sg">いくら入れる？</span></small></div>
+<div class="bm-c" style="grid-area:8/10/span 1/span 1;background:#fecdd3"><i>19</i><b><span class="sg">AIに職を</span><wbr><span class="sg">奪われる</span></b><small><span class="sg">リストラ/</span><wbr><span class="sg">イベント</span></small></div>
+<div class="bm-c bm-pass" style="grid-area:8/9/span 1/span 1;background:#bbf7d0"><i>20</i><b><span class="sg">【通過】</span><wbr><span class="sg">中間ボーナス</span></b><small><span class="sg">会社員+50万 /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:8/8/span 1/span 1;background:#fecdd3"><i>21</i><b><span class="sg">市場が</span><wbr><span class="sg">荒れている</span></b><small><span class="sg">ハプニングカード</span></small></div>
+<div class="bm-c" style="grid-area:8/7/span 1/span 1;background:#ffedd5"><i>22</i><b><span class="sg">確定申告</span><wbr><span class="sg">忘れる</span></b><small><span class="sg">会社員-5万/</span><wbr><span class="sg">他-20万</span></small></div>
+<div class="bm-c" style="grid-area:8/6/span 1/span 1;background:#fef08a"><i>23</i><b><span class="sg">宝くじ</span></b><small><span class="sg">1口1万円・</span><wbr><span class="sg">1等5000万</span></small></div>
+<div class="bm-c" style="grid-area:8/5/span 1/span 1;background:#c7d2fe"><i>24</i><b><span class="sg">金利</span><wbr><span class="sg">上昇</span></b><small><span class="sg">国債+／</span><wbr><span class="sg">借金の20%を払う</span></small></div>
+<div class="bm-c bm-stop" style="grid-area:8/4/span 1/span 1;background:#fecaca"><i>25</i><b><span class="sg">🚦2年目</span><wbr><span class="sg">おわり</span></b><small><span class="sg">決算・</span><wbr><span class="sg">全員止まる</span></small></div>
+<div class="bm-c" style="grid-area:8/3/span 1/span 1;background:#ffedd5"><i>26</i><b><span class="sg">連帯</span><wbr><span class="sg">保証人</span></b><small><span class="sg">友達破産-30万/</span><wbr><span class="sg">市場</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:8/2/span 1/span 1;background:#fef08a"><i>27</i><b><span class="sg">女性首相</span><wbr><span class="sg">誕生</span></b><small><span class="sg">全員ボーナス</span></small></div>
+<div class="bm-c" style="grid-area:8/1/span 1/span 1;background:#e9d5ff"><i>28</i><b><span class="sg">未上場株</span></b><small><span class="sg">ゴールで判定</span></small></div>
+<div class="bm-c" style="grid-area:7/1/span 1/span 1;background:#bae6fd"><i>29</i><b><span class="sg">金利</span><wbr><span class="sg">上昇</span></b><small><span class="sg">国債+／</span><wbr><span class="sg">借金の20%を払う</span></small></div>
+<div class="bm-c" style="grid-area:6/1/span 1/span 1;background:#fef08a"><i>30</i><b><span class="sg">不動産売却</span><wbr><span class="sg">＋イベント</span></b><small><span class="sg">5倍売却</span><wbr><span class="sg">＋カード</span></small></div>
+<div class="bm-c" style="grid-area:5/1/span 1/span 1;background:#fecdd3"><i>31</i><b><span class="sg">ハプニング</span></b><small><span class="sg">カードを引く</span></small></div>
+<div class="bm-c" style="grid-area:4/1/span 1/span 1;background:#fef08a"><i>32</i><b><span class="sg">イベント</span><wbr><span class="sg">カード</span></b><small><span class="sg">市場取引</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:3/1/span 1/span 1;background:#fecdd3"><i>33</i><b><span class="sg">火災</span><wbr><span class="sg">発生</span></b><small><span class="sg">最高額の不動産失う</span></small></div>
+<div class="bm-c" style="grid-area:3/2/span 1/span 1;background:#fef08a"><i>34</i><b><span class="sg">遺産</span><wbr><span class="sg">相続</span></b><small><span class="sg">サイコロ</span><wbr><span class="sg">×30万・</span><wbr><span class="sg">NISA</span></small><em>📈</em></div>
+<div class="bm-c bm-pass" style="grid-area:3/3/span 1/span 1;background:#bbf7d0"><i>35</i><b><span class="sg">【通過】</span><wbr><span class="sg">退職金</span></b><small><span class="sg">会社員+200万 /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:3/4/span 1/span 1;background:#fef08a"><i>36</i><b><span class="sg">国債売却</span><wbr><span class="sg">＋イベント</span></b><small><span class="sg">2倍売却</span><wbr><span class="sg">＋カード</span></small></div>
+<div class="bm-c" style="grid-area:3/5/span 1/span 1;background:#fde047"><i>37</i><b><span class="sg">金を</span><wbr><span class="sg">買える</span></b><small><span class="sg">ゴールで換金</span></small></div>
+<div class="bm-c" style="grid-area:3/6/span 1/span 1;background:#fecdd3"><i>38</i><b><span class="sg">市場が</span><wbr><span class="sg">荒れている</span></b><small><span class="sg">ハプニングを引く</span></small></div>
+<div class="bm-c" style="grid-area:3/7/span 1/span 1;background:#fef08a"><i>39</i><b><span class="sg">ふるさと</span><wbr><span class="sg">納税</span></b><small><span class="sg">寄付と返礼品</span><wbr><span class="sg">＋カード</span></small></div>
+<div class="bm-c" style="grid-area:3/8/span 1/span 1;background:#fecdd3"><i>40</i><b><span class="sg">財政</span><wbr><span class="sg">悪化</span></b><small><span class="sg">国債を半分失う</span></small></div>
+<div class="bm-c" style="grid-area:3/9/span 1/span 1;background:#fecdd3"><i>41</i><b><span class="sg">株価</span><wbr><span class="sg">大暴落</span></b><small><span class="sg">持ち株半分失う</span></small></div>
+<div class="bm-c" style="grid-area:3/10/span 1/span 1;background:#fecdd3"><i>42</i><b><span class="sg">インフレで</span><wbr><span class="sg">目減り</span></b><small><span class="sg">現金の15%が減る</span></small></div>
+<div class="bm-c bm-big" style="grid-area:4/8/span 3/span 3;background:#fef08a"><i>43</i><b><span class="sg">GOAL</span></b><small><span class="sg">待機</span></small></div>
   </div></div>
   <div class="info-box" style="margin-top:10px;font-size:13px">📱 スマホでは盤面を横にスクロールして見られます。<strong>【通過】</strong>と書いたマスは、止まらずに通り過ぎるだけでも効果があります（中間ボーナス・2年目給料・退職金）。</div>
 </div>
@@ -938,7 +952,7 @@ budoux/module/parser.js:
         </div>
         <div class="job-salary-title" style="margin-bottom:8px">⚡ 特殊能力</div>
         <ul class="skill-list">
-          <li class="skill-item">💳 <strong>信用力（金利免除）</strong>：借金の利子（20%）が常に0%。借りた額だけ返せばOK。</li>
+          <li class="skill-item">💳 <strong>信用力（低い金利）</strong>：借金の利子が5%（投資家は20%）。</li>
           <li class="skill-item">🏠 <strong>住宅手当</strong>：不動産購入時に10万円引き。</li>
         </ul>
       </div>
@@ -962,8 +976,8 @@ budoux/module/parser.js:
         </div>
         <div class="job-salary-title" style="margin-bottom:8px">⚡ 特殊能力</div>
         <ul class="skill-list">
-          <li class="skill-item">🔍 <strong>公開操作（便乗取引）</strong>：投資家のターンに市場マス（マス3・5・8・10・13・16・17・20・25・31・33・34）に止まった際、他の投資家も同じ市場で株売買ができる。各投資家は<strong>ゲーム通して2回まで</strong>（「取引する／パス」を選択でき、取引した時だけ消費）。<br><span style="color:var(--red);font-size:11px">⚠️ 強制ストップ中・ゴール後（清算中）は発動しない。会社員のターンでは発動しない。オンラインの検討時間は30分。</span></li>
-          <li class="skill-item">🎮 <strong>市場操作</strong>：市場取引マス到達時、市場カードを事前確認し変動前後どちらかで取引可能。<strong>強制ストップ（マス11・24）の投資フェーズでも</strong>、変動前・変動後どちらの市場で売買するか選べる。</li>
+          <li class="skill-item">🔍 <strong>公開操作（便乗取引）</strong>：投資家のターンに市場マス（マス3・5・8・10・13・16・17・20・26・32・34・35）に止まった際、他の投資家も同じ市場で株売買ができる。各投資家は<strong>ゲーム通して2回まで</strong>（「取引する／パス」を選択でき、取引した時だけ消費）。<br><span style="color:var(--red);font-size:11px">⚠️ 強制ストップ中・ゴール後（清算中）は発動しない。会社員のターンでは発動しない。オンラインの検討時間は30分。</span></li>
+          <li class="skill-item">🎮 <strong>市場操作</strong>：市場取引マス到達時、市場カードを事前確認し変動前後どちらかで取引可能。<strong>強制ストップ（マス11・25）の投資フェーズでも</strong>、変動前・変動後どちらの市場で売買するか選べる。</li>
         </ul>
       </div>
     </div>
@@ -991,7 +1005,7 @@ budoux/module/parser.js:
         </div>
         <div class="job-salary-title" style="margin-bottom:8px">⚡ 特殊能力</div>
         <ul class="skill-list">
-          <li class="skill-item">💳 <strong>信用力（金利免除）</strong>：会社員と同じく、借金の利子（20%）が常に0%。借りた額だけ返せばOK。</li>
+          <li class="skill-item">💳 <strong>信用力（低い金利）</strong>：会社員と同じく、借金の利子が5%（投資家は20%）。</li>
           <li class="skill-item">🚀 <strong>未上場株が得意</strong>：IPOを<strong>1口10万（半額）・最大5口</strong>で買え、判定が有利（🎲4で上場・5〜6でユニコーン）。</li>
           <li class="skill-item">🛡️ <strong>保険料が半額</strong>：年1万円で加入できる。</li>
           <li class="skill-item">🎫 <strong>出世しやすい</strong>：イベントカード「出世」の出現率がUP。会社員に復帰でき、退職金マス通過後の復帰なら<strong>再就職一時金200万</strong>を受け取る。</li>
@@ -1007,10 +1021,10 @@ budoux/module/parser.js:
     <div class="section-num" style="background:var(--red)">5</div>
     <div>
       <div class="section-title"><svg class="ic"><use href="#ic-signal"></use></svg> 強制ストップマス</div>
-      <div class="section-sub">マス11（1年目終わり）・マス24（2年目終わり）・マス42（ゴール）</div>
+      <div class="section-sub">マス11（1年目終わり）・マス25（2年目終わり）・マス43（ゴール）</div>
     </div>
   </div>
-  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>マス11・マス24・ゴールは<strong>全員ここで止まる</strong></li><li>給料・配当・国債の利子をもらう → 次の年の保険 → 株の売買</li></ul></div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>マス11・マス25・ゴールは<strong>全員ここで止まる</strong></li><li>給料・配当・国債の利子をもらう → 次の年の保険 → 株の売買</li></ul></div>
   <div class="forced-flow">
     <div class="forced-step">
       <div class="forced-step-num">1</div>
@@ -1079,7 +1093,7 @@ budoux/module/parser.js:
         <strong>1口：</strong>5,000円（10口単位）<br><br>
         <strong>1年債：</strong>次の強制ストップで満期。<strong>利子25%</strong>。毎決算で現金化でき流動的（途中解約不可）<br><br>
         <strong>2年債：</strong>1年目のみ購入可。次の強制ストップで利子30%、その次で満期＋利子30%（<strong>合計+60%</strong>）。2決算ロックの代わり高利回り<br><br>
-        <strong>金利上昇マス(28)：</strong>国債1口につき<strong>+1,000円</strong>。借金がある人は<strong>借金の20%</strong>を払う（金利が上がると、貸す人は得・借りる人は損）
+        <strong>金利上昇マス(24・29)：</strong>国債1口につき<strong>+3,000円</strong>。借金がある人は<strong>借金の20%</strong>を払う（金利が上がると、貸す人は得・借りる人は損）
       </div>
     </div>
     <div class="asset-card" style="border-color:var(--orange);background:#fff7ed">
@@ -1134,7 +1148,7 @@ budoux/module/parser.js:
       <div class="asset-icon">💹</div>
       <div class="asset-name">積立NISA</div>
       <div class="asset-detail">
-        <strong>いつ：</strong>1年に1マス：マス6（1年目・10万まで）・マス13（2年目・20万まで）・マス33（3年目・30万まで）で積み立てられる<br>
+        <strong>いつ：</strong>1年に1マス：マス6（1年目・10万まで）・マス13（2年目・20万まで）・マス34（3年目・30万まで）で積み立てられる<br>
         <strong>1回：</strong>5万円か10万円<br>
         <strong>ゴール時：</strong>早く積み立てた分ほど大きく増える（1年目の分×3、2年目の分×2.5、3年目の分×2）
       </div>
@@ -1193,7 +1207,7 @@ budoux/module/parser.js:
       <div class="section-sub">Finance &amp; Risks</div>
     </div>
   </div>
-  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>お金が足りないと<strong>借金</strong>（投資家は利子20%、会社員・フリーターは0%）</li><li><strong>保険</strong>は年3万円でハプニングの一部を防ぐ</li><li>借金が上限をこえると<strong>破産</strong></li></ul></div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>お金が足りないと<strong>借金</strong>（投資家は利子20%、会社員・フリーターは5%）</li><li><strong>保険</strong>は年3万円でハプニングの一部を防ぐ</li><li>借金が上限をこえると<strong>破産</strong></li></ul></div>
 
   <div style="font-size:14px;font-weight:900;margin-bottom:10px">📊 借入限度額</div>
   <div class="debt-cards">
@@ -1222,8 +1236,8 @@ budoux/module/parser.js:
   <div class="info-box green">
     <strong>保険料：</strong>年3万円（<strong>フリーターは1万円</strong>）。各年度のスタート時に加入を宣言して支払う<br>
     <strong>効果：</strong>加入した年度内の「保険対象」ハプニング被害を<strong>0円</strong>に<br>
-    <strong>年度は人それぞれ：</strong>マス11を通過したら2年目、マス24を通過したら3年目。先に進んだ人がいても、自分の年度の保険で判定する<br>
-    <strong>対象外：</strong>株価大暴落(40)・財政悪化(39)・信用収縮・税金・国債危機・銀行破綻、および<strong>マス24（2年目決算）のハプニング</strong>は防げない
+    <strong>年度は人それぞれ：</strong>マス11を通過したら2年目、マス25を通過したら3年目。先に進んだ人がいても、自分の年度の保険で判定する<br>
+    <strong>対象外：</strong>株価大暴落(41)・財政悪化(40)・信用収縮・税金・国債危機・銀行破綻、および<strong>マス25（2年目決算）のハプニング</strong>は防げない
   </div>
 
   <div style="margin-top:16px;font-size:14px;font-weight:900;margin-bottom:10px">💥 支払不能と破産</div>
@@ -1390,7 +1404,7 @@ budoux/module/parser.js:
   </table>
 
   <div class="info-box red" style="margin-top:14px">
-    ⚠️ <strong>保険対象外のカードは保険では防げません。</strong>株価暴落・税金・信用収縮・国債危機・銀行破綻などは保険があっても被害を受けます。また<strong>マス24（2年目決算）の強制ハプニングも保険対象外</strong>です。
+    ⚠️ <strong>保険対象外のカードは保険では防げません。</strong>株価暴落・税金・信用収縮・国債危機・銀行破綻などは保険があっても被害を受けます。また<strong>マス25（2年目決算）の強制ハプニングも保険対象外</strong>です。
   </div>
 
   <div style="margin-top:16px;font-size:14px;font-weight:900;margin-bottom:8px">📍 固有マス効果（カードではなくマス固有）</div>
@@ -1453,6 +1467,56 @@ function rbBack(){
   setTimeout(function(){ location.href = './'; }, 150);
   return false;
 }
+</script>
+<script>
+/* さくいん：押した言葉が、飛んだ先で光って、短い説明が出る */
+(function(){
+  var GL = {"IPO（未上場株）": "まだ株式市場に出ていない会社の株。マス28で1口20万円（フリーター10万円）、1人3口まで（フリーター5口）。ゴールでサイコロ判定し、倒産0円・上場200万円・ユニコーン2,000万円。", "未上場株": "まだ株式市場に出ていない会社の株（IPO）。ゴールでサイコロ判定。当たれば大きいが、外れると0円。", "イベントカード": "いいことが起きやすいカード。臨時収入、株主優待、相場を決める「市場操作」など。", "インフレ・デフレ": "インフレ＝物の値段が上がること（株は高い・金は安い）。デフレ＝物の値段が下がること（株は安い・金は高い）。", "会社員": "給料が決まっている守り型。ボーナス50万円（マス20）・退職金200万円（マス35）。借金の利子は5%。", "金（ゴールド）": "1口20万円。ゴールのときの相場で換金。株と逆に動き、デフレほど高い（深刻なデフレで1口60万円）。", "強制ストップ": "1年目おわり（マス11）と2年目おわり（マス25）。全員ここで止まり、給料・配当・国債を受け取り、保険を選び、売買する。", "国債": "国にお金を貸して利子をもらう。1口5,000円。1年債は次の決算で+25%、2年債は合計+60%。相場で値段が変わらない手堅い増やし方。", "借金・利子": "現金がマイナスになると借金。借りた分に利子がかかる（会社員・フリーター5%、投資家20%）。上限は1年目100万・2年目200万・3年目300万。", "市場マス": "止まると相場（株の値段）が変わるマス。盤面では赤い「市場」タグが目印。そのあと株の売買ができる。", "職業のえらび方": "会社員＝安定・守り、投資家＝攻め。人数がだいたい半々になるように決まる。迷ったら「おまかせ」。", "ショートモード": "サイコロ2個（0〜6）で速く進むモード。毎ターン売買タイムがある。約15分。", "総資産": "ゴールで全部をお金にしたときの合計。現金＋株＋国債＋不動産×3＋金・NISA・未上場株−借金。これがいちばん多い人が勝ち。", "相場": "いまの株の値段の状態。10株で2万円（深刻なデフレ）〜8万円（ハイパーインフレ）。市場マスに止まると変わる。", "退職金": "会社員だけ、マス35を通ると200万円もらえる。", "通過マス": "止まらずに通るだけで効果があるマス（2年目給料マス17・中間ボーナスマス20・退職金マス35）。", "積立NISA": "1年に1マスで積み立てる。マス6（10万円まで・3倍）、マス13（20万円まで・2.5倍）、マス34（30万円まで・2倍）。早いほど大きく増える。", "投資家": "攻め型。市場マスで相場を動かしてから売買できる（毎回）。ほかの投資家に便乗できる（1ゲーム2回）。給料はサイコロ、借金の利子20%。", "配当": "株を持っている人に会社がくれるお金。決算（マス11・25・ゴール）ごとに10株につき1,000円。", "売買タイム": "株を買ったり売ったりできる時間。ふつうは市場マスと強制ストップ、ショートモードは毎ターン。", "破産": "支払いで借金の上限をこえ、資産を全部売っても戻らないとき。そこで脱落。", "ハプニングカード": "困ったことが起きやすいカード。事故・病気など。保険で防げるものと防げないものがある。", "盤面マップ": "すべてのマスの一覧。マスの色で種類がわかる。", "ビットコイン": "マス18。いくら入れるか決めて、×0.2〜×3のどれかになる。大きく増えるか、大きく減るか。", "不動産": "マス9などで買える。ゴールで買った値段の3倍で売れる。火災・地震でいちばん高い物件を失うことがある（保険で防げる）。", "フリーター": "会社員がマス19（AIに職を奪われる）で転落するとなる。給料はサイコロ、未上場株が半額・5口まで。", "便乗取引": "投資家だけの技。ほかの投資家が市場マスで売買したら、同じ相場で売買できる。1ゲーム2回まで。", "保険": "1年ごとに入る（年3万円、フリーター1万円）。事故・入院・火災などのハプニングを防ぐ。2年目おわりのハプニングや株価大暴落は防げない。", "リアル志向モード": "相場の動きが小さくなる設定。現実に近い、ゆっくりした値動き。"};
+  var pop;
+  function showPop(term, text){
+    if(!pop){ pop = document.createElement('div'); pop.id = 'ix-pop'; document.body.appendChild(pop); }
+    pop.innerHTML = '<div class="ixp-h"><b></b><button type="button" aria-label="閉じる">×</button></div><p></p>';
+    pop.querySelector('b').textContent = term; pop.querySelector('p').textContent = text;
+    pop.querySelector('button').onclick = function(){ pop.classList.remove('show'); };
+    pop.classList.add('show');
+    clearTimeout(pop._t); pop._t = setTimeout(function(){ pop.classList.remove('show'); }, 9000);
+  }
+  function findIn(sec, term){
+    var keys = [term].concat(term.split(/[（）・()]/).filter(function(x){ return x && x.length >= 2; }));
+    var w = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT), n;
+    for(var k = 0; k < keys.length; k++){
+      w.currentNode = sec;
+      while((n = w.nextNode())){
+        if(n.nodeValue.indexOf(keys[k]) >= 0 && n.parentElement && !n.parentElement.closest('.ix-g, h2')) return n.parentElement.closest('li, p, div, td, span') || n.parentElement;
+      }
+    }
+    return sec.querySelector('h2') || sec;
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('.ix-l a');
+    if(!a) return;
+    var id = (a.getAttribute('href') || '').slice(1), sec = document.getElementById(id);
+    if(!sec) return;
+    e.preventDefault();
+    document.querySelectorAll('.ix-l a.ix-on').forEach(function(x){ x.classList.remove('ix-on'); });
+    a.classList.add('ix-on');
+    var term = a.textContent.trim(), el = findIn(sec, term);
+    var head = document.querySelector('.top-bar');
+    var off = (head ? head.getBoundingClientRect().height : 60) + 16;
+    var y = el.getBoundingClientRect().top + window.scrollY - off - 40;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    try { history.replaceState(null, '', '#' + id); } catch(_){}
+    el.classList.remove('ix-hit'); void el.offsetWidth; el.classList.add('ix-hit');
+    setTimeout(function(){ el.classList.remove('ix-hit'); }, 3200);
+    showPop(term, GL[term] || 'この場所で説明しています。');
+  });
+})();
+</script>
+<script>
+/* 盤面マップ：マスの名前が入りきらないときだけ文字を小さくする */
+(function(){ function fit(){ document.querySelectorAll('.bm-c b, .bm-c small').forEach(function(el){ el.style.fontSize=''; var fs=parseFloat(getComputedStyle(el).fontSize)||10, n=0; var box=el.parentElement; while((el.scrollWidth>box.clientWidth-4 || [].some.call(el.querySelectorAll('.sg'),function(s){return s.offsetWidth>box.clientWidth-6;})) && fs>7 && n++<8){ fs-=0.5; el.style.fontSize=fs+'px'; } }); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fit); else fit();
+  window.addEventListener('load', fit); })();
 </script>
 </body>
 </html>

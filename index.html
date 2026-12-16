@@ -2451,7 +2451,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v60（2026.12.16）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v61（2026.12.16）</div>
   </div>
 </div>
 
@@ -2640,7 +2640,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.16';
-const APP_BUILD = 'v60'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v61'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -5602,7 +5602,6 @@ const CARD_TIPS = {
   'クラウドファンディング':'ネットで多くの人から少しずつお金を集める仕組み。お礼の品がもらえる「購入型」、寄付型、投資型などがあります。',
   '利回り上昇':'国債の<strong>利回り</strong>と<strong>価格</strong>は逆に動きます。利回りが上がると、すでに持っている国債の値段は下がります。',
   '利回り下落':'国債の<strong>利回り</strong>と<strong>価格</strong>は逆に動きます。利回りが下がると、すでに持っている国債の値段は上がります。',
-  '市場操作':'現実で株価をわざと動かす<strong>相場操縦</strong>は、金融商品取引法で禁止されている犯罪です（ゲームだけの特別ルール）。',
   '不動産価格上昇':'不動産の値段は、金利・人口・駅からの近さなどで変わります。売るときは仲介手数料や税金もかかります。',
   '投資詐欺':'「絶対もうかる」「元本保証で高利回り」は詐欺の決まり文句。困ったら<strong>消費者ホットライン（188）</strong>へ。',
 };
@@ -6166,7 +6165,9 @@ function phoneArtHtml(){ return `<svg class="ph-art" viewBox="0 0 220 84" aria-h
   <rect x="62" y="63" width="47" height="14" rx="4" fill="#86efac" stroke="#2d3436" stroke-width="2"/><text x="114" y="74" font-size="11" font-weight="900" fill="#2d3436">年2.4万</text></svg>`; }
 // yearNo＝何年目の分か。cheapなら自動で2.4万。そうでなければ「そのまま／乗りかえ」を選ぶ
 function phoneBillStep(p, yearNo, thenFn, cell){
-  const firstTime = !p.phoneSeen; p.phoneSeen = true;
+  // マス5に止まった人だけ（そこでプランを決めた人が、2・3年目も払う）。止まらなかった人には何も出さない
+  if(yearNo > 1 && !p.phoneSeen){ thenFn(); return; }
+  p.phoneSeen = true;
   if(p.phoneCheap){ // 格安プランは自動で払う（画面は出さず、ログと小さな通知だけ＝待ち時間を増やさない）
     p.cash -= PHONE_CHEAP;
     log(`<span style="color:${p.color.bg}">${p.name}</span> スマホ代（${yearNo}年目・格安） <span class="lm">-${fmtM(PHONE_CHEAP)}</span>`);
@@ -6179,7 +6180,7 @@ function phoneBillStep(p, yearNo, thenFn, cell){
   const saveAll = (PHONE_BIG - PHONE_SWITCH_FEE - PHONE_CHEAP) + (PHONE_BIG - PHONE_CHEAP) * left;
   const saveTxt = `ゴールまでに <b style="color:#16a34a">${fmtM(saveAll)}</b> の差${left > 0 ? `（今年 ${fmtM(PHONE_BIG - PHONE_SWITCH_FEE - PHONE_CHEAP)}＋来年から毎年 ${fmtM(PHONE_BIG-PHONE_CHEAP)}）` : ''}。ただし店頭サポートはなく、混む時間は通信が遅いことも`;
   showModal({type:'t-happen', tag:'固定費', title:`スマホ代（${yearNo}年目の分）`,
-    desc: phoneArtHtml() + (firstTime && yearNo > 1 ? `<div style="font-size:12px;font-weight:800;color:var(--text2);margin-bottom:4px">マス5（スマホ代）に止まらなかったので、1年目の分はありません。ここから毎年払います。</div>` : '') + `<div style="font-size:13px;font-weight:800;line-height:1.7;text-align:left">
+    desc: phoneArtHtml() + `<div style="font-size:13px;font-weight:800;line-height:1.7;text-align:left">
       <div>・<b>そのまま</b>：月5,000円 × 12か月 ＝ <b style="color:var(--red)">年 ${fmtM(PHONE_BIG)}</b></div>
       <div>・<b>格安プランに乗りかえ</b>：今年は手数料 ${fmtM(PHONE_SWITCH_FEE)} ＋ 年 ${fmtM(PHONE_CHEAP)} ＝ <b style="color:var(--red)">${fmtM(PHONE_SWITCH_FEE+PHONE_CHEAP)}</b>。来年からも年 ${fmtM(PHONE_CHEAP)}</div>
       <div style="margin-top:4px;font-size:12px;color:var(--text2)">${saveTxt}。毎月かかるお金（固定費）は、一度見直すと毎年効いてきます。</div></div>` + (cell ? buildDesc(cell, '') : ''),
@@ -7026,8 +7027,8 @@ async function processCell(p, cell){
       break;
     }
     case 35: { // 保険の見直し（固定費）：月3,000円×12か月
-      const amt35 = 3000 * 12; p.cash -= amt35; log(`<span style="color:${p.color.bg}">${p.name}</span> 入りすぎた保険の保険料（1年分） <span class="lm">-${fmtM(amt35)}</span>`); renderAll();
-      showModal({type:'t-happen', tag:'固定費', title:'入りすぎた保険の保険料', desc:`<div style="font-size:12px;font-weight:800;color:var(--text2);margin-bottom:4px">スマホの補償や、使わない特約など（ゲームの「保険」＝年3万円・決算で入るものとは別）</div>`+`<div style="font-size:13.5px;font-weight:800;line-height:1.7">月 <b style="white-space:nowrap">3,000円</b> × 12か月 ＝ <strong style="color:var(--red);white-space:nowrap">年 ${fmtM(amt35)}</strong></div><div style="margin-top:6px;font-size:12px;color:var(--text2)">保険は「起きたら困ること」への備え。でも入りすぎると、毎月の固定費がふくらみます。何に入っているかをときどき見直そう。</div>` + buildDesc(cell, ''), eff:`-${fmtM(amt35)}`, effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
+      const amt35 = 3000 * 12; p.cash -= amt35; log(`<span style="color:${p.color.bg}">${p.name}</span> 保険料（1年分） <span class="lm">-${fmtM(amt35)}</span>`); renderAll();
+      showModal({type:'t-happen', tag:'固定費', title:'保険料を1年分払う', desc:`<div style="font-size:13.5px;font-weight:800;line-height:1.7">月 <b style="white-space:nowrap">3,000円</b> × 12か月 ＝ <strong style="color:var(--red);white-space:nowrap">年 ${fmtM(amt35)}</strong></div><div style="margin-top:6px;font-size:12px;color:var(--text2)">保険は「起きたら困ること」への備え。でも入りすぎると、毎月の固定費がふくらみます。何に入っているかをときどき見直そう。</div>` + buildDesc(cell, ''), eff:`-${fmtM(amt35)}`, effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
       break;
     }
     case 6: promptNisa(p, cell, nextFn); break;

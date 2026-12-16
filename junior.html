@@ -52,6 +52,10 @@
 
 9. プレイ時間（CPUとすぐ遊ぶ・ショートで10分以内）
    - ルール簡略化＋演出テンポ調整（PACE / CPU_SPEEDS）によりショート約6〜9分で完了
+
+10. 文言・相場名統一（公開版junior.htmlベース・Claude修正3点保持）
+   - 画面表示の残存文言（市場操作・便乗・未上場株・ビットコイン・宝くじ・競馬・不動産・ふるさと納税・フリーター等）を削除・統一
+   - 相場名を3段階（安い／ふつう／高い）に統一（盤面中央表・モバイル初期表示・ヒント・ガイド・ふりかえり・実績・資産確認等）
 ==============================================================================
 -->
 <!DOCTYPE html>
@@ -68,17 +72,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ビリバト">
-<meta name="description" content="知識・運・決断力が試される金融すごろく。株・国債・不動産・保険を使って3年間で一番お金を増やした人の勝ち。1人でもCPUと、友達とはオンラインで無料で遊べます。">
+<meta name="description" content="中学生からあそべる金融すごろく（かんたん版）。株・NISA・安全資産（国債・金）と固定費の見直しで、3年間のお金のふやし方を楽しく学べます。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ビリオンバトル（ビリバト）">
 <meta property="og:title" content="ビリオンバトル — 遊んで学べる金融すごろく">
-<meta property="og:description" content="株・国債・不動産・保険で3年間の資産を増やす金融すごろく。CPUとすぐ遊べる・オンライン対戦も無料。">
+<meta property="og:description" content="株・NISA・安全資産（国債・金）で3年間の資産をふやす中学生向けかんたん版。CPUとすぐ遊べます。">
 <meta property="og:url" content="https://billionbattle.github.io/">
 <meta property="og:image" content="https://billionbattle.github.io/icon-512.png">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="ビリオンバトル — 遊んで学べる金融すごろく">
-<meta name="twitter:description" content="株・国債・不動産・保険で3年間の資産を増やす金融すごろく。CPUとすぐ遊べる・オンライン対戦も無料。">
+<meta name="twitter:description" content="株・NISA・安全資産（国債・金）で3年間の資産をふやす中学生向けかんたん版。CPUとすぐ遊べます。">
 <meta name="twitter:image" content="https://billionbattle.github.io/icon-512.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -2317,9 +2321,9 @@ budoux/module/parser.js:
           <div class="phd">🃏 カードの効果</div>
           <div class="card-rules">
             <div class="cr-title" style="color:var(--orange);">🎊 イベントカード：</div>
-            <div class="cr-desc">出世や臨時収入、宝くじなど、<br>資産を一気に増やすチャンス！</div>
+            <div class="cr-desc">臨時収入やボーナスなど、<br>お金をふやすチャンス！</div>
             <div class="cr-title" style="color:var(--red);">⚡ ハプニングカード</div>
-            <div class="cr-desc" style="margin-bottom:0;">投資詐欺、暴落、災害などの痛手...<br>「保険」で防ぐことが可能！</div>
+            <div class="cr-desc" style="margin-bottom:0;">じこ・入院など「保険で防げる○」と、<br>株価下がりなど「防げない×」があるよ！</div>
           </div>
         </div>
         <div class="panel">
@@ -2349,8 +2353,8 @@ budoux/module/parser.js:
 <div class="mob-bottom" id="mob-bottom">
   <div class="mob-bottom-top">
     <div class="mob-mkt-pill" id="mob-mkt-pill">
-      <div class="mn" id="mob-mkt-nm">📊 物価安定</div>
-      <div class="mp" id="mob-mkt-pr">¥50,000/10株</div>
+      <div class="mn" id="mob-mkt-nm">📊 ふつう</div>
+      <div class="mp" id="mob-mkt-pr">5万円/10株</div>
     </div>
     <button id="map-btn" onclick="openMiniMap()"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="14" y="3" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="3" y="14" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="14" y="14" width="7" height="7" rx="2" fill="currentColor"/></svg><span>全体</span></button>
     <div class="mob-dice-wrap" onclick="onRoll()" id="mob-dice-area">
@@ -2997,18 +3001,15 @@ const sleep = ms => new Promise(r=>setTimeout(r, fx(ms)));
 window._jitGuide = _lsGet('tousika_jitguide') !== '0'; // 既定ON
 function _jitSeen(){ try { return JSON.parse(localStorage.getItem('tousika_jit_seen_v1')) || []; } catch(e){ return []; } }
 const JIT_TIPS = [
-  {key:'forced', test:(tg,ti)=> tg==='強制ストップ', tip:'強制ストップ＝1年の決算。給料や配当を受け取り、🛡️保険（次の1年のハプニング被害を防ぐ）に入るか選び、そのあと投資ができる大事な場面！'},
-  {key:'invest', test:(tg,ti)=> tg==='投資フェーズ', tip:'決算の投資タイム。いまの相場を見て、株や国債を買うか売るか決めよう！'},
-  {key:'trade',  test:(tg,ti)=> tg==='市場取引', tip:'株は10株単位で売買。相場（デフレ⇄インフレ）で値段が大きく変わるので「安く買って高く売る」が基本！'},
-  {key:'happen', test:(tg,ti)=> tg.includes('ルーレット') && ti.includes('ハプニング'), tip:'ハプニングカードはお金を脅かすトラブル！🛡️保険に入っていれば防げるものもある。'},
-  {key:'market', test:(tg,ti)=> tg.includes('ルーレット') && (ti.includes('市場') || ti.includes('相場')), tip:'ルーレットで相場が決まる。📉デフレは金が高く、📈インフレは株が高い！'},
-  {key:'event',  test:(tg,ti)=> tg.includes('ルーレット') && ti.includes('イベント'), tip:'イベントカードは基本ラッキー系。ピンチを招くハプニングカードとの違いを覚えよう！'},
-  {key:'nisa',   test:(tg,ti)=> ti.includes('NISA'), tip:'積立NISAは1年に1マス。早く積み立てた分ほど大きく増える（マス6は3倍）。'},
-  {key:'gold',   test:(tg,ti)=> ti.includes('金を購入'), tip:'金は「有事の金」。デフレのとき高く売れる安全資産。ゴール時の相場で換金されるよ。'},
-  {key:'ipo',    test:(tg,ti)=> tg==='IPO', tip:'未上場株はゴールのサイコロ判定で大化けか紙切れか…ハイリスク・ハイリターンの投資！'},
-  {key:'estate', test:(tg,ti)=> (tg+ti).includes('不動産購入') || ti.includes('不動産を購入'), tip:'不動産はゴール時に購入額の3倍で売却できる、インフレに強い実物資産！'},
-  {key:'bond',   test:(tg,ti)=> ti.includes('国債') && (ti.includes('買') || ti.includes('購入')), tip:'国債＝国にお金を貸して利子をもらう堅実な投資。決算のたびに利子や満期が処理されるよ。'},
-  {key:'keiba',  test:(tg,ti)=> tg.includes('競馬'), tip:'ギャンブルは続けるほど期待値どおり損しやすい。遊びの範囲で楽しもう！'},
+  {key:'forced', test:(tg,ti)=> tg==='強制ストップ', tip:'強制ストップ＝1年の決算。給料や配当を受け取り、🛡️保険（防げる○／防げない×）に入るか選び、そのあと投資ができる大事な場面！'},
+  {key:'invest', test:(tg,ti)=> tg==='投資タイム' || tg==='投資フェーズ', tip:'決算の投資タイム。いまの相場（安い・ふつう・高い）を見て、株や国債を買うか売るか決めよう！'},
+  {key:'trade',  test:(tg,ti)=> tg==='市場取引', tip:'株は10株単位で売買。相場（安い⇄高い）でねだんが変わるので「安く買って高く売る」が基本！'},
+  {key:'happen', test:(tg,ti)=> tg.includes('ルーレット') && ti.includes('ハプニング'), tip:'ハプニングカードはピンチのできごと！🛡️保険で防げる○ものと、防げない×ものがあるよ。'},
+  {key:'market', test:(tg,ti)=> tg.includes('ルーレット') && (ti.includes('市場') || ti.includes('相場')), tip:'ルーレットで相場が決まる。📉安い相場は金が高く、📈高い相場は株が高い！'},
+  {key:'event',  test:(tg,ti)=> tg.includes('ルーレット') && ti.includes('イベント'), tip:'イベントカードはお金がふえるラッキー系。ハプニングカードとのちがいを覚えよう！'},
+  {key:'nisa',   test:(tg,ti)=> ti.includes('NISA'), tip:'積立NISAは1年に1マス。早くはじめるほどゴールで大きくふえる（1年目は3倍）。'},
+  {key:'gold',   test:(tg,ti)=> ti.includes('金を購入') || ti.includes('金を買う'), tip:'金は「まもりの資産」。相場が「安い」ときほど高く売れるよ。ゴール時の相場で換金！'},
+  {key:'bond',   test:(tg,ti)=> ti.includes('国債') && (ti.includes('買') || ti.includes('購入')), tip:'国債＝国にお金を貸して利子をもらう安全な投資。1口10万円で次の決算で11万円（+10%）になるよ。'},
 ];
 function jitTipFor(tag, title){
   if(!window._jitGuide) return '';
@@ -3247,14 +3248,14 @@ function assetStripHtml(p){
       <small style="font-size:9.5px;color:var(--text2);font-weight:800">${lbl}</small><b style="font-size:12px;${neg?'color:var(--red)':''}">${val}</b></span>`;
   return `<div style="margin-top:8px;font-size:11px;font-weight:900;color:var(--text2);text-align:left">${escHtml(p.name)} の手持ち</div>
     <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px">
-      ${cell('現金', fmtM(p.cash), p.cash < 0)}${cell('株', (p.stocks||0)+'株')}${cell('国債', bu+'口')}${cell('不動産', es+'件')}${cell('保険', isInsured(p) ? '加入中' : 'なし')}
+      ${cell('現金', fmtM(p.cash), p.cash < 0)}${cell('株', (p.stocks||0)+'株')}${cell('NISA', p.nisaAmt?fmtM(p.nisaAmt):'0万円')}${cell('国債', bu+'口')}${cell('金', (p.gold||0)+'口')}${cell('保険', isInsured(p) ? '加入中' : 'なし')}
     </div>`;
 }
 // 覚えることば は2つだけ：📈 市場マス（止まると相場が変わる）／💹 売買タイム（株を売り買いできる時間）
 function modeExplainHtml(short){
   return short
     ? `<div style="background:#fffbeb;border:3px solid var(--gold);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.7;text-align:left;margin-top:8px">
-        <strong>⏱️ ショートモード</strong>（約15〜20分）<br>
+        <strong>⏱️ ショートモード</strong>（約8〜10分）<br>
         🎲 サイコロ<strong>2個</strong>で進む<br>
         💹 <strong>売買タイムが毎ターン</strong>（どのマスに止まっても）<br>
         📈 市場マスに止まったときだけ、先に相場が変わる<br>
@@ -3331,47 +3332,39 @@ function _syncRealModeWaitUI() {
 //  チュートリアル（スライド解説 → Bot練習プレイ）
 // ══════════════════════════════════════════════════════
 const TUT_SLIDES = [
-  { icon:'🎯', title:'ようこそ！ビリオンバトル（ビリバト）へ',
-    html:`このゲームの目的はシンプル。<br>スタートからゴールまでの<strong>1本道（3年間）</strong>で、<strong>総資産を一番多く</strong>増やした人が勝ちです。<br>
-    <div class="tut-illu">総資産 ＝ 現金 ＋ 株 ＋ 不動産(×3) ＋ 国債 ＋ 金 ＋ IPO － 借金</div>
-    給料を貯めるだけでは勝てません。<strong>投資</strong>で資産を増やしましょう💪` },
+  { icon:'🎯', title:'ようこそ！ビリオンバトル かんたん版へ',
+    html:`このゲームの目的はシンプル。<br>スタートからゴールまでの<strong>1本道（3年間）</strong>で、<strong>総資産をいちばん多く</strong>ふやした人の勝ちです。<br>
+    <div class="tut-illu">総資産 ＝ 現金 ＋ 株 ＋ NISA ＋ 安全(国債・金) － 借金</div>
+    給料をためるだけでは勝てません。<strong>分けて持つ・早く始める</strong>を意識してふやそう💪` },
   { icon:'🔄', title:'1ターンの流れ',
     html:`自分の番が来たら…<br>
-    <div class="tut-illu">① 🎲 サイコロを振る<br>② 出た目だけコマを進める<br>③ 止まったマスの指示に従う</div>
-    マスによって「お金がもらえる」「カードを引く」「株を売買できる」など効果が違います。` },
-  { icon:'👔', title:'3つの職業',
+    <div class="tut-illu">① 🎲 サイコロをふる<br>② 出た目だけコマをすすめる<br>③ 止まったマスのしじにしたがう</div>
+    むずかしい言葉は、出てくるたびに下にひとこと説明が出ます。` },
+  { icon:'👔', title:'2つの職業',
     html:`ゲーム開始時にランダムで決まります。<br>
-    <div class="tut-illu">🏢 <strong>会社員</strong>：給料が安定。借金の利子5%・不動産10万引き<br>
-    📈 <strong>投資家</strong>：給料は歩合制。市場操作・便乗取引ができる攻撃型<br>
-    💼 <strong>フリーター</strong>：会社員が「AIリストラ」で転落。IPOと保険が得意</div>` },
-  { icon:'💎', title:'投資商品いろいろ',
-    html:`増やし方は1つじゃない。自分に合う商品を選ぼう。<br>
-    <div class="tut-illu">📈 <strong>株</strong>：相場で価格が上下。配当ももらえる<br>
-    🏦 <strong>国債</strong>：手堅く利子。1年債/2年債<br>
-    🏠 <strong>不動産</strong>：ゴール時に購入額×3倍<br>
-    🥇 <strong>金</strong>・🚀 <strong>IPO</strong>・💹 <strong>積立NISA</strong> など</div>
-    💡 <strong>かんたん解説モード</strong>をONにすると、買うときに各商品の説明が出ます。` },
+    <div class="tut-illu">🏢 <strong>会社員</strong>：毎年の給料が安定。借金の利子は5%<br>
+    📈 <strong>投資家</strong>：毎年の給料はサイコロしだい。借金の利子は20%</div>` },
+  { icon:'💎', title:'投資先は3つだけ',
+    html:`1つにまとめず、分けて持つとピンチに強いよ。<br>
+    <div class="tut-illu">① 📈 <strong>株</strong>：相場（安い・ふつう・高い）でねだんが変わる。決算で配当ももらえる<br>
+    ② 💹 <strong>NISA</strong>：早くはじめるほどゴールで大きくふえる（最大3倍）<br>
+    ③ 🏦 <strong>安全（国債・金）</strong>：国債は次の決算で+10%、金は安い相場で高く売れる</div>` },
   { icon:'🚦', title:'強制ストップ（決算）',
-    html:`各年の終わり（マス11・25・ゴール）は全員が止まる大事なポイント。<br>
-    <div class="tut-illu">💰 給料・株の配当をもらう<br>📈 株や国債を売り買いできる<br>📊 ここで市場カードを引いて相場が決まる</div>
-    ここで投資の成果が一気に現れます。` },
-  { icon:'🃏', title:'カードと保険',
-    html:`マスでカードを引くことがあります。<br>
-    <div class="tut-illu">🎊 <strong>イベント</strong>：臨時収入・出世などラッキー系<br>
-    ⚡ <strong>ハプニング</strong>：事故・暴落など痛手系</div>
-    ハプニングの一部は <strong>🛡️ 保険</strong>（年3万・各年のはじめに加入）で防げます。` },
-  { icon:'🌐', title:'遊び方は2通り',
-    html:`<div class="tut-illu">🌐 <strong>オンラインで遊ぶ</strong><br>離れた友達とスマホ/PCで対戦。ルームを作ってコードを共有、または参加。<br><br>
-    🖥️ <strong>ローカルで遊ぶ</strong><br>1台の画面を囲んで対戦。🤖Botを入れれば1人でも遊べます。</div>
-    📊 <strong>リアル志向モード</strong>は両方で選べます（暴落・高騰が出にくい安定相場）。` },
+    html:`各年のおわり（マス11・25・ゴール）は全員が止まる大事なポイント。<br>
+    <div class="tut-illu">💰 給料・株の配当・国債のお金をもらう<br>📈 株や国債を売り買いできる<br>📊 相場（安い・ふつう・高い）が決まる</div>` },
+  { icon:'🃏', title:'カードと保険・固定費',
+    html:`マスでカードを引いたり、スマホ代などの<strong>固定費</strong>をはらったりします。<br>
+    <div class="tut-illu">🎊 <strong>イベント</strong>：臨時収入などラッキー系<br>
+    ⚡ <strong>ハプニング</strong>：防げる○（じこ・入院など）と防げない×（株価下がりなど）</div>
+    防げる○のピンチは <strong>🛡️ 保険</strong>（年3万円）で0円にできます。` },
   { icon:'⏱️', title:'ふつうモードとショートモード',
-    html:`どちらも3年間・同じ盤面・同じ最終清算。違うのは<strong>進む速さ</strong>と<strong>株を売買できる場所</strong>だけ。
+    html:`どちらも3年間・同じ盤面。ちがうのは<strong>すすむ速さ</strong>と<strong>株を売買できる場所</strong>だけ。
     ${modeExplainHtml(false)}${modeExplainHtml(true)}
-    <div style="margin-top:6px;font-size:12px">「CPUとすぐ遊ぶ」はショート。ローカル設定・オンライン待合室で切り替えられます。</div>` },
-  { icon:'🎲', title:'さっそく触ってみよう！',
-    html:`百聞は一見にしかず。<br><strong>🤖Bot相手の練習プレイ</strong>を始めましょう。<br>
-    <div class="tut-illu">・4人プレイ（あなた＝投資家＋Bot3人）<br>・💡かんたん解説モードON<br>・🦉コーチが「最初の取引」「便乗取引」などを実況解説</div>
-    本番ではないので気軽にどうぞ。下のボタンでスタート！` },
+    <div style="margin-top:6px;font-size:12px">「CPUとすぐ遊ぶ」はショート（約8〜10分）。設定画面で切り替えられます。</div>` },
+  { icon:'🎲', title:'さっそく遊んでみよう！',
+    html:`まずは<strong>🤖CPU相手の練習プレイ</strong>から始めよう。<br>
+    <div class="tut-illu">・CPUと4人プレイ<br>・💡かんたん解説モードON<br>・🦉コーチが相場や買い方をやさしくガイド</div>
+    下のボタンでスタート！` },
 ];
 // ══════════════════════════════════════════════════════
 //  ルール早わかり（前提知識なしでも始められるよう、開始時に4枚で説明）
@@ -3578,25 +3571,22 @@ function hideCoach(){
 
 // ─── フクロウのヒント（タイトル画面・ゲーム中のフクロウをタップ）───
 const OWL_TIPS = [
-  '<strong>分散投資</strong>が基本！株・国債・金・不動産に分けるとハプニングに強いよ。',
-  '<strong>デフレ</strong>のときは株が安い＝<strong>買いチャンス</strong>。安く買って高く売ろう！',
-  '<strong>インフレ</strong>のときは株が高い＝持ち株の<strong>売りどき</strong>！',
-  '<strong>国債</strong>はコツコツ安定。株がこわいときの避難先にもなるよ。',
-  '<strong>金（ゴールド）</strong>はデフレで値上がり。株と逆に動くのがポイント！',
-  '<strong>NISA</strong>は早く始めるほど増える。1年目からコツコツ積み立てよう。',
-  '<strong>保険</strong>はハプニングの損失をゼロにする。ハプニングマスが多い2〜3年目は特に大事！',
-  '<strong>IPO</strong>は一発逆転のロマン枠。出目6でユニコーン！でも余裕資金で遊ぶのが鉄則。',
-  '<strong>借金</strong>には利子がかかる。借金で投資すると、下がったときの損も大きくなるよ。',
-  '<strong>不動産</strong>はゴールで3倍。火災や地震でなくすこともあるから、保険とセットで考えよう。',
-  '現金だけだと<strong>インフレ</strong>で目減りする（マス42）。少しずつ分けて投資しよう。',
-  '「<strong>絶対もうかる</strong>」は絶対ウソ。詐欺は保険でも防げないから近づかない！',
+  '<strong>分けて持つ（分散）</strong>が基本！株・NISA・安全資産（国債・金）に分けるとピンチに強いよ。',
+  '相場が<strong>「安い」</strong>ときは株が3万円＝<strong>買いチャンス</strong>！安く買って高く売ろう。',
+  '相場が<strong>「高い」</strong>ときは株が7万円＝持ち株の<strong>売りどき</strong>！',
+  '<strong>国債</strong>は1口10万円→次の決算で11万円（+10%）。コツコツ安全にふやせるよ。',
+  '<strong>金（ゴールド）</strong>は相場が「安い」ときほど高く売れる（15万円）。株と逆に動くのがポイント！',
+  '<strong>NISA</strong>は早くはじめるほどふえる！1年目3倍・2年目2.5倍・3年目2倍だよ。',
+  '<strong>保険</strong>（年3万円）は「防げる○」のピンチを0円にするよ。「防げない×」もあるから分けて持とう！',
+  '<strong>固定費</strong>（スマホ代・サブスク）は毎月は小さく見えても、1年まとめると大きい出費になるよ。',
+  '<strong>借金</strong>には利子がかかる（会社員5%・投資家20%）。借りすぎると利子でふえにくくなるよ。',
+  '現金だけで持つと、<strong>物価が上がった</strong>ときに価値がへるよ（マス42）。少しずつ分けて投資しよう。',
   '<strong>市場マス</strong>では相場をチェック。安いときに買って高いときに売る、それだけ！',
 ];
-// タイトル画面専用のヒント（ミニゲーム関連など、対局中に言うと変なもの）
+// タイトル画面専用のヒント
 const OWL_TIPS_MENU = [
-  'ミニゲームを4つ合格すると「<strong>投資家見習い免許</strong>」がもらえるよ。ためしてみて！',
-  'お金は使うのも大事。<strong>幸福度</strong>とのバランスも金融力のうち！（家計やりくりで体験できるよ）',
-  '<strong>詐欺を見抜け！</strong>で鍛えると、本編のハプニングにも動じなくなるよ。',
+  'まずは<strong>「CPUとすぐ遊ぶ」</strong>がおすすめ！ショートモードで約8〜10分で1ゲーム遊べるよ。',
+  'ルールに迷ったら、右上の<strong>「ルール早わかり」</strong>を見てみよう。4枚でぜんぶわかるよ！',
 ];
 let _lastOwlTip = -1;
 function owlHint(){
@@ -3640,118 +3630,72 @@ function _syncBeginnerUI() {
 const HINTS = {
   stock: {
     icon:'📈',
-    title:'株式とは？',
-    text:'企業の「所有権の一部」を買うイメージです。株価が上がれば売って利益、保有中は配当金ももらえます。価格は市場カードで変動します。',
+    title:'株（かぶ）とは？',
+    text:'会社の持ち分を少し買うイメージです。相場が「高い」ときに売ると利益になり、決算ごとに10株につき1万円の配当ももらえます。',
     tags:[
       {text:'配当あり', cls:'good'},
-      {text:'市場変動あり', cls:'risk'},
+      {text:'相場で上下', cls:'risk'},
       {text:'10株単位', cls:'info'},
     ],
     tips: [
-      '💡 インフレ（高値）のときに売るのがベスト！',
-      '💡 デフレ（安値）のときに買うと大きく増やせる！',
-      '💡 株10口以上でイベントカードの恩恵が受けられる！',
+      '💡 相場が「高い（7万円）」ときに売るのがベスト！',
+      '💡 相場が「安い（3万円）」ときに買うと大きくふやせる！',
+      '💡 持っているだけで決算ごとに配当（10株＝1万円）がもらえる！',
     ]
   },
   bond1yr: {
     icon:'🏦',
-    title:'1年債とは？',
-    text:'国にお金を1年間貸す商品です。次の強制ストップで元本＋利子25%が返ってきます。毎決算で現金化でき、株と違い価格変動がなく安全です。',
+    title:'国債（こくさい）とは？',
+    text:'国にお金を貸す安全な投資です。1口10万円で買うと、次の決算で元本＋10%（11万円）になってもどってきます。',
     tags:[
-      {text:'元本保証', cls:'good'},
-      {text:'途中解約不可', cls:'risk'},
-      {text:'利子25%', cls:'good'},
+      {text:'次の決算で+10%', cls:'good'},
+      {text:'1口10万円', cls:'info'},
+      {text:'相場で変わらない', cls:'good'},
     ],
     tips: [
-      '💡 現金が余っているときに買って確実に増やそう！',
-      '💡 株価暴落が怖いときの安全な避難先！',
-    ]
-  },
-  bond2yr: {
-    icon:'🏦',
-    title:'2年債とは？',
-    text:'国にお金を2年間貸す商品です。1年後に利子30%、2年後に元本＋利子30%が返ってきます（合計+60%）。2決算ロックされる代わりに1年債より高利回り！1年目のみ購入可能。',
-    tags:[
-      {text:'元本保証', cls:'good'},
-      {text:'途中解約不可', cls:'risk'},
-      {text:'中間＋満期で利子60%', cls:'good'},
-      {text:'1年目限定', cls:'info'},
-    ],
-    tips: [
-      '💡 1年目の早い段階で買うほど得！長期で増やせる！',
-      '💡 利回り上昇イベントと組み合わせると超お得！',
-    ]
-  },
-  estate: {
-    icon:'🏠',
-    title:'不動産とは？',
-    text:'土地や建物に投資します。ゴール時に購入額の3倍で売却できます！インフレにも強く、長期投資の王道です。',
-    tags:[
-      {text:'ゴール時3倍', cls:'good'},
-      {text:'まとまった資金必要', cls:'risk'},
-      {text:'不動産イベントあり', cls:'info'},
-    ],
-    tips: [
-      '💡 早く買うほど価値を長期間享受できる！',
-      '💡 会社員は10万円引きで購入できる特権あり！',
-      '💡 価格上昇イベントカードが出ると4倍で売れる！',
+      '💡 現金が余っているときに買ってコツコツふやそう！',
+      '💡 株が下がるのがこわいときの安全な分け先！',
     ]
   },
   gold: {
     icon:'🥇',
     title:'金（ゴールド）とは？',
-    text:'現物資産の王様。ゴール時の市場カードによって価値が変わります。デフレ時に価値が上がる「守りの資産」です。',
+    text:'1口10万円で買える「まもりの資産」。ゴールのときの相場で換金されます。相場が「安い」ときほど高く売れるのが特徴です。',
     tags:[
-      {text:'デフレに強い', cls:'good'},
-      {text:'インフレに弱い', cls:'risk'},
-      {text:'個数制限なし', cls:'info'},
+      {text:'安い相場で15万円', cls:'good'},
+      {text:'高い相場で8万円', cls:'risk'},
+      {text:'株と逆に動く', cls:'info'},
     ],
     tips: [
-      '💡 株が暴落しそうなときの分散投資先に最適！',
-      '💡 デフレになると1口50万円で売れて大きく増える！',
-      '💡 インフレ市場では1口10万円になるので要注意！',
-    ]
-  },
-  ipo: {
-    icon:'🚀',
-    title:'IPO（未上場株）とは？',
-    text:'まだ証券取引所に上場していない会社の株。成功すれば10〜100倍になるが、失敗（倒産）なら0円。ハイリスク・ハイリターン！',
-    tags:[
-      {text:'最大100倍', cls:'good'},
-      {text:'倒産リスクあり', cls:'risk'},
-      {text:'3口まで', cls:'info'},
-    ],
-    tips: [
-      '💡 余裕資金がある人向け。資金の一部だけで勝負しよう！',
-      '💡 出目6でユニコーン（2000万円）！夢の1枚！',
-      '💡 確率的には1〜4が出やすいので損失前提で計算を！',
+      '💡 株と分けて持つ（分散）のにぴったり！',
+      '💡 ゴールが「安い」相場なら1口15万円、「ふつう」なら10万円、「高い」なら8万円！',
     ]
   },
   nisa: {
     icon:'💹',
     title:'積立NISAとは？',
-    text:'税金がかからない非課税口座で積み立てる長期投資です。ゲームではゴール時に積立額が3倍になります！',
+    text:'早くはじめて長く持つほどふえるつみたて投資。1年目（10万円まで・3倍）、2年目（20万円まで・2.5倍）、3年目（30万円まで・2倍）です。',
     tags:[
-      {text:'ゴール時3倍', cls:'good'},
-      {text:'上限10万円', cls:'info'},
+      {text:'早く積むほどふえる', cls:'good'},
+      {text:'10万円単位', cls:'info'},
     ],
     tips: [
-      '💡 少額でもOK！5万円積み立てて15万円に！',
-      '💡 不動産と違って場所を取らず手軽に始められる！',
+      '💡 1年目に10万円つみたてると、ゴールで30万円（3倍）になるよ！',
+      '💡 途中で減らないので、コツコツふやすのにぴったり！',
     ]
   },
   insurance: {
     icon:'🛡️',
     title:'保険とは？',
-    text:'年3万円払うと、その年に発生した生活系ハプニング（交通事故・地震など）の被害を0円にできます。',
+    text:'年3万円はらうと、その年の「防げる○」のハプニング（自転車じこ・入院・スマホ故障など）の損を0円にできます。',
     tags:[
-      {text:'災害・事故を無効化', cls:'good'},
-      {text:'投資系は対象外', cls:'risk'},
+      {text:'防げる○を0円に', cls:'good'},
+      {text:'防げない×もある', cls:'risk'},
       {text:'年3万円', cls:'info'},
     ],
     tips: [
-      '💡 ハプニングカードを引きやすいマスが多い2・3年目は特に重要！',
-      '💡 株暴落・詐欺・追徴課税は保険では防げない！',
+      '💡 ハプニングが多い2・3年目は特に入っておくと安心！',
+      '💡 株価が大下がり・国の信用が下がったなど「防げない×」は保険では防げないよ！',
     ]
   }
 };
@@ -4056,14 +4000,12 @@ function buildBoard(){
   board.innerHTML += `
     <div class="cp-mkt-box" style="grid-area: 4 / 2 / 6 / 5;" onclick="showModal({type:'t-info',tag:'MARKET',title:'市場とは？',desc:'市場によって株価や金の価格が変動します。投資のタイミングを見極めよう！',acts:[{lbl:'閉じる',p:true,fn:closeModal}]})">
       <div class="dh-title"><svg class="ic"><use href="#ic-chart"></use></svg> 現在の市場</div>
-      <div class="mkt-now" id="cp-mv"><svg class="ic"><use href="#ic-chart"></use></svg> 物価安定</div>
+      <div class="mkt-now" id="cp-mv"><svg class="ic"><use href="#ic-chart"></use></svg> ふつう</div>
       <div class="mkt-list">
         <div class="mk-h"><span>相場</span><span>株10株 ／ 金1口</span></div>
-        <div><span>ハイパーインフレ</span><span>8万 ／ 5万</span></div>
-        <div><span>インフレ</span><span>7万 ／ 10万</span></div>
-        <div><span>市場安定</span><span>5万 ／ 20万</span></div>
-        <div><span>デフレ</span><span>3万 ／ 50万</span></div>
-        <div><span>深刻なデフレ</span><span>2万 ／ 60万</span></div>
+        <div><span>📈 高い</span><span>7万 ／ 8万</span></div>
+        <div><span>📊 ふつう</span><span>5万 ／ 10万</span></div>
+        <div><span>📉 安い</span><span>3万 ／ 15万</span></div>
       </div>
     </div>
     <div class="turn-announce" id="turn-ann" style="grid-area: 6 / 2 / 8 / 5;"></div>
@@ -5568,38 +5510,19 @@ function jobArtHtml(j, w){ return `<div class="job-art" style="width:${w||'100%'
 // 持っている資産を小さなチップで（0のものは出さない）
 function holdingsChips(p){
   const b = pBonds(p).reduce((a,x)=>a+x.units,0), e = pEstates(p).length;
-  const items = [[p.stocks,'株',' 株','#dbeafe'],[b,'国債',' 口','#ccfbf1'],[e,'不動産',' 軒','#ffedd5'],[p.gold,'金',' 口','#fef9c3'],[p.ipo,'未上場',' 口','#f3e8ff'],[p.nisaAmt ? Math.round(p.nisaAmt/10000) : 0,'NISA','万','#d1fae5']].filter(x=>x[0]>0);
+  const items = [[p.stocks,'株',' 株','#dbeafe'],[p.nisaAmt ? Math.round(p.nisaAmt/10000) : 0,'NISA','万円','#d1fae5'],[b,'国債',' 口','#ccfbf1'],[p.gold,'金',' 口','#fef9c3']].filter(x=>x[0]>0);
   return items.length ? items.map(([n,l,u,c])=>`<span class="hchip" style="background:${c}">${l}${n}${u.trim()}</span>`).join('') : '<span class="hchip none">まだ投資していない</span>';
 }
 // ─── 豆知識：カードの結果画面に、現実のお金の制度・ことばを1つ添える ───
 const CARD_TIPS = {
-  '銀行破綻':'<strong>ペイオフ（預金保険制度）</strong>：銀行がつぶれても、1つの銀行につき1人あたり<strong>元本1,000万円とその利息</strong>までは守られます。利息のつかない決済用預金は全額保護。',
-  '確定申告を忘れた':'自分で申告が必要なのは、たとえば副業の所得が年20万円をこえる会社員、フリーランス、投資の利益が出た人（特定口座の「源泉徴収あり」なら原則不要）など。期限は毎年3月15日ごろです。',
-  '宝くじ':'法律（当せん金付証票法）で、当せん金の合計は売上の5割までと決まっていて、実際の還元率は約46%。1万円買っても平均で戻るのは約4,600円です。年末ジャンボの1等（7億円）は<strong>2,000万枚に1枚</strong>（このゲームの1等は5万枚に1枚なので、現実よりずっと当たりやすい）。なお、宝くじの当せん金に税金はかかりません。「夢を少しだけ買う」くらいがちょうどいいです。',
-  '金融危機':'国の借金が大きくなりすぎると、国債の値段が大きく下がることがあります（2010年ごろのギリシャ危機など）。国債にも「国の信用」というリスクがあります。',
-  'インフレで現金が目減り':'物価が年2%上がり続けると、35年ほどで同じお金で買えるものは約半分に。現金だけでなく、いろいろな形でお金を持つ理由のひとつです。',
-  '信用収縮':'2008年のリーマンショックでは、銀行がお金を貸すのを一気にしぶり、借金のある会社や人が苦しくなりました。これが<strong>信用収縮</strong>です。',
-  'クレカ不正利用':'カードの不正利用は、すぐにカード会社へ連絡すれば補償されることが多いです。明細をこまめに見るのがいちばんの防御。',
-  '追徴課税':'税金の申告もれが見つかると、本来の税金に加えて<strong>延滞税</strong>や<strong>加算税</strong>も払うことになります。',
-  '給料未払い':'会社が倒産して給料が払われないときは、国の<strong>未払賃金立替払制度</strong>で一部を立て替えてもらえることがあります。',
-  '交通事故':'車を持つ人が必ず入る<strong>自賠責保険</strong>は、相手のケガだけが対象。車の修理や大きな賠償には<strong>任意保険</strong>で備えます。',
-  '緊急入院':'日本には<strong>高額療養費制度</strong>があり、1か月の医療費の自己負担には上限があります（収入によって変わります）。',
-  '巨大地震発生':'火災保険だけでは、地震による火事や倒壊は補償されません。<strong>地震保険</strong>は火災保険とセットで入ります。',
-  'ロストバッゲージ':'預けた荷物がなくなったら、航空会社に申し出ると補償があります（上限あり）。海外旅行保険でもカバーできることがあります。',
-  '特別定額給付金':'2020年、新型コロナ対策として国民1人あたり<strong>10万円</strong>が配られました。',
-  '出世':'給料が上がると、<strong>所得税・住民税・社会保険料</strong>も増えます。額面と<strong>手取り</strong>は違います。',
-  '増配':'株の<strong>配当</strong>には約20%の税金がかかります。NISAの口座で持つ株なら非課税です。',
-  '配当金廃止':'業績が悪くなると、会社は配当を減らしたり（減配）、やめたり（無配）することがあります。',
-  '株主優待①':'<strong>株主優待</strong>は、株を持っている人に自社の商品や割引券を贈る日本で多い制度。もらえる条件（何株・いつまで）は会社ごとに違います。',
-  '株主優待②':'<strong>株主優待</strong>は、株を持っている人に自社の商品や割引券を贈る日本で多い制度です。',
-  '金利上昇':'金利が上がると、借金の利息は増え、預金の利息も増えます。住宅ローンの「変動金利」は影響を受けやすいです。',
-  'マイナス金利政策':'日本銀行は2016年から2024年まで<strong>マイナス金利政策</strong>を行い、お金を借りやすくして景気を支えようとしました。',
-  'クラウドファンディング':'ネットで多くの人から少しずつお金を集める仕組み。お礼の品がもらえる「購入型」、寄付型、投資型などがあります。',
-  '利回り上昇':'国債の<strong>利回り</strong>と<strong>価格</strong>は逆に動きます。利回りが上がると、すでに持っている国債の値段は下がります。',
-  '利回り下落':'国債の<strong>利回り</strong>と<strong>価格</strong>は逆に動きます。利回りが下がると、すでに持っている国債の値段は上がります。',
-  '市場操作':'現実で株価をわざと動かす<strong>相場操縦</strong>は、金融商品取引法で禁止されている犯罪です（ゲームだけの特別ルール）。',
-  '不動産価格上昇':'不動産の値段は、金利・人口・駅からの近さなどで変わります。売るときは仲介手数料や税金もかかります。',
-  '投資詐欺':'「絶対もうかる」「元本保証で高利回り」は詐欺の決まり文句。困ったら<strong>消費者ホットライン（188）</strong>へ。',
+  '物価が上がって現金が目減り':'物のねだんが年2%上がり続けると、35年ほどで同じお金で買えるものは約半分に。現金だけでなく、分けて投資する理由のひとつです。',
+  '国の信用が下がった':'国の借金が大きくなりすぎると、国債のねだんが大きく下がることがあります。国債にも「国の信用」というリスクがあります。',
+  '自転車じこ':'自転車のじこでも大きな賠償になることがあります。自転車保険や個人賠償責任保険で備える人がふえています。',
+  '急な入院':'日本には<strong>高額療養費制度</strong>があり、1か月の医療費の自己負担には上限があります。',
+  'スマホ故障':'スマホの修理代は数万円になることも。ふだんの固定費（補償プラン）とのバランスを考えよう。',
+  'おこづかいアップ':'収入がふえたら、ぜんぶ使わず一部を貯金や投資に回すと将来がラクになります。',
+  '配当アップ':'株の<strong>配当</strong>には現実だと約20%の税金がかかります。NISAの口座なら税金がかかりません。',
+  '金利が上がった':'金利が上がると、借金の利子がふえます。借りすぎに気をつけよう。',
 };
 function cardTipHtml(name){
   const t = CARD_TIPS[name];
@@ -5842,7 +5765,7 @@ function tqCalc(){
   let buyLine;
   if(q === 0) buyLine = '<span class="tq-dim">株数を入れてください</span>';
   else if(afterBuy < floor) buyLine = `<b class="tq-ng">買えない</b><small>借金の上限（${limTxt}）をこえる</small>`;
-  else if(debtAmt > 0) buyLine = `現金 <b class="tq-ng">${fmtM(afterBuy)}</b><small>借金 ${fmtM(debtAmt)}${rate > 0 ? ` ＋ 利子${Math.round(rate*100)}% <b class="tq-ng">${fmtM(interest)}</b>` : `（${p.job==='emp'?'会社員':'フリーター'}は利子0%）`}</small>`;
+  else if(debtAmt > 0) buyLine = `現金 <b class="tq-ng">${fmtM(afterBuy)}</b><small>借金 ${fmtM(debtAmt)}${rate > 0 ? ` ＋ 利子${Math.round(rate*100)}% <b class="tq-ng">${fmtM(interest)}</b>` : `（利子0%）`}</small>`;
   else buyLine = `現金 <b>${fmtM(afterBuy)}</b>`;
   const sellLine = q === 0 ? '<span class="tq-dim">—</span>' : q > (p.stocks||0)
     ? `<span class="tq-dim">持ち株が${p.stocks||0}株なので売れない</span>`
@@ -6309,45 +6232,35 @@ function buyGuide(kind, p){
   const row = (h, t) => `<div class="bg-r"><b>${h}</b><span>${t}</span></div>`;
   const G_ = {
     gold: () => {
-      const tbl = [['深刻なデフレ',60],['デフレ',50],['安定',20],['インフレ',10],['ハイパー',5]]
-        .map(([n,v]) => `<div class="bg-g${v>20?' up':v<20?' dn':''}"><small>${n}</small><b>${v}万</b></div>`).join('');
-      return row('効果', '1口20万円。<strong>ゴールのときの相場</strong>で換金されます。')
+      const tbl = [['安い',15],['ふつう',10],['高い',8]]
+        .map(([n,v]) => `<div class="bg-g${v>10?' up':v<10?' dn':''}"><small>${n}</small><b>${v}万円</b></div>`).join('');
+      return row('効果', '1口10万円。<strong>ゴールのときの相場</strong>で換金されます。')
         + `<div class="bg-gold">${tbl}</div>`
-        + row('ねらい目', '株と<strong>反対</strong>に動く。株が安くなる<strong>デフレ</strong>ほど金は高い → 株の値下がりに備える「守り」に')
-        + row('注意', 'ゴールがインフレだと1口5万〜10万円に下がる。ゴールまで売れない（換金はゴールだけ）')
+        + row('ねらい目', '株と<strong>反対</strong>に動く。株が安くなる<strong>「安い」相場</strong>ほど金は高い → 株の値下がりに備える「まもり」に')
+        + row('注意', 'ゴールが「高い」相場だと1口8万円に下がる。換金はゴールだけ')
         + row('買い方', '口数を入れて「買う」（何口でもOK）');
     },
-    estate: () => row('効果', 'ゴールで<strong>買った値段の3倍</strong>で売れる（例：30万円 → 90万円）')
-      + row('注意', '「火災」「巨大地震」で<strong>いちばん高い物件</strong>を失うことがある（保険で防げる）')
-      + row('買い方', '買いたい物件の値段のボタンを押す' + (p && p.job === 'emp' ? '（会社員は10万円引き）' : '')),
-    ipo: () => row('効果', 'ゴールでサイコロ判定。<strong>当たれば大きいが、外れると0円</strong>')
-      + row('判定', p && p.job === 'fre' ? '🎲1〜3：倒産0円 ／ 🎲4：上場（1口200万円）／ 🎲5〜6：ユニコーン（1口2,000万円）' : '🎲1〜4：倒産0円 ／ 🎲5：上場（1口200万円）／ 🎲6：ユニコーン（1口2,000万円）')
-      + `<div class="bg-ipo"><div class="no"><small>倒産</small><b>0円</b><i>${p && p.job === 'fre' ? '1〜3' : '1〜4'}</i></div><div class="mid"><small>上場</small><b>200万</b><i>${p && p.job === 'fre' ? '4' : '5'}</i></div><div class="big"><small>ユニコーン</small><b>2,000万</b><i>${p && p.job === 'fre' ? '5・6' : '6'}</i></div></div>`
-      + row('ねらい目', '少しだけ買う「夢枠」。当たれば一発逆転。外れても困らない金額だけにする')
-      + row('注意', `<strong>${p && p.job === 'fre' ? '半分' : '3回に2回'}は0円</strong>になる。1人${p && p.job === 'fre' ? '5' : '3'}口まで`)
-      + row('買い方', '口数を入れて「買う」'),
-    nisa: () => row('効果', '積み立てた分がゴールで増える。<strong>1年に1マス</strong>：マス6（10万まで・3倍）、マス13（20万まで・2.5倍）、マス34（30万まで・2倍）')
-      + row('ねらい目', '早く始めるほど大きく増える。途中で減ることはない')
+    nisa: () => row('効果', 'つみたてた分がゴールでふえる。<strong>1年に1マス</strong>：マス6（10万円まで・3倍）、マス13（20万円まで・2.5倍）、マス34（30万円まで・2倍）')
+      + row('ねらい目', '早くはじめるほど大きくふえる。途中で減ることはない')
       + row('買い方', '金額のボタンを押す'),
-    bond: () => row('効果', '国にお金を貸して<strong>利子</strong>をもらう。株とちがって相場で値段が変わらない「手堅い」増やし方')
-      + `<div class="bg-bond"><div><small>1年債</small><b>1口 5,000円</b><i>次の決算で</i><b class="up">6,250円</b><em>+25%</em></div>`
-      + `<div><small>2年債</small><b>1口 5,000円</b><i>次の決算で利子 +1,500円<br>その次で元本+利子</i><b class="up">合計 8,000円</b><em>+60%</em></div></div>`
-      + row('ねらい目', '使う予定のないお金を寝かせておく場所に。2年債は長くお金がしばられる代わりに利子が多い')
-      + row('注意', '「財政悪化」「金融危機」で国債を失うことがある（保険では防げない）')
-      + row('買い方', '口数を入れて、買いたい国債のボタンを押す'),
+    bond: () => row('効果', '国にお金を貸して<strong>利子</strong>をもらう。株とちがって相場でねだんが変わらない「安全な」ふやし方')
+      + `<div class="bg-bond"><div><small>国債</small><b>1口 10万円</b><i>次の決算で</i><b class="up">11万円</b><em>+10%</em></div></div>`
+      + row('ねらい目', '使う予定のないお金を安全にふやす場所に')
+      + row('注意', '「国の信用が下がった」で国債が半分になることがある（保険では防げない×）')
+      + row('買い方', '口数を入れて「国債を買う」を押す'),
     stock: () => {
       const cur = (G && G.market) ? G.market : null;
-      const tbl = MARKETS.map(m => `<div class="bg-g${m.stockPrice<=30000?' up':m.stockPrice>=70000?' dn':''}${cur && cur.id===m.id?' cur':''}"><small>${m.name.replace('ハイパーインフレ','ハイパー')}</small><b>${m.stockPrice/10000}万</b></div>`).join('');
-      const verdict = !cur ? '' : cur.stockPrice <= 30000 ? '<strong style="color:#16a34a">いまは買いどき</strong>（安い）' : cur.stockPrice >= 70000 ? '<strong style="color:var(--red)">いまは売りどき</strong>（高い）' : 'いまはふつうの値段';
+      const tbl = MARKETS.map(m => `<div class="bg-g${m.stockPrice<=30000?' up':m.stockPrice>=70000?' dn':''}${cur && cur.id===m.id?' cur':''}"><small>${m.name}</small><b>${m.stockPrice/10000}万円</b></div>`).join('');
+      const verdict = !cur ? '' : cur.stockPrice <= 30000 ? '<strong style="color:#16a34a">いまは買いどき</strong>（安い）' : cur.stockPrice >= 70000 ? '<strong style="color:var(--red)">いまは売りどき</strong>（高い）' : 'いまはふつうのねだん';
       const lots = p ? Math.floor((p.stocks||0)/10) : 0;
-      return row('効果', '<strong>安く買って高く売る</strong>と、その差がもうけ。値段（10株）は相場で2万〜8万円と<strong>4倍</strong>も変わる')
+      return row('効果', '<strong>安く買って高く売る</strong>と、その差がもうけ。ねだん（10株）は相場で<strong>3万円〜7万円</strong>に変わる')
         + `<div class="bg-gold">${tbl}</div>`
-        + row('ねらい目', `${verdict}。デフレで買って、インフレで売るのが基本`)
-        + row('配当', `持っているだけで、決算（マス11・25・ゴール）ごとに<strong>10株につき1,000円</strong>${lots ? `（いまの${p.stocks}株なら <strong>${fmtM(lots*1000)}</strong>）` : '（100株なら1万円）'}`)
-        + row('注意', '「株価大暴落」（マス41）で持ち株が半分に。ゴールのときの相場で値段が決まる');
+        + row('ねらい目', `${verdict}。相場が「安い」ときに買って、「高い」ときに売るのが基本`)
+        + row('配当', `持っているだけで、決算（マス11・25・ゴール）ごとに<strong>10株につき1万円</strong>${lots ? `（いまの${p.stocks}株なら <strong>${fmtM(lots*10000)}</strong>）` : '（10株なら1万円）'}`)
+        + row('注意', '「株価が大下がり」で持ち株が半分になることも（保険では防げない×）。ゴールの相場で換金');
     },
   };
-  const AK = {gold:'goldbuy', estate:'estate', ipo:'ipo', bond:'bonds', nisa:'nisa', stock:'stock'}[kind];
+  const AK = {gold:'goldbuy', bond:'bonds', nisa:'nisa', stock:'stock'}[kind];
   return G_[kind] ? `${AK && CELL_ART[AK] ? `<div class="card-art sm"><svg viewBox="0 0 120 80" aria-hidden="true">${CELL_ART[AK]}</svg></div>` : ''}<div class="bg-box">${G_[kind]()}</div>` : '';
 }
 function buildGuideFirst(kind, p){ return buyGuide(kind, p); }
@@ -7291,9 +7204,9 @@ async function processCell(p, cell){
       if(p.cash > 0){
         const loss41 = Math.floor(p.cash * 0.10 / 10000) * 10000;
         const bef41 = p.cash; p.cash -= loss41;
-        showModal({type:'t-happen', tag:cell.name, title:'インフレで現金が目減り', desc:buildDesc(cell, `物価が上がって、お金の価値が下がりました。<br>現金 ${fmtM(bef41)} → <strong style="color:var(--red)">${fmtM(p.cash)}</strong>（10%へる）<br><small>株・不動産・金などで持っている分は減りません。</small>`), eff:`-${fmtM(loss41)}`, effc:'minus', acts:[{lbl:'うーん…',p:true,fn:()=>{closeModal();nextFn();}}]});
+        showModal({type:'t-happen', tag:cell.name, title:'物価が上がって現金が目減り', desc:buildDesc(cell, `物のねだんが上がって、現金の価値が下がりました。<br>現金 ${fmtM(bef41)} → <strong style="color:var(--red)">${fmtM(p.cash)}</strong>（10%へる）<br><small>株・NISA・安全（国債・金）で持っている分は減りません。</small>`), eff:`-${fmtM(loss41)}`, effc:'minus', acts:[{lbl:'うーん…',p:true,fn:()=>{closeModal();nextFn();}}]});
       } else {
-        showModal({type:'t-info', tag:cell.name, title:'現金がないので影響なし', desc:buildDesc(cell, '現金がマイナスなので目減りはありません。<br><small>ただし、インフレでも借金の額は減りません。</small>'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
+        showModal({type:'t-info', tag:cell.name, title:'現金がないので影響なし', desc:buildDesc(cell, '現金がマイナスなので目減りはありません。<br><small>ただし、物価が上がっても借金の額は減りません。</small>'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
       }
       break;
     }
@@ -7653,22 +7566,19 @@ function reflectionTips(p){
   // もうけ＝（ゴールで売った額 − 買った値段）＋ゲーム中に売って確定したもうけ。売った額そのものではない
   const c0 = k.cost || {};
   const gain = (sold, cost) => (sold || 0) - (cost || 0);
-  const parts = [['不動産', gain(k.estates, c0.estates)], ['株', gain(k.stocks, c0.stocks) + (k.stkPL || 0)], ['未上場株', gain(k.ipo, c0.ipo)], ['金', gain(k.gold, c0.gold)], ['国債', gain(k.bonds, c0.bonds)], ['積立NISA', gain(k.nisa, c0.nisa)]].filter(x => (x[1]||0) > 0).sort((a,b)=>b[1]-a[1]);
-  if(p.isBankrupt) tips.push('💥 借金の上限を超えて脱落。支払いマスに備えて、現金や売りやすい資産を少し残しておくのが安全です。');
+  const parts = [['株', gain(k.stocks, c0.stocks) + (k.stkPL || 0)], ['金', gain(k.gold, c0.gold)], ['国債', gain(k.bonds, c0.bonds)], ['積立NISA', gain(k.nisa, c0.nisa)]].filter(x => (x[1]||0) > 0).sort((a,b)=>b[1]-a[1]);
   if(parts.length){
     const [nm, v] = parts[0];
-    const why = { '不動産':'不動産はゴールで購入額の3倍。早めに買うほど効きます。', '株':'安い市場で買い、高い市場で売るのが株の基本。', '未上場株':'未上場株は当たれば大きい分、0円になる確率も高いハイリスク投資。', '金':'金はデフレ（不況）に強い資産。株と値動きが逆になりやすいのが特徴です。', '国債':'国債は値動きがない代わりに利子は控えめ。守りの資産です。', '積立NISA':'積立NISAは早く積むほど増える（1年目3倍〜3年目2倍）。コツコツ長く積み立てる力です。' }[nm];
-    tips.push(`💰 いちばんもうかったのは<strong>${nm}（もうけ +${yen(v)}）</strong>。${why}<small style="display:block;color:var(--text2)">もうけ＝売った額 − 買った値段</small>`);
-  } else if(!p.isBankrupt && ((k.estates||0)+(k.stocks||0)+(k.ipo||0)+(k.gold||0)+(k.bonds||0)+(k.nisa||0)) > 0) {
-    tips.push('📉 投資したものは、買った値段より増えませんでした。安いときに買う・長く持つ・分けて持つ、を試してみよう。');
-  } else if(!p.isBankrupt) {
-    tips.push('💴 ほぼ現金だけでゴール。現金は減らない代わりに増えません。少しずつでも投資に回すと結果が変わります。');
+    const why = { '株':'相場が「安い」ときに買い、「高い」ときに売るのが株の基本。', '金':'金は相場が「安い」ときほど高く売れるまもりの資産。株と逆に動くのが特徴です。', '国債':'国債はねだんが変わらない代わりに利子は+10%で安全。まもりの資産です。', '積立NISA':'積立NISAは早くはじめるほどふえる（1年目3倍〜3年目2倍）。長くつづける力です。' }[nm];
+    tips.push(`💰 いちばんもうかったのは<strong>${nm}（もうけ +${yen(v)}）</strong>。${why}<small style="display:block;color:var(--text2)">もうけ＝売った額 − 買ったねだん</small>`);
+  } else if(((k.stocks||0)+(k.gold||0)+(k.bonds||0)+(k.nisa||0)) > 0) {
+    tips.push('📉 投資したものは、買ったねだんよりふえませんでした。安いときに買う・長く持つ・分けて持つ、を試してみよう。');
+  } else {
+    tips.push('💴 ほぼ現金だけでゴール。現金は減らない代わりにふえません。少しずつでも投資に回すと結果が変わります。');
   }
-  if((k.interest||0) > 0) tips.push(`📉 借金の利子で<strong>${yen(k.interest)}</strong>払いました。${p.job==='inv' ? '投資家は利子20%。借りてまで買うなら、それ以上増える見込みがあるときだけに。' : '会社員・フリーターの利子は5%（金利上昇カードの間は10%）。借りるほど利子も増えます。'}`);
-  if(k.ipoHad > 0 && !(k.ipo > 0)) tips.push(`🚀 未上場株${k.ipoHad}口は0円に。夢はあるけれど、全部をかけないのが投資のルールです。`);
-  if((p.hapLoss||0) > 0) tips.push(`🛡️ 保険で防げるハプニングで${p.hapLoss}回被害を受けました。保険は年3万円（フリーター1万円）。大きな出費への備えです。`);
-  else if((p.hapSaved||0) > 0) tips.push(`🛡️ 保険がハプニングを${p.hapSaved}回防ぎました。「起きたら困ること」に小さく払って備えるのが保険です。`);
-  // 中学生版：便乗取引なし
+  if((k.interest||0) > 0) tips.push(`📉 借金の利子で<strong>${yen(k.interest)}</strong>はらいました。${p.job==='inv' ? '投資家は利子20%。借りてまで買うなら、それ以上ふえる見込みがあるときだけに。' : '会社員の利子は5%。借りるほど利子もふえます。'}`);
+  if((p.hapLoss||0) > 0) tips.push(`🛡️ 保険で防げる○のハプニングで${p.hapLoss}回損をしました。保険は年3万円。大きな出費への備えです。`);
+  else if((p.hapSaved||0) > 0) tips.push(`🛡️ 保険がハプニングを${p.hapSaved}回防ぎました。「起きたら困ること」に小さくはらって備えるのが保険です。`);
   return tips.slice(0, 3);
 }
 // ゲームで出てきたことを、現実のお金のはなしにつなげる（遊んだ人に関係あるものを最大4つ）
@@ -7677,23 +7587,21 @@ function realWorldLessons(p){
   const L = {
     stock:['📈','株：ゲームでは相場が3段階（安い・ふつう・高い）','現実の株価も毎日上下します。安く買って高く売るのはプロでも難しいので、「長く・少しずつ・いろいろな会社に分けて」買う人が多いです。'],
     nisa:['💹','NISA：ゲームでは最大3倍（1年目3倍〜3年目2倍）','現実にある制度で、ふつうは利益の約20%かかる税金がかかりません。毎月少しずつ投資する「つみたて」に向いています。'],
-    bond:['🏦','国債：国にお金を貸して利子をもらう','現実の個人向け国債は元本割れしにくい手堅い商品。そのかわり、増え方はゆっくりです。'],
-    estate:['🏠','不動産：ゲームではゴールで3倍','現実では家賃が入ったり値上がりしたりする一方、ローン・修繕・空室のリスクもあります。'],
-    debt:['💳','借金の利子','現実のリボ払いやカードローンの利子は年15%前後。借りたお金で投資して、それ以上増やすのはかなり難しいです。'],
-    ins:['🛡️','保険','「めったに起きないけど、起きたら困ること」に、少しのお金で備えるのが保険。入りすぎも、入らなさすぎも損になります。'],
-    btc:['🪙','暗号資産（ビットコインなど）','値動きがとても激しく、短い期間で半分以下になることもあります。入れるなら、なくなっても困らないお金だけ。'],
-    cash:['💴','現金だけで持つと','減らないかわりに増えません。物価が上がると、同じお金で買えるものは少しずつ減っていきます。'],
+    bond:['🏦','国債：国にお金を貸して利子をもらう','現実の個人向け国債は元本割れしにくい安全な商品。そのかわり、ふえ方はゆっくりです。'],
+    fixed:['📱','固定費：スマホ代やサブスクは1年で大きい','毎月数千円でも、1年まとめると数万円になります。使っていないサービスを見直すだけで、ずっと節約できます。'],
+    debt:['💳','借金の利子','現実のリボ払いやカードローンの利子は年15%前後。借りたお金で投資して、それ以上ふやすのはかなり難しいです。'],
+    ins:['🛡️','保険（防げる○／防げない×）','「めったに起きないけど、起きたら困ること」に少しのお金で備えるのが保険。防げないリスクは分けて持つことで備えます。'],
+    cash:['💴','現金だけで持つと','減らないかわりにふえません。物のねだんが上がると、同じお金で買えるものは少しずつ減っていきます。'],
   };
   const pick = [];
   const add = key => { if(!pick.includes(key) && pick.length < 4) pick.push(key); };
   if((k.interest||0) > 0) add('debt');
-  if((p.btcN||0) > 0) add('btc');
   if((k.stocks||0) > 0 || (p.stocks||0) > 0) add('stock');
   if((k.nisa||0) > 0) add('nisa');
-  if((k.estates||0) > 0) add('estate');
   if((k.bonds||0) > 0) add('bond');
+  add('fixed');
   if((p.hapLoss||0) > 0 || (p.hapSaved||0) > 0) add('ins');
-  ['stock','nisa','ins','cash'].forEach(add);
+  ['stock','nisa','fixed','cash'].forEach(add);
   return pick.map(key => L[key]);
 }
 // ゲームでの増え方を、現実の増え方（毎年一定の利回りと考えた目安）にあてはめると何年分か
@@ -7723,12 +7631,12 @@ function openReflection(){
   const _meR = (LOCAL_MODE ? _sortedR.find(p => !p.isBot) : _sortedR.find(p => p.id === myId)) || _sortedR[0];
   const learnHtml = `<div class="rf-learn"><h3>現実のお金とくらべてみよう</h3>${realWorldLessons(_meR).map(([ic,t,d]) => `<div class="rf-lc"><div class="ic2">${IC(EMOJI_IC[ic] || EMOJI_IC[String(ic).replace(/\uFE0F/g,"")] || "coin", 22)}</div><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
   const ps = [...G.players].sort((a,b) => b.cash - a.cash);
-  const cols = { estates:'#f97316', stocks:'#3b82f6', ipo:'#a855f7', gold:'#eab308', bonds:'#14b8a6', nisa:'#22c55e', start:'#94a3b8' };
-  const names = { start:'ゴール時の現金', estates:'不動産', stocks:'株', ipo:'未上場株', gold:'金', bonds:'国債', nisa:'NISA' };
+  const cols = { stocks:'#3b82f6', gold:'#eab308', bonds:'#14b8a6', nisa:'#22c55e', start:'#94a3b8' };
+  const names = { start:'ゴール時の現金', stocks:'株', gold:'金', bonds:'国債', nisa:'NISA' };
   const jobName = j => jobLbl(j);
   const cards = ps.map((p, i) => {
     const k = p.brk || {};
-    const seg = ['start','estates','stocks','ipo','gold','bonds','nisa'].map(key => [key, Math.max(0, Math.round(k[key]||0))]).filter(x => x[1] > 0);
+    const seg = ['start','stocks','gold','bonds','nisa'].map(key => [key, Math.max(0, Math.round(k[key]||0))]).filter(x => x[1] > 0);
     const tot = seg.reduce((a, x) => a + x[1], 0) || 1;
     const bar = seg.map(([key, v]) => `<i style="width:${(v/tot*100).toFixed(1)}%;background:${cols[key]}"></i>`).join('');
     // 内訳は「ゴールで受け取った額」。もうけ（受け取った額−買った値段）も並べて、あとから入れたお金が強く見えないようにする
@@ -7823,13 +7731,10 @@ const ACHIEVEMENTS = [
   {id:'regular',    icon:'🎲', name:'常連プレイヤー',     desc:'ローカルで通算10ゲーム遊ぶ'},
   {id:'millionaire',icon:'💰', name:'ミリオネア',         desc:'誰かが総資産1,000万円に到達'},
   {id:'tycoon',     icon:'💸', name:'大富豪',             desc:'誰かが総資産3,000万円に到達'},
-  {id:'unicorn',    icon:'🦄', name:'ユニコーンハンター', desc:'IPOでユニコーン(×100)を的中'},
-  {id:'estate',     icon:'🏠', name:'不動産王',           desc:'不動産を3軒以上保有してゴール'},
   {id:'noDebt',     icon:'🛡️', name:'無借金経営',         desc:'一度も借金せずに勝利する'},
   {id:'winEmp',     icon:'🏢', name:'堅実経営',           desc:'会社員で勝利する'},
   {id:'winInv',     icon:'📈', name:'投資の達人',         desc:'投資家で勝利する'},
-  {id:'winFre',     icon:'💼', name:'下剋上',             desc:'フリーターで勝利する'},
-  {id:'beatHard',   icon:'🤖', name:'AI撃破',             desc:'「つよい」Bot相手に人間が勝利'},
+  {id:'beatHard',   icon:'🤖', name:'AI撃破',             desc:'「つよい」CPU相手に人間が勝利'},
 ];
 function loadAch(){ try { return JSON.parse(localStorage.getItem(ACH_KEY)) || {}; } catch(e){ return {}; } }
 function saveAch(a){ try { localStorage.setItem(ACH_KEY, JSON.stringify(a)); } catch(e){} }
@@ -9863,24 +9768,18 @@ window.showPlayerAssets = function(idx) {
         <div style="font-weight:900">${p.stocks} 株</div>
       </div>
       <div style="background:#f0fdfa;border-radius:8px;padding:8px;border:2px solid #2dd4bf">
-        <div style="font-size:10px;color:#64748b;font-weight:900">🏦 国債</div>
-        <div style="font-weight:900">1年:${b1}口<br>2年:${b2}口</div>
+        <div style="font-size:10px;color:#64748b;font-weight:900">🏦 安全：国債</div>
+        <div style="font-weight:900">${b1+b2} 口</div>
       </div>
       <div style="background:#fefce8;border-radius:8px;padding:8px;border:2px solid #fde047">
-        <div style="font-size:10px;color:#64748b;font-weight:900">🥇 金 / 🚀IPO</div>
-        <div style="font-weight:900">${p.gold}口 / ${p.ipo}口</div>
+        <div style="font-size:10px;color:#64748b;font-weight:900">🥇 安全：金</div>
+        <div style="font-weight:900">${p.gold} 口</div>
       </div>
-    </div>
-    <div style="margin-top:8px;background:#fff7ed;border-radius:8px;padding:8px;border:2px solid #fed7aa;font-size:12px;font-weight:900">
-      🏡 不動産：${estatesHtml}
     </div>
     <div style="margin-top:6px;background:#f8fafc;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:900;color:#475569">
       🛡️ 保険: ${isInsured(p)?'<span style="color:var(--green)">✅ 加入中</span>':'<span style="color:var(--red)">❌ 未加入</span>'}
       　💹 NISA: ${p.nisaAmt>0?fmtM(p.nisaAmt):'なし'}
-    </div>
-    ${(p.estDisc || p.estSell4 || (p.insCost && p.insCost < 30000)) ? `<div style="margin-top:6px;background:#fffbeb;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:900;color:#92400e;border:2px solid #fde047">
-      🎫 保有カード：${[p.insCost&&p.insCost<30000?'①保険割引(1万円)':'', p.estDisc?'②不動産割引(-10万円)':'', p.estSell4?'不動産価格上昇(4倍売却)':''].filter(Boolean).join('　')}
-    </div>` : ''}`,
+    </div>`,
     acts:[{lbl:'閉じる', p:true, fn:closeModal}]
   });
 };

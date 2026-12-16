@@ -1266,6 +1266,27 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 @media (min-width:1025px){
   body:not(.tab-land) #game-screen .sidebar { position:sticky; top:8px; max-height:calc(100vh - 110px); overflow-y:auto; }
 }
+/* ─── カードの絵・プレイヤーの駒アイコン・持ち物チップ ─── */
+.card-art { width:150px; height:100px; margin:0 auto 10px; background:#fff; border:3px solid var(--border); border-radius:16px; box-shadow:0 4px 0 var(--border); display:flex; align-items:center; justify-content:center; padding:4px; }
+.card-art svg { width:100%; height:100%; display:block; }
+.card-art.job { padding:0; overflow:hidden; }
+.card-art.sm { width:112px; height:75px; border-width:2px; border-radius:12px; box-shadow:0 3px 0 var(--border); margin-bottom:8px; }
+.mo .t-happen .card-art, .t-happen .card-art { background:#fff1f2; }
+.t-event .card-art { background:#fffbeb; }
+.pa.pa-koma { background:#fff; }
+.pa.pa-koma svg { display:block; }
+.hchip { display:inline-block; font-size:10px; font-weight:900; color:var(--text); border:1.5px solid var(--border); border-radius:8px; padding:0 5px; margin:2px 3px 0 0; line-height:1.5; }
+.hchip.none { background:#f1f5f9; color:var(--text2); border-color:#cbd5e1; }
+.mob-pcard-koma { flex-shrink:0; display:flex; align-items:center; }
+.mob-pcard-koma svg { display:block; }
+.jlbl{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.jic{flex:none;vertical-align:-3px}
+.job-art{border-radius:10px;overflow:hidden;border:2px solid var(--border);margin-bottom:6px;line-height:0;background:#fff}
+.job-art svg{width:100%;height:auto;display:block}
+.ta-koma{display:flex;justify-content:center;margin-bottom:6px;animation:taKoma .6s cubic-bezier(.3,1.6,.5,1) both}
+.ta-koma svg{filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+@keyframes taKoma{from{transform:translateY(-30px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.ta-koma{animation:none}}
 /* ─── 宝くじガチャ ─── */
 .lt-grid{ display:grid; gap:6px; grid-template-columns:repeat(5,minmax(0,1fr)); }
 .lt-grid.lt-n1{ grid-template-columns:minmax(0,110px); justify-content:center; }
@@ -3495,15 +3516,16 @@ function assignJobs(count) {
 // ─── 職業えらび（会社員か投資家かを、強み・弱みを見てから自分で選ぶ） ───
 function jobCardsHtml(){
   const card = (ic, name, type, bg, good, bad) => `<div style="flex:1;min-width:0;border:3px solid var(--border);border-radius:14px;background:${bg};padding:8px 9px;text-align:left">
-      <div style="font-size:15px;font-weight:900">${ic} ${name}</div><div style="font-size:11px;font-weight:900;color:var(--text2);margin-bottom:4px">${type}</div>
+      ${jobArtHtml(ic)}
+      <div style="font-size:15px;font-weight:900">${name}</div><div style="font-size:11px;font-weight:900;color:var(--text2);margin-bottom:4px">${type}</div>
       ${good.map(t=>`<div style="font-size:11px;font-weight:800;line-height:1.4;margin-top:2px"><span style="color:#16a34a">◎</span> ${t}</div>`).join('')}
       ${bad.map(t=>`<div style="font-size:11px;font-weight:800;line-height:1.4;margin-top:2px;color:var(--text2)"><span style="color:var(--red)">△</span> ${t}</div>`).join('')}
     </div>`;
   return `<div style="display:flex;gap:6px;align-items:stretch">
-    ${card('','会社員','安定・守り型','#eff6ff',
+    ${card('emp','会社員','安定・守り型','#eff6ff',
       ['給料が決まっている（3年で390万円、ボーナス・退職金つき）','借金の利子が0%','不動産が10万円引き'],
       ['マス19（AIに職を奪われる）でフリーターに転落することも','相場を動かす力はない'])}
-    ${card('','投資家','攻め型','#f0fdf4',
+    ${card('inv','投資家','攻め型','#f0fdf4',
       ['市場マスで相場を動かしてから売買できる','ほかの投資家の売買に便乗できる','給料はサイコロしだいで大きくなる'],
       ['給料が運まかせ（少ない年もある）','借金の利子が20%。ボーナス・退職金なし'])}
   </div>`;
@@ -3619,23 +3641,23 @@ async function determineJobsRoulette() {
     for(let i=0;i<_pc;i++) {
         html += `<div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:bold; background:#f8fafc; padding:3px 10px; border-radius:8px; border:2px solid ${G.players[i].color.bg}">
             <span style="color:${G.players[i].color.bg}">${i+1}番目: ${G.players[i].name}</span>
-            <span id="job-slot-${i}">❓❓❓</span>
+            <span id="job-slot-${i}">？？？</span>
         </div>`;
     }
     html += '</div>';
 
     return new Promise(resolve => {
         showModal({type:'t-info', tag:'START', title:'職業＆順番の決定！',
-        desc: `<div style="font-size:12px;line-height:1.6">🏢 <strong>会社員</strong>：固定給・借金の利子0%・不動産10万円引き<br>📈 <strong>投資家</strong>：歩合給・市場操作・便乗取引</div>`
+        desc: `<div style="font-size:12px;line-height:1.7">${jobIcon('emp',15)} <strong>会社員</strong>：固定給・借金の利子0%・不動産10万円引き<br>${jobIcon('inv',15)} <strong>投資家</strong>：歩合給・市場操作・便乗取引</div>`
           + `<div style="margin-top:6px;font-size:12px;font-weight:900;background:${isShortMode()?'#fffbeb':'#f0f9ff'};border:2px solid ${isShortMode()?'var(--gold)':'var(--blue)'};border-radius:10px;padding:5px 8px">`
-          + (isShortMode() ? '⏱️ ショート：サイコロ2個（0〜6）・売買タイムは毎ターン' : '🐢 ふつう：サイコロ1個・売買タイムは📈市場マスと🚦強制ストップ') + `</div>`,
+          + (isShortMode() ? 'ショート：サイコロ2個（0〜6）・売買タイムは毎ターン' : 'ふつう：サイコロ1個・売買タイムは市場マスと強制ストップ') + `</div>`,
         extra: html, acts:[]});
 
         let count = 0; let delay = 65;
         const spin = () => {
             for(let i=0;i<_pc;i++) {
-                if(_fixed[i]) { document.getElementById(`job-slot-${i}`).innerHTML = (G.players[i].job==='emp' ? '<span style="color:var(--blue)">🏢 会社員</span>' : '<span style="color:var(--green)">📈 投資家</span>') + '<small style="color:var(--text2)">（選択）</small>'; continue; }
-                document.getElementById(`job-slot-${i}`).textContent = Math.random() > 0.5 ? '🏢 会社員' : '📈 投資家';
+                if(_fixed[i]) { document.getElementById(`job-slot-${i}`).innerHTML = (G.players[i].job==='emp' ? '<span style="color:var(--blue)">'+jobLbl('emp')+'</span>' : '<span style="color:var(--green)">'+jobLbl('inv')+'</span>') + '<small style="color:var(--text2)">（選択）</small>'; continue; }
+                document.getElementById(`job-slot-${i}`).innerHTML = jobLbl(Math.random() > 0.5 ? 'emp' : 'inv');
             }
             count++;
             if(count > 20) delay += 20;
@@ -3644,7 +3666,7 @@ async function determineJobsRoulette() {
             } else {
                 for(let i=0;i<_pc;i++) {
                     const isEmp = G.players[i].job === 'emp';
-                    document.getElementById(`job-slot-${i}`).innerHTML = (isEmp ? '<span style="color:var(--blue)">🏢 会社員</span>' : '<span style="color:var(--green)">📈 投資家</span>') + (_fixed[i] ? '<small style="color:var(--text2)">（選択）</small>' : '');
+                    document.getElementById(`job-slot-${i}`).innerHTML = (isEmp ? '<span style="color:var(--blue)">'+jobLbl('emp')+'</span>' : '<span style="color:var(--green)">'+jobLbl('inv')+'</span>') + (_fixed[i] ? '<small style="color:var(--text2)">（選択）</small>' : '');
                 }
                 setTimeout(() => {
                     const macts = document.getElementById('macts');
@@ -3762,7 +3784,8 @@ function fitMobileBoard(cols){
   const top = wrap.getBoundingClientRect().top;
   const gap = availGap();
   function availGap(){ return window.innerWidth > 650 ? 8 : 5; }
-  const availW = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth) - 20; // 枠は中身の幅に縮むので画面幅で計算
+  const gsEl = document.getElementById('game-screen');
+  const availW = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth, (window.visualViewport && window.visualViewport.width) || 9999, (screen && screen.width) || 9999, (gsEl && gsEl.offsetWidth) || 9999) - 20; // 枠は中身の幅に縮むので画面幅で計算
   const csw = Math.max(44, Math.floor((availW - gap*(cols-1)) / cols));
   // 盤面全体（マス8段＋決算バー3本）が、ヘッダーと下のバーの間に1画面で収まる高さにする
   const availH = window.innerHeight - top - barH - 16;
@@ -3787,9 +3810,19 @@ function fitMobileBoard(cols){
   wrap.style.flex = 'none';
   wrap.style.height = Math.max(200, window.innerHeight - top - barH) + 'px';
   wrap.style.overflowY = 'auto';
+  wrap.style.overflowX = 'hidden'; // 駒がマスの外にはみ出しても横にずれないように
   wrap.style.paddingBottom = '12px';
   board.classList.add('fit');
   board.classList.remove('tight');
+  // 横幅も実測して、枠からはみ出すならマスを細くする（盤面が左右に切れないように）
+  try {
+    const cs = getComputedStyle(wrap);
+    const innerW = wrap.clientWidth - parseFloat(cs.paddingLeft||0) - parseFloat(cs.paddingRight||0);
+    const overW = board.offsetWidth - innerW;
+    if(overW > 0){
+      document.documentElement.style.setProperty('--mob-csw', Math.max(40, csw - Math.ceil(overW / cols)) + 'px');
+    }
+  } catch(e){}
 }
 // 手番の人のコマが見える位置まで、盤面の枠の中だけをスクロール
 function scrollBoardToCurrent(){
@@ -3850,7 +3883,7 @@ function showCellInfo(idx){
     const def = CELLS[idx];
     showModal({
         type: 't-info', tag: `マス${def.i}の説明`, title: String(def.name).replace(/<[^>]+>/g,''),
-        desc: `<div style="font-size:15px;font-weight:900;margin-bottom:6px">${def.sub}</div>` + (def.isMarket ? '<div style="font-size:12px;font-weight:800;margin-bottom:6px">📈 市場マス：止まると相場が変わり、そのあと売買タイム</div>' : '') + buildDesc(def, ''),  
+        desc: cellArtHtml(def.i===6?'nisa':def.type) + `<div style="font-size:15px;font-weight:900;margin-bottom:6px">${def.sub}</div>` + (def.isMarket ? '<div style="font-size:12px;font-weight:800;margin-bottom:6px">市場マス：止まると相場が変わり、そのあと売買タイム</div>' : '') + buildDesc(def, ''),  
         acts: [{lbl:'閉じる', p:true, fn:closeModal}]
     });
 }
@@ -3871,8 +3904,8 @@ function renderAll(){
     const b2 = pBonds(p).filter(b=>b.type==='2yr').reduce((a,b)=>a+b.units,0);
 
     list.innerHTML+=`<div class="pcard${act}" id="pc-${i}">
-      <div class="pa" style="color:${p.color.bg}; border-color:${p.color.bg};">${p.name[0]}</div>
-      <div class="pi"><div class="pn">${p.name} ${jl}${bankruptTag} ${p.isGoal&&!p.isBankrupt?'🏁':''}</div><div class="pj">株${p.stocks} 金${p.gold} IPO${p.ipo} 1年債${b1} 2年債${b2} 不動産${pEstates(p).length}</div></div>
+      <div class="pa pa-koma" style="border-color:${p.color.bg};">${komaSvg(p.color.bg, 20)}</div>
+      <div class="pi"><div class="pn">${p.name} ${jl}${bankruptTag} ${p.isGoal&&!p.isBankrupt?'🏁':''}</div><div class="pj">${holdingsChips(p)}</div></div>
       <div class="pas"><div class="pm${p.cash<0?' neg':''}">${fmtM(p.cash)}</div></div>
     </div>`;
   });
@@ -3928,7 +3961,7 @@ function renderAll(){
     if(strip) {
       strip.innerHTML = G.players.map((p,i)=>`
         <div class="mob-pcard${i===G.ci?' active':''}" onclick="showPlayerAssets(${i})">
-          <div class="mob-pcard-dot" style="background:${p.color?.bg||'#888'}"></div>
+          <div class="mob-pcard-koma">${komaSvg(p.color?.bg||'#888', 14)}</div>
           <div style="flex:1;min-width:0">
             <div class="mob-pcard-name" style="color:${p.color?.bg||'#888'}">${p.name}${p.forfeited?' 🔌':p.isBankrupt?' 💥':p.isGoal?' 🏁':''}</div>
             <div class="mob-pcard-assets-hint">タップで資産確認</div>
@@ -5082,6 +5115,73 @@ function resolveBonds(p, isGoal=false) {
 
 
 // ─── モーダル＆市場 ───
+// ─── カードの絵（SVG）：イベント・ハプニングの結果画面とマスの説明に出す ───
+const ART_S = 'stroke="#2d3436" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const CARD_ART = {
+  '特別定額給付金': `<rect x="22" y="22" width="76" height="44" rx="5" fill="#fff" ${ART_S}/><path d="M22 26 L60 50 L98 26" fill="none" ${ART_S}/><circle cx="88" cy="20" r="13" fill="#fde047" ${ART_S}/><text x="88" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#2d3436">¥</text>`,
+  '出世': `<path d="M24 66 H44 V52 H64 V38 H84 V24 H100" fill="none" ${ART_S}/><rect x="70" y="8" width="18" height="14" rx="3" fill="#93c5fd" ${ART_S}/><path d="M74 8 V5 h10 v3" fill="none" ${ART_S}/><path d="M30 46 L42 34 L50 40 L66 22" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 22 H66 V30" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  '増配': `<rect x="30" y="30" width="40" height="36" rx="4" fill="#bbf7d0" ${ART_S}/><text x="50" y="54" text-anchor="middle" font-size="16" font-weight="900" fill="#2d3436">配当</text><text x="88" y="54" text-anchor="middle" font-size="22" font-weight="900" fill="#16a34a">×2</text>`,
+  '配当金廃止': `<rect x="30" y="30" width="40" height="36" rx="4" fill="#e2e8f0" ${ART_S}/><text x="50" y="54" text-anchor="middle" font-size="16" font-weight="900" fill="#94a3b8">配当</text><path d="M24 24 L76 72" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/><text x="92" y="54" text-anchor="middle" font-size="22" font-weight="900" fill="#dc2626">0円</text>`,
+  '株主優待①': `<rect x="26" y="34" width="68" height="34" rx="4" fill="#fecdd3" ${ART_S}/><rect x="22" y="24" width="76" height="12" rx="3" fill="#ff6b6b" ${ART_S}/><path d="M60 24 V68" ${ART_S}/><path d="M60 24 C50 10 38 14 46 24 M60 24 C70 10 82 14 74 24" fill="none" ${ART_S}/>`,
+  '株主優待②': `<rect x="26" y="34" width="68" height="34" rx="4" fill="#fef08a" ${ART_S}/><rect x="22" y="24" width="76" height="12" rx="3" fill="#f59e0b" ${ART_S}/><path d="M60 24 V68" ${ART_S}/><path d="M60 24 C50 10 38 14 46 24 M60 24 C70 10 82 14 74 24" fill="none" ${ART_S}/>`,
+  '不動産価格上昇': `<path d="M24 44 L48 24 L72 44 V68 H24 Z" fill="#fed7aa" ${ART_S}/><rect x="40" y="50" width="14" height="18" fill="#fff" ${ART_S}/><path d="M82 64 V24" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/><path d="M72 34 L82 22 L92 34" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  '市場操作': `<circle cx="60" cy="44" r="26" fill="#fff" ${ART_S}/><path d="M60 44 L76 30" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="44" r="5" fill="#2d3436"/><path d="M40 60 A26 26 0 0 1 36 36" fill="none" stroke="#16a34a" stroke-width="4"/><path d="M84 36 A26 26 0 0 1 80 60" fill="none" stroke="#dc2626" stroke-width="4"/>`,
+  '金利上昇': `<circle cx="44" cy="44" r="22" fill="#fecaca" ${ART_S}/><text x="44" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#2d3436">%</text><path d="M84 66 V22" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/><path d="M74 32 L84 20 L94 32" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  'マイナス金利政策': `<circle cx="44" cy="44" r="22" fill="#bae6fd" ${ART_S}/><text x="44" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#2d3436">%</text><path d="M84 22 V66" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/><path d="M74 56 L84 68 L94 56" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  'クラウドファンディング': `<circle cx="30" cy="30" r="9" fill="#93c5fd" ${ART_S}/><circle cx="90" cy="30" r="9" fill="#fecdd3" ${ART_S}/><circle cx="60" cy="18" r="9" fill="#bbf7d0" ${ART_S}/><path d="M36 38 L52 54 M84 38 L68 54 M60 28 V50" stroke="#2d3436" stroke-width="3" stroke-dasharray="4 4"/><circle cx="60" cy="62" r="13" fill="#fde047" ${ART_S}/><text x="60" y="67" text-anchor="middle" font-size="13" font-weight="900" fill="#2d3436">¥</text>`,
+  '利回り上昇': `<rect x="24" y="22" width="44" height="46" rx="4" fill="#99f6e4" ${ART_S}/><text x="46" y="50" text-anchor="middle" font-size="14" font-weight="900" fill="#2d3436">国債</text><path d="M86 64 V26" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/><path d="M76 36 L86 24 L96 36" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  '利回り下落': `<rect x="24" y="22" width="44" height="46" rx="4" fill="#99f6e4" ${ART_S}/><text x="46" y="50" text-anchor="middle" font-size="14" font-weight="900" fill="#2d3436">国債</text><path d="M86 24 V62" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/><path d="M76 52 L86 64 L96 52" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  '巨大地震発生': `<path d="M30 44 L56 22 L82 44 V68 H30 Z" fill="#fed7aa" ${ART_S}/><path d="M58 22 L52 38 L62 46 L54 68" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/><path d="M12 72 L22 66 L32 72 L42 66 L52 72 L62 66 L72 72 L82 66 L92 72 L102 66" fill="none" ${ART_S}/>`,
+  '交通事故': `<path d="M22 56 V44 L34 30 H70 L84 44 H96 V56 Z" fill="#93c5fd" ${ART_S}/><circle cx="38" cy="58" r="8" fill="#fff" ${ART_S}/><circle cx="80" cy="58" r="8" fill="#fff" ${ART_S}/><path d="M100 30 L108 22 M104 40 L114 38 M98 22 L98 12" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>`,
+  '緊急入院': `<rect x="30" y="20" width="60" height="50" rx="6" fill="#fff" ${ART_S}/><rect x="52" y="30" width="16" height="32" rx="2" fill="#ff6b6b"/><rect x="44" y="38" width="32" height="16" rx="2" fill="#ff6b6b"/>`,
+  'クレカ不正利用': `<rect x="20" y="24" width="66" height="42" rx="6" fill="#c4b5fd" ${ART_S}/><rect x="20" y="32" width="66" height="8" fill="#2d3436"/><rect x="28" y="50" width="24" height="7" rx="2" fill="#fff"/><path d="M84 20 L102 52 H66 Z" fill="#fde047" ${ART_S}/><path d="M84 32 V42" stroke="#2d3436" stroke-width="4" stroke-linecap="round"/><circle cx="84" cy="47" r="2.4" fill="#2d3436"/>`,
+  'ロストバッゲージ': `<rect x="34" y="28" width="46" height="38" rx="6" fill="#fdba74" ${ART_S}/><path d="M48 28 V20 h18 v8" fill="none" ${ART_S}/><text x="96" y="44" text-anchor="middle" font-size="28" font-weight="900" fill="#dc2626">?</text>`,
+  '給料未払い': `<rect x="26" y="24" width="56" height="40" rx="4" fill="#fff" ${ART_S}/><text x="54" y="44" text-anchor="middle" font-size="12" font-weight="900" fill="#2d3436">給与明細</text><text x="54" y="58" text-anchor="middle" font-size="12" font-weight="900" fill="#dc2626">¥0</text><path d="M84 30 L100 46 M100 30 L84 46" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>`,
+  '信用収縮': `<rect x="26" y="34" width="44" height="32" rx="3" fill="#e2e8f0" ${ART_S}/><path d="M22 36 L48 20 L74 36 Z" fill="#cbd5e1" ${ART_S}/><path d="M84 30 L100 46 M84 46 L100 30" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/><text x="48" y="56" text-anchor="middle" font-size="12" font-weight="900" fill="#2d3436">BANK</text>`,
+  '追徴課税': `<rect x="30" y="16" width="48" height="56" rx="4" fill="#fff" ${ART_S}/><path d="M38 30 H70 M38 40 H70 M38 50 H58" ${ART_S}/><circle cx="82" cy="56" r="14" fill="#fecaca" ${ART_S}/><text x="82" y="62" text-anchor="middle" font-size="14" font-weight="900" fill="#dc2626">税</text>`,
+  '金融危機': `<rect x="20" y="18" width="80" height="52" rx="4" fill="#fff" ${ART_S}/><polyline points="28,30 44,36 56,32 70,52 84,60 94,62" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  '銀行破綻': `<path d="M20 34 L60 14 L100 34 Z" fill="#cbd5e1" ${ART_S}/><rect x="24" y="34" width="72" height="34" fill="#e2e8f0" ${ART_S}/><path d="M38 38 V64 M54 38 V64 M70 38 V64 M86 38 V64" ${ART_S}/><path d="M62 14 L56 34 L66 46 L58 68" fill="none" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>`,
+};
+CARD_ART['課長に昇進！🎉'] = CARD_ART['出世'];
+// マスの種類ごとの絵（マスの説明画面）
+const CELL_ART = {
+  nisa: `<rect x="6" y="6" width="108" height="68" rx="10" fill="#d1fae5"/><path d="M40 52 H80 L75 72 H45 Z" fill="#b45309" ${ART_S}/><path d="M60 52 V30" ${ART_S} fill="none"/><path d="M60 38 Q46 36 44 24 Q58 24 60 38Z" fill="#22c55e" ${ART_S}/><path d="M60 32 Q74 28 78 16 Q62 16 60 32Z" fill="#4ade80" ${ART_S}/><g ${ART_S}><circle cx="24" cy="62" r="7" fill="#fbbf24"/><circle cx="24" cy="52" r="7" fill="#fbbf24"/><circle cx="96" cy="62" r="7" fill="#fbbf24"/><circle cx="96" cy="52" r="7" fill="#fbbf24"/><circle cx="96" cy="42" r="7" fill="#fbbf24"/></g><text x="60" y="67" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">NISA</text>`,
+  event: `<rect x="34" y="16" width="44" height="56" rx="6" fill="#fde68a" ${ART_S} transform="rotate(-8 56 44)"/><rect x="44" y="14" width="44" height="56" rx="6" fill="#fef08a" ${ART_S}/><text x="66" y="52" text-anchor="middle" font-size="28" font-weight="900" fill="#2d3436">?</text>`,
+  happen: `<rect x="34" y="16" width="44" height="56" rx="6" fill="#fda4af" ${ART_S} transform="rotate(-8 56 44)"/><rect x="44" y="14" width="44" height="56" rx="6" fill="#fecdd3" ${ART_S}/><path d="M70 22 L58 44 H68 L62 62 L78 38 H67 Z" fill="#fde047" ${ART_S}/>`,
+  estate: `<path d="M24 44 L48 24 L72 44 V68 H24 Z" fill="#fed7aa" ${ART_S}/><rect x="40" y="50" width="14" height="18" fill="#fff" ${ART_S}/><path d="M64 44 L84 28 L104 44 V68 H64" fill="#fde68a" ${ART_S}/>`,
+  salary: `<rect x="26" y="26" width="68" height="40" rx="5" fill="#bbf7d0" ${ART_S}/><circle cx="60" cy="46" r="11" fill="#fff" ${ART_S}/><text x="60" y="51" text-anchor="middle" font-size="12" font-weight="900" fill="#2d3436">¥</text>`,
+  pass: `<rect x="26" y="26" width="68" height="40" rx="5" fill="#bbf7d0" ${ART_S}/><circle cx="60" cy="46" r="11" fill="#fff" ${ART_S}/><text x="60" y="51" text-anchor="middle" font-size="12" font-weight="900" fill="#2d3436">¥</text>`,
+  tax: `<rect x="30" y="16" width="48" height="56" rx="4" fill="#fff" ${ART_S}/><path d="M38 30 H70 M38 40 H70 M38 50 H58" ${ART_S}/><circle cx="82" cy="56" r="14" fill="#ffedd5" ${ART_S}/><text x="82" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#2d3436">払</text>`,
+  ipo: `<path d="M60 12 C76 22 80 40 74 56 H46 C40 40 44 22 60 12 Z" fill="#e9d5ff" ${ART_S}/><circle cx="60" cy="34" r="6" fill="#fff" ${ART_S}/><path d="M46 56 L38 66 H50 M74 56 L82 66 H70" fill="#fdba74" ${ART_S}/>`,
+  goldbuy: `<path d="M26 60 L36 40 H62 L72 60 Z" fill="#fde047" ${ART_S}/><path d="M52 40 L60 24 H84 L94 40 Z" fill="#facc15" ${ART_S}/><path d="M64 60 L72 44 H96 L104 60 Z" fill="#fde047" ${ART_S}/>`,
+  bonds: CARD_ART['利回り上昇'], market: CARD_ART['市場操作'],
+  rest: `<path d="M30 60 Q60 20 90 60" fill="#e2e8f0" ${ART_S}/><text x="60" y="56" text-anchor="middle" font-size="14" font-weight="900" fill="#2d3436">Zz</text>`,
+};
+function cardArtHtml(name){ const a = CARD_ART[name]; return a ? `<div class="card-art"><svg viewBox="0 0 120 80" aria-hidden="true">${a}</svg></div>` : ''; }
+function cellArtHtml(type){ const a = CELL_ART[type]; return a ? `<div class="card-art"><svg viewBox="0 0 120 80" aria-hidden="true">${a}</svg></div>` : ''; }
+
+// 駒の形（プレイヤーの色）。盤面の駒・プレイヤー一覧で共通
+function komaSvg(color, size){ return `<svg viewBox="0 0 20 26" width="${size||22}" height="${Math.round((size||22)*1.3)}" aria-hidden="true" style="--c:${color}"><circle cx="10" cy="6.2" r="4.8" fill="${color}" stroke="#2d3436" stroke-width="1.8"/><path d="M5.2 22.5 Q5.6 14.6 10 12 Q14.4 14.6 14.8 22.5 Z" fill="${color}" stroke="#2d3436" stroke-width="1.8" stroke-linejoin="round"/><rect x="2.2" y="21" width="15.6" height="4.4" rx="2.2" fill="${color}" stroke="#2d3436" stroke-width="1.8"/></svg>`; }
+// 職業のイラスト（会社員／投資家／フリーター）
+const JOB_ART = {
+  emp: `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="0" y="0" width="120" height="90" rx="12" fill="#dbeafe"/><rect x="74" y="20" width="30" height="58" fill="#bfdbfe" stroke="#2d3436" stroke-width="2.5"/><g fill="#2d3436"><rect x="80" y="27" width="6" height="6"/><rect x="92" y="27" width="6" height="6"/><rect x="80" y="40" width="6" height="6"/><rect x="92" y="40" width="6" height="6"/><rect x="80" y="53" width="6" height="6"/><rect x="92" y="53" width="6" height="6"/></g><circle cx="44" cy="30" r="12" fill="#fde2c4" stroke="#2d3436" stroke-width="2.5"/><path d="M32 26 Q44 12 56 26" fill="#2d3436"/><path d="M24 84 Q24 50 44 46 Q64 50 64 84 Z" fill="#1e3a8a" stroke="#2d3436" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 46 L44 56 L50 46" fill="#fff" stroke="#2d3436" stroke-width="2"/><path d="M44 52 L41 64 L44 70 L47 64 Z" fill="#ef4444" stroke="#2d3436" stroke-width="1.8" stroke-linejoin="round"/><rect x="58" y="64" width="20" height="15" rx="2" fill="#92400e" stroke="#2d3436" stroke-width="2.5"/><path d="M63 64 V60 H73 V64" fill="none" stroke="#2d3436" stroke-width="2.5"/></svg>`,
+  inv: `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="0" y="0" width="120" height="90" rx="12" fill="#dcfce7"/><rect x="62" y="14" width="48" height="36" rx="5" fill="#fff" stroke="#2d3436" stroke-width="2.5"/><polyline points="67,42 77,34 85,38 95,24 104,20" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 19 L105 19 L105 26" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="82" y="50" width="8" height="8" fill="#94a3b8" stroke="#2d3436" stroke-width="2"/><circle cx="40" cy="32" r="12" fill="#fde2c4" stroke="#2d3436" stroke-width="2.5"/><path d="M28 30 Q30 16 40 18 Q52 16 52 30 Q46 24 40 25 Q34 24 28 30Z" fill="#7c2d12" stroke="#2d3436" stroke-width="1.5"/><path d="M20 84 Q20 52 40 48 Q60 52 60 84 Z" fill="#16a34a" stroke="#2d3436" stroke-width="2.5" stroke-linejoin="round"/><path d="M56 62 L72 48" stroke="#2d3436" stroke-width="5" stroke-linecap="round"/><circle cx="73" cy="47" r="4" fill="#fde2c4" stroke="#2d3436" stroke-width="2"/><g stroke="#2d3436" stroke-width="2"><circle cx="100" cy="74" r="8" fill="#fbbf24"/><text x="100" y="78" text-anchor="middle" font-size="10" font-weight="900" fill="#2d3436" stroke="none">¥</text></g></svg>`,
+  free: `<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="0" y="0" width="120" height="90" rx="12" fill="#f1f5f9"/><circle cx="50" cy="32" r="12" fill="#fde2c4" stroke="#2d3436" stroke-width="2.5"/><path d="M38 30 Q40 18 50 19 Q61 18 62 30 Q56 26 50 26 Q44 26 38 30Z" fill="#2d3436"/><path d="M30 84 Q30 52 50 48 Q70 52 70 84 Z" fill="#f97316" stroke="#2d3436" stroke-width="2.5" stroke-linejoin="round"/><rect x="76" y="50" width="28" height="22" rx="3" fill="#fef3c7" stroke="#2d3436" stroke-width="2.5"/><path d="M80 58 H100 M80 64 H94" stroke="#2d3436" stroke-width="2" stroke-linecap="round"/></svg>`
+};
+// 職業の小さなアイコン（文字の横に並べる用）
+function jobIcon(j, sz){ sz = sz || 16; const S='stroke="#2d3436" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+  const g = j==='emp' ? `<rect x="3" y="7" width="18" height="13" rx="2" fill="#3b82f6" ${S}/><path d="M9 7 V4.5 H15 V7" fill="none" ${S}/><path d="M3 12 H21" ${S}/>`
+    : j==='inv' ? `<rect x="2.5" y="3" width="19" height="18" rx="3" fill="#dcfce7" ${S}/><polyline points="5.5,16 10,11.5 13,14 18.5,7.5" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 7.5 H18.5 V11.5" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<rect x="4" y="3.5" width="16" height="18" rx="2" fill="#fed7aa" ${S}/><rect x="8.5" y="2" width="7" height="4" rx="1" fill="#fff" ${S}/><path d="M8 11 H16 M8 15 H13" ${S}/>`;
+  return `<svg class="jic" viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true">${g}</svg>`; }
+function jobLbl(j, sz){ return `<span class="jlbl">${jobIcon(j, sz)}${j==='emp'?'会社員':j==='inv'?'投資家':'フリーター'}</span>`; }
+function jobArtHtml(j, w){ return `<div class="job-art" style="width:${w||'100%'}">${JOB_ART[j]||''}</div>`; }
+// 持っている資産を小さなチップで（0のものは出さない）
+function holdingsChips(p){
+  const b = pBonds(p).reduce((a,x)=>a+x.units,0), e = pEstates(p).length;
+  const items = [[p.stocks,'株',' 株','#dbeafe'],[b,'国債',' 口','#ccfbf1'],[e,'不動産',' 軒','#ffedd5'],[p.gold,'金',' 口','#fef9c3'],[p.ipo,'未上場',' 口','#f3e8ff'],[p.nisaAmt ? Math.round(p.nisaAmt/10000) : 0,'NISA','万','#d1fae5']].filter(x=>x[0]>0);
+  return items.length ? items.map(([n,l,u,c])=>`<span class="hchip" style="background:${c}">${l}${n}${u.trim()}</span>`).join('') : '<span class="hchip none">まだ投資していない</span>';
+}
 // ─── 豆知識：カードの結果画面に、現実のお金の制度・ことばを1つ添える ───
 const CARD_TIPS = {
   '銀行破綻':'<strong>ペイオフ（預金保険制度）</strong>：銀行がつぶれても、1つの銀行につき1人あたり<strong>元本1,000万円とその利息</strong>までは守られます。利息のつかない決済用預金は全額保護。',
@@ -5117,7 +5217,9 @@ function cardTipHtml(name){
   return t ? `<div style="margin-top:8px;text-align:left;background:#ecfeff;border:2px solid #67e8f9;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;line-height:1.65"><strong style="display:inline-block;background:#0e7490;color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;font-size:11px">豆知識</strong>${t}</div>` : '';
 }
 function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', acts, fullScreen=false, isFinal=false, suppressBroadcast=false}){
-  if(title && CARD_TIPS[title] && !String(desc).includes('💡 <strong>豆知識')) desc = String(desc) + cardTipHtml(title); // カードの結果に豆知識を添える
+  if(title && CARD_TIPS[title] && !String(desc).includes('>豆知識</strong>')) desc = String(desc) + cardTipHtml(title); // カードの結果に豆知識を添える
+  if(title && CARD_ART[title] && !String(desc).includes('class="card-art"')) desc = cardArtHtml(title) + String(desc);
+  { const JT = {'会社員→フリーターに…':'free','会社員に復帰！':'emp'}; if(title && JT[title] && !String(desc).includes('job-art')) desc = `<div class="card-art job">${JOB_ART[JT[title]]}</div>` + String(desc); } // カードの絵
   // 前回のタイプライタータイマーをクリア
   if(window._twTimer) { clearTimeout(window._twTimer); window._twTimer = null; }
 
@@ -5606,7 +5708,7 @@ function enterForcedInvestment(p, cell) {
         if(p.job === 'inv' && oldMkt && newMkt && oldMkt.id !== newMkt.id) {
             // 投資家スキル「市場操作」：強制ストップでも変動前・変動後のどちらで取引するか選べる
             showModal({
-                type:'t-info', tag:'📈 投資家スキル：市場操作', title:'どちらの市場で取引しますか？', fullScreen:true,
+                type:'t-info', tag:'投資家スキル：市場操作', title:'どちらの市場で取引しますか？', fullScreen:true,
                 desc:`変動前: <strong>${oldMkt.emoji} ${oldMkt.name}</strong>（${fmtM(oldMkt.stockPrice)}/10株）<br>変動後: <strong>${newMkt.emoji} ${newMkt.name}</strong>（${fmtM(newMkt.stockPrice)}/10株）<br><small style="color:var(--text2)">安い市場で買う・高い市場で売るのがコツ。※強制ストップ中は公開操作（便乗取引）なし</small>`,
                 acts:[
                     {lbl:`変動前：${oldMkt.emoji} ${oldMkt.name}`, p:false, fn:()=>{ G.market = oldMkt; updateMktDisplay(); if(!LOCAL_MODE) pushState(); doForcedInvestmentMenu(p, cell); }},
@@ -5753,7 +5855,7 @@ function buyGuide(kind, p){
   const row = (h, t) => `<div class="bg-r"><b>${h}</b><span>${t}</span></div>`;
   const G_ = {
     gold: () => {
-      const tbl = [['🔻 深刻なデフレ',60],['📉 デフレ',50],['📊 安定',20],['📈 インフレ',10],['💸 ハイパー',5]]
+      const tbl = [['深刻なデフレ',60],['デフレ',50],['安定',20],['インフレ',10],['ハイパー',5]]
         .map(([n,v]) => `<div class="bg-g${v>20?' up':v<20?' dn':''}"><small>${n}</small><b>${v}万</b></div>`).join('');
       return row('効果', '1口20万円。<strong>ゴールのときの相場</strong>で換金されます。')
         + `<div class="bg-gold">${tbl}</div>`
@@ -5773,7 +5875,8 @@ function buyGuide(kind, p){
       + row('注意', '「財政悪化」「金融危機」で国債を失うことがある（保険では防げない）')
       + row('買い方', '口数を入れて、買いたい国債のボタンを押す'),
   };
-  return G_[kind] ? `<div class="bg-box">${G_[kind]()}</div>` : '';
+  const AK = {gold:'goldbuy', estate:'estate', ipo:'ipo', bond:'bonds', nisa:'nisa'}[kind];
+  return G_[kind] ? `${AK && CELL_ART[AK] ? `<div class="card-art sm"><svg viewBox="0 0 120 80" aria-hidden="true">${CELL_ART[AK]}</svg></div>` : ''}<div class="bg-box">${G_[kind]()}</div>` : '';
 }
 function buildGuideFirst(kind, p){ return buyGuide(kind, p); }
 function promptBuyGold(p, cell, nextFn) {
@@ -6232,7 +6335,7 @@ async function drawEventCard(p, cell, nextFn) {
         let _retireNote = '';
         if(p.pos > 34 && !p.gotRetire){ p.cash += 2000000; p.gotRetire = true; _retireNote = '<br><strong style="color:var(--green)">退職金マスを過ぎての復職のため、再就職一時金200万円を支給！</strong>'; }
         renderAll(); if(!LOCAL_MODE) pushState();
-        showModal({type:'t-event', tag:'出世！', title:'会社員に復帰！🎉', desc:buildDesc(cell, 'フリーターから会社員に昇格！今後は会社員として給料・ボーナスを受け取れます。'+_retireNote), eff: _retireNote? '再就職一時金 +2,000,000円':'会社員に復帰！', effc:'plus', acts:[{lbl:'やった！',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
+        showModal({type:'t-event', tag:'出世！', title:'会社員に復帰！', desc:buildDesc(cell, 'フリーターから会社員に昇格！今後は会社員として給料・ボーナスを受け取れます。'+_retireNote), eff: _retireNote? '再就職一時金 +2,000,000円':'会社員に復帰！', effc:'plus', acts:[{lbl:'やった！',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
       } else {
         showModal({type:'t-info', tag:'出世', title:'投資家は効果なし', desc:buildDesc(cell, ec.desc), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
       }
@@ -6372,7 +6475,7 @@ async function processCell(p, cell){
         log(`<span style="color:${p.color.bg}">${p.name}</span> 🤖 AIリストラ → フリーターに転落`);
         renderAll();
         if(!LOCAL_MODE) pushState();
-        showModal({type:'t-happen', tag:'AIに職を奪われる', title:'会社員→フリーターに...😢', fullScreen:true,
+        showModal({type:'t-happen', tag:'AIに職を奪われる', title:'会社員→フリーターに…', fullScreen:true,
           desc: buildDesc(cell, '会社員の仕事がAIに奪われました。<br>今後の給料・ボーナスはすべて<strong>フリーター扱い</strong>になります。<br>（2年目以降：ギグ収入 サイコロ×10万円）<br>💳 信用力（借金の利子0%）はそのまま使えます。<br><br>💡 イベントカード「<strong>出世</strong>」が出れば会社員に戻れます！<br><strong>続けてイベントカードを1枚引きます。</strong>'),
           eff:'フリーターに転落...', effc:'minus',
           acts:[{lbl:'イベントカードを引く', p:true, fn:draw19}]});
@@ -6593,7 +6696,7 @@ async function processCell(p, cell){
             else fx31.push('🏠 不動産を持っていなかったので影響なし');
           }
           else if(hcF.type === 'noSal') { p.noSalNext = true; fx31.push('💼 <strong style="color:var(--red)">次の給料がもらえない</strong>'); }
-          else if(hcF.type === 'taxInv' && p.job === 'emp') fx31.push('🏢 会社員は影響なし');
+          else if(hcF.type === 'taxInv' && p.job === 'emp') fx31.push('会社員は影響なし');
           if(hcF.val) p.cash += hcF.val;
           // 即時損失を残高変化として表示
           const diff31 = p.cash - cashBefore31H;
@@ -6703,18 +6806,15 @@ async function settlePlayer(p) {
 
   // ① 手番の引き渡しカード（そのプレイヤーが操作）
   await waitForSettleAction({
-    type:'t-event', tag:'🏁 最終決算', fullScreen:true, isFinal:true,
+    type:'t-event', tag:'最終決算', fullScreen:true, isFinal:true,
     title:`${p.name} の決算！`,
     desc:`<div style="text-align:center;padding:16px">
-      <div style="width:72px;height:72px;border-radius:50%;background:${c.bg};color:${c.tx};
-        display:inline-flex;align-items:center;justify-content:center;
-        font-size:32px;font-weight:900;border:5px solid var(--border);
-        margin-bottom:14px;box-shadow:4px 4px 0 var(--border)">${p.name[0]}</div><br>
+      <div class="ta-koma" style="margin-bottom:8px">${komaSvg(c.bg, 60)}</div>
       <div style="font-size:18px;font-weight:900;color:${c.bg};margin-bottom:6px">${p.name}</div>
-      <div style="font-size:13px;color:var(--text2);margin-bottom:14px">${p.job==='emp'?'🏢 会社員':p.job==='inv'?'📈 投資家':'💼 フリーター'}</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:14px">${jobLbl(p.job)}</div>
       <div style="background:#fffbeb;border:3px solid #fde047;border-radius:14px;
         padding:12px 16px;font-size:14px;font-weight:900;color:#92400e;line-height:1.7">
-        📲 <strong style="color:${c.bg}">${p.name}</strong> さん、<br>
+        <strong style="color:${c.bg}">${p.name}</strong> さん、<br>
         スマホ（画面）を受け取って<br>「清算スタート！」を押してください
       </div>
     </div>`,
@@ -6895,7 +6995,7 @@ async function showFinalSettlement() {
 
   // 開始アナウンス（全員に全画面・各自で押す）
   await waitForSettleAction(
-    {type:'t-event', tag:'🏁 最終清算スタート', title:'全員がゴールしました！', fullScreen:true, isFinal:true,
+    {type:'t-event', tag:'最終清算スタート', title:'全員がゴールしました！', fullScreen:true, isFinal:true,
       desc:`ゴール順に各自が清算します。<br><strong>あなたの番になったら自分で操作してください！</strong><br><br>
         清算順: ${order.map(id=>{
           const pl=G.players.find(p=>p.id===id);
@@ -7084,7 +7184,7 @@ function openReflection(){
   const ps = [...G.players].sort((a,b) => b.cash - a.cash);
   const cols = { estates:'#f97316', stocks:'#3b82f6', ipo:'#a855f7', gold:'#eab308', bonds:'#14b8a6', nisa:'#22c55e', start:'#94a3b8' };
   const names = { start:'ゴール時の現金', estates:'不動産', stocks:'株', ipo:'未上場株', gold:'金', bonds:'国債', nisa:'NISA' };
-  const jobName = j => j==='emp'?'🏢 会社員':j==='fre'?'💼 フリーター':'📈 投資家';
+  const jobName = j => jobLbl(j);
   const cards = ps.map((p, i) => {
     const k = p.brk || {};
     const seg = ['start','estates','stocks','ipo','gold','bonds','nisa'].map(key => [key, Math.max(0, Math.round(k[key]||0))]).filter(x => x[1] > 0);
@@ -7138,7 +7238,7 @@ function revealRankings(list) {
       const el = rk.querySelector(`[data-i="${idx}"]`);
       if(el) { el.style.opacity = '1'; el.style.transform = 'none'; }
       if(idx === 0) {
-        wname.textContent = `🏆 ${sanitizeName(list[0].name)}（${jobName(list[0].job)}）`;
+        wname.textContent = `🏆 ${sanitizeName(list[0].name)}（${list[0].job==='emp'?'会社員':list[0].job==='fre'?'フリーター':'投資家'}）`;
         try { if(typeof showReflection === 'function') setTimeout(showReflection, 1200); } catch(e) {}
       }
     }, fx(1500 + k * 1400 + (idx === 0 ? 1200 : 0)));
@@ -8565,7 +8665,7 @@ function enterGame() {
   try {
     showModal({
       type:'t-info', tag:'START', title:'職業が決まりました！',
-      desc: G.players.map(p=>`<strong style="color:${p.color?.bg||'#333'}">${p.name}</strong>：${p.job==='emp'?'🏢 会社員':p.job==='inv'?'📈 投資家':'💼 フリーター'}`).join('<br>') + ((Array.isArray(G.jobBumped) && G.jobBumped.length) ? `<div style="margin-top:6px;font-size:12px;font-weight:800;color:var(--red)">人数バランスのため、${G.jobBumped.map(escHtml).join('・')} さんは希望と違う職業になりました</div>` : '') + modeExplainHtml(isShortMode()),
+      desc: G.players.map(p=>`<strong style="color:${p.color?.bg||'#333'}">${p.name}</strong>：${jobLbl(p.job)}`).join('<br>') + ((Array.isArray(G.jobBumped) && G.jobBumped.length) ? `<div style="margin-top:6px;font-size:12px;font-weight:800;color:var(--red)">人数バランスのため、${G.jobBumped.map(escHtml).join('・')} さんは希望と違う職業になりました</div>` : '') + modeExplainHtml(isShortMode()),
       acts:[{lbl:'ゲームスタート！', p:true, fn:()=>{
         closeModal();
         if(isMyTurn()) toast('🎲 あなたが最初のターンです！');
@@ -8805,7 +8905,7 @@ function showMobTabs() {
   if(isPortraitMobile()) {
     if(bar) bar.style.display = 'flex';
     updateMktDisplay();
-    requestAnimationFrame(() => { fitMobileBoard(5); scrollBoardToCurrent(); });
+    requestAnimationFrame(() => { fitMobileBoard(6); scrollBoardToCurrent(); });
   } else {
     if(bar) bar.style.display = 'none';
   }
@@ -8960,13 +9060,11 @@ async function showTurnAnnounce(player) {
   overlay.id = 'turn-announce-overlay';
   overlay.innerHTML = `
     <div class="ta-card">
-      <div class="ta-avatar" style="background:${col};color:${player.color?.tx||'#fff'};--av-color:${col}">
-        ${player.name[0]}
-      </div>
+      <div class="ta-koma" style="--av-color:${col}">${komaSvg(col, 64)}</div>
       <div class="ta-name" style="--av-color:${col}">${player.name}</div>
       <div class="ta-label" style="color:${col}">のターン</div>
-      ${isMe ? '<div class="ta-you-badge"><svg class="ic"><use href="#ic-dice"></use></svg> あなたのターンです！</div>' : (isBot ? '<div style="color:#fff;font-size:14px;font-weight:900;background:rgba(0,0,0,.25);padding:4px 12px;border-radius:8px">🤖 Bot のターン</div>' : '<div style="color:rgba(255,255,255,.45);font-size:13px;font-weight:900">操作を待っています...</div>')}
-      ${isMe ? '<div style="color:rgba(255,255,255,.85);font-size:13px;font-weight:900;margin-top:14px">👆 タップしてはじめる</div>' : ''}
+      ${isMe ? '<div class="ta-you-badge"><svg class="ic"><use href="#ic-dice"></use></svg> あなたのターンです！</div>' : (isBot ? '<div style="color:#fff;font-size:14px;font-weight:900;background:rgba(0,0,0,.25);padding:4px 12px;border-radius:8px">CPU が考え中…</div>' : '<div style="color:rgba(255,255,255,.45);font-size:13px;font-weight:900">操作を待っています...</div>')}
+      ${isMe ? '<div style="color:rgba(255,255,255,.85);font-size:13px;font-weight:900;margin-top:14px">画面をタップしてはじめる</div>' : ''}
     </div>`;
   document.body.appendChild(overlay);
 
@@ -9135,7 +9233,7 @@ window.showPlayerAssets = function(idx) {
   const estatesHtml = safeEstates.length > 0
     ? safeEstates.map(e=>`🏠 ${fmtM(e.price)}`).join('　')
     : 'なし';
-  const jobLabel = p.job==='emp'?'🏢 会社員':p.job==='inv'?'📈 投資家':'💼 フリーター';
+  const jobLabel = jobLbl(p.job);
   const statusLabel = p.forfeited?'🔌 離脱':p.isBankrupt?'💥 破産':p.isGoal?'🏁 ゴール済':'🎮 プレイ中';
   showModal({
     type:'t-info', tag:'📊 資産確認',

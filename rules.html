@@ -682,11 +682,11 @@ budoux/module/parser.js:
       <div class="vr-fs"><b>買い物</b><small>上限をこえる買い物は、はじめからできない</small></div>
       <div class="vr-fs warn"><b>ハプニングの支払い</b><small>払うと上限をこえてしまった…</small></div>
       <div class="vr-fa">↓</div>
-      <div class="vr-fs sell"><b>強制売却</b><small>株・不動産・金・未上場株を<strong>半値</strong>で売って、上限の内側にもどす</small></div>
+      <div class="vr-fs sell"><b>強制売却（株は追証）</b><small><strong>株は今の相場</strong>で売る。金・不動産・未上場株は<strong>半値</strong>。売って上限の内側にもどす</small></div>
       <div class="vr-fa">↓ 全部売ってももどらないとき</div>
       <div class="vr-fs out"><b>破産（脱落）</b><small>そこでゲーム終了。順位は下のほうになる</small></div>
     </div>
-    <p class="vr-cap">半値で売るのは大損。借金はギリギリまでせず、<b>保険</b>で大きな支払いに備えるのが安全です。</p>
+    <p class="vr-cap">現実の信用取引でも、株が下がって損がふくらむと<b>追証</b>（追加のお金）を求められ、払えないとその時の値段で売られてしまいます。借金はギリギリまでせず、<b>保険</b>で大きな支払いに備えるのが安全です。</p>
   </section>
 
   <section class="vr-ch" id="v-cards">
@@ -1228,11 +1228,11 @@ budoux/module/parser.js:
 
   <div style="margin-top:16px;font-size:14px;font-weight:900;margin-bottom:10px">💥 支払不能と破産</div>
   <div class="info-box red">
-    現金がなく、借金も限度額一杯で、かつ<strong>すべての資産（株・不動産・金・IPO）を市場の半値で売却しても支払い額に届かない</strong>場合、<strong>ゲームから脱落</strong>となります。
+    現金がなく、借金も限度額一杯で、かつ<strong>すべての資産（株は今の相場、不動産・金・IPOは半値）を売却しても上限内に戻れない</strong>場合、<strong>ゲームから脱落</strong>となります。
   </div>
   <div class="info-box" style="margin-top:10px">
-    🧾 <strong>借金が上限を超えたら（強制売却）：</strong>支払いで借金上限を超えた人は、資産を<strong>半値</strong>で売って上限内に戻す。<br>
-    ・株・金：<strong>その時の市場価格の半値</strong>　・不動産・未上場株：<strong>購入額の半値</strong>　・国債：売れない<br>
+    🧾 <strong>借金が上限を超えたら（強制売却）：</strong>支払いで借金上限を超えた人は、資産を売って上限内に戻す。<br>
+    ・株：<strong>その時の相場</strong>（追証の強制決済）　・金：<strong>その時の値段の半値</strong>　・不動産・未上場株：<strong>購入額の半値</strong>　・国債：売れない<br>
     売ったものと金額は結果画面に表示される。
   </div>
 </div>

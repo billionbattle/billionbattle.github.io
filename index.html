@@ -1323,10 +1323,10 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 @media (prefers-reduced-motion: reduce){.ta-koma{animation:none}}
 .ct .seg,.cs2 .seg{white-space:nowrap}
 /* スマホ：市場マスがひと目でわかるように（下に赤い「市場」タグ＋赤い点線の枠） */
-.mob-cell.is-mkt { outline:2px dashed #ef4444; outline-offset:-4px; }
-.mob-cell .mkt-tag { position:absolute; right:-4px; top:-7px; z-index:3; display:inline-flex; align-items:center; gap:2px; background:#ef4444; color:#fff; border:2px solid var(--border); border-radius:8px; font-size:8.5px; font-weight:900; line-height:1; padding:1px 4px 1px 3px; white-space:nowrap; box-shadow:1px 1px 0 var(--border); }
+.mob-cell.is-mkt { outline:none; }
+.mob-cell .mkt-tag { position:absolute; right:-5px; top:-10px; z-index:4; display:flex; align-items:center; gap:2px; background:#ef4444; color:#fff; border:2px solid var(--border); border-radius:8px; font-size:9px; font-weight:900; line-height:1; padding:2px 4px 2px 3px; white-space:nowrap; box-shadow:1px 1px 0 var(--border); }
 .mob-cell .mkt-tag svg { width:9px; height:9px; }
-#board-mobile.fit .mob-cell.is-mkt { padding-top:13px; }
+#board-mobile.fit .mob-cell.is-mkt { padding-bottom:6px; box-shadow:0 3px 0 var(--border), inset 0 -4px 0 #ef4444; }
 /* ─── 宝くじガチャ ─── */
 .lt-grid{ display:grid; gap:6px; grid-template-columns:repeat(5,minmax(0,1fr)); }
 .lt-grid.lt-n1{ grid-template-columns:minmax(0,110px); justify-content:center; }
@@ -1354,6 +1354,14 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .bg-g small { display:block; font-size:9.5px; font-weight:800; color:var(--text2); }
 .bg-g b { font-size:13px; }
 .bg-g.up { background:#dcfce7; } .bg-g.dn { background:#fee2e2; }
+.bg-ipo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0}
+.bg-ipo>div{border:2px solid var(--border);border-radius:8px;text-align:center;padding:3px 2px;line-height:1.2}
+.bg-ipo small{display:block;font-size:10px;font-weight:800;color:var(--text2)}.bg-ipo b{font-size:14px}
+.bg-ipo i{display:block;font-style:normal;font-size:10px;font-weight:900;color:var(--text2)}.bg-ipo i::before{content:'サイコロ '}
+.bg-ipo .no{background:#fee2e2}.bg-ipo .mid{background:#fef9c3}.bg-ipo .big{background:#dcfce7}
+.fl-count{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;background:#f0fdf4;border:3px solid var(--border);border-radius:12px;padding:6px 10px;margin-bottom:8px}
+.fl-count b{font-size:16px;font-weight:900}.fl-count small{flex-basis:100%;font-size:11px;font-weight:800;color:var(--text2)}
+.fl-dots{display:inline-flex;gap:4px}.fl-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);background:#e2e8f0}.fl-dots i.on{background:#16a34a}
 .dbc-why{margin-top:6px;padding:6px 8px;border-radius:10px;background:#fff;border:2px solid #bae6fd;font-size:12px;font-weight:700;line-height:1.55;text-align:left;color:var(--text2)}
 .dbc-why b{display:inline-block;margin-right:6px;color:#fff;background:#0284c7;border-radius:6px;padding:0 6px;font-size:11px}
 .dbc-why.dim{border-color:#e2e8f0}.dbc-why.dim b{background:#94a3b8}
@@ -3116,8 +3124,12 @@ function modeExplainHtml(short){
 }
 // ショートモード：市場マス以外に止まったときの「取引チャンス」（相場はそのまま・ルーレットなし）
 // ショートモード：株の売買タイムから、そのマスの買い物（金・不動産・NISA・未上場株）に戻れるようにする
+// そのマスの買い物は1回だけ（買ったあとに売買タイムから戻って、もう一度買えないように）
+function markCellBought(p, cell){ if(p && cell) window._cellBought = `${G.turn}-${p.id}-${cell.i}`; }
+function cellBoughtNow(p, cell){ return !!(p && cell) && window._cellBought === `${G.turn}-${p.id}-${cell.i}`; }
 function cellBuyBack(p, cell){
   if(!cell || !isShortMode()) return null;
+  if(cellBoughtNow(p, cell)) return null;
   const back = () => quickTradeChance(p, cell);
   const map = {
     36: ['🥇 金を買う（このマス）', () => promptBuyGold(p, cell, back)],
@@ -3993,7 +4005,7 @@ function fitCellLabels(root){
     ct.style.fontSize = '';
     let fs = parseFloat(getComputedStyle(ct).fontSize) || 10, n = 0;
     const over = () => ct.scrollWidth > ct.clientWidth + 1 || ct.scrollHeight > ct.clientHeight + 1 || [...ct.querySelectorAll('.seg')].some(sg => sg.offsetWidth > ct.clientWidth + 1);
-    while(over() && fs > (ct.classList.contains('cs2') ? 6.5 : 7) && n++ < 10){ fs -= 0.5; ct.style.fontSize = fs + 'px'; }
+    while(over() && fs > (ct.classList.contains('cs2') ? 6.5 : 7) && n++ < 12){ fs -= 0.5; ct.style.fontSize = fs + 'px'; }
   });
 }
 // ─── モバイル専用: 4列縦長スネークボード ─────────────────
@@ -4906,8 +4918,8 @@ function botPickButton(btns){
   // 取引結果：終了する
   const endTrade = find(['終了する']); if(endTrade) return endTrade;
   // 国債購入欄：hardは余裕があれば購入（分散投資）、他はパス
-  if(document.getElementById('b1') || document.getElementById('b2')){
-    if(lv==='hard' && p.cash>250000){ const b1=document.getElementById('b1'); const bb=find(['1年債','国債を購入','購入する','買う']); if(bb){ if(b1) b1.value=10; return bb; } }
+  if(document.getElementById('bq-1yr') || document.getElementById('bq-2yr')){
+    if(lv==='hard' && p.cash>250000){ const b1=document.getElementById('bq-1yr'); const bb=find(['1年債','国債を購入','購入する','買う']); if(bb){ if(b1) b1.value=10; return bb; } }
     return find(['終了','次へ','やめ','戻']) || btns[btns.length-1];
   }
   // 借金確認：normal/hardは借金してでも購入（leverage）、easyは見送り
@@ -5652,6 +5664,35 @@ async function checkMarket(p, cell){
 // 売買画面：株数を変えると、その場で金額と「買ったあと／売ったあと」の現金を計算して見せる
 function tqAdd(d){ const el = document.getElementById('tq'); if(!el) return; el.value = Math.max(0, (parseInt(el.value)||0) + d); tqCalc(); }
 function tqSet(n){ const el = document.getElementById('tq'); if(!el) return; el.value = n; tqCalc(); }
+// 買ったあとの現金（借金・利子・上限をふくめて）を1行で。株と国債の計算で共通
+function buyAfterHtml(p, cost){
+  const rate = debtRate(p), debtAmt = Math.max(0, cost - Math.max(0, p.cash));
+  const interest = rate > 0 ? Math.floor(debtAmt * rate) : 0;
+  const after = p.cash - cost - interest, floor = getMaxDebt(p);
+  const limTxt = fmtM(-floor).replace('¥','') + '円';
+  if(cost <= 0) return '<span class="tq-dim">数を入れてください</span>';
+  if(after < floor) return `<b class="tq-ng">買えない</b><small>借金の上限（${limTxt}）をこえる</small>`;
+  if(debtAmt > 0) return `現金 <b class="tq-ng">${fmtM(after)}</b><small>借金 ${fmtM(debtAmt)}${rate > 0 ? ` ＋ 利子${Math.round(rate*100)}% <b class="tq-ng">${fmtM(interest)}</b>` : `（${p.job==='emp'?'会社員':'フリーター'}は利子0%）`}</small>`;
+  return `現金 <b>${fmtM(after)}</b>`;
+}
+// 国債：口数を変えると、代金・戻ってくるお金・買ったあとの現金をその場で計算
+const BOND_UNIT = 5000;
+function bqAdd(t, d){ const el = document.getElementById('bq-' + t); if(!el) return; el.value = Math.max(0, (parseInt(el.value)||0) + d); bqCalc(t); }
+function bqSet(t, n){ const el = document.getElementById('bq-' + t); if(!el) return; el.value = n; bqCalc(t); }
+function bqCalc(t){
+  const el = document.getElementById('bq-' + t), out = document.getElementById('bq-calc-' + t), p = window._bqP;
+  if(!el || !out || !p) return;
+  const q = Math.max(0, parseInt(el.value)||0), cost = q * BOND_UNIT;
+  const back = t === '1yr'
+    ? `次の決算で <b class="tq-ok">${fmtM(Math.round(cost*1.25))}</b><small>（+${fmtM(Math.round(cost*0.25))}・利子25%）</small>`
+    : `次の決算で利子 <b class="tq-ok">${fmtM(Math.round(cost*0.3))}</b>、その次で <b class="tq-ok">${fmtM(Math.round(cost*1.3))}</b><small>（合計 +${fmtM(Math.round(cost*0.6))}・+60%）</small>`;
+  const maxCash = Math.floor(Math.max(0, p.cash) / (BOND_UNIT*10)) * 10;
+  const maxDebt = botAffordableLots(p, BOND_UNIT*10, getMaxDebt(p)) * 10;
+  out.innerHTML = `<div class="tq-big">${q}口 ＝ <b>${fmtM(cost)}</b></div>
+    <div class="tq-row"><span class="tq-k buy">買うと</span><span class="tq-v">${buyAfterHtml(p, cost)}</span></div>
+    <div class="tq-row"><span class="tq-k sell">戻る</span><span class="tq-v">${q ? back : '<span class="tq-dim">—</span>'}</span></div>
+    <div class="tq-chips">最大：<a onclick="bqSet('${t}',${maxCash})">手持ちで${maxCash}口</a><a onclick="bqSet('${t}',${maxDebt})">借金して${maxDebt}口</a></div>`;
+}
 function tqCalc(){
   const el = document.getElementById('tq'), out = document.getElementById('tq-calc'), p = window._tqP, price = window._tqPrice;
   if(!el || !out || !p || !price) return;
@@ -5683,6 +5724,12 @@ function stockGuideFor(p){
   const n = p._stkGuide = (p._stkGuide || 0) + 1;
   const body = buyGuide('stock', p);
   return n <= 2 ? body : `<details class="bg-fold"><summary>株を持つと何がいい？（配当・ねらい目）</summary>${body}</details>`;
+}
+// 便乗の残り回数を大きく見せる（使うとあと何回か）
+function followCountHtml(pl){
+  const left = Math.max(0, 2 - (pl.followUsed||0));
+  const dots = [0,1].map(k => `<i class="${k < left ? 'on' : ''}"></i>`).join('');
+  return `<div class="fl-count"><span class="fl-dots">${dots}</span><b>便乗はあと${left}回</b><small>1ゲーム2回まで。使うと残り${Math.max(0,left-1)}回になります</small></div>`;
 }
 function openTrade(p, cell, mode, isForced=false, isFollow=false){
   closeModal();
@@ -5780,8 +5827,8 @@ function processFollowTrade(activeP, isForced, cell) {
       window._botActorOverride = follower;
       tutorFollowCoach(follower); // チュートリアル: 便乗取引（公開操作）を解説（人間が便乗できるときだけ）
       showModal({
-        type:'t-info', tag:'公開操作', title:`${follower.name}の追随取引`,
-        desc: `【投資家スキル】${activeP.name}が取引を行いました。<br>${follower.name}も現在の市場で便乗取引が可能です。<br>現在の市場: ${G.market.emoji} ${G.market.name} (${fmtM(G.market.stockPrice)}/10株)<br>手持ち現金: ${fmtM(follower.cash)}`,
+        type:'t-info', tag:'便乗チャンス（投資家）', title:`${follower.name}：便乗する？`,
+        desc: followCountHtml(follower) + `${activeP.name}が市場マスで売買しました。<br>${follower.name}も<strong>同じ相場</strong>で売買できます。<br>相場: ${G.market.emoji} ${G.market.name} (${fmtM(G.market.stockPrice)}/10株)<br>手持ち現金: ${fmtM(follower.cash)}`,
         acts: [
           {lbl:`取引する（便乗 残り${2-(follower.followUsed||0)}回）`, p:true, fn:()=> { follower.followUsed=(follower.followUsed||0)+1; openTrade(follower, cell, 'buy', isForced, true); }},
           {lbl:'パス', p:false, fn:()=> endTradeAction(isForced, cell)}
@@ -5836,9 +5883,11 @@ window.openBonds = function(p, cell) {
     <div class="tpanel" style="margin-bottom:10px;">
         <div class="tst" style="color:var(--blue); border-bottom:2px dotted #cbd5e1; margin-bottom:8px;">🏦 1年債（1口5,000円）</div>
         <div class="tr">
-            <input class="tinp" id="b1" type="number" min="10" step="10" value="10"> <span style="font-size:12px; font-weight:900;">口</span>
-            <button class="tbtn tbbuy" style="width:100%; margin-left:10px;" onclick="execBond('1yr', '${p.id}', ${cell ? cell.i : -1})">1年債を購入する</button>
+            <label>口数(10口単位)</label>
+            <span class="tq-step"><button type="button" onclick="bqAdd('1yr',-10)">−</button><input class="tinp" id="bq-1yr" type="number" min="10" step="10" value="10" oninput="bqCalc('1yr')"><button type="button" onclick="bqAdd('1yr',10)">＋</button></span>
         </div>
+        <div class="tq-calc" id="bq-calc-1yr"></div>
+        <button class="tbtn tbbuy" style="width:100%; margin-top:8px;" onclick="execBond('1yr', '${p.id}', ${cell ? cell.i : -1})">1年債を購入する</button>
     </div>`;
     
     // 2年債は1年目終わりの強制ストップ（forcedN === 1）のみ購入可能
@@ -5847,12 +5896,15 @@ window.openBonds = function(p, cell) {
         <div class="tpanel">
             <div class="tst" style="color:var(--purple); border-bottom:2px dotted #cbd5e1; margin-bottom:8px;">🏦 2年債（1口5,000円）</div>
             <div class="tr">
-                <input class="tinp" id="b2" type="number" min="10" step="10" value="10"> <span style="font-size:12px; font-weight:900;">口</span>
-                <button class="tbtn tbbuy" style="width:100%; margin-left:10px; background:var(--purple);" onclick="execBond('2yr', '${p.id}', ${cell ? cell.i : -1})">2年債を購入する</button>
+                <label>口数(10口単位)</label>
+                <span class="tq-step"><button type="button" onclick="bqAdd('2yr',-10)">−</button><input class="tinp" id="bq-2yr" type="number" min="10" step="10" value="10" oninput="bqCalc('2yr')"><button type="button" onclick="bqAdd('2yr',10)">＋</button></span>
             </div>
+            <div class="tq-calc" id="bq-calc-2yr"></div>
+            <button class="tbtn tbbuy" style="width:100%; margin-top:8px; background:var(--purple);" onclick="execBond('2yr', '${p.id}', ${cell ? cell.i : -1})">2年債を購入する</button>
         </div>`;
     }
 
+    window._bqP = p; setTimeout(() => { bqCalc('1yr'); bqCalc('2yr'); }, 0);
     showModal({
         type: 't-info', tag: '国債', title: '国債の購入', fullScreen: true,
         desc: buildGuideFirst('bond', p) + buildHint(p.forcedN===1?'bond2yr':'bond1yr') + buildDesc(cell, `国債は国にお金を貸す仕組みで、定期的に利子がもらえます。<br>・1年債：次回の決算で満期(元本+利子25%)。毎決算で現金化でき流動性が高い<br>・2年債：次回決算で利子30%、次々回で満期(元本+利子30%)＝合計+60%。2決算ロックの代わり高利回り<br><br>手持ち現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span>`),
@@ -5865,7 +5917,7 @@ window.execBond = function(type, pid, cellIdx) {
     // p.id がローカル(数値)・オンライン(文字列)どちらにも対応
     const p = G.players.find(pl => String(pl.id) === String(pid));
     const cell = (cellIdx !== null && cellIdx !== -1) ? CELLS[cellIdx] : null;
-    const fid = type === '1yr' ? 'b1' : 'b2';
+    const fid = type === '1yr' ? 'bq-1yr' : 'bq-2yr';
     const el = document.getElementById(fid);
     if(!el) return;
     const qty = parseInt(el.value) || 0;
@@ -5920,7 +5972,7 @@ function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
             let cost = Math.max(0, price - totalDisc);
             return {lbl: `${price/10000}万`, p:true, fn: () => {
                 confirmPurchase(p, cost, `${price/10000}万円の物件を購入します。${totalDisc>0?`<br>（割引適用: -${totalDisc/10000}万円）`:''}`, () => {
-                    if(!p.estates) p.estates = []; p.estates.push({price: price});
+                    if(!p.estates) p.estates = []; p.estates.push({price: price}); if(cell) markCellBought(p, cell);
                     if(useEstDisc) p.estDisc = false; // 使った時だけ消費（後で使う選択時は温存）
                     renderPlayers();
                     showModal({type:'t-info', tag:'購入完了', title:'不動産購入完了', desc:`${price/10000}万円の物件を購入しました！`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); resolve(); }}]});
@@ -6149,6 +6201,7 @@ function buyGuide(kind, p){
       return row('効果', '1口20万円。<strong>ゴールのときの相場</strong>で換金されます。')
         + `<div class="bg-gold">${tbl}</div>`
         + row('ねらい目', '株と<strong>反対</strong>に動く。株が安くなる<strong>デフレ</strong>ほど金は高い → 株の値下がりに備える「守り」に')
+        + row('注意', 'ゴールがインフレだと1口5万〜10万円に下がる。ゴールまで売れない（換金はゴールだけ）')
         + row('買い方', '口数を入れて「買う」（何口でもOK）');
     },
     estate: () => row('効果', 'ゴールで<strong>買った値段の3倍</strong>で売れる（例：30万円 → 90万円）')
@@ -6156,6 +6209,9 @@ function buyGuide(kind, p){
       + row('買い方', '買いたい物件の値段のボタンを押す' + (p && p.job === 'emp' ? '（会社員は10万円引き）' : '')),
     ipo: () => row('効果', 'ゴールでサイコロ判定。<strong>当たれば大きいが、外れると0円</strong>')
       + row('判定', p && p.job === 'fre' ? '🎲1〜3：倒産0円 ／ 🎲4：上場（1口200万円）／ 🎲5〜6：ユニコーン（1口2,000万円）' : '🎲1〜4：倒産0円 ／ 🎲5：上場（1口200万円）／ 🎲6：ユニコーン（1口2,000万円）')
+      + `<div class="bg-ipo"><div class="no"><small>倒産</small><b>0円</b><i>${p && p.job === 'fre' ? '1〜3' : '1〜4'}</i></div><div class="mid"><small>上場</small><b>200万</b><i>${p && p.job === 'fre' ? '4' : '5'}</i></div><div class="big"><small>ユニコーン</small><b>2,000万</b><i>${p && p.job === 'fre' ? '5・6' : '6'}</i></div></div>`
+      + row('ねらい目', '少しだけ買う「夢枠」。当たれば一発逆転。外れても困らない金額だけにする')
+      + row('注意', `<strong>${p && p.job === 'fre' ? '半分' : '3回に2回'}は0円</strong>になる。1人${p && p.job === 'fre' ? '5' : '3'}口まで`)
       + row('買い方', '口数を入れて「買う」'),
     nisa: () => row('効果', '積み立てた分がゴールで増える。<strong>1年に1マス</strong>：マス6は3倍、マス13は2.5倍、マス33は2倍')
       + row('ねらい目', '早く始めるほど大きく増える。途中で減ることはない')
@@ -6182,15 +6238,37 @@ function buyGuide(kind, p){
   return G_[kind] ? `${AK && CELL_ART[AK] ? `<div class="card-art sm"><svg viewBox="0 0 120 80" aria-hidden="true">${CELL_ART[AK]}</svg></div>` : ''}<div class="bg-box">${G_[kind]()}</div>` : '';
 }
 function buildGuideFirst(kind, p){ return buyGuide(kind, p); }
+// 金・未上場株：口数を入れると、代金と買ったあとの現金・ゴールでの価値をその場で計算
+function qcAdd(id, d, max){ const el = document.getElementById(id); if(!el) return; el.value = Math.max(1, Math.min(max || 999, (parseInt(el.value)||0) + d)); qcCalc(id); }
+function qcSet(id, n){ const el = document.getElementById(id); if(!el) return; el.value = n; qcCalc(id); }
+function qcCalc(id){
+  const el = document.getElementById(id), out = document.getElementById(id + '-calc'), c = (window._qc || {})[id];
+  if(!el || !out || !c) return;
+  const p = c.p, q = Math.max(0, parseInt(el.value)||0), cost = q * c.unit;
+  const over = c.max && q > c.max;
+  const maxCash = Math.min(c.max || 999, Math.floor(Math.max(0, p.cash) / c.unit));
+  const maxDebt = Math.min(c.max || 999, botAffordableLots(p, c.unit, getMaxDebt(p)));
+  out.innerHTML = `<div class="tq-big">${q}口 ＝ <b>${fmtM(cost)}</b></div>
+    <div class="tq-row"><span class="tq-k buy">買うと</span><span class="tq-v">${over ? `<b class="tq-ng">買えない</b><small>あと${c.max}口までしか買えない</small>` : buyAfterHtml(p, cost)}</span></div>
+    <div class="tq-row"><span class="tq-k sell">ゴール</span><span class="tq-v">${q ? c.goal(q) : '<span class="tq-dim">—</span>'}</span></div>
+    <div class="tq-chips">最大：<a onclick="qcSet('${id}',${maxCash})">手持ちで${maxCash}口</a><a onclick="qcSet('${id}',${maxDebt})">借金して${maxDebt}口</a></div>`;
+}
+function qcPanel(id, cfg){
+  window._qc = window._qc || {}; window._qc[id] = cfg; setTimeout(() => qcCalc(id), 0);
+  return `<div class="tpanel"><div class="tr"><label>口数</label>
+    <span class="tq-step"><button type="button" onclick="qcAdd('${id}',-1,${cfg.max||999})">−</button><input type="number" id="${id}" class="tinp" value="1" min="1" ${cfg.max ? `max="${cfg.max}"` : ''} oninput="qcCalc('${id}')"><button type="button" onclick="qcAdd('${id}',1,${cfg.max||999})">＋</button></span></div>
+    <div class="tq-calc" id="${id}-calc"></div></div>`;
+}
 function promptBuyGold(p, cell, nextFn) {
     showModal({
-        type:'t-info', tag:cell.name, title:'金を購入しますか？(1口20万)', desc: buildGuideFirst('gold', p) + buildHint('gold') + buildDesc(cell, ''), extra:`<input type="number" id="gq" value="1" min="1" class="tinp">`,
+        type:'t-info', tag:cell.name, title:'金を購入しますか？(1口20万)', desc: buildGuideFirst('gold', p) + buildHint('gold') + buildDesc(cell, ''),
+        extra: qcPanel('gq', { p, unit:200000, goal: q => `相場しだいで <b class="tq-ok">${fmtM(q*50000)}〜${fmtM(q*600000)}</b><small>深刻なデフレなら1口60万・ハイパーインフレなら5万（いま：${G.market.name}）</small>` }),
         acts:[{lbl:'買う', p:true, fn:()=>{ 
             let q = parseInt(document.getElementById('gq').value)||0; 
             if(q<=0) return;
             let cost = q*200000;
             confirmPurchase(p, cost, `金を${q}口（${fmtM(cost)}）購入します。`, () => {
-                p.gold+=q; renderPlayers();
+                p.gold+=q; markCellBought(p, cell); renderPlayers();
                 showModal({type:'t-info', tag:'購入完了', title:'金購入完了', desc:`金を${q}口購入しました！`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); nextFn(); }}]});
             }, () => { promptBuyGold(p, cell, nextFn); });
         }}, {lbl:'買わない', p:false, fn:()=>{ closeModal(); nextFn(); }}]
@@ -6206,14 +6284,15 @@ function promptBuyIPO(p, cell, nextFn) {
         : '1口20万円、最大3口まで購入可能。ゴール時のサイコロ判定で、🎲1〜4: 倒産(0円) / 🎲5: 上場(200万) / 🎲6: ユニコーン(2000万)。';
     showModal({
         type:'t-info', tag:'IPO', title:`未上場株を買う(1口${unit/10000}万)`, desc: buildGuideFirst('ipo', p) + buildHint('ipo') + buildDesc(cell, freNote),
-        extra:`<input type="number" id="iq" value="1" min="1" max="${maxK}" class="tinp">`,
+        extra: (p.ipo||0) >= maxK ? `<div class="tq-note" style="text-align:center">もう${maxK}口持っているので、これ以上は買えません</div>` : qcPanel('iq', { p, unit, max: Math.max(0, maxK - (p.ipo||0)), goal: q => `サイコロしだい <b class="tq-ok">0円 / ${fmtM(q*2000000)} / ${fmtM(q*20000000)}</b><small>倒産 / 上場（1口200万）/ ユニコーン（1口2,000万）</small>` }),
         acts:[{lbl:'買う', p:true, fn:()=> {
+            if(!document.getElementById('iq')){ closeModal(); nextFn(); return; } // もう上限まで持っている
             let q = parseInt(document.getElementById('iq').value)||0;
             if(q<=0){alert('1口以上を入力してください');return;}
             if(q>maxK||p.ipo+q>maxK){alert(`最大${maxK}口までです（あと${Math.max(0,maxK-p.ipo)}口）`);return;}
             let cost = q*unit;
             confirmPurchase(p, cost, `未上場株を${q}口（${fmtM(cost)}）購入します。`, () => {
-                p.ipo+=q; renderPlayers();
+                p.ipo+=q; markCellBought(p, cell); renderPlayers();
                 showModal({type:'t-info', tag:'購入完了', title:'未上場株購入完了', desc:`未上場株を${q}口購入しました！`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); nextFn(); }}]});
             }, () => { promptBuyIPO(p, cell, nextFn); });
         }}, {lbl:'買わない', p:false, fn:()=>{closeModal(); nextFn();}}]
@@ -6225,7 +6304,7 @@ function promptNisa(p, cell, nextFn) {
     const nxt = ['マス13（2年目・2.5倍）','マス33（3年目・2倍）',''][yr-1];
     const opt = amt => ({ lbl:`${amt/10000}万円 積み立てる`, p: amt === 100000, fn:()=>{
       confirmPurchase(p, amt, `NISAに${amt/10000}万円積み立てます（ゴールで${m}倍）。`, () => {
-        addNisa(p, amt, yr); renderPlayers(); if(!LOCAL_MODE) pushState();
+        addNisa(p, amt, yr); markCellBought(p, cell); renderPlayers(); if(!LOCAL_MODE) pushState();
         log(`<span style="color:${p.color.bg}">${p.name}</span> 💹 NISA積立 ${fmtM(amt)}`);
         showModal({type:'t-info', tag:'積立NISA', title:'積み立てました', desc:`${fmtM(amt)} → ゴールで <strong>${fmtM(amt*m)}</strong>（${m}倍）<br>これまでの積立：<strong>${fmtM(p.nisaAmt||0)}</strong>`, acts:[{lbl:'次へ', p:true, fn:()=>{ closeModal(); nextFn(); }}]});
       }, () => promptNisa(p, cell, nextFn));
@@ -6249,7 +6328,7 @@ function getMaxDebt(p) {
 // 全資産を市場半値で売却した場合の合計額
 function calcLiquidationValue(p) {
   const sp = G.market.stockPrice;
-  const stockVal  = (p.stocks / 10) * (sp / 2);
+  const stockVal  = (p.stocks / 10) * sp; // 株は今の相場で売れる（追証の強制決済）
   const estateVal = pEstates(p).reduce((s,e) => s + Math.floor(e.price * 0.5), 0); // 購入額の半値
   const gp = {severe_deflation:600000, deflation:500000, stable:200000, inflation:100000, hyperinflation:50000}[G.market.id] || 200000;
   const goldVal   = p.gold * gp / 2;
@@ -6365,10 +6444,10 @@ function showForcedSell(p, maxDebt, nextFn) {
     let rows = '';
     // ── 株（口数指定）──
     if(p.stocks >= 10) {
-      const unitPrice = Math.floor((sp/2)); // 10株あたり半値
-      rows += `<div style="background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px">
-        <div style="font-weight:900;font-size:13px;margin-bottom:6px">📈 株（${p.stocks}株保有 / 半値売却）</div>
-        <div style="font-size:11px;color:var(--text2);margin-bottom:6px">10株 = ${fmtM(unitPrice)} で売却</div>
+      const unitPrice = sp; // 株は今の相場で売る（追証の強制決済。半値ではない）
+      rows += `<div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:12px;padding:10px;margin-bottom:8px">
+        <div style="font-weight:900;font-size:13px;margin-bottom:6px">📈 株（${p.stocks}株保有 / 今の相場で売却）</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:6px">10株 = ${fmtM(unitPrice)}（${G.market.name}の値段）で売却。<b>株だけは半値にならない</b></div>
         <div style="display:flex;align-items:center;gap:8px">
           <input type="number" id="fsl-stocks-qty" class="tinp" value="10" min="10" max="${p.stocks}" step="10" style="width:80px" oninput="updateFslStocksPreview()">
           <span style="font-size:12px;font-weight:900">株</span>
@@ -6444,7 +6523,7 @@ function showForcedSell(p, maxDebt, nextFn) {
   window.updateFslStocksPreview = () => {
     const q = parseInt(document.getElementById('fsl-stocks-qty')?.value)||0;
     const prev = document.getElementById('fsl-stocks-preview');
-    if(prev) prev.textContent = fmtM(Math.floor((q/10)*(sp/2)));
+    if(prev) prev.textContent = fmtM(Math.floor((q/10)*sp));
   };
   window.updateFslGoldPreview = () => {
     const q = parseInt(document.getElementById('fsl-gold-qty')?.value)||0;
@@ -6462,10 +6541,10 @@ function showForcedSell(p, maxDebt, nextFn) {
     const q = parseInt(document.getElementById('fsl-stocks-qty')?.value)||0;
     if(q <= 0 || q % 10 !== 0) { alert('10株単位で入力してください'); return; }
     if(q > p.stocks) { alert(`保有株数(${p.stocks}株)を超えています`); return; }
-    const price = Math.floor((q/10)*(sp/2));
+    const price = Math.floor((q/10)*sp);
     p.cash += price; p.stocks -= q;
-    sold.push({label:`📈 株 ${q}株（半値）`, amount:price});
-    log(`<span style="color:${p.color?.bg||'#888'}">${p.name}</span> 株${q}株売却(半値) <span class="lp">+${fmtM(price)}</span>`);
+    sold.push({label:`📈 株 ${q}株（今の相場）`, amount:price});
+    log(`<span style="color:${p.color?.bg||'#888'}">${p.name}</span> 株${q}株売却(追証) <span class="lp">+${fmtM(price)}</span>`);
     refreshForcedSellModal();
   };
   window.forceSellEstate = (i) => {
@@ -6501,7 +6580,10 @@ function showForcedSell(p, maxDebt, nextFn) {
     type:'t-happen', tag:'⚠️ 借金が上限オーバー', title:`${p.name}：資産を売って借金を減らそう`, fullScreen:true,
     desc:`<div style="background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.6;margin-bottom:6px">
         <strong>なぜ？</strong> ${yrLabel}の借金上限は <strong>${fmtM(maxDebt)}</strong> まで。支払いで現金が <strong style="color:var(--red)">${fmtM(startCash)}</strong> になり、上限を超えました。<br>
-        <strong>どうする？</strong> 持っている資産を<strong>半値</strong>で売って、上限内に戻します（株・金は今の市場価格の半値、不動産・未上場株は購入額の半値。国債は売れません）。
+        <strong>どうする？</strong> 資産を売って、上限内に戻します。<strong>株は今の相場</strong>で売れます。金は今の値段の半値、不動産・未上場株は買った値段の半値（急いで売るので安くなる）。国債は売れません。
+      </div>
+      <div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.6;margin-bottom:6px">
+        <strong>現実だと？</strong> 借金で株を買う「信用取引」では、株が値下がりして損がふくらむと<strong>追証（おいしょう）</strong>といって、追加のお金を入れるように言われます。入れられないと、証券会社がその時の値段で株を売ってしまいます（強制決済）。借金で投資すると、下がったときの損も大きくなります。
       </div>
       <div style="display:flex;gap:16px;margin-top:4px">
         <span>現金: <strong id="fsl-cash" style="color:var(--red)">${fmtM(p.cash)}</strong></span>
@@ -6946,7 +7028,7 @@ async function processCell(p, cell){
     case 40: {
       // 株価大暴落（持ち株暴落）：保険対象外。保険に入っていても持ち株半分を失う。
       if(p.stocks > 0) {
-        const lost40 = Math.floor(p.stocks / 2);
+        const lost40 = Math.floor(p.stocks / 20) * 10; // 半分（10株単位に切り捨て。665株のような端数が出ないように）
         p.stocks -= lost40;
         const lostVal = (lost40/10) * G.market.stockPrice;
         if(!LOCAL_MODE) pushState();
@@ -8269,8 +8351,8 @@ async function livePollTick() {
         _hideSmallCard();    // 小カードも閉じる
         window._myFollowTradeActive = true; // 取引中フラグ（観戦カード抑制）
         showModal({
-          type:'t-info', tag:'📈 公開操作チャンス！', title:'便乗取引ができます！',
-          desc:`【投資家スキル】現在の市場で取引できます。<br>市場: ${mkt.emoji} ${mkt.name} (${fmtM(mkt.stockPrice)}/10株)<br>手持ち現金: ${fmtM(me.cash)}<br><small>便乗 残り${2-(me.followUsed||0)}回</small>`,
+          type:'t-info', tag:'便乗チャンス（投資家）', title:'便乗する？',
+          desc: followCountHtml(me) + `ほかの投資家が市場マスで売買しました。<strong>同じ相場</strong>で売買できます。<br>相場: ${mkt.emoji} ${mkt.name} (${fmtM(mkt.stockPrice)}/10株)<br>手持ち現金: ${fmtM(me.cash)}`,
           suppressBroadcast: true, // 招待データをFirebaseで上書きしない
           acts:[
             {lbl:'取引する', p:true, fn:async ()=> {

@@ -1169,6 +1169,57 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
 .tq-big{ font-size:15px; color:var(--text); }
 .tq-big b{ font-size:18px; }
 .tq-chips a{ display:inline-block; margin:2px 4px 0 0; padding:1px 8px; border:2px solid var(--border); border-radius:20px; background:#fff; color:var(--text); cursor:pointer; text-decoration:none; font-weight:900; }
+/* ════ スマホ・iPadの見やすさ（2026-12-16） ════ */
+/* スマホ縦：ヘッダーを1行に収める（ルールはアイコンで残す・リセットは⚡だけ） */
+@media (max-width:1024px) and (orientation:portrait){
+  .ghdr .rule-btn { display:inline-flex !important; align-items:center; font-size:0 !important; padding:3px 7px !important; }
+  .ghdr .rule-btn .ic { width:15px; height:15px; }
+  .ghdr button[onclick="emergencyReset()"] { font-size:0 !important; padding:2px 6px !important; }
+  .ghdr button[onclick="emergencyReset()"]::before { content:'⚡'; font-size:12px; }
+  .g-meta > div:last-child { padding:3px 8px !important; }
+  .g-meta { min-width:0; }
+}
+/* 狭いスマホ（SEなど）：マスの文字は3行まで・少し小さく（「…」で切れないように） */
+@media (max-width:400px) and (orientation:portrait){
+  #board-mobile.fit .mob-cell .ct { font-size:10px; -webkit-line-clamp:3; line-height:1.15; }
+  .g-logo { font-size:11px !important; -webkit-text-stroke:.6px var(--border) !important; }
+  .ghdr { padding:4px 6px !important; gap:4px !important; }
+  .g-meta { gap:3px !important; }
+  #sync-dot { display:none !important; }
+  .yr-badge { padding:2px 7px !important; font-size:11px !important; }
+  #owl-fab { width:44px; height:44px; }
+}
+/* iPad縦：スマホ用の盤面を、iPadの大きさに合わせて文字・ボタン・バーを大きく */
+@media (min-width:700px) and (max-width:1024px) and (orientation:portrait){
+  .ghdr { zoom:1.35; }
+  #mob-bottom { zoom:1.3; }
+  #board-mobile.fit .mob-cell { border-width:3px; border-radius:14px; box-shadow:0 4px 0 var(--border); padding:14px 6px 6px; }
+  #board-mobile.fit .mob-cell .ct { font-size:17px; line-height:1.25; }
+  #board-mobile.fit .mob-cell .cs2 { font-size:11px; padding:2px 5px; }
+  #board-mobile.fit .mob-cell .cn { width:24px; height:24px; font-size:11px; top:-7px; left:-7px; border-width:2px; }
+  #board-mobile .mob-cell.mob-stop { min-height:78px; }
+  #board-mobile .mob-stop .st-main { font-size:21px; }
+  #board-mobile .mob-stop .st-sub { font-size:14px; }
+  #board-mobile .mob-year { font-size:18px !important; }
+  #owl-fab { width:64px; height:64px; }
+  .mb { max-width:760px !important; }
+  .mtitle { font-size:24px !important; }
+  .mdesc { font-size:15px !important; }
+  .mbtn { font-size:17px !important; padding:14px 16px !important; }
+}
+/* iPad横（タッチ画面・幅900〜1400）：右の欄は引き出しにして、盤面を画面いっぱいに */
+@media (orientation:landscape) and (min-width:900px) and (max-width:1400px) and (pointer:coarse){
+  body.tab-land .sidebar { position:fixed; top:0; right:0; bottom:0; width:340px; z-index:720; background:#fffbeb; padding:70px 12px 16px;
+    overflow-y:auto; transform:translateX(105%); transition:transform .25s; border-left:4px solid var(--border); box-shadow:-6px 0 0 rgba(45,52,54,.15); }
+  body.tab-land.sb-open .sidebar { transform:none; }
+  body.tab-land .main-area { gap:0; }
+  body.tab-land .board-wrap { width:100%; }
+}
+#sb-toggle { display:none; }
+body.tab-land #sb-toggle { display:flex; }
+body.tab-land.sb-open #sb-toggle { top:14px; }
+#sb-toggle { position:fixed; right:14px; top:84px; z-index:730; align-items:center; justify-content:center; gap:6px; font-family:inherit; font-size:16px; font-weight:900;
+  background:var(--gold); border:3px solid var(--border); border-radius:24px; padding:9px 16px; box-shadow:0 4px 0 var(--border); cursor:pointer; }
 /* ─── 宝くじガチャ ─── */
 .lt-grid{ display:grid; gap:6px; grid-template-columns:repeat(5,minmax(0,1fr)); }
 .lt-grid.lt-n1{ grid-template-columns:minmax(0,110px); justify-content:center; }
@@ -1863,6 +1914,7 @@ body.peeking #peek-back { display:block; }
 </div>
 
 <div id="game-screen">
+  <button id="sb-toggle" onclick="document.body.classList.toggle('sb-open'); this.textContent = document.body.classList.contains('sb-open') ? '✕ とじる' : '👥 プレイヤー状況';">👥 プレイヤー状況</button>
   <button id="owl-fab" title="フクロウのヒント" onclick="owlHint()"><svg><use href="#ic-owl"></use></svg><span class="ss-owl-hint">？</span></button>
   <div class="gwrap">
     <div class="ghdr">
@@ -3598,7 +3650,12 @@ function buildBoard(){
 }
 
 // PCボードがラップより広い場合は縮小して全体を表示（769〜1100px幅の窓など）
+// iPad横などタッチの横長画面：右の欄を引き出しにして盤面を大きく
+function isTabletLandscape(){
+  return window.innerWidth > window.innerHeight && window.innerWidth >= 900 && window.innerWidth <= 1400 && matchMedia('(pointer:coarse)').matches;
+}
 function fitPcBoard(){
+  document.body.classList.toggle('tab-land', !isPortraitMobile() && !isLandscapeMobile() && isTabletLandscape());
   if(isPortraitMobile() || isLandscapeMobile()) return;
   const board = document.getElementById('board');
   const wrap  = document.querySelector('.board-wrap');
@@ -3609,6 +3666,13 @@ function fitPcBoard(){
   board.style.transform = ''; board.style.position = ''; board.style.transformOrigin = '';
   const bw = board.offsetWidth;
   const ww = wrap.clientWidth - 16;
+  if(document.body.classList.contains('tab-land')){
+    // 幅と高さの両方に収まる最大の大きさ（拡大もする）
+    const bh = board.offsetHeight;
+    const wh = window.innerHeight - wrap.getBoundingClientRect().top - 14;
+    if(bw > 0 && bh > 0) board.style.zoom = Math.max(0.45, Math.min(ww / bw, wh / bh, 1.6));
+    return;
+  }
   if(bw > 0 && ww > 0 && bw > ww) board.style.zoom = Math.max(0.45, ww / bw);
 }
 
@@ -3625,7 +3689,7 @@ function fitMobileBoard(cols){
   const gap = 8;
   const availW = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth) - 20; // 枠は中身の幅に縮むので画面幅で計算
   const csw = Math.max(54, Math.floor((availW - gap*(cols-1)) / cols));
-  const csh = Math.max(54, Math.min(70, Math.round(csw * 0.86)));
+  const csh = Math.max(54, Math.min(availW > 650 ? 104 : 70, Math.round(csw * (availW > 650 ? 0.7 : 0.86))));
   document.documentElement.style.setProperty('--mob-csw', csw + 'px');
   document.documentElement.style.setProperty('--mob-csh', csh + 'px');
   wrap.style.flex = 'none';
@@ -7118,7 +7182,7 @@ async function openRanking() {
   const panel = document.getElementById('ranking-panel');
   if(panel) panel.classList.add('open');
   if(!FB_URL) {
-    const savedFb = localStorage.getItem('fbUrl');
+    const savedFb = (typeof BAKED_FB_URL !== 'undefined' && BAKED_FB_URL) || localStorage.getItem('fbUrl');
     if(savedFb) FB_URL = savedFb;
   }
   await loadRanking(_rankTab);
@@ -8403,7 +8467,8 @@ function goOnlineMode() {
 
 // ─── 初期化 ───────────────────────────────────
 window.addEventListener('load', () => {
-  const savedFb   = localStorage.getItem('fbUrl');
+  // Firebaseの接続先はゲームに組み込み済み（招待リンクで来た人に設定画面を出さない）
+  const savedFb   = (typeof BAKED_FB_URL !== 'undefined' && BAKED_FB_URL) || localStorage.getItem('fbUrl');
   const sessionRaw = localStorage.getItem('session');
   const roomParam = new URLSearchParams(location.search).get('room');
 
@@ -8880,7 +8945,7 @@ function _placeLiveOverlay(){
   const ov = document.getElementById('live-overlay'); if(!ov) return;
   const sb = document.querySelector('#game-screen .sidebar');
   const r = sb && sb.offsetParent !== null ? sb.getBoundingClientRect() : null;
-  if(r && r.width > 200){
+  if(r && r.width > 200 && r.left < innerWidth - 60){
     const top = Math.max(8, r.top);
     ov.classList.add('side');
     Object.assign(ov.style, { left: r.left + 'px', top: top + 'px', width: r.width + 'px', height: Math.max(240, innerHeight - top - 12) + 'px' });

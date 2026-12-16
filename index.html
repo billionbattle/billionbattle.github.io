@@ -1285,6 +1285,10 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .hchip.none { background:#f1f5f9; color:var(--text2); border-color:#cbd5e1; }
 .mob-pcard-koma { flex-shrink:0; display:flex; align-items:center; }
 .mob-pcard-koma svg { display:block; }
+.mbtn.mbtn-dis{opacity:.4;filter:grayscale(1);cursor:not-allowed;position:relative}
+.mbtn.mbtn-dis::after{content:attr(data-why);position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:9.5px;font-weight:800;color:var(--text2);white-space:nowrap}
+#mbox.bot-turn .macts .mbtn{pointer-events:none}
+#mbox.bot-turn .macts::before{content:'CPUが考え中…';display:block;width:100%;text-align:center;font-size:12px;font-weight:900;color:var(--text2);margin-bottom:4px}
 #choice-res{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:9800;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 #choice-res .cr-item{display:flex;align-items:center;gap:8px;max-width:min(92vw,460px);background:#fff;border:3px solid var(--border);border-radius:16px;box-shadow:4px 4px 0 var(--border);padding:7px 14px;opacity:0;transform:translateY(-16px);transition:opacity .25s,transform .25s}
 #choice-res .cr-item.show{opacity:1;transform:none}
@@ -2143,7 +2147,7 @@ budoux/module/parser.js:
     <div class="s-lbl">CPUの強さ</div>
     <div class="cnt-row" id="bot-level-row">
       <button class="cnt-btn" onclick="setBotLevel('easy')">かんたん</button>
-      <button class="cnt-btn" onclick="setBotLevel('normal')">ふつう</button>
+      <button class="cnt-btn active" onclick="setBotLevel('normal')">ふつう</button>
       <button class="cnt-btn" onclick="setBotLevel('hard')">つよい</button>
     </div>
     <div class="s-lbl"><svg class="ic"><use href="#ic-chart"></use></svg> 相場の荒れ方</div>
@@ -3300,7 +3304,7 @@ function rqPages(o){
        ${MC(22,'お金を払う')}${MC(9,'投資できる')}${MC(17,'通るだけでOK')}
      </div>
      <div class="rq-mstop"><i>11</i><b>🚦 1年目おわり（決算）</b><span>強制ストップ：全員ここで止まって、給料・配当をもらう</span></div>
-     <p class="rq-p">左下に<strong>📈</strong>があるマスは<strong>市場マス</strong>：止まると相場が変わります。</p>
+     <p class="rq-p">赤い<strong>「市場」</strong>の印があるマスは<strong>市場マス</strong>：止まると相場が変わります。</p>
      <p class="rq-p">ボタンを押せば進むので、迷ったらマスの説明を読めばOK。</p>`,
 
     `<div class="rq-t">株は<em>安く買って、高く売る</em></div>
@@ -3478,9 +3482,9 @@ const OWL_TIPS = [
   '<strong>NISA</strong>は早く始めるほど増える。1年目からコツコツ積み立てよう。',
   '<strong>保険</strong>はハプニングの損失をゼロにする。ハプニングマスが多い2〜3年目は特に大事！',
   '<strong>IPO</strong>は一発逆転のロマン枠。出目6でユニコーン！でも余裕資金で遊ぶのが鉄則。',
-  '<strong>借金</strong>は悪じゃない。投資チャンスに使えば武器になる（返せる範囲でね）。',
-  '<strong>不動産</strong>は早く買うほど長く家賃が入る。会社員は10万円引きの特権あり！',
-  '勝つコツは<strong>現金を寝かせない</strong>こと。お金に働いてもらおう！',
+  '<strong>借金</strong>には利子がかかる。借金で投資すると、下がったときの損も大きくなるよ。',
+  '<strong>不動産</strong>はゴールで3倍。火災や地震でなくすこともあるから、保険とセットで考えよう。',
+  '現金だけだと<strong>インフレ</strong>で目減りする（マス42）。少しずつ分けて投資しよう。',
   '「<strong>絶対もうかる</strong>」は絶対ウソ。詐欺は保険でも防げないから近づかない！',
   '<strong>市場マス</strong>では相場をチェック。安いときに買って高いときに売る、それだけ！',
 ];
@@ -3666,7 +3670,7 @@ function buildHint(key) {
   </div>`;
 }
 
-window._botLevel = window._botLevel || null; // ローカルは明示選択が必須（オンライン待合室はnormalにフォールバック）
+window._botLevel = window._botLevel || 'normal'; // 初期値は「ふつう」（選ばずに始めても止まらないように）
 function setBotLevel(lv){
   window._botLevel = lv;
   const row = document.getElementById('bot-level-row');
@@ -3675,7 +3679,8 @@ function setBotLevel(lv){
 
 function setCount(n){
   _pc=n;
-  document.querySelectorAll('.cnt-btn').forEach((b,i)=>b.classList.toggle('active',i+3===n));
+  // 人数ボタンだけを切り替える（ページ全体の .cnt-btn にかけると、CPUの強さなどの選択表示が消えていた）
+  document.querySelectorAll('.cnt-btn[onclick^="setCount("]').forEach(b => b.classList.toggle('active', b.getAttribute('onclick') === `setCount(${n})`));
   const g=document.getElementById('names-grid'); g.innerHTML='';
   for(let i=0;i<n;i++) {
     g.innerHTML+=`<div class="nf"><label style="color:${COLORS[i].bg}">Player ${i+1}</label>
@@ -4549,6 +4554,7 @@ function confirmPurchase(p, cost, text, confirmCallback, cancelCallback) {
                   p.cash -= cost;
                   if(interestNow > 0) {
                     p.cash -= interestNow;
+                    p.paidInterest = (p.paidInterest || 0) + interestNow; // ふりかえり用：ゲーム中に払った借金の利子の合計
                     log('<span style="color:'+(p.color?.bg||'#888')+'">'+p.name+'</span> 借金利子('+intRate*100+'%) <span class="lm">-'+fmtM(interestNow)+'</span>');
                   }
                   renderAll();
@@ -4775,9 +4781,19 @@ function _botDelayNow(){
 // Botの手番：少し待ってサイコロを振る
 function maybeBotTurn(){
   if(!isBotActing() || isMoving) return;
+  // 同じ手番ですでに予約済みなら何もしない。オンラインでは同期（1.5秒ごと）からも呼ばれるので、
+  // 毎回タイマーを作り直すと永遠にサイコロが振られなかった（Bot先手で1ターン目から止まる不具合）
+  const key = `${G.turn}-${G.ci}`;
+  if(window._botRollTimer && window._botRollKey === key) return;
   if(window._botRollTimer) clearTimeout(window._botRollTimer);
-  toast(`🤖 ${botActor().name} の番…`);
-  const _tryRoll = () => { if(!isBotActing() || isMoving) return; if(_userViewingBoard()){ window._botRollTimer = setTimeout(_tryRoll, 700); return; } onRoll(); };
+  window._botRollKey = key;
+  toast(`${botActor().name} の番…`);
+  const _tryRoll = () => {
+    window._botRollTimer = null;
+    if(!isBotActing() || isMoving) return;
+    if(_userViewingBoard()){ window._botRollTimer = setTimeout(_tryRoll, 700); return; }
+    onRoll();
+  };
   window._botRollTimer = setTimeout(_tryRoll, _botDelayNow().roll);
 }
 
@@ -4807,7 +4823,7 @@ function botRespond(){
   }
 
   const box = document.getElementById('macts');
-  const btns = box ? [...box.querySelectorAll('.mbtn')] : [];
+  const btns = box ? [...box.querySelectorAll('.mbtn')].filter(b => !b.disabled) : [];
   if(btns.length === 0) return; // ルーレット等ボタン無し→次のモーダルで再予約
   // 「借金上限オーバー」で戻された直後は、次の購入画面を見送る（同じ購入を繰り返す無限ループ防止）
   if(/上限エラー/.test(document.getElementById('mtag')?.textContent || '')) window._botOverLimitAt = Date.now();
@@ -5525,10 +5541,14 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
   const aBox = document.getElementById('macts'); aBox.innerHTML = '';
   acts.forEach(a => {
     const b = document.createElement('button'); b.className = 'mbtn '+(a.p?'mbtn-p':'mbtn-s');
-    b.textContent = a.lbl; b.onclick = a.fn; aBox.appendChild(b);
+    b.textContent = a.lbl; b.onclick = a.fn;
+    if(a.dis){ b.disabled = true; b.classList.add('mbtn-dis'); b.title = a.dis; b.setAttribute('data-why', a.dis); }
+    aBox.appendChild(b);
   });
 
   document.getElementById('modal').classList.add('show');
+  // CPUの番は、ボタンを押せないように見せて「CPUが考え中…」と出す（人が押すものではないので）
+  try { document.getElementById('mbox').classList.toggle('bot-turn', typeof isBotActing === 'function' && isBotActing()); } catch(e){}
   peekBoard(false);
   // 自分の現金をいつでも見えるように（ゲーム中・自分が操作する画面）
   try {
@@ -5622,7 +5642,10 @@ document.addEventListener('click', e => {
   if(!p) return;
   const ch = { name: p.name, color: p.color && p.color.bg, lbl, ts: Date.now() };
   window._lastChoice = ch;
-  showChoiceResult(ch.name, ch.color, ch.lbl);
+  // 自分で選んだものは自分には出さない（CPUやほかの人が選んだときだけ表示。オンラインでは相手の画面に出る）
+  const humans = (G.players || []).filter(x => !x.isBot).length;
+  const selfPick = !p.isBot && (LOCAL_MODE ? humans <= 1 : p.id === myId);
+  if(!selfPick) showChoiceResult(ch.name, ch.color, ch.lbl);
 }, true);
 function closeModal(){
   peekBoard(false);
@@ -5789,7 +5812,7 @@ function openTrade(p, cell, mode, isForced=false, isFollow=false){
             showTradeResult(p, cell, `株を${q}株購入しました。`, isForced, isFollow);
         }, () => { openTrade(p, cell, mode, isForced, isFollow); });
       }},
-      {lbl:'株を売る', p:true, fn:()=>{
+      {lbl:'株を売る', p:true, dis: (p.stocks||0) < 10 ? '持ち株がないので売れません' : '', fn:()=>{
         const q = parseInt(document.getElementById('tq').value);
         if(q<=0||q%10!==0){alert('10株単位で入力してください');return;}
         if(p.stocks<q){alert('株が足りません');return;}
@@ -5876,25 +5899,35 @@ function processFollowTrade(activeP, isForced, cell) {
       }, true).catch(()=>{});
       Promise.resolve(pushState()).catch(()=>{}).then(_inviteFollow);
 
-      // アクティブプレイヤー側は30分待ってから続行
-      const waitMs = 1800000;
+      // アクティブプレイヤー側は最大60秒待つ。15秒たったら「スキップして続ける」も押せる（相手が切断しても止まらない）
+      const waitMs = 60000;
       const deadline = Date.now() + waitMs;
-      showModal({
-        type:'t-info', tag:'📈 公開操作待機中', title:`${follower.name}の公開操作を待っています`,
-        desc:`${follower.name}（投資家）が取引を検討中です...<br>自動で30分後に続行します。`,
-        suppressBroadcast: true, // 招待をFirebaseで上書きしないよう broadcast を抑制
-        acts:[] // 市場マスに止まった側はスキップ不可（30分後に自動続行）
-      });
-
-      // タイマーで自動続行
-      const tid = setTimeout(() => {
+      const finishWait = () => {
+        if(window._followTradeTimer){ clearTimeout(window._followTradeTimer); window._followTradeTimer = null; }
+        if(window._followCountdown){ clearInterval(window._followCountdown); window._followCountdown = null; }
+        if(!_pendingFollow) return;
+        _pendingFollow = null;
         closeModal();
-        // ★タイムアウト: /live の招待を即時消去（古い招待が他デバイスに残ってフリーズする原因を根絶）
+        // /live の招待を消す（古い招待が他の端末に残ってフリーズする原因を防ぐ）
         broadcastLive({_followTrade:false, _followCleared:true}, false).catch(()=>{});
         endTradeAction(isForced, cell);
-      }, waitMs);
-      // G_followTradeTimer に保存して強制スキップ時にクリア
-      window._followTradeTimer = tid;
+      };
+      showModal({
+        type:'t-info', tag:'便乗を待っています', title:`${follower.name}が便乗するか考えています`,
+        desc:`${follower.name}（投資家）が、同じ相場で売買するか考えています。<br><strong id="fw-left">あと60秒</strong>で自動で続きます。`,
+        suppressBroadcast: true, // 招待をFirebaseで上書きしないよう broadcast を抑制
+        acts:[]
+      });
+      window._followCountdown = setInterval(() => {
+        const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        const el = document.getElementById('fw-left'); if(el) el.textContent = `あと${left}秒`;
+        const box = document.getElementById('macts');
+        if(left <= 45 && box && !box.querySelector('.fw-skip')){
+          const b = document.createElement('button'); b.className = 'mbtn mbtn-s fw-skip'; b.textContent = 'スキップして続ける';
+          b.onclick = finishWait; box.appendChild(b);
+        }
+      }, 1000);
+      window._followTradeTimer = setTimeout(finishWait, waitMs);
     }
 }
 
@@ -6796,7 +6829,7 @@ async function drawEventCard(p, cell, nextFn) {
     } else if(ec.type === 'estDisc'){ p.estDisc=true;
     } else if(ec.type === 'insDisc'){ p.insCost=10000;
     } else if(ec.type === 'intUp')  { G.highInt=true;
-      window._intUpLines = G.players.filter(op => !op.isGoal && !op.isBankrupt && op.cash < 0).map(op => { const add = Math.floor(-op.cash * 0.1); op.cash -= add; return `${escHtml(op.name)}：借金 ${fmtM(-op.cash - add)} → <strong style="color:var(--red)">${fmtM(-op.cash)}</strong>（+${fmtM(add)}）`; });
+      window._intUpLines = G.players.filter(op => !op.isGoal && !op.isBankrupt && op.cash < 0).map(op => { const add = Math.floor(-op.cash * 0.1); op.cash -= add; op.paidInterest = (op.paidInterest || 0) + add; return `${escHtml(op.name)}：借金 ${fmtM(-op.cash - add)} → <strong style="color:var(--red)">${fmtM(-op.cash)}</strong>（+${fmtM(add)}）`; });
     } else if(ec.type === 'intDown'){ G.highInt=false;
     } else if(ec.type === 'bondUp') { if(!p.bonds)p.bonds=[]; p.bonds.forEach(b=>b.int=Math.min(b.int+0.1,1.0));
     } else if(ec.type === 'bondDown'){ if(!p.bonds)p.bonds=[]; p.bonds.forEach(b=>b.int=Math.max(0, b.int-0.1)); }
@@ -7033,7 +7066,7 @@ async function processCell(p, cell){
       const debt28 = Math.max(0, -p.cash);
       const pay28 = Math.floor(debt28 * 0.2);
       const before28 = p.cash;
-      p.cash += gain28 - pay28;
+      p.cash += gain28 - pay28; if(pay28 > 0) p.paidInterest = (p.paidInterest || 0) + pay28;
       renderAll(); if(!LOCAL_MODE) pushState();
       const lines28 = [];
       lines28.push(bu28 > 0 ? `国債 ${bu28}口 × 3,000円 ＝ <strong style="color:var(--green)">+${fmtM(gain28)}</strong>（利子が増えた）` : '国債なし：ボーナスなし');
@@ -7278,8 +7311,9 @@ async function settlePlayer(p) {
       <div style="font-size:13px;color:var(--text2);margin-bottom:14px">${jobLbl(p.job)}</div>
       <div style="background:#fffbeb;border:3px solid #fde047;border-radius:14px;
         padding:12px 16px;font-size:14px;font-weight:900;color:#92400e;line-height:1.7">
-        <strong style="color:${c.bg}">${p.name}</strong> さん、<br>
-        スマホ（画面）を受け取って<br>「清算スタート！」を押してください
+        ${p.isBot ? `<strong style="color:${c.bg}">${p.name}</strong> はCPUです。<br>自動で清算します`
+          : LOCAL_MODE ? `<strong style="color:${c.bg}">${p.name}</strong> さん、<br>スマホ（画面）を受け取って<br>「清算スタート！」を押してください`
+          : (p.id === myId ? `あなたの番です。<br>「清算スタート！」を押してください` : `<strong style="color:${c.bg}">${p.name}</strong> さんの清算を待っています`)}
       </div>
     </div>`,
     eff:'', effc:'gold',
@@ -7407,7 +7441,7 @@ async function settlePlayer(p) {
   // ⑨ 借金利子
   const preInterestCash = p.cash;
   applyDebtInterest(p);
-  const interestPaid = preInterestCash - p.cash; p.brk.interest = interestPaid;
+  const interestPaid = preInterestCash - p.cash; p.brk.interest = interestPaid + (p.paidInterest || 0); // 最後の清算の利子＋ゲーム中に払った利子
 
   // ⑩ このプレイヤーのサマリー（次のプレイヤーへ渡す）
   renderAll();
@@ -7519,7 +7553,7 @@ function waitForPlayerSettlement(playerId) {
 // ── 清算アクションを対象プレイヤーが操作（他デバイスは waitForPlayerSettlement で待機）──
 function waitForSettleAction(modalOpts, settlePlayerId) {
   return new Promise(resolve => {
-    const isMyAction = LOCAL_MODE || settlePlayerId === null || settlePlayerId === myId;
+    const isMyAction = LOCAL_MODE || settlePlayerId === null || settlePlayerId === myId || (isHost && !!G.players.find(pl => pl.id === settlePlayerId)?.isBot); // オンラインのCPUはホストが代行して演出・共有する
     if(!isMyAction) { resolve(); return; }
     const acts = (modalOpts.acts || []).map(a => ({
       ...a,
@@ -7582,12 +7616,12 @@ function reflectionTips(p){
   if(p.isBankrupt) tips.push('💥 借金の上限を超えて脱落。支払いマスに備えて、現金や売りやすい資産を少し残しておくのが安全です。');
   if(parts.length){
     const [nm, v] = parts[0];
-    const why = { '不動産':'不動産はゴールで購入額の3倍。早めに買うほど効きます。', '株':'安い市場で買い、高い市場で売るのが株の基本。', '未上場株':'未上場株は当たれば大きい分、0円になる確率も高いハイリスク投資。', '金':'金はデフレ（不況）に強い資産。株と値動きが逆になりやすいのが特徴です。', '国債':'国債は値動きがない代わりに利子は控えめ。守りの資産です。', '積立NISA':'積立NISAはゴールで3倍。コツコツ長く積み立てる力です。' }[nm];
+    const why = { '不動産':'不動産はゴールで購入額の3倍。早めに買うほど効きます。', '株':'安い市場で買い、高い市場で売るのが株の基本。', '未上場株':'未上場株は当たれば大きい分、0円になる確率も高いハイリスク投資。', '金':'金はデフレ（不況）に強い資産。株と値動きが逆になりやすいのが特徴です。', '国債':'国債は値動きがない代わりに利子は控えめ。守りの資産です。', '積立NISA':'積立NISAは早く積むほど増える（1年目3倍〜3年目2倍）。コツコツ長く積み立てる力です。' }[nm];
     tips.push(`💰 いちばん増えたのは<strong>${nm}（+${yen(v)}）</strong>。${why}`);
   } else if(!p.isBankrupt) {
     tips.push('💴 ほぼ現金だけでゴール。現金は減らない代わりに増えません。少しずつでも投資に回すと結果が変わります。');
   }
-  if((k.interest||0) > 0) tips.push(`📉 借金の利子で<strong>${yen(k.interest)}</strong>払いました。${p.job==='inv' ? '投資家は利子20%。借りてまで買うなら、それ以上増える見込みがあるときだけに。' : '金利上昇カードの間は会社員・フリーターも利子がかかります。'}`);
+  if((k.interest||0) > 0) tips.push(`📉 借金の利子で<strong>${yen(k.interest)}</strong>払いました。${p.job==='inv' ? '投資家は利子20%。借りてまで買うなら、それ以上増える見込みがあるときだけに。' : '会社員・フリーターの利子は5%（金利上昇カードの間は10%）。借りるほど利子も増えます。'}`);
   if(k.ipoHad > 0 && !(k.ipo > 0)) tips.push(`🚀 未上場株${k.ipoHad}口は0円に。夢はあるけれど、全部をかけないのが投資のルールです。`);
   if((p.hapLoss||0) > 0) tips.push(`🛡️ 保険で防げるハプニングで${p.hapLoss}回被害を受けました。保険は年3万円（フリーター1万円）。大きな出費への備えです。`);
   else if((p.hapSaved||0) > 0) tips.push(`🛡️ 保険がハプニングを${p.hapSaved}回防ぎました。「起きたら困ること」に小さく払って備えるのが保険です。`);
@@ -7599,7 +7633,7 @@ function realWorldLessons(p){
   const k = (p && p.brk) || {};
   const L = {
     stock:['📈','株：ゲームでは相場が5段階','現実の株価も毎日上下します。安く買って高く売るのはプロでも難しいので、「長く・少しずつ・いろいろな会社に分けて」買う人が多いです。'],
-    nisa:['💹','NISA：ゲームではゴールで3倍','現実にある制度で、ふつうは利益の約20%かかる税金がかかりません。毎月少しずつ投資する「つみたて」に向いています。'],
+    nisa:['💹','NISA：ゲームでは最大3倍（1年目3倍〜3年目2倍）','現実にある制度で、ふつうは利益の約20%かかる税金がかかりません。毎月少しずつ投資する「つみたて」に向いています。'],
     bond:['🏦','国債：国にお金を貸して利子をもらう','現実の個人向け国債は元本割れしにくい手堅い商品。そのかわり、増え方はゆっくりです。'],
     estate:['🏠','不動産：ゲームではゴールで3倍','現実では家賃が入ったり値上がりしたりする一方、ローン・修繕・空室のリスクもあります。'],
     debt:['💳','借金の利子','現実のリボ払いやカードローンの利子は年15%前後。借りたお金で投資して、それ以上増やすのはかなり難しいです。'],
@@ -7644,7 +7678,7 @@ function openReflection(){
   document.getElementById('reflect-ov')?.remove();
   const _sortedR = [...G.players].sort((a,b) => b.cash - a.cash);
   const _meR = (LOCAL_MODE ? _sortedR.find(p => !p.isBot) : _sortedR.find(p => p.id === myId)) || _sortedR[0];
-  const learnHtml = `<div class="rf-learn"><h3>現実のお金とくらべてみよう</h3>${realWorldLessons(_meR).map(([ic,t,d]) => `<div class="rf-lc"><div class="ic2"></div><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  const learnHtml = `<div class="rf-learn"><h3>現実のお金とくらべてみよう</h3>${realWorldLessons(_meR).map(([ic,t,d]) => `<div class="rf-lc"><div class="ic2">${IC(EMOJI_IC[ic] || EMOJI_IC[String(ic).replace(/\uFE0F/g,"")] || "coin", 22)}</div><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
   const ps = [...G.players].sort((a,b) => b.cash - a.cash);
   const cols = { estates:'#f97316', stocks:'#3b82f6', ipo:'#a855f7', gold:'#eab308', bonds:'#14b8a6', nisa:'#22c55e', start:'#94a3b8' };
   const names = { start:'ゴール時の現金', estates:'不動産', stocks:'株', ipo:'未上場株', gold:'金', bonds:'国債', nisa:'NISA' };
@@ -8143,6 +8177,7 @@ async function broadcastLive(data, fullScreen=false) {
   try {
     await fbSet(`rooms/${roomCode}/live`, {
       ...data, fullScreen, ts: Date.now(),
+      liveId: `${myId}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`, // 端末の時計がずれても新着を取りこぼさないためのID
       playerName: src?.name,
       playerColor: src?.color?.bg || '#888'
     });
@@ -8392,8 +8427,10 @@ async function livePollTick() {
   if(LOCAL_MODE || !roomCode || !FB_URL) return;
   try {
     const live = await fbGet(`rooms/${roomCode}/live`);
-    if(live && live.ts > (_lastLiveTs || 0)) {
-      _lastLiveTs = live.ts;
+    // 新着の判定は「ID が変わったか」で行う（時刻の大小だと、端末の時計がずれたとき通知を捨ててしまう）
+    const _isNewLive = live && (live.liveId ? live.liveId !== window._lastLiveId : live.ts > (_lastLiveTs || 0));
+    if(_isNewLive) {
+      _lastLiveTs = live.ts; window._lastLiveId = live.liveId || null;
       window._lastLiveSeenAt = Date.now(); // 受信時刻（ローカル時計）。手番タイムアウトの活動判定に使う
 
       // ── 公開操作チャンス: 自分が対象投資家なら取引モーダルを出す ──
@@ -8404,7 +8441,7 @@ async function livePollTick() {
         //     （同期ラグで正規招待が誤って弾かれ「便乗が発動しない」原因になっていたため）
         if(window._followInviteTs === live.ts) return;
         // 期限切れ(30分超)の招待は無視（万一古い招待が残っていても誤発動を防ぐ安全弁。タイマーと同値）
-        if(live.ts && (Date.now() - live.ts) > 1800000) return;
+        if(live.ts && Math.abs(Date.now() - live.ts) > 300000) return; // 5分以上前の招待は無視（時計のずれは数十秒まで許す）
         window._followInviteTs = live.ts;
         const me = G.players.find(p => p.id === myId);
         if(!me) return;
@@ -8455,7 +8492,9 @@ async function livePollTick() {
 
       // 公開操作完了通知: アクティブプレイヤー側のタイマーをクリアして次の便乗者へ
       if(live._followTrade && live._followDone && isMyTurn()) {
+        if(!_pendingFollow) return; // すでに時間切れ・スキップで先に進んでいる（二重に進まないように）
         if(window._followTradeTimer) { clearTimeout(window._followTradeTimer); window._followTradeTimer = null; }
+        if(window._followCountdown) { clearInterval(window._followCountdown); window._followCountdown = null; }
         closeModal();
         if(_pendingFollow) {
           const { isForced: _pIsForced, cell: _pCell } = _pendingFollow;
@@ -8480,6 +8519,7 @@ async function livePollTick() {
       // 自分宛の有効な招待が無い（取消・完了・別プレイヤー宛）のに便乗フラグが残っていれば解除（取り残し防止）
       if(window._myFollowTradeActive && !(live._followTrade && live._followerId===myId && !live._followDone && !live._followSkip)) {
         window._myFollowTradeActive = false;
+        if(live._followCleared){ try { closeModal(); } catch(e){} toast('時間切れで、今回の便乗は終わりました'); }
       }
 
       // 通常観戦 OR 他プレイヤー清算を観戦中（大窓表示）
@@ -9132,8 +9172,8 @@ function enterGame() {
       desc: G.players.map(p=>`<strong style="color:${p.color?.bg||'#333'}">${p.name}</strong>：${jobLbl(p.job)}`).join('<br>') + ((Array.isArray(G.jobBumped) && G.jobBumped.length) ? `<div style="margin-top:6px;font-size:12px;font-weight:800;color:var(--red)">人数バランスのため、${G.jobBumped.map(escHtml).join('・')} さんは希望と違う職業になりました</div>` : '') + modeExplainHtml(isShortMode()),
       acts:[{lbl:'ゲームスタート！', p:true, fn:()=>{
         closeModal();
-        if(isMyTurn()) toast('🎲 あなたが最初のターンです！');
-        else toast(`👀 ${G.players[G.ci]?.name||'?'}のターンです`);
+        if(G.players[G.ci]?.id === myId) toast('あなたが最初のターンです！');
+        else toast(`${G.players[G.ci]?.name||'?'}のターンから始まります`);
         // オンラインBot補充: 最初の手番がBotならホストが代行開始
         maybeDriveOnlineBot();
       }}]
@@ -9504,7 +9544,7 @@ function beginnerCoach(player){
     const short = isShortMode();
     const msg = [
       `${escHtml(player.name)}の番。<strong>サイコロ</strong>を押すと進みます。止まったマスの指示に従えばOK`,
-      short ? '株は<strong>相場が安いときに買う</strong>のが基本。売買タイムで「株を買う」→ 株数を選ぶ' : '<strong>市場マス（左下に印）</strong>に止まると相場が変わって株を売り買いできる。安いときに買おう',
+      short ? '株は<strong>相場が安いときに買う</strong>のが基本。売買タイムで「株を買う」→ 株数を選ぶ' : '<strong>市場マス（赤い「市場」の印）</strong>に止まると相場が変わって株を売り買いできる。安いときに買おう',
       '<strong>マス11</strong>で1年目がおわり、全員止まって給料と配当。保険に入るかもここで決める',
     ][n-1];
     setTimeout(() => showCoach(msg, 6500), 300);
@@ -9512,6 +9552,7 @@ function beginnerCoach(player){
 }
 async function showTurnAnnounce(player) {
   if(!player) return;
+  try { hideCoach(); } catch(e){} // 前の手番のヒントを残さない
   setTimeout(() => beginnerCoach(player), 1700);
   const isBot = !!player.isBot;
   const isMe = !isBot && (player.id === myId || LOCAL_MODE);

@@ -10248,6 +10248,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 .mg-alloc .mg-tbtn { width:auto; min-width:52px; height:auto; min-height:42px; padding:4px 6px; font-size:13px; line-height:1.1; }
 .mg-alloc .mg-val { width:auto; min-width:44px; font-size:14px; white-space:nowrap; }
 .mg-asset .mg-tbtn { white-space:nowrap; }
+/* 相場チャレンジ：半分・全部でまとめて売買 */
+.mg-asset-w { margin-top:10px; border:3px solid var(--border); border-radius:14px; background:#fff; box-shadow:3px 3px 0 var(--border); padding:0 0 8px; }
+.mg-asset-w > .mg-asset { margin-top:0; border:0; box-shadow:none; background:transparent; }
+.mg-bulk { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:0 8px; }
+.mg-bulk .mg-tbtn { width:auto; height:auto; min-height:52px; padding:4px 2px; font-size:12px; line-height:1.25; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; }
+.mg-bulk .mg-tbtn > span { display:block; white-space:nowrap; }
+.mg-bulk .mg-tbtn small { display:block; font-size:10.5px; white-space:nowrap; }
 .mg-dbest { font-weight:900; background:var(--gold); border:2px solid var(--border); border-radius:8px; padding:1px 8px; white-space:nowrap; }
 .mg-final .mg-result-big { margin:0; }
 .mg-final .mg-result-rank { margin-bottom:2px; }
@@ -10518,7 +10525,7 @@ function saveBest(game, score){
 // ── 投資家見習い免許（スタンプカード）──────────────────
 // 各ミニゲーム＝本編の1技能。4つ合格で免許→デビュー戦（おまかせ設定の本編）へ
 // 合格ラインはシミュレーションで調整（適当に遊ぶと合格しにくく、考えて遊ぶと合格しやすい）
-const MKT_PASS = 1300000, BUD_PASS = 1350000, BUD_PASS_HAPPY = 40, QUIZ_PASS = 7, INS_PASS_MISS = 2;
+const MKT_PASS = 1200000, BUD_PASS = 1350000, BUD_PASS_HAPPY = 40, QUIZ_PASS = 7, INS_PASS_MISS = 2;
 const STAMPS = [
   {id:'quiz', ic:'question', nm:'金融クイズ',       cond:`ふつう以上で${QUIZ_PASS}問正解`,     link:'投資の用語',        pass:b=> (b.quiz_n||0)>=QUIZ_PASS || (b.quiz_h||0)>=QUIZ_PASS},
   {id:'mkt',  ic:'chart',    nm:'相場チャレンジ',   cond:`ふつう以上で${MKT_PASS/10000}万円`,   link:'市場マスの売買',    pass:b=> (b.mkt||0)>=MKT_PASS || (b.mkt_h||0)>=MKT_PASS},
@@ -10633,7 +10640,7 @@ const HOWTO = {
   mkt:{ic:'📈', ttl:'相場チャレンジ 遊び方', steps:[
     '元手100万円。5ターン（かんたんは6ターン）で増やそう',
     '毎ターン相場が変わる。デフレは金が高く株が安い。インフレはその逆',
-    '「買う」「売る」ボタンで売り買い。ボタンに動く金額が書いてある。国債は1口10万円・毎ターン利子1,500円',
+    '「買う」「売る」ボタンで売り買い。「半分買う」「全部買う」「全部売る」でまとめて売買もできる。ボタンに動く数と金額が書いてある。国債は1口10万円・毎ターン利子1,500円',
     'グラフで株と金の値段の流れが見える。点線が平均。平均より安いときが買いどき',
     'ターンを終えると、相場がどう動いて資産がいくら増減したかが出る',
     '最後のターンのあと最終相場が決まり、全部売って精算。売り時も実力！']},
@@ -10890,6 +10897,7 @@ const BOND_P = 100000, BOND_I = 1500;
 // 難易度: 相場プール（インデックス）とランク閾値
 const MKT_POOLS = { e:[1,2,2,2,2,3], n:[0,1,1,2,2,3,3,4], h:[0,0,1,2,3,4,4] };
 // ランク閾値（シミュレーション：ふつうで「毎ターン平均より安いほうへ乗りかえ」の中央値≒166万、適当な売買≒101万）
+// 合格ライン120万：考えて全部乗りかえ≒91%・半分だけ≒68%、適当（1単位）≒0%・まとめボタンも適当に押す≒10%・毎ターン適当に全部どれか≒28%
 const MKT_RANKS = { e:[1500000,1300000,1150000,1050000], n:[2000000,1600000,MKT_PASS,1100000], h:[2500000,1900000,1400000,1100000] };
 const MKT_DIFFS = [
   {id:'e', nm:'かんたん',   ic:'🌱', ds:'相場おだやか・6ターン。じっくり練習！'},
@@ -10961,6 +10969,12 @@ function mktRender(first){
   const res = (MK.prev && !first) ? mktTurnCard(MK.prev, m, total, `${MK.turn-1}ターン目の結果`) : '';
   const tb = (kind, dir, unit, price, dis) =>
     `<button class="mg-tbtn ${dir>0?'mg-buy':'mg-sell'}" ${dis?'disabled':''} onclick="MG.mktTrade('${kind}',${dir})">${dir>0?'買う':'売る'} ${unit}<small>${dir>0?'−':'+'}${fmtM(price)}</small></button>`;
+  // 半分・全部でまとめて売買（ボタンに数量と金額を出す。できないときは押せない）
+  const bulk = (kind, u) => {
+    const p = mktPrice(kind), qh = mktQty(kind,1,'half'), qa = mktQty(kind,1,'all'), qs = mktQty(kind,-1,'all');
+    const b = (dir, mode, nm, q) => `<button class="mg-tbtn ${dir>0?'mg-buy':'mg-sell'}" ${q<1?'disabled':''} onclick="MG.mktTrade('${kind}',${dir},'${mode}')" aria-label="${nm} ${u(q)} ${dir>0?'−':'+'}${fmtM(q*p)}"><span>${nm}</span><span>${u(q)}</span><small>${dir>0?'−':'+'}${fmtM(q*p)}</small></button>`;
+    return `<div class="mg-bulk">${b(1,'half','半分買う',qh)}${b(1,'all','全部買う',qa)}${b(-1,'all','全部売る',qs)}</div>`;
+  };
   $('mg-mkt-body').innerHTML = res + `
     <div class="mg-mkt-banner"><span class="mg-mkt-tag">いまの相場</span>${icoAll(m.emoji)} ${m.name}　<small style="font-size:11px">ターン ${MK.turn}/${MK.maxTurn}</small></div>
     <div class="mg-stat-row">
@@ -10969,27 +10983,35 @@ function mktRender(first){
     </div>
     ${vizBox(mktChart() + mktHold(m), '値段の流れ（点線＝平均。下にあるほど安い）')}
     <div class="mg-panel" style="padding:12px">
-      <div class="mg-asset">
+      <div class="mg-asset-w"><div class="mg-asset">
         <div class="mg-anm">株<small>10株 <b>${fmtM(m.stockPrice)}</b></small><small>持っている <b>${MK.stocks*10}株</b>（${M(MK.stocks*m.stockPrice)}）</small></div>
         ${tb('stocks',-1,'10株',m.stockPrice,MK.stocks<1)}${tb('stocks',1,'10株',m.stockPrice,MK.cash<m.stockPrice)}
-      </div>
-      <div class="mg-asset">
+      </div>${bulk('stocks', q=>`${q*10}株`)}</div>
+      <div class="mg-asset-w"><div class="mg-asset">
         <div class="mg-anm">金（ゴールド）<small>1個 <b>${fmtM(m.gold)}</b></small><small>持っている <b>${MK.gold}個</b>（${M(MK.gold*m.gold)}）</small></div>
         ${tb('gold',-1,'1個',m.gold,MK.gold<1)}${tb('gold',1,'1個',m.gold,MK.cash<m.gold)}
-      </div>
-      <div class="mg-asset">
+      </div>${bulk('gold', q=>`${q}個`)}</div>
+      <div class="mg-asset-w"><div class="mg-asset">
         <div class="mg-anm">国債<small>1口 <b>${fmtM(BOND_P)}</b>・利子 <b>${fmtM(BOND_I)}</b>/ターン</small><small>持っている <b>${MK.bonds}口</b>（${M(MK.bonds*BOND_P)}）</small></div>
         ${tb('bonds',-1,'1口',BOND_P,MK.bonds<1)}${tb('bonds',1,'1口',BOND_P,MK.cash<BOND_P)}
-      </div>
+      </div>${bulk('bonds', q=>`${q}口`)}</div>
       <div class="mg-note">${IC('hint')} デフレは金が高く株が安い。インフレはその逆（ゲームのルール。現実のハイパーインフレでは金は上がりやすい）。安いときに買って、高いときに売ろう。</div>
       <button class="mg-btn" onclick="MG.mktNextTurn()">${MK.turn===MK.maxTurn ? `${IC('flag')} 最終決算へ（全部売って精算）` : 'このターンを終える（相場が動く） ▶'}</button>
     </div>`;
 }
-function mktTrade(kind, dir){
-  const m = MK.market;
-  const price = kind==='stocks' ? m.stockPrice : kind==='gold' ? m.gold : BOND_P;
-  if(dir>0 && MK.cash >= price){ MK.cash -= price; MK[kind]++; }
-  if(dir<0 && MK[kind] >= 1){ MK.cash += price; MK[kind]--; }
+function mktPrice(kind){ const m = MK.market; return kind==='stocks' ? m.stockPrice : kind==='gold' ? m.gold : BOND_P; }
+// 売買する数（単位）。mode: なし=1単位 / 'half'=現金の半分で買える分 / 'all'=現金全部で買える分・持っている分全部
+function mktQty(kind, dir, mode){
+  const price = mktPrice(kind), cash = Math.max(0, MK.cash);
+  if(dir>0) return mode==='all' ? Math.floor(cash/price) : mode==='half' ? Math.floor(Math.floor(cash/2)/price) : (cash>=price ? 1 : 0);
+  return mode==='all' ? MK[kind] : (MK[kind]>=1 ? 1 : 0);
+}
+function mktTrade(kind, dir, mode){
+  if(!MK || MK.done) return;
+  const price = mktPrice(kind), q = mktQty(kind, dir, mode);
+  if(q < 1) return;
+  if(dir>0){ MK.cash -= q*price; MK[kind] += q; }
+  else { MK.cash += q*price; MK[kind] -= q; }
   mktRender();
 }
 function mktNextTurn(){

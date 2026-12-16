@@ -229,6 +229,10 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .meff { font-family: 'Nunito', sans-serif; font-size: 32px; font-weight: 900; margin-bottom: 20px; text-shadow: 2px 2px 0 rgba(0,0,0,0.1); }
 .meff.plus { color: var(--green); } .meff.minus { color: var(--red); } .meff.gold { color: var(--orange); }
 .macts { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+/* PCでもボタンはいつも見える位置に（中身が長いときも、スクロールしないで押せる） */
+.mb { padding-bottom: 0; }
+.mb > .macts { position: sticky; bottom: 0; z-index: 3; background: #fff; margin: 12px -28px 0; padding: 12px 28px 22px; border-radius: 0 0 20px 20px; box-shadow: 0 -8px 12px -10px rgba(15,23,42,.25); }
+.mb > .macts:empty { position: static; box-shadow: none; padding: 0; height: 22px; }
 .mbtn { flex: 1; min-width: 120px; padding: 14px 12px; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 900; font-size: 16px; border: 3px solid var(--border); cursor: pointer; border-radius: 16px; transition: all .1s; box-shadow: 0 4px 0 var(--border); -webkit-tap-highlight-color: transparent; }
 .mbtn-p { background: var(--gold); color: var(--text); }
 .mbtn-p:hover { filter: brightness(1.05); transform: translateY(2px); box-shadow: 0 2px 0 var(--border); }
@@ -6877,6 +6881,8 @@ function comboOriginalThenMarket(p, cell){
 
 // ─── イベントカード（3/11/16/30マス・28/35/38併設マス・AIリストラ後の19マス）───
 async function drawEventCard(p, cell, nextFn) {
+    // カードの画面には、そのマスの解説（ふるさと納税など）ではなくカードの説明だけを出す（内容が食い違って見えないように）
+    if(cell && cell.info) cell = { ...cell, info: '' };
     // フリーター時のみ「出世」カードの出現率UP（約30%）。転落した会社員の復帰チャンスにもなる
     // 年によって山札を変える：1年目はみんな手持ちが少ないので「クラウドファンディング（全員から15万）」は出さない。
     // 3年目は終盤の逆転要素としてクラウドファンディングが出やすい
@@ -6988,7 +6994,7 @@ async function drawEventCard(p, cell, nextFn) {
       estDisc: `<strong>株主優待②</strong>を手に入れた：次に不動産を買うとき10万円引き（使うタイミングは選べる）`,
       insDisc: `<strong>株主優待①</strong>を手に入れた：次の保険に1万円で入れる`,
       intUp:   `${(window._intUpLines||[]).length ? window._intUpLines.join('<br>') + '<br>' : '借金がある人はいなかった<br>'}これからの借金の利子：投資家30%・会社員とフリーター10%（あなたは<strong>${Math.round(debtRate(p)*100)}%</strong>）`,
-      intDown: `借金の利子が元に戻った：投資家20%・会社員とフリーター0%（あなたは<strong>${Math.round(debtRate(p)*100)}%</strong>）`,
+      intDown: `借金の利子が元に戻った：投資家20%・会社員とフリーター5%（あなたは<strong>${Math.round(debtRate(p)*100)}%</strong>）`,
       bondUp:  _bu ? `持っている国債 ${_bu}口の利率が<strong>+10%</strong>（受け取りが増える）` : '国債を持っていないので<strong>影響なし</strong>',
       bondDown:_bu ? `持っている国債 ${_bu}口の利率が<strong>-10%</strong>（受け取りが減る）` : '国債を持っていないので<strong>影響なし</strong>',
     }[ec.type];
@@ -7233,6 +7239,7 @@ async function processCell(p, cell){
       // 火災発生：保険で無効、なければ最高額不動産を失う（固有効果）
       const insured32 = isInsured(p);
       if(insured32) {
+        p.hapSaved = (p.hapSaved||0) + 1; log(`<span style="color:${p.color.bg}">${p.name}</span> 保険で「火災発生」を防いだ`);
         showModal({type:'t-info', tag:'🔥 火災発生', title:'保険で無効化！',
           desc:buildDesc(cell, '保険が適用され、不動産の被害を防ぎました！'),
           eff:'±0円', acts:[{lbl:'助かった！',p:true,fn:()=>{closeModal();nextFn();}}]});
@@ -7376,7 +7383,7 @@ async function processCell(p, cell){
         const liq31 = calcLiquidationValue(p);
         if(p.cash < maxDebt31 && p.cash + liq31 < maxDebt31) { declareBankruptcy(p); return; }
 
-        let sal3 = await receiveSalary(p, 3, '3年目の決算です。');
+        let sal3 = await receiveSalary(p, 3, '2年目おわり：3年目の給料です。');
         let insTag = '🚫 保険対象外（2年目決算のハプニングは保険で防げません）';
         let txt31 = `【ハプニング：${hcF.name}】${insTag}<br>${hcDesc}<br><br>3年目の給料を受け取りました。<br><br>3年度の「保険」に入りますか？`;
         phoneBillStep(p, 3, () => promptInsurance(p, 3, cell, txt31));
@@ -8434,7 +8441,15 @@ async function pushState() {
   if(LOCAL_MODE || !roomCode || !FB_URL) return;
   // 便乗の売買（自分の番ではない）のときは、全体を上書きせず「自分の持ち物」だけを最新の状態に重ねて書く。
   // 全体を上書きすると、相手がすでに次の手番へ進めた内容（手番・ほかの人の金額）を古い内容で巻き戻してしまっていた
-  if(!isMyTurn() && !window._mySettlementActive && window._myFollowTradeActive){
+  // ETag（競合検出つき書き込み）が使える環境では、便乗の売買も下の _pushMerged（3方向マージ）を通す。
+  // 使えない環境だけ、従来の「自分の持ち物だけ重ねて書く」で巻き戻しを減らす
+  if(!isMyTurn() && !window._mySettlementActive && window._myFollowTradeActive && window._etagOK !== false){
+    const gsF = JSON.parse(JSON.stringify({ ...G, version: (G.version || 0) + 1 }));
+    _isPushing = true;
+    try { if(await _pushMerged(gsF)) { _dot('#4ade80', 300); return; } } catch(e){ console.warn('[pushMerged follow]', e); }
+    finally { _isPushing = false; }
+  }
+  if(window._etagOK === false && !isMyTurn() && !window._mySettlementActive && window._myFollowTradeActive){
     try {
       const me = G.players.find(p => p && p.id === myId);
       const remote = await fbGet(`rooms/${roomCode}/gameState`);

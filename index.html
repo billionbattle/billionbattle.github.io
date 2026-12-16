@@ -444,7 +444,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .rf-learn h3 { font-size:15px; font-weight:900; margin:0 0 6px; }
 .rf-lc { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 8px; padding:7px 0; border-top:2px dashed #cbd5e1; }
 .rf-lc:first-of-type { border-top:none; }
-.rf-lc .ic2 { grid-row:span 2; font-size:22px; line-height:1.2; }
+.rf-lc .ic2 { grid-row:span 2; width:10px; height:10px; border-radius:50%; background:var(--red); margin-top:5px; }
 .rf-lc b { font-size:13px; }
 .rf-lc span { font-size:12px; font-weight:700; line-height:1.6; color:var(--text2); }
 .rf-tip { font-size:12.5px; line-height:1.6; font-weight:700; padding:6px 8px; background:#fffbeb; border-radius:10px; margin-top:4px; }
@@ -1220,6 +1220,41 @@ body.tab-land #sb-toggle { display:flex; }
 body.tab-land.sb-open #sb-toggle { top:14px; }
 #sb-toggle { position:fixed; right:14px; top:84px; z-index:730; align-items:center; justify-content:center; gap:6px; font-family:inherit; font-size:16px; font-weight:900;
   background:var(--gold); border:3px solid var(--border); border-radius:24px; padding:9px 16px; box-shadow:0 4px 0 var(--border); cursor:pointer; }
+/* ─── CPUとすぐ遊ぶ：設定 ─── */
+.qp-card { padding:16px 16px 14px; max-width:440px; height:auto !important; overflow:auto; }
+.qp-h { font-size:20px; font-weight:900; margin-bottom:10px; }
+.qp-row { display:grid; grid-template-columns:3.2em minmax(0,1fr); gap:8px; align-items:center; margin-top:8px; }
+.qp-row > span { font-size:13px; font-weight:900; color:var(--text2); }
+.qp-seg { display:flex; border:3px solid var(--border); border-radius:12px; overflow:hidden; }
+.qp-seg button { flex:1; min-width:0; font-family:inherit; font-size:13px; font-weight:900; padding:9px 4px; background:#fff; border:none; border-left:2px solid var(--border); cursor:pointer; color:var(--text2); line-height:1.2; }
+.qp-seg button:first-child { border-left:none; }
+.qp-seg button.on { background:var(--gold); color:var(--text); }
+.qp-note { font-size:12px; font-weight:800; color:var(--text2); margin:10px 2px 0; min-height:1.4em; }
+.qp-go { width:100%; margin-top:12px; font-family:inherit; font-size:18px; font-weight:900; padding:13px; background:var(--red); color:#fff; border:3px solid var(--border); border-radius:14px; box-shadow:0 4px 0 var(--border); cursor:pointer; }
+.qp-cancel { width:100%; margin-top:8px; background:none; border:none; font-family:inherit; font-weight:800; color:var(--text2); text-decoration:underline; cursor:pointer; }
+/* ─── スマホ：盤面を1画面に（6列・決算バーは細く） ─── */
+@media (max-width:1024px) and (orientation:portrait){
+  #board-mobile.fit .mob-cell.mob-stop { min-height:0 !important; height:var(--mob-stoph,30px); padding:0 10px 0 26px; flex-direction:row; align-items:center; gap:8px; border-width:3px; border-radius:10px; }
+  #board-mobile.fit .mob-stop .st-main { font-size:13px; white-space:nowrap; }
+  #board-mobile.fit .mob-stop .st-sub { font-size:10px; margin-top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  #board-mobile.fit .mob-stop .cn { left:4px; }
+  #board-mobile.fit .mob-cell { padding:6px 2px 2px; border-radius:9px; }
+  #board-mobile.fit .mob-cell .ct { font-size:10px; line-height:1.15; -webkit-line-clamp:2; }
+  #board-mobile.fit.tiny .mob-cell .ct { font-size:9px; }
+  #board-mobile.fit.tiny .mob-cell .cn { width:13px; height:13px; font-size:6.5px; top:-4px; left:-4px; }
+  #board-mobile.fit.tiny .mob-cell .tw .tok.koma { width:18px !important; height:23px !important; margin-left:-7px; }
+  #board-mobile.fit .mob-cell .mk { font-size:8px; }
+}
+@media (min-width:700px) and (max-width:1024px) and (orientation:portrait){
+  #board-mobile.fit .mob-cell.mob-stop { padding:0 16px 0 40px; }
+  #board-mobile.fit .mob-stop .st-main { font-size:20px; }
+  #board-mobile.fit .mob-stop .st-sub { font-size:14px; }
+  #board-mobile.fit .mob-cell .ct { font-size:16px; }
+}
+/* PC：右の欄は画面の高さの中でスクロール（ページ全体が縦に伸びない） */
+@media (min-width:1025px){
+  body:not(.tab-land) #game-screen .sidebar { position:sticky; top:8px; max-height:calc(100vh - 110px); overflow-y:auto; }
+}
 /* ─── 宝くじガチャ ─── */
 .lt-grid{ display:grid; gap:6px; grid-template-columns:repeat(5,minmax(0,1fr)); }
 .lt-grid.lt-n1{ grid-template-columns:minmax(0,110px); justify-content:center; }
@@ -1770,12 +1805,12 @@ body.peeking #peek-back { display:block; }
     <!-- 職業えらび（待合室・各自） -->
     <div id="job-pref-wait" style="margin:0 0 12px;text-align:left">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><strong style="font-size:14px">あなたの職業</strong>
-        <button class="copy-btn" style="margin-left:auto" onclick="openRuleQuick({})">📖 ルール早わかり</button></div>
+        <button class="copy-btn" style="margin-left:auto" onclick="openRuleQuick({})">ルール早わかり</button></div>
       <div id="job-pref-cards"></div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px">
-        <button class="copy-btn jp-btn" data-j="emp" onclick="setJobPref('emp')">🏢 会社員</button>
-        <button class="copy-btn jp-btn" data-j="inv" onclick="setJobPref('inv')">📈 投資家</button>
-        <button class="copy-btn jp-btn" data-j="" onclick="setJobPref('')">🎲 おまかせ</button>
+        <button class="copy-btn jp-btn" data-j="emp" onclick="setJobPref('emp')">会社員</button>
+        <button class="copy-btn jp-btn" data-j="inv" onclick="setJobPref('inv')">投資家</button>
+        <button class="copy-btn jp-btn" data-j="" onclick="setJobPref('')">おまかせ</button>
       </div>
       <div style="font-size:11px;font-weight:800;color:var(--text2);margin-top:4px">会社員と投資家はだいたい半々。希望が多いほうは抽選になります</div>
     </div>
@@ -1914,7 +1949,7 @@ body.peeking #peek-back { display:block; }
 </div>
 
 <div id="game-screen">
-  <button id="sb-toggle" onclick="document.body.classList.toggle('sb-open'); this.textContent = document.body.classList.contains('sb-open') ? '✕ とじる' : '👥 プレイヤー状況';">👥 プレイヤー状況</button>
+  <button id="sb-toggle" onclick="document.body.classList.toggle('sb-open'); this.textContent = document.body.classList.contains('sb-open') ? '✕ とじる' : 'プレイヤー状況';">プレイヤー状況</button>
   <button id="owl-fab" title="フクロウのヒント" onclick="owlHint()"><svg><use href="#ic-owl"></use></svg><span class="ss-owl-hint">？</span></button>
   <div class="gwrap">
     <div class="ghdr">
@@ -1969,7 +2004,7 @@ body.peeking #peek-back { display:block; }
 
 <div class="mo" id="modal">
   <div class="mb" id="mbox">
-    <div class="m-top" id="m-top"><span class="m-cash" id="m-cash"></span><button class="m-peek" id="m-peek" onclick="peekBoard(true)">🗺 盤面を見る</button></div>
+    <div class="m-top" id="m-top"><span class="m-cash" id="m-cash"></span><button class="m-peek" id="m-peek" onclick="peekBoard(true)">盤面を見る</button></div>
     <div class="m-others" id="m-others"></div>
     <div class="mtag" id="mtag"></div>
     <div class="mtitle" id="mtitle"></div>
@@ -1980,7 +2015,7 @@ body.peeking #peek-back { display:block; }
   </div>
 </div>
 
-<button id="peek-back" onclick="peekBoard(false)">↩ 選択画面にもどる</button>
+<button id="peek-back" onclick="peekBoard(false)">← 選択画面にもどる</button>
 <!-- ═══ モバイル下部固定バー ═══ -->
 <div class="mob-bottom" id="mob-bottom">
   <div class="mob-bottom-top">
@@ -1988,7 +2023,7 @@ body.peeking #peek-back { display:block; }
       <div class="mn" id="mob-mkt-nm">📊 物価安定</div>
       <div class="mp" id="mob-mkt-pr">¥50,000/10株</div>
     </div>
-    <button id="map-btn" onclick="openMiniMap()">🗺<span>全体</span></button>
+    <button id="map-btn" onclick="openMiniMap()"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="14" y="3" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="3" y="14" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="14" y="14" width="7" height="7" rx="2" fill="currentColor"/></svg><span>全体</span></button>
     <div class="mob-dice-wrap" onclick="onRoll()" id="mob-dice-area">
       <div class="mob-die" id="mob-die" style="width:44px;height:44px;font-size:28px"><svg class="ic"><use href="#ic-dice"></use></svg></div>
       <div class="mob-roll-hint" id="mob-roll-hint" style="font-size:8px">TAP!</div>
@@ -2144,8 +2179,8 @@ body.peeking #peek-back { display:block; }
   <div class="wname" id="wname"></div>
   <div class="rank-list" id="rankings"></div>
   <div class="wagain-row">
-    <button class="wagain" onclick="playAgain()">🔁 もう一度プレイ</button>
-    <button class="wagain" style="background:#f1f5f9" onclick="goTitle()">🏠 タイトルに戻る</button>
+    <button class="wagain" onclick="playAgain()">もう一度プレイ</button>
+    <button class="wagain" style="background:#f1f5f9" onclick="goTitle()">タイトルに戻る</button>
   </div>
 </div>
 
@@ -2359,31 +2394,52 @@ async function installApp(){
 function quickPlayCPU(lv){
   if(!lv){
     document.getElementById('qp-ov')?.remove();
-    let cur = 'normal'; try { cur = localStorage.getItem('tousika_quick_lv') || 'normal'; } catch(e){}
+    const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } };
+    window._qp = { lv: get('tousika_quick_lv','normal'), short: get('qp_short','1') === '1', real: get('qp_real','0') === '1', cpus: parseInt(get('qp_cpus','3')) || 3 };
     const ov = document.createElement('div');
-    ov.id = 'qp-ov'; ov.className = 'open';
+    ov.id = 'qp-ov';
     ov.style.cssText = 'position:fixed;inset:0;z-index:9650;background:rgba(45,52,54,.72);display:flex;align-items:center;justify-content:center;padding:16px';
-    const opt = (k, ic, nm, d) => `<button onclick="document.getElementById('qp-ov').remove(); quickPlayCPU('${k}')" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border:3px solid var(--border);border-radius:14px;background:${k===cur?'#fffbeb':'#fff'};box-shadow:0 3px 0 var(--border);font-family:inherit;cursor:pointer;margin-top:8px">
-        <span style="font-size:26px">${ic}</span><span><b style="font-size:15px;display:block">${nm}${k===cur?' <small style="color:var(--text2)">（前回）</small>':''}</b><small style="font-size:12px;font-weight:800;color:var(--text2)">${d}</small></span></button>`;
-    ov.innerHTML = `<div class="rq-card" style="padding:14px 16px 16px;max-width:400px;height:auto">
-      <div style="font-size:18px;font-weight:900">🤖 CPUとすぐ遊ぶ</div>
-      <div style="font-size:12px;font-weight:800;color:var(--text2);margin-top:2px">CPU3人と対戦（ショートモード・約15分）。CPUの強さは？</div>
-      ${opt('easy','🐣','かんたん','借金はしない。手持ちの範囲で少しだけ投資')}
-      ${opt('normal','🙂','ふつう','ほどほどに借金して投資する')}
-      ${opt('hard','😈','つよい','借金の上限まで攻める。勝てたら本物')}
-      <button onclick="document.getElementById('qp-ov').remove()" style="margin-top:12px;width:100%;background:none;border:none;font-family:inherit;font-weight:800;color:var(--text2);text-decoration:underline;cursor:pointer">やめる</button></div>`;
+    ov.innerHTML = `<div class="rq-card qp-card">
+      <div class="qp-h">CPUとすぐ遊ぶ</div>
+      <div class="qp-row"><span>長さ</span><div class="qp-seg" data-k="short"><button data-v="1">ショート 約15分</button><button data-v="0">ふつう 約45分</button></div></div>
+      <div class="qp-row"><span>相場</span><div class="qp-seg" data-k="real"><button data-v="0">ゲームらしく大きく動く</button><button data-v="1">リアル寄り（安定）</button></div></div>
+      <div class="qp-row"><span>CPU</span><div class="qp-seg" data-k="cpus"><button data-v="1">1人</button><button data-v="2">2人</button><button data-v="3">3人</button><button data-v="5">5人</button></div></div>
+      <div class="qp-row"><span>強さ</span><div class="qp-seg" data-k="lv"><button data-v="easy">かんたん</button><button data-v="normal">ふつう</button><button data-v="hard">つよい</button></div></div>
+      <div class="qp-note" id="qp-note"></div>
+      <button class="qp-go" onclick="quickPlayCPU(window._qp.lv)">はじめる</button>
+      <button class="qp-cancel" onclick="document.getElementById('qp-ov').remove()">やめる</button></div>`;
     document.body.appendChild(ov);
+    const notes = { easy:'CPUは借金をしない。手持ちの範囲で少しだけ投資', normal:'CPUはほどほどに借金して投資する', hard:'CPUは借金の上限まで攻める' };
+    const sync = () => {
+      ov.querySelectorAll('.qp-seg').forEach(g => g.querySelectorAll('button').forEach(b => {
+        const k = g.dataset.k, v = b.dataset.v, cur = window._qp[k];
+        b.classList.toggle('on', String(k==='short'||k==='real' ? (cur?'1':'0') : cur) === v);
+      }));
+      document.getElementById('qp-note').textContent = notes[window._qp.lv] + (window._qp.real ? '。相場はゆっくり動く' : '');
+    };
+    ov.querySelectorAll('.qp-seg').forEach(g => g.addEventListener('click', e => {
+      const b = e.target.closest('button'); if(!b) return;
+      const k = g.dataset.k, v = b.dataset.v;
+      window._qp[k] = (k==='short'||k==='real') ? v === '1' : (k==='cpus' ? parseInt(v) : v);
+      sync();
+    }));
+    sync();
     return;
   }
+  const Q = window._qp || { short:true, real:false, cpus:3 };
+  try { localStorage.setItem('qp_short', Q.short?'1':'0'); localStorage.setItem('qp_real', Q.real?'1':'0'); localStorage.setItem('qp_cpus', String(Q.cpus)); } catch(e){}
+  document.getElementById('qp-ov')?.remove();
   try { localStorage.setItem('tousika_quick_lv', lv); } catch(e){}
   useLocalMode();
-  window._shortMode = true; _syncShortModeUI(); // すぐ遊ぶ＝ショートモード（約15分）
-  setCount(4);
+  window._shortMode = !!Q.short; _syncShortModeUI();
+  window._realMode = !!Q.real; try { _syncRealModeUI(); } catch(e){}
+  const _n = 1 + Math.max(1, Math.min(5, Q.cpus || 3));
+  setCount(_n);
   setBotLevel(lv);
   let me = 'あなた';
   try { me = sanitizeName(localStorage.getItem('tousika_myname') || 'あなた'); } catch(e) {}
-  const cpuNames = ['CPUケン', 'CPUミカ', 'CPUソラ'];
-  for(let i = 0; i < 4; i++){
+  const cpuNames = ['CPUケン', 'CPUミカ', 'CPUソラ', 'CPUユイ', 'CPUタク'];
+  for(let i = 0; i < _n; i++){
     const ni = document.getElementById(`ni-${i}`), bt = document.getElementById(`bot-${i}`);
     if(ni) ni.value = i === 0 ? me : cpuNames[i-1];
     if(bt) bt.checked = i !== 0;
@@ -2623,6 +2679,8 @@ function updateMktDisplay() {
   if(pr) pr.innerHTML = fmtM(m.stockPrice) + '/10株' + (typeof isShortMode === 'function' && isShortMode() ? ' <span style="font-size:9px;color:var(--text);background:#fff7cc;border:1.5px solid var(--border);border-radius:6px;padding:0 4px;margin-left:2px">⏱️毎ターン売買</span>' : '');
 }
 // ─── SVGアイコンヘルパー（表示専用：同期データは絵文字のまま） ───
+// 0の目（ショートモードのサイコロ）
+const DIE_ZERO = '<svg class="ic" viewBox="0 0 24 24" aria-label="0"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#fff" stroke="currentColor" stroke-width="2"/><text x="12" y="16.6" text-anchor="middle" font-size="12" font-weight="900" font-family="Nunito,sans-serif" fill="currentColor">0</text></svg>';
 const EMOJI_IC = {'🎲':'dice','📈':'chart','💹':'chart','📊':'chart','📉':'chartdn','💡':'hint','🛡':'shield','⚠':'warn','🏠':'house','🏦':'bank','🥇':'medal1','🥈':'medal2','🥉':'medal3','❓':'question','🎫':'ticket','🏁':'flag','💰':'coin','💵':'coin','👑':'crown','⚡':'bolt','💥':'boom','🔄':'refresh','🏢':'building','🔰':'beginner','🎮':'game','🚀':'rocket','📖':'book','🏆':'trophy','✅':'check','❌':'batsu','⭕':'maru','🦉':'owl','⚀':'d1','⚁':'d2','⚂':'d3','⚃':'d4','⚄':'d5','⚅':'d6','🔻':'plunge','💸':'surge','🌱':'seed','🔥':'flame','💦':'sweat','🎰':'dice','🧠':'question','🦄':'unicorn','💼':'case','🔒':'lock'};
 const IC = (n,px) => `<svg class="ic"${px?` style="width:${px}px;height:${px}px"`:''} aria-hidden="true"><use href="#ic-${n}"></use></svg>`;
 function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -2970,10 +3028,10 @@ let _rqIdx = 0, _rqResolve = null, _rqOpt = {};
 function rqPages(o){
   const sh = o.short;
   const modeLine = sh === true
-    ? `⏱️ <strong>ショートモード</strong>：サイコロ2個。<strong>どのマスに止まっても売買タイム</strong>があります。`
+    ? `<strong>ショートモード</strong>：サイコロ2個（0〜6の目）。<strong>どのマスに止まっても売買タイム</strong>があります。`
     : sh === false
-    ? `🐢 <strong>ふつうモード</strong>：サイコロ1個。売買タイムは<strong>📈市場マス</strong>と<strong>🚦強制ストップ</strong>だけ。`
-    : `🐢 ふつう：売買は📈市場マスと🚦強制ストップだけ<br>⏱️ ショート：どのマスでも売買OK`;
+    ? `<strong>ふつうモード</strong>：サイコロ1個。売買タイムは<strong>📈市場マス</strong>と<strong>🚦強制ストップ</strong>だけ。`
+    : `ふつう：売買は市場マスと強制ストップだけ<br>ショート：どのマスでも売買OK`;
   const MC = (i, cap) => { const c = CELLS[i]; return `<div class="rq-mc"><div class="box c-${c.type}"><i>${i}</i><span>${escHtml(c.name)}</span>${c.isMarket?'<em>📈</em>':''}</div><small>${cap}</small></div>`; };
   const C = (bg, ic, txt, wide) => `<div class="rq-cell${wide?' wide':''}"><i style="background:${bg}">${ic}</i><span>${txt}</span></div>`;
   const lad = MARKETS.map(m => {
@@ -2985,9 +3043,9 @@ function rqPages(o){
     `<div class="rq-t">ゴールした時、<em>資産がいちばん多い人</em>の勝ち</div>
      <div class="rq-road">
        <div class="rq-node"><i>▶</i>スタート<small>所持金10万円</small></div>
-       <div class="rq-node stop"><i>🚦</i>1年目の決算<small>マス10</small></div>
-       <div class="rq-node stop"><i>🚦</i>2年目の決算<small>マス24</small></div>
-       <div class="rq-node goal"><i>🏁</i>ゴール<small>3年目の決算</small></div>
+       <div class="rq-node stop"><i>10</i>1年目の決算<small>マス10</small></div>
+       <div class="rq-node stop"><i>24</i>2年目の決算<small>マス24</small></div>
+       <div class="rq-node goal"><i>42</i>ゴール<small>3年目の決算</small></div>
      </div>
      <div class="rq-yr"><span style="background:#22c55e">1年目</span><span style="background:#3b82f6">2年目</span><span style="background:#8b5cf6">3年目</span></div>
      <p class="rq-p">盤面はうずまきの<strong>1本道</strong>。ゴールまでの間に3年が過ぎます。</p>
@@ -2996,7 +3054,7 @@ function rqPages(o){
      <p class="rq-p">給料を貯めるだけでは勝てません。<strong>お金を投資して増やす</strong>のがこのゲームです。</p>`,
 
     `<div class="rq-t">自分の番は、<em>サイコロ</em>を振るだけ</div>
-     <div class="rq-steps"><div class="rq-step"><b>🎲</b>サイコロを振る</div><div class="rq-step"><b>👣</b>出た目だけ進む</div><div class="rq-step"><b>📋</b>マスの指示に従う</div></div>
+     <div class="rq-steps"><div class="rq-step"><b>1</b>サイコロを振る</div><div class="rq-step"><b>2</b>出た目だけ進む</div><div class="rq-step"><b>3</b>マスの指示に従う</div></div>
      <div class="rq-mcs">
        ${MC(3,'いいことカード')}${MC(21,'痛いハプニング')}${MC(7,'お金がもらえる')}
        ${MC(22,'お金を払う')}${MC(9,'投資できる')}${MC(17,'通るだけでOK')}
@@ -3013,12 +3071,12 @@ function rqPages(o){
 
     `<div class="rq-t">ほかの増やし方と、<em>守り方</em></div>
      <div class="rq-grid">
-       <div class="rq-it"><b>🏦 国債</b>国にお金を貸して利子をもらう。手堅い</div>
-       <div class="rq-it"><b>🏠 不動産</b>ゴールで買った値段の3倍に</div>
-       <div class="rq-it"><b>💹 NISA・🥇 金</b>ゴールで換金。NISAは3倍に</div>
-       <div class="rq-it"><b>🪙 ビットコイン</b>大きく増えるか、大きく減るか</div>
-       <div class="rq-it def"><b>🛡️ 保険</b>年3万円。火事などのハプニングを防ぐ</div>
-       <div class="rq-it risk"><b>💳 借金</b>現金がマイナスだと借金。投資家は利子20%</div>
+       <div class="rq-it"><b>国債</b>国にお金を貸して利子をもらう。手堅い</div>
+       <div class="rq-it"><b>不動産</b>ゴールで買った値段の3倍に</div>
+       <div class="rq-it"><b>NISA・金</b>ゴールで換金。NISAは3倍に</div>
+       <div class="rq-it"><b>ビットコイン</b>大きく増えるか、大きく減るか</div>
+       <div class="rq-it def"><b>保険</b>年3万円。火事などのハプニングを防ぐ</div>
+       <div class="rq-it risk"><b>借金</b>現金がマイナスだと借金。投資家は利子20%</div>
      </div>
      <p class="rq-p">${o.atStart ? 'このあと<strong>職業（会社員・投資家）</strong>を、強みと弱みを見て選びます。' : '職業は会社員・投資家・フリーター。会社員は給料が安定、投資家は攻めが得意。'}</p>`
   ];
@@ -3430,10 +3488,10 @@ function jobCardsHtml(){
       ${bad.map(t=>`<div style="font-size:11px;font-weight:800;line-height:1.4;margin-top:2px;color:var(--text2)"><span style="color:var(--red)">△</span> ${t}</div>`).join('')}
     </div>`;
   return `<div style="display:flex;gap:6px;align-items:stretch">
-    ${card('🏢','会社員','安定・守り型','#eff6ff',
+    ${card('','会社員','安定・守り型','#eff6ff',
       ['給料が決まっている（3年で390万円、ボーナス・退職金つき）','借金の利子が0%','不動産が10万円引き'],
       ['マス19（AIに職を奪われる）でフリーターに転落することも','相場を動かす力はない'])}
-    ${card('📈','投資家','攻め型','#f0fdf4',
+    ${card('','投資家','攻め型','#f0fdf4',
       ['市場マスで相場を動かしてから売買できる','ほかの投資家の売買に便乗できる','給料はサイコロしだいで大きくなる'],
       ['給料が運まかせ（少ない年もある）','借金の利子が20%。ボーナス・退職金なし'])}
   </div>`;
@@ -3460,9 +3518,9 @@ function openJobPrefPicker(){
     <div style="font-size:12px;font-weight:800;color:var(--text2);margin:2px 0 8px">ゲーム開始時の職業。会社員と投資家はだいたい半々で、希望が多いほうは抽選です。</div>
     ${jobCardsHtml()}
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">
-      <button class="tut-btn primary" onclick="${pick('emp')}">🏢 会社員</button>
-      <button class="tut-btn go" onclick="${pick('inv')}">📈 投資家</button>
-      <button class="tut-btn" onclick="${pick('')}">🎲 おまかせ</button>
+      <button class="tut-btn primary" onclick="${pick('emp')}">会社員</button>
+      <button class="tut-btn go" onclick="${pick('inv')}">投資家</button>
+      <button class="tut-btn" onclick="${pick('')}">おまかせ</button>
     </div></div>`;
   document.body.appendChild(ov);
 }
@@ -3470,16 +3528,16 @@ async function setJobPref(j){
   try { j ? localStorage.setItem('biribato_jobpref', j) : localStorage.removeItem('biribato_jobpref'); } catch(e){}
   _syncJobPrefUI();
   if(roomCode && myId) { try { await fbPatch(`rooms/${roomCode}/players/${myId}`, { jobPref: j || null }); } catch(e){} }
-  toast(j ? (j==='emp' ? '🏢 会社員で遊びます' : '📈 投資家で遊びます') : '🎲 職業はおまかせ');
+  toast(j ? (j==='emp' ? '会社員で遊びます' : '投資家で遊びます') : '職業はおまかせ');
 }
 function chooseJob(p, many, left){
   return new Promise(res => {
     // left：あといくつ選べるか（定員）。いっぱいの職業はボタンを出さない
     const L = left || { emp:9, inv:9 };
     const acts = [];
-    if(L.emp > 0) acts.push({lbl:`🏢 会社員にする${L.emp < 9 ? `（あと${L.emp}人）` : ''}`, p:true, fn:()=>{ closeModal(); res('emp'); }});
-    if(L.inv > 0) acts.push({lbl:`📈 投資家にする${L.inv < 9 ? `（あと${L.inv}人）` : ''}`, p:true, fn:()=>{ closeModal(); res('inv'); }});
-    acts.push({lbl:'🎲 おまかせ（ルーレット）', p:false, fn:()=>{ closeModal(); res(null); }});
+    if(L.emp > 0) acts.push({lbl:`会社員にする${L.emp < 9 ? `（あと${L.emp}人）` : ''}`, p:true, fn:()=>{ closeModal(); res('emp'); }});
+    if(L.inv > 0) acts.push({lbl:`投資家にする${L.inv < 9 ? `（あと${L.inv}人）` : ''}`, p:true, fn:()=>{ closeModal(); res('inv'); }});
+    acts.push({lbl:'おまかせ（ルーレット）', p:false, fn:()=>{ closeModal(); res(null); }});
     const full = L.emp <= 0 ? '会社員' : L.inv <= 0 ? '投資家' : '';
     showModal({ type:'t-info', tag:'職業をえらぶ', title: many ? `${p.name} さん、どっちで遊ぶ？` : 'どっちで遊ぶ？', fullScreen:true,
       desc: jobCardsHtml() + (full ? `<div style="margin-top:8px;font-size:12px;font-weight:900;color:var(--red)">${full}は定員いっぱい（会社員と投資家がだいたい半々になるように決まります）</div>` : ''),
@@ -3558,7 +3616,7 @@ async function determineJobsRoulette() {
         showModal({type:'t-info', tag:'START', title:'職業＆順番の決定！',
         desc: `<div style="font-size:12px;line-height:1.6">🏢 <strong>会社員</strong>：固定給・借金の利子0%・不動産10万円引き<br>📈 <strong>投資家</strong>：歩合給・市場操作・便乗取引</div>`
           + `<div style="margin-top:6px;font-size:12px;font-weight:900;background:${isShortMode()?'#fffbeb':'#f0f9ff'};border:2px solid ${isShortMode()?'var(--gold)':'var(--blue)'};border-radius:10px;padding:5px 8px">`
-          + (isShortMode() ? '⏱️ ショート：サイコロ2個・売買タイムは毎ターン' : '🐢 ふつう：サイコロ1個・売買タイムは📈市場マスと🚦強制ストップ') + `</div>`,
+          + (isShortMode() ? '⏱️ ショート：サイコロ2個（0〜6）・売買タイムは毎ターン' : '🐢 ふつう：サイコロ1個・売買タイムは📈市場マスと🚦強制ストップ') + `</div>`,
         extra: html, acts:[]});
 
         let count = 0; let delay = 65;
@@ -3673,7 +3731,11 @@ function fitPcBoard(){
     if(bw > 0 && bh > 0) board.style.zoom = Math.max(0.45, Math.min(ww / bw, wh / bh, 1.6));
     return;
   }
-  if(bw > 0 && ww > 0 && bw > ww) board.style.zoom = Math.max(0.45, ww / bw);
+  // PC：盤面が画面の高さにも収まるように（はみ出すときだけ縮める）
+  const bh = board.offsetHeight;
+  const wh = window.innerHeight - wrap.getBoundingClientRect().top - 34;
+  const z = Math.min(1, bw > 0 ? ww / bw : 1, (bh > 0 && wh > 200) ? wh / bh : 1);
+  if(z < 1) board.style.zoom = Math.max(0.45, z);
 }
 
 // ─── モバイル専用: 4列縦長スネークボード ─────────────────
@@ -3686,12 +3748,30 @@ function fitMobileBoard(cols){
   const mb = document.getElementById('mob-bottom');
   const barH = Math.max((mb && mb.offsetHeight) || 0, 120);
   const top = wrap.getBoundingClientRect().top;
-  const gap = 8;
+  const gap = availGap();
+  function availGap(){ return window.innerWidth > 650 ? 8 : 5; }
   const availW = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth) - 20; // 枠は中身の幅に縮むので画面幅で計算
-  const csw = Math.max(54, Math.floor((availW - gap*(cols-1)) / cols));
-  const csh = Math.max(54, Math.min(availW > 650 ? 104 : 70, Math.round(csw * (availW > 650 ? 0.7 : 0.86))));
+  const csw = Math.max(44, Math.floor((availW - gap*(cols-1)) / cols));
+  // 盤面全体（マス8段＋決算バー3本）が、ヘッダーと下のバーの間に1画面で収まる高さにする
+  const availH = window.innerHeight - top - barH - 16;
+  const stopH = window.innerWidth > 650 ? 52 : 30;
+  const totalRows = parseInt(board.dataset.rows || '11'), stopRows = 3, cellRows = totalRows - stopRows;
+  const csh = Math.max(34, Math.min(window.innerWidth > 650 ? 120 : 84, Math.floor((availH - stopRows*stopH - gap*(totalRows-1)) / cellRows)));
   document.documentElement.style.setProperty('--mob-csw', csw + 'px');
   document.documentElement.style.setProperty('--mob-csh', csh + 'px');
+  document.documentElement.style.setProperty('--mob-stoph', stopH + 'px');
+  board.style.rowGap = gap + 'px'; board.style.columnGap = gap + 'px';
+  board.classList.toggle('tiny', csh < 50);
+  // 実際の高さを測って、まだはみ出すならその分だけマスを低くする（下のバーやゴールが切れないように）
+  try {
+    const wrapH = Math.max(200, window.innerHeight - top - barH);
+    const over = board.offsetHeight + 14 - wrapH;
+    if(over > 0){
+      const csh2 = Math.max(30, csh - Math.ceil(over / cellRows));
+      document.documentElement.style.setProperty('--mob-csh', csh2 + 'px');
+      board.classList.toggle('tiny', csh2 < 50);
+    }
+  } catch(e){}
   wrap.style.flex = 'none';
   wrap.style.height = Math.max(200, window.innerHeight - top - barH) + 'px';
   wrap.style.overflowY = 'auto';
@@ -3709,7 +3789,7 @@ function scrollBoardToCurrent(){
   wrap.scrollTo({ top: wrap.scrollTop + (r.top - w.top) - (w.height - r.height) / 2, behavior: 'smooth' });
 }
 function buildMobileBoard() {
-  const COLS = 5;
+  const COLS = 6; // 6列＋細い決算バー：盤面全体が1画面に収まる
   const board = document.getElementById('board-mobile');
   board.innerHTML = '';
   document.getElementById('board').style.zoom = '';
@@ -3726,8 +3806,6 @@ function buildMobileBoard() {
   let row = 1, html = '';
   SEGS.forEach(sg => {
     if(sg.year){
-      html += `<div class="mob-year" style="grid-row:${row};grid-column:1/-1">${sg.year}<small>マス${sg.from}〜${sg.to}</small></div>`;
-      row++;
       const n = sg.to - sg.from + 1;
       for(let k = 0; k < n; k++){
         const d = CELLS[sg.from + k]; if(!d) continue;
@@ -3748,6 +3826,7 @@ function buildMobileBoard() {
       row++;
     }
   });
+  board.dataset.rows = row - 1;
   board.style.gridTemplateColumns = `repeat(${COLS}, var(--mob-csw))`;
   board.style.gridTemplateRows = '';
   board.innerHTML = html;
@@ -3909,18 +3988,18 @@ function furusatoCap(p){ return p.job === 'emp' ? 300000 : 100000; }
 function promptFurusato(p, after){
   const cap = furusatoCap(p);
   const net = d => Math.round(d * 0.3) - 2000 - Math.max(0, d - cap);
-  const opt = d => ({ lbl:`🎁 ${d/10000}万円 寄付する（${net(d)>=0?'+':''}${(net(d)/10000).toFixed(1).replace(/\.0$/,'')}万）`, p: d === cap, fn:()=>{
+  const opt = d => ({ lbl:`${d/10000}万円 寄付する（${net(d)>=0?'+':''}${(net(d)/10000).toFixed(1).replace(/\.0$/,'')}万）`, p: d === cap, fn:()=>{
     closeModal();
     const gifts = ['お米 30kg','ブランド牛','いくら・ホタテ','フルーツ定期便','地元の温泉宿泊券','日用品セット'];
     const g = gifts[Math.floor(Math.random()*gifts.length)];
     const n = net(d); p.cash += n; renderAll(); if(!LOCAL_MODE) pushState();
     log(`<span style="color:${p.color.bg}">${p.name}</span> 🎁 ふるさと納税 ${fmtM(d)} → <span class="${n>=0?'lp':'lm'}">${n>=0?'+':''}${fmtM(n)}</span>`);
-    showModal({ type: n>=0 ? 't-event' : 't-happen', tag:'🎁 ふるさと納税', title: n>=0 ? `返礼品「${g}」が届いた！` : '上限をこえて寄付してしまった…',
+    showModal({ type: n>=0 ? 't-event' : 't-happen', tag:'ふるさと納税', title: n>=0 ? `返礼品「${g}」が届いた！` : '上限をこえて寄付してしまった…',
       desc:`寄付 ${fmtM(d)}（あなたの上限 ${fmtM(cap)}）<br>返礼品「${g}」＝ ${fmtM(Math.round(d*0.3))} 相当<br>税金が戻る分 ${fmtM(Math.min(d,cap)-2000)}（自己負担2,000円）${d>cap?`<br><strong style="color:var(--red)">上限をこえた ${fmtM(d-cap)} は税金が戻らない</strong>`:''}`,
       eff:`${n>=0?'+':''}${n.toLocaleString()}円`, effc: n>=0 ? 'plus' : 'minus',
       acts:[{lbl:'OK', p:true, fn:()=>{ closeModal(); if(p.cash < 0) afterForcedPayment(p, after); else after(); }}] });
   }});
-  showModal({ type:'t-event', tag:'🎁 ふるさと納税', title:'いくら寄付する？', fullScreen:true,
+  showModal({ type:'t-event', tag:'ふるさと納税', title:'いくら寄付する？', fullScreen:true,
     desc:`好きな自治体に寄付すると、<strong>自己負担2,000円</strong>で、寄付額の3割くらいの返礼品がもらえる制度。<br>ただし税金が戻るのは<strong>上限まで</strong>（収入で決まる）。<br>あなたの上限：<strong>${fmtM(cap)}</strong>${p.job==='emp'?'（会社員）':'（収入が不安定なので低め）'}`,
     acts:[ opt(100000), opt(300000), { lbl:'しない', p:false, fn:()=>{ closeModal(); after(); } } ] });
 }
@@ -3942,10 +4021,10 @@ function lottoDraw(){
 function playLottery(p, cell, nextFn){
   return new Promise(done => {
     const opts = [1, 5, 10].filter(n => n === 1 || p.cash >= n * 10000);
-    const acts = opts.map(n => ({ lbl:`🎫 ${n}口買う（${n}万円）`, p: n === 5, fn:()=>{ closeModal(); lottoRun(p, n, nextFn).then(done); } }));
+    const acts = opts.map(n => ({ lbl:`${n}口買う（${n}万円）`, p: n === 5, fn:()=>{ closeModal(); lottoRun(p, n, nextFn).then(done); } }));
     acts.push({ lbl:'買わない', p:false, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじは買わなかった`); nextFn(); done(); } });
     const tbl = LOTTO_PRIZES.map(z => `<span style="display:inline-block;margin:2px;padding:2px 8px;border:2px solid var(--border);border-radius:8px;background:#fff;font-size:11.5px;font-weight:900">${z.lbl} ${z.amt>=10000?(z.amt/10000)+'万円':z.amt+'円'}</span>`).join('');
-    showModal({ type:'t-event', tag:'🎫 宝くじ', title:'何口買う？', fullScreen:true,
+    showModal({ type:'t-event', tag:'宝くじ', title:'何口買う？', fullScreen:true,
       desc: buildDesc(cell, `1口 <strong>1万円</strong>。1枚ずつめくって当たりを探そう！<div style="margin-top:6px;text-align:center">${tbl}</div><div style="margin-top:4px;font-size:12px">1等（5,000万円）は<strong>5万枚に1枚</strong>。平均すると1口で約5,000円しか戻りません。現金: <strong>${fmtM(p.cash)}</strong></div>`),
       acts });
   });
@@ -3958,10 +4037,10 @@ function lottoRun(p, n, nextFn){
     const won = res.reduce((s, z) => s + (z ? z.amt : 0), 0);
     const best = res.filter(Boolean).sort((a,b)=>b.amt-a.amt)[0] || null;
     const tickets = res.map((_, i) => `<div class="lt-t" id="lt-${i}"><div class="lt-in"><div class="lt-f">🎫</div><div class="lt-b"></div></div></div>`).join('');
-    showModal({ type:'t-event', tag:'🎫 宝くじ', title:`${n}口（${n}万円）買った！`, fullScreen:true, suppressBroadcast:true,
+    showModal({ type:'t-event', tag:'宝くじ', title:`${n}口（${n}万円）買った！`, fullScreen:true, suppressBroadcast:true,
       desc:`<div class="lt-grid lt-n${n}">${tickets}</div><div id="lt-sum" style="margin-top:10px;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums">当せん金 ¥0</div>`,
       acts:[] });
-    broadcastLive({ type:'t-event', tag:'🎫 宝くじ', title:`${p.name}：${n}口買った`, _rouletteSync:true,
+    broadcastLive({ type:'t-event', tag:'宝くじ', title:`${p.name}：${n}口買った`, _rouletteSync:true,
       rouletteItems: ['ハズレ','5等','4等','3等','2等','1等'], spinMs: fx(700 + n*420), startTs: Date.now() }, true).catch(()=>{});
     let i = 0, sum = 0;
     const flip = () => {
@@ -3983,9 +4062,9 @@ function lottoRun(p, n, nextFn){
       const diff = won - cost;
       log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじ${n}口 → 当せん金${fmtM(won)} <span class="${diff>=0?'lp':'lm'}">${diff>=0?'+':''}${fmtM(diff)}</span>`);
       renderAll();
-      broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'🎫 結果！', title: best ? `${best.lbl}が当たった！` : 'ぜんぶハズレ…',
+      broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}が当たった！` : 'ぜんぶハズレ…',
         desc:`${n}口 ${fmtM(cost)} → 当せん金 ${fmtM(won)}`, eff:`${diff>=0?'+':''}${fmtM(diff)}`, effc: diff>=0?'plus':'minus', _rouletteFinal:true }, true).catch(()=>{});
-      showModal({ type: diff>=0?'t-event':'t-happen', tag:'🎫 宝くじの結果', title: best ? `${best.lbl}（${best.amt>=10000?(best.amt/10000)+'万円':best.amt+'円'}）が当たった！` : 'ぜんぶハズレ…',
+      showModal({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}（${best.amt>=10000?(best.amt/10000)+'万円':best.amt+'円'}）が当たった！` : 'ぜんぶハズレ…',
         desc:`<div style="font-size:14px;font-weight:900">${n}口 ${fmtM(cost)} → 当せん金 <span style="color:${won>0?'#16a34a':'var(--text2)'}">${fmtM(won)}</span></div>` + cardTipHtml('宝くじ'),
         eff:`${diff>=0?'+':''}${diff.toLocaleString()}円`, effc: diff>=0?'plus':'minus',
         acts:[{ lbl: diff>=0 ? 'やったー！' : 'くやしい…', p:true, fn:()=>{ closeModal(); if(p.cash < 0) afterForcedPayment(p, nextFn); else nextFn(); resolve(); } }] });
@@ -4005,11 +4084,11 @@ const BTC_OUTCOMES = [
 function playBitcoin(p, cell, nextFn){
   return new Promise(done => {
     const stakes = [50000, 100000, 200000].filter(s => p.cash >= s);
-    const acts = stakes.map(s => ({ lbl:`🪙 ${s/10000}万円入れる`, p: s === stakes[stakes.length-1], fn:()=>{ closeModal(); btcRun(p, s, nextFn).then(done); } }));
+    const acts = stakes.map(s => ({ lbl:`${s/10000}万円入れる`, p: s === stakes[stakes.length-1], fn:()=>{ closeModal(); btcRun(p, s, nextFn).then(done); } }));
     acts.push({ lbl: stakes.length ? '見送る' : 'お金が足りないので見送る', p: !stakes.length, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🪙 ビットコインは見送り`); nextFn(); done(); } });
     const tbl = BTC_OUTCOMES.map((o,i)=>`<span style="display:inline-block;min-width:31%;margin:2px 0;padding:2px 4px;border:2px solid var(--border);border-radius:8px;background:${o.m<1?'#fee2e2':o.m>1?'#dcfce7':'#f1f5f9'};font-size:11px;font-weight:900">🎲${i+1} ${o.ic}×${o.m}</span>`).join(' ');
     showModal({
-      type:'t-info', tag:'🪙 ビットコイン', title:'いくら入れる？', fullScreen:true,
+      type:'t-info', tag:'ビットコイン', title:'いくら入れる？', fullScreen:true,
       desc: buildDesc(cell, `値動きがとても激しい暗号資産。入れたお金が<strong style="color:var(--red)">5分の1</strong>になることも、<strong style="color:#16a34a">3倍</strong>になることもあります。<br>
         <div style="margin-top:8px;text-align:center">${tbl}</div>
         <div style="margin-top:6px;font-size:12px">現金: <strong>${fmtM(p.cash)}</strong>　入れたお金 × 倍率 が戻ってくる</div>`),
@@ -4038,7 +4117,7 @@ function btcRun(p, stake, nextFn){
     const y = v => (H - 10) - (v - bot) / (top - bot) * (H - 20);
     const x = i => 8 + i / N * (W - 16);
     showModal({
-      type:'t-info', tag:'🪙 ビットコイン', title:`${stake/10000}万円 分を買った！`, fullScreen:true,
+      type:'t-info', tag:'ビットコイン', title:`${stake/10000}万円 分を買った！`, fullScreen:true,
       desc:`<div style="font-size:12px;font-weight:800;color:var(--text2)">値動きを見守ろう…</div>
         <svg id="btc-svg" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:340px;height:auto;margin-top:6px;background:#0f172a;border:3px solid var(--border);border-radius:12px">
           ${[3,2,1].map(v=>`<line x1="8" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="${v===1?'#facc15':'#334155'}" stroke-width="${v===1?1.5:1}" stroke-dasharray="${v===1?'5 4':'2 4'}"/><text x="${W-10}" y="${y(v)-3}" fill="${v===1?'#facc15':'#64748b'}" font-size="10" font-weight="900" text-anchor="end">${v===1?'買った値段':'×'+v}</text>`).join('')}
@@ -4049,7 +4128,7 @@ function btcRun(p, stake, nextFn){
         <div id="btc-pct" style="font-size:14px;font-weight:900;color:var(--text2)">±0%</div>`,
       acts:[], suppressBroadcast:true
     });
-    broadcastLive({ type:'t-info', tag:'🪙 ビットコイン', title:`${p.name}：${stake/10000}万円 分を買った`, _rouletteSync:true,
+    broadcastLive({ type:'t-info', tag:'ビットコイン', title:`${p.name}：${stake/10000}万円 分を買った`, _rouletteSync:true,
       rouletteItems: BTC_OUTCOMES.map(o=>`${o.ic}×${o.m}`), spinMs: dur, startTs: Date.now() }, true).catch(()=>{});
     const line = document.getElementById('btc-line'), dot = document.getElementById('btc-dot');
     const val = document.getElementById('btc-val'), pct = document.getElementById('btc-pct');
@@ -4075,7 +4154,7 @@ function btcRun(p, stake, nextFn){
       p.cash += diff;
       log(`<span style="color:${p.color.bg}">${p.name}</span> 🪙 ビットコイン ${fmtM(stake)} → ${out.ic}${out.lbl}×${out.m} <span class="${diff>=0?'lp':'lm'}">${diff>=0?'+':''}${fmtM(diff)}</span>`);
       renderAll();
-      broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'🪙 結果！', title:`${out.ic} ${out.lbl}（×${out.m}）`,
+      broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'ビットコインの結果', title:`${out.ic} ${out.lbl}（×${out.m}）`,
         desc:`${fmtM(stake)} → ${fmtM(back)}`, eff:`${diff>=0?'+':''}${fmtM(diff)}`, effc: diff>=0?'plus':'minus', _rouletteFinal:true }, true).catch(()=>{});
       const lesson = diff >= 0
         ? '大きく増えたけど、次も上がるとは限りません。'
@@ -4679,9 +4758,10 @@ async function onRoll(){
   if(die)    die.classList.add('spin');
   if(mobDie) mobDie.classList.add('spin');
   const FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
-  const _two = isShortMode(); // ショートモードはサイコロ2個とも回す
+  const _two = isShortMode(); // ショートモードはサイコロ2個とも回す（0〜6の目）
+  const faceOf = n => n === 0 ? DIE_ZERO : icoAll(FACES[n-1]);
   const iv=setInterval(()=>{
-    const _rf = () => icoAll(FACES[Math.floor(Math.random()*6)]);
+    const _rf = () => _two ? faceOf(Math.floor(Math.random()*7)) : icoAll(FACES[Math.floor(Math.random()*6)]);
     const f = _two ? `<span class="die2">${_rf()}${_rf()}</span>` : _rf();
     if(die)    die.innerHTML = f;
     if(mobDie) mobDie.innerHTML = f;
@@ -4689,15 +4769,14 @@ async function onRoll(){
   await sleep(900); clearInterval(iv);
   if(die)    die.classList.remove('spin');
   if(mobDie) mobDie.classList.remove('spin');
-  // ショートモードはサイコロ2個（合計で進む）
-  const r1 = Math.floor(Math.random()*6)+1;
-  const r2 = isShortMode() ? Math.floor(Math.random()*6)+1 : 0;
+  // ショートモードはサイコロ2個（0〜6の目・合計で進む。0＋0なら動かない）
+  const r1 = _two ? Math.floor(Math.random()*7) : Math.floor(Math.random()*6)+1;
+  const r2 = _two ? Math.floor(Math.random()*7) : 0;
   const roll = r1 + r2;
-  const face = FACES[r1-1];
-  const faceHtml = r2 ? `<span class="die2">${icoAll(FACES[r1-1])}${icoAll(FACES[r2-1])}</span>` : icoAll(face);
+  const faceHtml = _two ? `<span class="die2">${faceOf(r1)}${faceOf(r2)}</span>` : icoAll(FACES[r1-1]);
   if(die)    die.innerHTML = faceHtml;
   if(mobDie) mobDie.innerHTML = faceHtml;
-  log(`<span style="color:${p.color.bg}">${p.name}</span> 🎲 <strong>${r2 ? r1+'+'+r2+'='+roll : roll}</strong>`);
+  log(`<span style="color:${p.color.bg}">${p.name}</span> 🎲 <strong>${_two ? r1+'+'+r2+'='+roll : roll}</strong>`);
   // チュートリアル：はじめてサイコロを振ったらマス効果を案内（1回だけ）
   if(window._tutorial && !window._tutRolled){
     window._tutRolled = true;
@@ -4706,8 +4785,15 @@ async function onRoll(){
   // 何マス進んで、どこに止まるかを先に表示（強制ストップ・ゴールで止まる場合も反映）。観戦者にも共有
   let _dest = p.pos;
   for(let s=0;s<roll;s++){ _dest = Math.min(_dest+1, 42); if(_dest===10 || _dest===24 || _dest===42) break; }
-  showMoveBanner(p, roll, _dest, r2 ? `${r1}＋${r2}＝` : '');
+  showMoveBanner(p, roll, _dest, _two ? `${r1}＋${r2}＝` : '');
   await sleep(fx(600));
+  // 0＋0：その場から動かない。ふつうのマスならもう一度その効果、決算・通過マスなどは何もしない
+  if(roll === 0){
+    const c0 = CELLS[p.pos];
+    const again = c0 && !['forced','start','goal','pass'].includes(c0.type) && !c0.forced;
+    toast(again ? '0＋0：その場のマスをもう一度！' : '0＋0：動けなかった…');
+    if(!again){ await sleep(fx(700)); nextTurn(); return; }
+  }
   
   for(let s=0;s<roll;s++){
     p.pos++;
@@ -5015,7 +5101,7 @@ const CARD_TIPS = {
 };
 function cardTipHtml(name){
   const t = CARD_TIPS[name];
-  return t ? `<div style="margin-top:8px;text-align:left;background:#ecfeff;border:2px solid #67e8f9;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;line-height:1.65">💡 <strong>豆知識</strong>　${t}</div>` : '';
+  return t ? `<div style="margin-top:8px;text-align:left;background:#ecfeff;border:2px solid #67e8f9;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;line-height:1.65"><strong style="display:inline-block;background:#0e7490;color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;font-size:11px">豆知識</strong>${t}</div>` : '';
 }
 function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', acts, fullScreen=false, isFinal=false, suppressBroadcast=false}){
   if(title && CARD_TIPS[title] && !String(desc).includes('💡 <strong>豆知識')) desc = String(desc) + cardTipHtml(title); // カードの結果に豆知識を添える
@@ -5062,7 +5148,7 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
     const who = (window._myFollowTradeActive && !LOCAL_MODE) ? G.players.find(x => x.id === myId) : actor;
     if(top && mc && inGame){
       top.classList.add('on');
-      if(mine && who){ mc.style.display = ''; mc.textContent = `💴 ${LOCAL_MODE && G.players.filter(x=>!x.isBot).length>1 ? who.name + '：' : ''}現金 ${fmtM(who.cash)}`; mc.classList.toggle('neg', who.cash < 0); }
+      if(mine && who){ mc.style.display = ''; mc.textContent = `${LOCAL_MODE && G.players.filter(x=>!x.isBot).length>1 ? who.name + '：' : ''}現金 ${fmtM(who.cash)}`; mc.classList.toggle('neg', who.cash < 0); }
       else mc.style.display = 'none';
     } else if(top) top.classList.remove('on');
     // ほかの人の所持金（現金・株）も一緒に見えるように
@@ -5070,7 +5156,7 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
     if(mo){
       if(inGame && G.players.length > 1){
         const me = (mine && who) ? who : null;
-        mo.innerHTML = '👥 ' + G.players.filter(x => x !== me && !x.isBankrupt).map(x => `<span><i style="background:${x.color?.bg||'#888'}"></i>${escHtml(x.name)} ${fmtM(x.cash)}${x.stocks?`・株${x.stocks}`:''}</span>`).join('');
+        mo.innerHTML = G.players.filter(x => x !== me && !x.isBankrupt).map(x => `<span><i style="background:${x.color?.bg||'#888'}"></i>${escHtml(x.name)} ${fmtM(x.cash)}${x.stocks?`・株${x.stocks}`:''}</span>`).join('');
         mo.classList.add('on');
       } else mo.classList.remove('on');
     }
@@ -5488,14 +5574,14 @@ function addNisa(p, amt, year){ p.nisaAmt = (p.nisaAmt||0) + amt; p.nisaVal = (p
 function promptYearlyNisa(p, year, cell){
   if(p.isBankrupt){ enterForcedInvestment(p, cell); return; }
   const m = nisaMultFor(year);
-  const opt = amt => ({ lbl:`💹 ${amt/10000}万円 積み立てる`, p: amt === 100000, fn:()=>{
+  const opt = amt => ({ lbl:`${amt/10000}万円 積み立てる`, p: amt === 100000, fn:()=>{
     confirmPurchase(p, amt, `NISAに${amt/10000}万円積み立てます（ゴールで${m}倍）。`, () => {
       addNisa(p, amt, year); renderPlayers(); if(!LOCAL_MODE) pushState();
       log(`<span style="color:${p.color.bg}">${p.name}</span> 💹 NISA積立 ${fmtM(amt)}`);
       enterForcedInvestment(p, cell);
     }, () => promptYearlyNisa(p, year, cell));
   }});
-  showModal({ type:'t-info', tag:'💹 積立NISA（毎年）', title:`${year}年目の積立をする？`,
+  showModal({ type:'t-info', tag:'積立NISA（毎年）', title:`${year}年目の積立をする？`,
     desc:`今年積み立てた分は、ゴールで<strong>${m}倍</strong>になります（早く始めた分ほど大きく増える）。<br>これまでの積立：<strong>${fmtM(p.nisaAmt||0)}</strong>　現金：<strong>${fmtM(p.cash)}</strong>`,
     acts:[ opt(100000), opt(50000), { lbl:'今年はしない', p:false, fn:()=>{ enterForcedInvestment(p, cell); } } ] });
 }
@@ -6875,7 +6961,7 @@ function showReflection(){
   const w = document.getElementById('wov');
   if(!w || document.getElementById('w-reflect')) return;
   const b = document.createElement('button');
-  b.id = 'w-reflect'; b.className = 'wreflect'; b.textContent = '📚 ふりかえり（現実のお金とくらべる）';
+  b.id = 'w-reflect'; b.className = 'wreflect'; b.textContent = 'ふりかえり（現実のお金とくらべる）';
   b.onclick = openReflection;
   const again = w.querySelector('.wagain');
   if(again) w.insertBefore(b, again); else w.appendChild(b);
@@ -6958,7 +7044,7 @@ function openReflection(){
   document.getElementById('reflect-ov')?.remove();
   const _sortedR = [...G.players].sort((a,b) => b.cash - a.cash);
   const _meR = (LOCAL_MODE ? _sortedR.find(p => !p.isBot) : _sortedR.find(p => p.id === myId)) || _sortedR[0];
-  const learnHtml = `<div class="rf-learn"><h3>📚 現実のお金とくらべてみよう</h3>${realWorldLessons(_meR).map(([ic,t,d]) => `<div class="rf-lc"><div class="ic2">${ic}</div><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
+  const learnHtml = `<div class="rf-learn"><h3>現実のお金とくらべてみよう</h3>${realWorldLessons(_meR).map(([ic,t,d]) => `<div class="rf-lc"><div class="ic2"></div><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;
   const ps = [...G.players].sort((a,b) => b.cash - a.cash);
   const cols = { estates:'#f97316', stocks:'#3b82f6', ipo:'#a855f7', gold:'#eab308', bonds:'#14b8a6', nisa:'#22c55e', start:'#94a3b8' };
   const names = { start:'ゴール時の現金', estates:'不動産', stocks:'株', ipo:'未上場株', gold:'金', bonds:'国債', nisa:'NISA' };

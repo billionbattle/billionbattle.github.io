@@ -2686,7 +2686,7 @@ function quickPlayCPU(lv){
       <div class="qp-h">CPUとすぐ遊ぶ</div>
       <div class="qp-row"><span>長さ</span><div class="qp-seg" data-k="short"><button data-v="1">ショート 約15分</button><button data-v="0">ふつう 約45分</button></div></div>
       <div class="qp-row"><span>相場</span><div class="qp-seg" data-k="real"><button data-v="0">ゲームらしく大きく動く</button><button data-v="1">リアル寄り（安定）</button></div></div>
-      <div class="qp-row"><span>CPU</span><div class="qp-seg" data-k="cpus"><button data-v="1">1人</button><button data-v="2">2人</button><button data-v="3">3人</button><button data-v="5">5人</button></div></div>
+      <div class="qp-row"><span>CPU</span><div class="qp-seg" data-k="cpus"><button data-v="1">1人</button><button data-v="2">2人</button><button data-v="3">3人</button><button data-v="4">4人</button><button data-v="5">5人</button></div></div>
       <div class="qp-row"><span>強さ</span><div class="qp-seg" data-k="lv"><button data-v="easy">かんたん</button><button data-v="normal">ふつう</button><button data-v="hard">つよい</button></div></div>
       <div class="qp-row"><span>CPUの速さ</span><div class="qp-seg" data-k="spd"><button data-v="slow">ゆっくり</button><button data-v="normal">ふつう</button><button data-v="fast">はやい</button></div></div>
       <div class="qp-note" id="qp-note"></div>
@@ -3967,6 +3967,7 @@ async function determineJobsRoulette() {
                     btn.textContent = 'ゲームスタート！';
                     btn.onclick = () => { closeModal(); resolve(); };
                     macts.appendChild(btn);
+                    try { btn.scrollIntoView({block:'nearest', behavior:'smooth'}); } catch(e){} // 画面の外に出ていても見えるように
                     document.getElementById('mbox')?.classList.remove('bot-turn'); // 人が押すボタン（CPUが先手でも押せるように）
                 }, 1800);
             }
@@ -4218,7 +4219,7 @@ function showCellInfo(idx){
 function renderAll(){
   // 年の表示は「いま手番の人が何年目か」（先にゴール寄りの人がいても、自分の年がずれないように）
   try { const cp = G.players[G.ci], yb = document.getElementById('yr-badge');
-    if(cp && yb){ const y = cp.pos < 11 ? 1 : cp.pos < 25 ? 2 : 3; yb.textContent = (cp.isGoal ? 'ゴール' : y+'年目'); yb.title = cp.name + ' は ' + y + '年目'; } } catch(e){}
+    if(cp && yb){ const y = cp.pos <= 11 ? 1 : cp.pos <= 25 ? 2 : 3; yb.textContent = (cp.isGoal ? 'ゴール' : y+'年目'); yb.title = cp.name + ' は ' + y + '年目'; } } catch(e){}
   // 自己修復: 表示すべき盤面が空なら再構築（画面幅カテゴリの切替漏れ対策）
   const _ab = document.getElementById(isPortraitMobile() ? 'board-mobile' : 'board');
   if(_ab && _ab.children.length === 0) buildBoard();
@@ -4767,21 +4768,35 @@ async function becomeHost(){
   toast('👑 ホストを引き継ぎました（Bot代行を継続します）');
   startHostDuties();
 }
+// 端末ごとの時計はずれていることがあるので、相手の書いた時刻と自分の時計を直接くらべない。
+// 「その値が最後に変わったのを、自分の時計でいつ見たか」で生存を判断する
+window._presObs = window._presObs || {};
+function presObserve(key, val){
+  const now = Date.now(), o = window._presObs[key];
+  if(!o || o.val !== val) window._presObs[key] = { val, at: now };
+  return now - window._presObs[key].at; // 値が変わらないまま経過した時間（ms）
+}
 // 非ホスト端末が、ホストの生存を確認。途絶していれば後継者だけが引き継ぐ
 async function checkHostAlive(){
   if(LOCAL_MODE || !roomCode || isHost || !FB_URL) return;
   try{
     // 5秒ごとに走るため、ルーム全体（gameState込み）ではなく必要なフィールドだけ取得する
-    const [host, hostBeat] = await Promise.all([
+    const [host, hostBeat, pres] = await Promise.all([
       fbGet(`rooms/${roomCode}/host`),
-      fbGet(`rooms/${roomCode}/hostBeat`)
+      fbGet(`rooms/${roomCode}/hostBeat`),
+      fbGet(`rooms/${roomCode}/presence`)
     ]);
     if(host === null && hostBeat === null) return; // ルーム消滅 or 通信失敗
-    const stale = (Date.now() - (typeof hostBeat === 'number' ? hostBeat : 0)) > 15000;
+    // 相手の時刻と自分の時計をくらべず、「心拍の値が15秒変わっていない」で途絶と判断（時計ずれ対策）
+    const stale = presObserve('hostBeat', hostBeat) > 15000;
+    // 他プレイヤーの生存も同じ方法で観測しておく
+    const presMap = (pres && typeof pres === 'object') ? pres : {};
+    (G.players || []).forEach(p => { if(!p.isBot) presObserve('p' + p.id, presMap[p.id] ?? null); });
     if(!stale) return;
-    // 後継者＝（ターン順で）現ホスト以外・脱落していない人間プレイヤーの先頭。
-    // 全端末が同じ判定をするので競合しない（先頭が落ちていても順に次点が拾える）
-    const successor = (G.players || []).filter(p => !p.isBot && !p.isBankrupt && p.id !== host)[0];
+    // 後継者＝（ターン順で）現ホスト以外・脱落していない・いま接続している人間プレイヤーの先頭。
+    // 落ちている人を飛ばすので、ホストと2番手が同時に落ちても3番手が引き継げる
+    const alive = p => p.id === myId || ((window._presObs['p' + p.id] && presObserve('p' + p.id, presMap[p.id] ?? null) < 20000));
+    const successor = (G.players || []).filter(p => !p.isBot && !p.isBankrupt && p.id !== host && alive(p))[0];
     if(successor && successor.id === myId) becomeHost();
   }catch(e){}
 }
@@ -4821,8 +4836,11 @@ async function checkTurnTimeout(){
   if(Date.now() - lastActivity < TURN_TIMEOUT_MS) return;
   try{
     const beat = await fbGet(`rooms/${roomCode}/presence/${cur.id}`);
-    if(typeof beat === 'number' && (Date.now() - beat) < PRESENCE_STALE_MS){
-      w.ts = Date.now(); // 接続は生きている（考え中）→ 計測をやり直す
+    if(beat === null && !(window._presObs['p' + cur.id])) { /* 一度も見えていない：下で観測開始 */ }
+    // 相手の時刻と自分の時計をくらべない（時計ずれ対策）。生存ビートの値が45秒変わっていなければ切断
+    const unchanged = presObserve('p' + cur.id, beat);
+    if(unchanged < PRESENCE_STALE_MS){
+      w.ts = Date.now() - TURN_TIMEOUT_MS + PRESENCE_STALE_MS; // 45秒後にもう一度見る
       return;
     }
     // 切断と判断 → ホストが対象プレイヤーを脱落（最下位）扱いにして手番を進める
@@ -6135,7 +6153,7 @@ function insCoverHtml(){
   const dmg = h => h.type==='cash' ? `（-${Math.abs(h.val)/10000}万）` : h.type==='estLoss' ? '（不動産1軒）' : '';
   const ok = HAPPS.filter(h => h.ins).map(h => h.name + dmg(h)).concat(['火災発生（マス33・不動産1軒）']);
   const ng = HAPPS.filter(h => !h.ins).map(h => h.name).concat(['株価大暴落（マス41）','財政悪化（マス40）','2年目おわりのハプニング']);
-  return `<div class="ins-sum">保険料は<b>1年 3万円</b>。防げるハプニングは<b>1回 10〜30万円</b>か<b>不動産1軒</b>の損。<br>1回でも当たれば元がとれる。何も起きなければ3万円は「安心料」。</div><div class="ins-cover"><div class="ok"><b>防げる</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
+  return `<div class="ins-sum">保険料は<b>1年 3万円</b>（入った年だけ有効。次の年の終わりにまた選ぶ）。防げるハプニングは<b>1回 10〜30万円</b>か<b>不動産1軒</b>の損。<br>1回でも当たれば元がとれる。何も起きなければ3万円は「安心料」。</div><div class="ins-cover"><div class="ok"><b>防げる</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
 }
 // ─── スマホ代（固定費）：1年ごとに払う。プランを見直すと次の年から安くなる ───
 const PHONE_BIG = 60000, PHONE_CHEAP = 24000, PHONE_SWITCH_FEE = 10000;
@@ -6146,12 +6164,12 @@ function phoneArtHtml(){ return `<svg class="ph-art" viewBox="0 0 220 84" aria-h
   <rect x="62" y="63" width="60" height="14" rx="4" fill="#86efac" stroke="#2d3436" stroke-width="2"/><text x="128" y="74" font-size="10" font-weight="900" fill="#2d3436">年2.4万</text></svg>`; }
 // yearNo＝何年目の分か。cheapなら自動で2.4万。そうでなければ「そのまま／乗りかえ」を選ぶ
 function phoneBillStep(p, yearNo, thenFn, cell){
-  if(p.phoneCheap){
+  if(p.phoneCheap){ // 格安プランは自動で払う（画面は出さず、ログと小さな通知だけ＝待ち時間を増やさない）
     p.cash -= PHONE_CHEAP;
     log(`<span style="color:${p.color.bg}">${p.name}</span> スマホ代（${yearNo}年目・格安） <span class="lm">-${fmtM(PHONE_CHEAP)}</span>`);
+    try { toast(`📱 ${p.name}：スマホ代（格安）-${fmtM(PHONE_CHEAP)}　大手のままより ${fmtM(PHONE_BIG-PHONE_CHEAP)} 安い`); } catch(e){}
     renderAll();
-    showModal({type:'t-happen', tag:'固定費', title:`スマホ代（${yearNo}年目の分）`, desc:`格安プランなので <b>月2,000円 × 12か月 ＝ 年 ${fmtM(PHONE_CHEAP)}</b><div style="margin-top:6px;font-size:12px;color:var(--text2)">大手プランのままなら年 ${fmtM(PHONE_BIG)}。見直したおかげで、毎年 ${fmtM(PHONE_BIG-PHONE_CHEAP)} 残ります。</div>`, eff:`-${fmtM(PHONE_CHEAP)}`, effc:'minus',
-      acts:[{lbl:'払う', p:true, fn:()=>{ closeModal(); afterForcedPayment(p, thenFn); }}]});
+    afterForcedPayment(p, thenFn);
     return;
   }
   const left = Math.max(0, 3 - yearNo); // この先あと何年分払うか
@@ -7670,8 +7688,35 @@ async function showFinalSettlement() {
         await pushState();
       }
     } else {
-      // 他プレイヤーのデバイス → Firebase経由で完了を待つ
-      await waitForPlayerSettlement(playerId);
+      // 他プレイヤーのデバイス → Firebase経由で完了を待つ。
+      // ホストは、その人の接続が切れていたら（生存ビートが60秒変わらない）代わりに清算して進める
+      const _wd = { done: false };
+      const hostTakeover = await Promise.race([
+        waitForPlayerSettlement(playerId).then(() => false),
+        (async () => {
+          while(!_wd.done){
+            await sleep(5000);
+            if(_wd.done) return false;
+            if((G.settledPlayers || []).includes(playerId)) return false;
+            if(!isHost) continue;
+            const beat = await fbGet(`rooms/${roomCode}/presence/${playerId}`);
+            if(presObserve('p' + playerId, beat) >= 60000) return true;
+          }
+          return false;
+        })()
+      ]);
+      _wd.done = true;
+      if(hostTakeover && !(G.settledPlayers || []).includes(playerId)){
+        log(`🔌 <span style="color:${p.color?.bg||'#888'}">${p.name}</span> の接続が切れたため、ホストが代わりに清算しました`);
+        toast(`🔌 ${p.name} さんの清算を代わりに進めます`);
+        window._waitSettleId = null; window._waitSettleResolve = null;
+        window._mySettlementActive = true;
+        try { await settlePlayer(p); } catch(e){ console.warn('[takeover settle]', e); }
+        window._mySettlementActive = false;
+        G.settledPlayers = [...(G.settledPlayers || []), playerId];
+        await pushState();
+        continue;
+      }
       // Firebase から最新状態を取得して G.players を更新
       try {
         const gs = await fbGet(`rooms/${roomCode}/gameState`);
@@ -8296,6 +8341,89 @@ async function fbPatch(path, data) {
   }
 }
 
+// ─── 書き込みの競合対策（G-04）───────────────────────────────
+// 最後に同期した状態（base）を覚えておき、書き込む直前にサーバーが先に進んでいたら
+// 「base→自分」「base→サーバー」の変更を項目ごと・プレイヤーごとに重ねてから書く（3方向マージ）。
+// Firebase の ETag（if-match）が使える環境では、読んでから書くまでの間の割り込みも検出してやり直す。
+window._syncBase = null; window._etagOK = undefined;
+function _setSyncBase(gs){ try { window._syncBase = gs ? JSON.parse(JSON.stringify(gs)) : null; } catch(e){ window._syncBase = null; } }
+function _canon(x){ // Firebaseは空配列・nullを保存しないので、それを無視してくらべる
+  if(Array.isArray(x)){ const a = x.map(_canon).filter(v => v !== undefined); return a.length ? a : undefined; }
+  if(x && typeof x === 'object'){ const o = {}; Object.keys(x).sort().forEach(k => { const v = _canon(x[k]); if(v !== undefined) o[k] = v; }); return Object.keys(o).length ? o : undefined; }
+  return x === null ? undefined : x;
+}
+function _same(a, b){ return JSON.stringify(_canon(a)) === JSON.stringify(_canon(b)); }
+function _merge3(base, mine, remote){
+  const out = {};
+  const keys = new Set([...Object.keys(mine||{}), ...Object.keys(remote||{})]);
+  keys.forEach(k => {
+    if(k === 'players' || k === 'version') return;
+    out[k] = _same(mine[k], base[k]) ? remote[k] : mine[k];
+  });
+  const arr = v => Array.isArray(v) ? v : (v ? Object.values(v) : []);
+  const bP = arr(base.players), mP = arr(mine.players), rP = arr(remote.players);
+  out.players = mP.map((m, i) => {
+    const id = m && m.id; const b = bP.find(x => x && x.id === id), r = rP.find(x => x && x.id === id);
+    if(!r) return m;
+    if(_same(m, b)) return r;      // 自分は変えていない → サーバーの変更（便乗の売買など）を採用
+    return m;                       // 自分が変えた（手番の人の操作）→ 自分を採用
+  });
+  return out;
+}
+async function fbGetTagged(path){
+  if(window._etagOK === false) return null;
+  try {
+    await ensureFbAuth();
+    const r = await Promise.race([
+      fetch(`${FB_URL}/${path}.json${fbAuthParam('?')}`, { headers:{ 'X-Firebase-ETag':'true' } }),
+      new Promise((_,rej) => setTimeout(() => rej(new Error('timeout')), 7000))
+    ]);
+    const etag = r.headers.get('ETag');
+    if(!r.ok || !etag){ window._etagOK = false; return null; }
+    window._etagOK = true;
+    return { data: await r.json(), etag };
+  } catch(e){ if(window._etagOK === undefined) window._etagOK = false; return null; }
+}
+async function fbPutIfMatch(path, data, etag){
+  try {
+    await ensureFbAuth();
+    const r = await Promise.race([
+      fetch(`${FB_URL}/${path}.json${fbAuthParam('?')}`, { method:'PUT', body:JSON.stringify(data), headers:{ 'Content-Type':'application/json', 'if-match': etag } }),
+      new Promise((_,rej) => setTimeout(() => rej(new Error('timeout')), 8000))
+    ]);
+    return { ok: r.ok, status: r.status };
+  } catch(e){ return { ok:false, status:0 }; }
+}
+// 書き込み前にサーバーの状態を見て、進んでいれば重ねる。成功したら true
+async function _pushMerged(gs){
+  const path = `rooms/${roomCode}/gameState`;
+  for(let i = 0; i < 4; i++){
+    const t = await fbGetTagged(path);
+    if(!t) return false; // ETagが使えない → 従来の書き込みへ
+    const remote = t.data;
+    let toWrite = gs, merged = false;
+    if(remote && typeof remote === 'object' && (remote.version || 0) >= (gs.version || 0) && window._syncBase){
+      toWrite = _merge3(window._syncBase, gs, remote);
+      toWrite.version = (remote.version || 0) + 1;
+      merged = true;
+    }
+    const res = await fbPutIfMatch(path, toWrite, t.etag);
+    if(res.ok){
+      if(merged){
+        const keepPlayers = toWrite.players;
+        Object.assign(G, toWrite);
+        G.players = (typeof _restorePlayers === 'function') ? _restorePlayers(keepPlayers) : keepPlayers;
+        if(G.market && G.market.id) G.market = MARKETS.find(m => m.id === G.market.id) || G.market;
+        try { renderAll(); } catch(e){}
+      }
+      lastVersion = toWrite.version; _setSyncBase(toWrite);
+      return true;
+    }
+    if(res.status !== 412) return false; // 412＝読んだ後に誰かが書いた → 読み直してやり直す
+  }
+  return false;
+}
+
 // ─── 状態同期（リトライ付き）──────────────────────────────────
 let _isPushing = false; // 書き込み中フラグ
 async function pushState() {
@@ -8334,10 +8462,13 @@ async function pushState() {
   const gs = JSON.parse(JSON.stringify(G));
   _isPushing = true;
   try {
+    // まずは競合を検出できる書き込み（使えない環境では従来の上書きへ）
+    try { if(await _pushMerged(gs)) { _dot('#4ade80', 300); return; } } catch(e){ console.warn('[pushMerged]', e); }
     for(let i = 0; i < 3; i++) {
       const ok = await fbSet(`rooms/${roomCode}/gameState`, gs);
       if(ok) {
         lastVersion = newVersion; // ★ 書き込み成功後に更新
+        _setSyncBase(gs);
         _dot('#4ade80', 300);
         return;
       }
@@ -8555,7 +8686,7 @@ async function syncGameState() {
     _dot('#4ade80', 600);
     _syncLastState = `v${gs.version} 更新OK`;
     const prevCi   = G.ci;
-    lastVersion    = gs.version;
+    lastVersion    = gs.version; _setSyncBase(gs);
 
     // 状態を反映
     Object.assign(G, gs);
@@ -8692,7 +8823,7 @@ async function livePollTick() {
           try {
             const gs = await fbGet(`rooms/${roomCode}/gameState`);
             if(gs && gs.version > (lastVersion || 0)) {
-              lastVersion = gs.version;
+              lastVersion = gs.version; _setSyncBase(gs);
               Object.assign(G, gs);
               G.players = _restorePlayers(gs.players);
               if(G.market?.id) G.market = MARKETS.find(m => m.id === G.market.id) || G.market;
@@ -8774,7 +8905,7 @@ async function waitingPollTick() {
         color: (p.color && p.color.bg) ? p.color : COLORS[i % COLORS.length]
       }));
       Object.assign(G, gs);
-      lastVersion = gs.version || 1;
+      lastVersion = gs.version || 1; _setSyncBase(gs);
       _syncRunning = false;
       if(G.market && G.market.id) {
         G.market = MARKETS.find(m => m.id === G.market.id) || G.market;
@@ -8863,7 +8994,6 @@ function useLocalMode() {
   window._tutorial = false; hideCoach(); // 通常プレイなのでチュートリアル案内を解除
   showScreen('title-screen');
 
-  toast('🖥️ ローカルモードで起動しました');
 }
 
 // ─── タイトル（スタート画面）に戻る ───
@@ -9554,7 +9684,7 @@ async function _doRejoin(sess) {
     Object.assign(G, gs);
     G.goalOrder = Array.isArray(G.goalOrder) ? G.goalOrder : [];
     if(G.market?.id) G.market = MARKETS.find(m => m.id === G.market.id) || G.market;
-    lastVersion = gs.version || 0;
+    lastVersion = gs.version || 0; _setSyncBase(gs);
     _pc = G.players.length;
 
     // ゲーム終了済みなら結果画面を表示

@@ -3124,12 +3124,16 @@ function modeExplainHtml(short){
 }
 // ショートモード：市場マス以外に止まったときの「取引チャンス」（相場はそのまま・ルーレットなし）
 // ショートモード：株の売買タイムから、そのマスの買い物（金・不動産・NISA・未上場株）に戻れるようにする
-// そのマスの買い物は1回だけ（買ったあとに売買タイムから戻って、もう一度買えないように）
-function markCellBought(p, cell){ if(p && cell) window._cellBought = `${G.turn}-${p.id}-${cell.i}`; }
-function cellBoughtNow(p, cell){ return !!(p && cell) && window._cellBought === `${G.turn}-${p.id}-${cell.i}`; }
+// 上限：NISAは1年に10万円まで（その年のマスで、何回止まっても合計10万円）／未上場株は1人3口まで（フリーターは5口）
+// 金・不動産は何度でも買える（売買タイムから戻って買い足しOK）
+const NISA_YEAR_MAX = 100000;
+function nisaLeft(p, yr){ return Math.max(0, NISA_YEAR_MAX - ((p.nisaByYear || {})[yr] || 0)); }
+function ipoMax(p){ return p && p.job === 'fre' ? 5 : 3; }
+function markCellBought(){}
 function cellBuyBack(p, cell){
   if(!cell || !isShortMode()) return null;
-  if(cellBoughtNow(p, cell)) return null;
+  if(NISA_CELLS[cell.i] && nisaLeft(p, nisaYearOfCell(cell.i)) <= 0) return null;
+  if(cell.i === 27 && (p.ipo || 0) >= ipoMax(p)) return null;
   const back = () => quickTradeChance(p, cell);
   const map = {
     36: ['🥇 金を買う（このマス）', () => promptBuyGold(p, cell, back)],
@@ -5972,7 +5976,7 @@ function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
             let cost = Math.max(0, price - totalDisc);
             return {lbl: `${price/10000}万`, p:true, fn: () => {
                 confirmPurchase(p, cost, `${price/10000}万円の物件を購入します。${totalDisc>0?`<br>（割引適用: -${totalDisc/10000}万円）`:''}`, () => {
-                    if(!p.estates) p.estates = []; p.estates.push({price: price}); if(cell) markCellBought(p, cell);
+                    if(!p.estates) p.estates = []; p.estates.push({price: price});
                     if(useEstDisc) p.estDisc = false; // 使った時だけ消費（後で使う選択時は温存）
                     renderPlayers();
                     showModal({type:'t-info', tag:'購入完了', title:'不動産購入完了', desc:`${price/10000}万円の物件を購入しました！`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); resolve(); }}]});
@@ -6035,7 +6039,7 @@ function promptInsurance(p, year, cell, descText) {
 
 // 強制ストップでの積立NISA（毎年）：早く積み立てた分ほど大きく増える（1年目の分×3、2年目の分×2.5、3年目の分×2）
 function nisaMultFor(year){ return year <= 1 ? 3 : year === 2 ? 2.5 : 2; }
-function addNisa(p, amt, year){ p.nisaAmt = (p.nisaAmt||0) + amt; p.nisaVal = (p.nisaVal||0) + amt * nisaMultFor(year); }
+function addNisa(p, amt, year){ p.nisaByYear = p.nisaByYear || {}; p.nisaByYear[year] = (p.nisaByYear[year] || 0) + amt; p.nisaAmt = (p.nisaAmt||0) + amt; p.nisaVal = (p.nisaVal||0) + amt * nisaMultFor(year); }
 // 積立NISAは「1年に1マス」（マス6・13・33）で積み立てる。強制ストップではしない（そのまま投資タイムへ）
 function promptYearlyNisa(p, year, cell){ enterForcedInvestment(p, cell); }
 // 積立NISAのマス：1年目=マス6（ゴールで3倍）、2年目=マス13（2.5倍）、3年目=マス33（2倍）
@@ -6268,7 +6272,7 @@ function promptBuyGold(p, cell, nextFn) {
             if(q<=0) return;
             let cost = q*200000;
             confirmPurchase(p, cost, `金を${q}口（${fmtM(cost)}）購入します。`, () => {
-                p.gold+=q; markCellBought(p, cell); renderPlayers();
+                p.gold+=q; renderPlayers();
                 showModal({type:'t-info', tag:'購入完了', title:'金購入完了', desc:`金を${q}口購入しました！`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); nextFn(); }}]});
             }, () => { promptBuyGold(p, cell, nextFn); });
         }}, {lbl:'買わない', p:false, fn:()=>{ closeModal(); nextFn(); }}]
@@ -6278,7 +6282,11 @@ function promptBuyGold(p, cell, nextFn) {
 function promptBuyIPO(p, cell, nextFn) {
     const isFre = p.job === 'fre';
     const unit = isFre ? 100000 : 200000; // フリーターは半額(10万/口)
-    const maxK = isFre ? 5 : 3;           // フリーターは最大5口
+    const maxK = ipoMax(p);              // 1人3口まで（フリーターは5口）
+    if((p.ipo || 0) >= maxK){
+        showModal({type:'t-info', tag:'IPO', title:'未上場株は上限まで持っています', desc: buildDesc(cell, `未上場株は<strong>1人${maxK}口まで</strong>。もう${p.ipo}口持っているので、これ以上は買えません。`), acts:[{lbl:'次へ', p:true, fn:()=>{ closeModal(); nextFn(); }}]});
+        return;
+    }
     const freNote = isFre
         ? '【フリーター特権】1口<strong>10万円</strong>・最大<strong>5口</strong>・判定有利（🎲4で上場・5〜6でユニコーン）！'
         : '1口20万円、最大3口まで購入可能。ゴール時のサイコロ判定で、🎲1〜4: 倒産(0円) / 🎲5: 上場(200万) / 🎲6: ユニコーン(2000万)。';
@@ -6300,7 +6308,11 @@ function promptBuyIPO(p, cell, nextFn) {
 }
 
 function promptNisa(p, cell, nextFn) {
-    const yr = nisaYearOfCell(cell.i), m = nisaMultFor(yr);
+    const yr = nisaYearOfCell(cell.i), m = nisaMultFor(yr), left = nisaLeft(p, yr);
+    if(left <= 0){
+      showModal({type:'t-info', tag:`積立NISA（${yr}年目）`, title:'今年の積立は上限まで済み', desc:`${yr}年目の積立NISAは<strong>${fmtM(NISA_YEAR_MAX)}まで</strong>。もう積み立て済みなので、今年はこれ以上できません。<br>これまでの積立：<strong>${fmtM(p.nisaAmt||0)}</strong>`, acts:[{lbl:'次へ', p:true, fn:()=>{ closeModal(); nextFn(); }}]});
+      return;
+    }
     const nxt = ['マス13（2年目・2.5倍）','マス33（3年目・2倍）',''][yr-1];
     const opt = amt => ({ lbl:`${amt/10000}万円 積み立てる`, p: amt === 100000, fn:()=>{
       confirmPurchase(p, amt, `NISAに${amt/10000}万円積み立てます（ゴールで${m}倍）。`, () => {
@@ -6311,8 +6323,8 @@ function promptNisa(p, cell, nextFn) {
     }});
     showModal({type:'t-info', tag:`積立NISA（${yr}年目）`, title:`NISAに積み立てる？（ゴールで${m}倍）`,
       desc: buildGuideFirst('nisa', p) + buildHint('nisa')
-        + `<div style="font-size:13px;font-weight:800;line-height:1.6">今積み立てた分は、ゴールで<strong>${m}倍</strong>になります（10万円まで）。<br>これまでの積立：<strong>${fmtM(p.nisaAmt||0)}</strong>　現金：<strong>${fmtM(p.cash)}</strong>${nxt ? `<br><small style="color:var(--text2)">次のチャンス：${nxt}</small>` : '<br><small style="color:var(--text2)">これが最後のNISAマスです</small>'}</div>`,
-      acts:[ opt(100000), opt(50000), {lbl:'しない', p:false, fn:()=>{ closeModal(); nextFn(); }} ]});
+        + `<div style="font-size:13px;font-weight:800;line-height:1.6">今積み立てた分は、ゴールで<strong>${m}倍</strong>になります（1年に${fmtM(NISA_YEAR_MAX)}まで。今年あと<strong>${fmtM(left)}</strong>）。<br>これまでの積立：<strong>${fmtM(p.nisaAmt||0)}</strong>　現金：<strong>${fmtM(p.cash)}</strong>${nxt ? `<br><small style="color:var(--text2)">次のチャンス：${nxt}</small>` : '<br><small style="color:var(--text2)">これが最後のNISAマスです</small>'}</div>`,
+      acts:[ ...[100000, 50000].filter(a => a <= left).map(opt), {lbl:'しない', p:false, fn:()=>{ closeModal(); nextFn(); }} ]});
 }
 
 // ═══════════════════════════════════════════

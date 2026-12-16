@@ -2416,7 +2416,7 @@ const CELLS = [
   {i:11, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
   {i:12, type:'tax',    name:'サブスク解約忘れ', sub:'サイコロ×1万円', forced:false, info:'使っていないサービスの固定費は資産形成の敵です！'},
   {i:13, type:'rest',   name:'サウナで整う', sub:'1回休み・NISA / 市場', isMarket:true, forced:false, info:'心身をリセットしますが、1ターン行動できなくなります。'},
-  {i:14, type:'market', name:'株価上昇', sub:'持株数×2万円', forced:false, info:'保有している株1口(10株)につきではなく、持株数×2万円の特大ボーナス！'},
+  {i:14, type:'market', name:'決算発表', sub:'サイコロで持ち株±3割', forced:false, info:'【金融知識】会社は年に何回か「決算（もうけの成績）」を発表します。よい決算なら株価が上がり、悪い決算なら下がります。株をたくさん持つほど、上がっても下がっても影響が大きくなります。'},
   {i:15, type:'happen', name:'奪い取りチャンス', sub:'他プレイヤーから奪う', forced:false, info:'対人戦！他のプレイヤーを指名し、株か国債を奪い取ることができます。'},
   {i:16, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
   {i:17, type:'pass',   name:'【通過】2年目給料', sub:'不動産 / 市場', isMarket:true, forced:false, info:'マスを通過するだけでも給料がもらえます。止まれば不動産も買えます。'},
@@ -2430,7 +2430,7 @@ const CELLS = [
   {i:25, type:'tax',    name:'連帯保証人', sub:'友達破産-30万/市場', isMarket:true, forced:false, info:'他人の借金を肩代わりするリスク。保証人には要注意！'},
   {i:26, type:'event',  name:'女性首相誕生', sub:'全員ボーナス', forced:false, info:'歴史的快挙で市場がご祝儀相場に！全員にボーナスが配られます。'},
   {i:27, type:'ipo',    name:'未上場株', sub:'ゴールで判定', forced:false, info:'【金融知識】IPO株（未上場株）は、上場すれば何倍にも跳ね上がりますが、上場できず紙切れになるリスクもあります。'},
-  {i:28, type:'market', name:'国債好調', sub:'持ち国債数×2万', forced:false, info:'国債が好調！保有している国債1口につき2万円のボーナスがもらえます。'},
+  {i:28, type:'market', name:'金利上昇', sub:'国債+／借金の20%を払う', forced:false, info:'【金融知識】金利が上がると、お金を貸している人（国債・預金）は利子が増えて得をし、お金を借りている人（ローン・借金）は返す利子が増えて損をします。'},
   {i:29, type:'event',  name:'不動産売却＋イベント', sub:'5倍売却＋カード', forced:false, info:'イベントカードを引き、所有不動産を5倍で売却できる。'},
   {i:30, type:'happen', name:'ハプニング', sub:'カードを引く', forced:false, info:'予期せぬトラブルが発生します。'},
   {i:31, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
@@ -3980,8 +3980,8 @@ function fitPcBoard(){
 
 // ─── マスの名前：文節の区切り（|）でだけ改行する。「会社の飲/み会」のような変な改行をなくす ───
 const CELL_LBL = {1:'就職・|独立祝い',2:'会社の|飲み会',3:'イベント|カード',4:'競馬に|行った',5:'旅行で|無駄遣い',6:'積立NISA|開始',7:'単発の|副業',8:'社内コンペ|入賞',9:'不動産を|買える',
-  11:'イベント|カード',12:'サブスク|解約忘れ',13:'サウナで|整う',14:'株価|上昇',15:'奪い取り|チャンス',16:'イベント|カード',17:'【通過】|2年目給料',18:'ビット|コイン',19:'AIに職を|奪われる',20:'【通過】|中間ボーナス',
-  21:'市場が|荒れている',22:'確定申告|忘れる',23:'宝くじ',25:'連帯|保証人',26:'女性首相|誕生',27:'未上場株',28:'国債|好調',29:'不動産売却|＋イベント',30:'ハプニング',31:'イベント|カード',32:'火災|発生',33:'遺産|相続',
+  11:'イベント|カード',12:'サブスク|解約忘れ',13:'サウナで|整う',14:'決算|発表',15:'奪い取り|チャンス',16:'イベント|カード',17:'【通過】|2年目給料',18:'ビット|コイン',19:'AIに職を|奪われる',20:'【通過】|中間ボーナス',
+  21:'市場が|荒れている',22:'確定申告|忘れる',23:'宝くじ',25:'連帯|保証人',26:'女性首相|誕生',27:'未上場株',28:'金利|上昇',29:'不動産売却|＋イベント',30:'ハプニング',31:'イベント|カード',32:'火災|発生',33:'遺産|相続',
   34:'【通過】|退職金',35:'国債売却|＋イベント',36:'金を|買える',37:'市場が|荒れている',38:'ふるさと|納税',39:'財政|悪化',40:'株価|大暴落',41:'インフレで|目減り'};
 function cellLbl(d){
   const raw = CELL_LBL[d.i] || String(d.name || '').replace(/<[^>]+>/g, '');
@@ -6858,7 +6858,21 @@ async function processCell(p, cell){
       const r12 = await rollDiceExcitement('サブスク解約忘れ', buildDesc(cell, 'サイコロの目×1万円を支払う...')); p.cash -= r12*10000;
       showModal({type:'t-happen', tag:'支払い', title:`🎲${r12} が出た`, eff:`-${r12*10000}円`, effc:'minus', acts:[{lbl:'イタい...', p:true, fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
     case 13: p.skips=1; showModal({type:'t-info', tag:cell.name, title:'1回休み', desc:buildDesc(cell, 'ひと休みのついでに、2年目の<strong>積立NISA</strong>ができます。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal(); promptNisa(p, cell, nextFn);}}]}); break;
-    case 14: const inc = p.stocks*20000; p.cash+=inc; showModal({type:'t-event', tag:cell.name, title:`保有${p.stocks}株 × 2万円`, desc:buildDesc(cell), eff:`+${inc.toLocaleString()}円`, effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
+    case 14: {
+      // 決算発表：サイコロで 1〜2 悪い決算（持ち株の3割を失う）／3〜4 予想どおり／5〜6 よい決算（持ち株が3割増える＝株価が上がった分）
+      const before14 = p.stocks || 0;
+      if(before14 < 10){ showModal({type:'t-info', tag:cell.name, title:'株を持っていないので影響なし', desc:buildDesc(cell, '株を持っている人だけ、決算で株の価値が上がったり下がったりします。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break; }
+      const r14 = await rollDiceExcitement('決算発表', buildDesc(cell, `持ち株 ${before14}株。🎲1〜2：悪い決算（3割へる）／3〜4：予想どおり／5〜6：よい決算（3割ふえる）`));
+      const d14 = Math.floor(before14 * 0.3 / 10) * 10;
+      const val14 = (d14 / 10) * G.market.stockPrice;
+      let t14, e14, c14, x14;
+      if(r14 <= 2){ p.stocks = before14 - d14; t14 = `🎲${r14} 悪い決算…株価が下がった`; e14 = `${before14}株 → ${p.stocks}株`; c14 = 'minus'; x14 = `株価が下がって、持っている株の価値が3割へりました（今の相場で約${fmtM(val14)}分）。`; }
+      else if(r14 <= 4){ t14 = `🎲${r14} 予想どおりの決算`; e14 = `${before14}株のまま`; c14 = 'gold'; x14 = '予想どおりの成績だったので、株価はほとんど動きませんでした。'; }
+      else { p.stocks = before14 + d14; t14 = `🎲${r14} よい決算！株価が上がった`; e14 = `${before14}株 → ${p.stocks}株`; c14 = 'plus'; x14 = `株価が上がって、持っている株の価値が3割ふえました（今の相場で約${fmtM(val14)}分）。`; }
+      renderAll(); if(!LOCAL_MODE) pushState();
+      showModal({type: r14<=2 ? 't-happen' : 't-event', tag:cell.name, title:t14, desc:buildDesc(cell, `${x14}<br><small style="color:var(--text2)">※ゲームでは、株価が上がった・下がった分を「株の数」がふえる・へる形であらわしています。売らなければお金にはなりません。</small>`), eff:e14, effc:c14, acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
+      break;
+    }
     case 15: await handleSteal(p, cell, nextFn); break;
     case 22: {
       // 会社員は年末調整があるので副業分だけ（小さめ）。投資家・フリーターは自分で申告する収入が大きいのでペナルティも大きい
@@ -6977,11 +6991,20 @@ async function processCell(p, cell){
     case 23: await playLottery(p, cell, nextFn); break;
     case 27: promptBuyIPO(p, cell, nextFn); break;
     case 28: {
-      const bu27 = (p.bonds||[]).reduce((s,b)=>s+(b.units||0),0);
-      const inc27 = bu27*20000; p.cash += inc27;
-      if(!LOCAL_MODE) pushState();
-      if(inc27>0) showModal({type:'t-event', tag:cell.name, title:`保有国債 ${bu27}口 × 2万円`, desc:buildDesc(cell), eff:`+${inc27.toLocaleString()}円`, effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
-      else showModal({type:'t-info', tag:cell.name, title:'国債を持っていないので影響なし', desc:buildDesc(cell, '国債を保有していないためボーナスはありません。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
+      // 金利上昇：お金を貸す側（国債）は得、借りる側（借金）は損
+      const bu28 = (p.bonds||[]).reduce((s,b)=>s+(b.units||0),0);
+      const gain28 = bu28 * 1000;
+      const debt28 = Math.max(0, -p.cash);
+      const pay28 = Math.floor(debt28 * 0.2);
+      const before28 = p.cash;
+      p.cash += gain28 - pay28;
+      renderAll(); if(!LOCAL_MODE) pushState();
+      const lines28 = [];
+      lines28.push(bu28 > 0 ? `国債 ${bu28}口 × 1,000円 ＝ <strong style="color:var(--green)">+${fmtM(gain28)}</strong>（利子が増えた）` : '国債なし：ボーナスなし');
+      lines28.push(debt28 > 0 ? `借金 ${fmtM(debt28)} × 20% ＝ <strong style="color:var(--red)">-${fmtM(pay28)}</strong>（返す利子が増えた）` : '借金なし：支払いなし');
+      showModal({type: pay28 > gain28 ? 't-happen' : 't-event', tag:cell.name, title: pay28 > gain28 ? '金利上昇…借金の利子が重い' : '金利上昇！', desc:buildDesc(cell, lines28.map(x=>`<div style="text-align:left;font-size:13px;font-weight:800;line-height:1.7">・${x}</div>`).join('') + `<div style="margin-top:6px;font-size:12px;color:var(--text2)">金利が上がると、貸している人は得、借りている人は損。</div>`),
+        eff: `${p.cash - before28 >= 0 ? '+' : '-'}${fmtM(Math.abs(p.cash - before28))}`, effc: p.cash >= before28 ? 'plus' : 'minus',
+        acts:[{lbl:'OK',p:true,fn:()=>{closeModal(); afterForcedPayment(p, nextFn);}}]});
       break;
     }
     // case 29（不動産売却5倍）はイベントカード併設マスへ（上の event ブロック＋ comboOriginalThenMarket で処理）

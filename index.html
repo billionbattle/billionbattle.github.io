@@ -257,6 +257,8 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 
 /* ===== START SCREEN ===== */
 /* サブ機能のコンパクトなアイコン行 */
+.ph-art{display:block;width:100%;max-width:260px;height:auto;margin:0 auto 8px}
+.ss-junior{display:block;margin:10px auto 0;text-align:center;font-size:12.5px;font-weight:900;color:var(--text);text-decoration:underline;text-underline-offset:3px}
 .ss-mini-row { display:flex; gap:8px; width:100%; }
 .ss-mini { flex:1; background:#fff; border:3px solid var(--border); border-radius:14px; padding:8px 4px 6px; font-family:inherit; font-weight:900; font-size:11px; cursor:pointer; box-shadow:3px 3px 0 var(--border); display:flex; flex-direction:column; align-items:center; gap:2px; color:var(--text); }
 .ss-mini span { font-size:20px; line-height:1; }
@@ -1960,6 +1962,7 @@ budoux/module/parser.js:
       <button class="ss-mini" onclick="window.open('rules.html','_blank')"><span><svg class="ic"><use href="#ic-book"></use></svg></span>ルール</button>
       <button class="ss-mini" onclick="openSettings()"><span><svg class="ic"><use href="#ic-gear"></use></svg></span>設定</button>
     </div>
+    <a class="ss-junior" href="junior.html">中学生向け「かんたん版」はこちら（10分・ルール少なめ）</a>
     <button class="ss-install" id="ss-install" onclick="installApp()" style="display:none">📲 ホーム画面に追加してアプリにする</button>
     <div class="ss-ver" id="ss-ver"></div>
   </div>
@@ -3383,7 +3386,7 @@ function rqAssetCards(){
     ['国債', A('bonds'), '利子', '国にお金を貸す。決算で利子つきで戻る', ''],
     ['不動産', A('estate'), '×3', 'ゴールで買った値段の3倍で売れる', ''],
     ['NISA', A('nisa'), '最大×3', 'マス6・13・34で積立（10万・20万・30万まで）', ''],
-    ['金', A('goldbuy'), '相場', 'デフレほど高く売れる。株の逆', ''],
+    ['金', A('goldbuy'), '相場', 'デフレほど高く売れる。株の逆（現実のハイパーインフレでは金は上がりやすい）', ''],
     ['ビットコイン', btc, '×0.2〜3', '大きく増えるか、大きく減るか', ''],
     ['保険', ins, '年3万円', '火事・事故などのハプニングを防ぐ', 'def'],
     ['借金', debt, '利子20%', '現金がマイナスだと借金。会社員は5%', 'risk'],
@@ -3532,7 +3535,7 @@ const OWL_TIPS = [
   '<strong>デフレ</strong>のときは株が安い＝<strong>買いチャンス</strong>。安く買って高く売ろう！',
   '<strong>インフレ</strong>のときは株が高い＝持ち株の<strong>売りどき</strong>！',
   '<strong>国債</strong>はコツコツ安定。株がこわいときの避難先にもなるよ。',
-  '<strong>金（ゴールド）</strong>はデフレで値上がり。株と逆に動くのがポイント！',
+  '<strong>金（ゴールド）</strong>はデフレで値上がり。株と逆に動くのがゲームのルール！（現実のハイパーインフレでは、金はむしろ上がりやすい）',
   '<strong>NISA</strong>は早く始めるほど増える。1年目からコツコツ積み立てよう。',
   '<strong>保険</strong>はハプニングの損失をゼロにする。ハプニングマスが多い2〜3年目は特に大事！',
   '<strong>IPO</strong>は一発逆転のロマン枠。出目6でユニコーン！でも余裕資金で遊ぶのが鉄則。',
@@ -3776,7 +3779,9 @@ async function startGame(){
     });
   }
 
+  G.jobsPending = true; renderAll();
   await determineJobsRoulette();
+  G.jobsPending = false;
   renderAll();
   showMobTabs();
   saveLocalGame(); // 途中保存（リロードしても続きから）
@@ -3929,7 +3934,7 @@ async function determineJobsRoulette() {
     html += '</div>';
 
     return new Promise(resolve => {
-        showModal({type:'t-info', tag:'START', title:'職業＆順番の決定！',
+        showModal({type:'t-info', tag:'START', title:'職業＆順番の決定！', human:true,
         desc: `<div style="font-size:12px;line-height:1.7">${jobIcon('emp',15)} <strong>会社員</strong>：給料が決まっている・借金の利子5%・不動産10万円引き<br>${jobIcon('inv',15)} <strong>投資家</strong>：給料はサイコロしだい・借金の利子20%・相場を動かせる・便乗できる</div>`
           + `<div style="margin-top:6px;font-size:12px;font-weight:900;background:${isShortMode()?'#fffbeb':'#f0f9ff'};border:2px solid ${isShortMode()?'var(--gold)':'var(--blue)'};border-radius:10px;padding:5px 8px">`
           + (isShortMode() ? 'ショート：サイコロ2個（0〜6）・売買タイムは毎ターン' : 'ふつう：サイコロ1個・売買タイムは市場マスと強制ストップ') + `</div>`,
@@ -3962,6 +3967,7 @@ async function determineJobsRoulette() {
                     btn.textContent = 'ゲームスタート！';
                     btn.onclick = () => { closeModal(); resolve(); };
                     macts.appendChild(btn);
+                    document.getElementById('mbox')?.classList.remove('bot-turn'); // 人が押すボタン（CPUが先手でも押せるように）
                 }, 1800);
             }
         }
@@ -4219,7 +4225,7 @@ function renderAll(){
   const list=document.getElementById('plist'); list.innerHTML='';
   G.players.forEach((p,i)=>{
     const act=i===G.ci?' active':'';
-    const jl = p.job==='emp' ? '<span class="jpill">会社員</span>' :
+    const jl = G.jobsPending ? '<span class="jpill" style="color:var(--text2);border-color:#cbd5e1">職業きめ中</span>' : p.job==='emp' ? '<span class="jpill">会社員</span>' :
                p.job==='fre' ? '<span class="jpill" style="color:var(--orange);border-color:var(--orange)">フリーター</span>' :
                '<span class="jpill" style="color:var(--green)">投資家</span>';
     const bankruptTag = p.forfeited ? ' <span class="jpill" style="color:#fff;background:#64748b;border-color:#64748b">🔌離脱</span>'
@@ -5079,6 +5085,10 @@ function botPickButton(btns){
     else if(lv === 'normal') pick = hiFirst.find(b => p.cash - cost(b) >= 50000);
     else if(Math.random() < 0.5) pick = hiFirst.slice().reverse().find(b => p.cash - cost(b) >= 200000);
     return pick || find(['買わない']) || btns[btns.length-1];
+  }
+  // スマホ代：残り年数があるうちは格安に乗りかえる（easyは気まぐれ）
+  if(find(['格安プランにする']) && find(['そのまま'])){
+    return ((lv !== 'easy' || Math.random() < 0.5)) ? find(['格安プランにする']) : find(['そのまま']);
   }
   // 「不動産を購入しますか？」の前段（通過時など）と、株主優待②の使用確認
   if(find(['今回使う'])) return find(['今回使う']); // 割引は使えるときに使う
@@ -6127,6 +6137,41 @@ function insCoverHtml(){
   const ng = HAPPS.filter(h => !h.ins).map(h => h.name).concat(['株価大暴落（マス41）','財政悪化（マス40）','2年目おわりのハプニング']);
   return `<div class="ins-sum">保険料は<b>1年 3万円</b>。防げるハプニングは<b>1回 10〜30万円</b>か<b>不動産1軒</b>の損。<br>1回でも当たれば元がとれる。何も起きなければ3万円は「安心料」。</div><div class="ins-cover"><div class="ok"><b>防げる</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
 }
+// ─── スマホ代（固定費）：1年ごとに払う。プランを見直すと次の年から安くなる ───
+const PHONE_BIG = 60000, PHONE_CHEAP = 24000, PHONE_SWITCH_FEE = 10000;
+function phoneArtHtml(){ return `<svg class="ph-art" viewBox="0 0 220 84" aria-hidden="true">
+  <g><rect x="14" y="8" width="38" height="68" rx="7" fill="#e0f2fe" stroke="#2d3436" stroke-width="3"/><rect x="20" y="16" width="26" height="44" rx="2" fill="#fff" stroke="#2d3436" stroke-width="2"/><circle cx="33" cy="67" r="3" fill="#2d3436"/></g>
+  <g font-family="inherit" font-weight="900" fill="#2d3436"><text x="62" y="20" font-size="11">大手プラン 月5,000円</text><text x="62" y="58" font-size="11">格安プラン 月2,000円</text></g>
+  <rect x="62" y="25" width="150" height="14" rx="4" fill="#fca5a5" stroke="#2d3436" stroke-width="2"/><text x="208" y="36" font-size="10" font-weight="900" text-anchor="end" fill="#2d3436">年6万</text>
+  <rect x="62" y="63" width="60" height="14" rx="4" fill="#86efac" stroke="#2d3436" stroke-width="2"/><text x="128" y="74" font-size="10" font-weight="900" fill="#2d3436">年2.4万</text></svg>`; }
+// yearNo＝何年目の分か。cheapなら自動で2.4万。そうでなければ「そのまま／乗りかえ」を選ぶ
+function phoneBillStep(p, yearNo, thenFn, cell){
+  if(p.phoneCheap){
+    p.cash -= PHONE_CHEAP;
+    log(`<span style="color:${p.color.bg}">${p.name}</span> スマホ代（${yearNo}年目・格安） <span class="lm">-${fmtM(PHONE_CHEAP)}</span>`);
+    renderAll();
+    showModal({type:'t-happen', tag:'固定費', title:`スマホ代（${yearNo}年目の分）`, desc:`格安プランなので <b>月2,000円 × 12か月 ＝ 年 ${fmtM(PHONE_CHEAP)}</b><div style="margin-top:6px;font-size:12px;color:var(--text2)">大手プランのままなら年 ${fmtM(PHONE_BIG)}。見直したおかげで、毎年 ${fmtM(PHONE_BIG-PHONE_CHEAP)} 残ります。</div>`, eff:`-${fmtM(PHONE_CHEAP)}`, effc:'minus',
+      acts:[{lbl:'払う', p:true, fn:()=>{ closeModal(); afterForcedPayment(p, thenFn); }}]});
+    return;
+  }
+  const left = Math.max(0, 3 - yearNo); // この先あと何年分払うか
+  const saveAll = (PHONE_BIG - PHONE_SWITCH_FEE - PHONE_CHEAP) + (PHONE_BIG - PHONE_CHEAP) * left;
+  const saveTxt = `ゴールまでに <b style="color:#16a34a">${fmtM(saveAll)}</b> の差${left > 0 ? `（今年 ${fmtM(PHONE_BIG - PHONE_SWITCH_FEE - PHONE_CHEAP)}＋来年から毎年 ${fmtM(PHONE_BIG-PHONE_CHEAP)}）` : ''}。ただし店頭サポートはなく、混む時間は通信が遅いことも`;
+  showModal({type:'t-happen', tag:'固定費', title:`スマホ代（${yearNo}年目の分）`,
+    desc: phoneArtHtml() + `<div style="font-size:13px;font-weight:800;line-height:1.7;text-align:left">
+      <div>・<b>そのまま</b>：月5,000円 × 12か月 ＝ <b style="color:var(--red)">年 ${fmtM(PHONE_BIG)}</b></div>
+      <div>・<b>格安プランに乗りかえ</b>：今年は手数料 ${fmtM(PHONE_SWITCH_FEE)} ＋ 年 ${fmtM(PHONE_CHEAP)} ＝ <b style="color:var(--red)">${fmtM(PHONE_SWITCH_FEE+PHONE_CHEAP)}</b>。来年からも年 ${fmtM(PHONE_CHEAP)}</div>
+      <div style="margin-top:4px;font-size:12px;color:var(--text2)">${saveTxt}。毎月かかるお金（固定費）は、一度見直すと毎年効いてきます。</div></div>` + (cell ? buildDesc(cell, '') : ''),
+    acts:[
+      {lbl:`格安プランにする（-${fmtM(PHONE_SWITCH_FEE+PHONE_CHEAP)}）`, p:true, fn:()=>{ closeModal();
+        p.phoneCheap = true; p.cash -= (PHONE_SWITCH_FEE + PHONE_CHEAP); p.fixedSaved = true;
+        log(`<span style="color:${p.color.bg}">${p.name}</span> スマホを格安プランに（手数料込み） <span class="lm">-${fmtM(PHONE_SWITCH_FEE+PHONE_CHEAP)}</span>`); renderAll();
+        afterForcedPayment(p, thenFn); }},
+      {lbl:`そのまま（-${fmtM(PHONE_BIG)}）`, p:false, fn:()=>{ closeModal();
+        p.cash -= PHONE_BIG; log(`<span style="color:${p.color.bg}">${p.name}</span> スマホ代（${yearNo}年目） <span class="lm">-${fmtM(PHONE_BIG)}</span>`); renderAll();
+        afterForcedPayment(p, thenFn); }}
+    ]});
+}
 function promptInsurance(p, year, cell, descText) {
     const baseCost   = (p.job==='fre') ? 10000 : 30000; // フリーターは保険料半額以下（1万円）
     const hasInsDisc = p.insCost !== undefined && p.insCost < baseCost;
@@ -6955,9 +7000,8 @@ async function processCell(p, cell){
       break;
     }
     case 4: await playKeiba(p, cell, nextFn); break;
-    case 5: { // スマホ代（固定費）：月5,000円×12か月
-      const amt5 = 5000 * 12; p.cash -= amt5; log(`<span style="color:${p.color.bg}">${p.name}</span> スマホ代（1年分） <span class="lm">-${fmtM(amt5)}</span>`); renderAll();
-      showModal({type:'t-happen', tag:'固定費', title:'スマホ代を1年分払う', desc:`<div style="font-size:13.5px;font-weight:800;line-height:1.7">月 <b style="white-space:nowrap">5,000円</b> × 12か月 ＝ <strong style="color:var(--red);white-space:nowrap">年 ${fmtM(amt5)}</strong></div><div style="margin-top:6px;font-size:12px;color:var(--text2)">毎月かならず出ていくお金（固定費）は、小さく見えても1年でこんなに。安いプランにするだけで、毎年この差が残ります。</div>` + buildDesc(cell, ''), eff:`-${fmtM(amt5)}`, effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
+    case 5: { // スマホ代（固定費）：1年目の分。ここでプランを見直せる（2年目・3年目は年の終わりの強制ストップで払う）
+      phoneBillStep(p, 1, nextFn, cell);
       break;
     }
     case 35: { // 保険の見直し（固定費）：月3,000円×12か月
@@ -6985,7 +7029,7 @@ async function processCell(p, cell){
       const hasDivBond10 = div10 > 0 || bond10.length > 0;
 
       const afterCut10 = () => {
-        promptInsurance(p, 2, cell, '2年度の「保険」に入りますか？');
+        phoneBillStep(p, 2, () => promptInsurance(p, 2, cell, '2年度の「保険」に入りますか？'));
       };
 
       if(hasDivBond10) {
@@ -7313,7 +7357,7 @@ async function processCell(p, cell){
         let sal3 = await receiveSalary(p, 3, '3年目の決算です。');
         let insTag = '🚫 保険対象外（2年目決算のハプニングは保険で防げません）';
         let txt31 = `【ハプニング：${hcF.name}】${insTag}<br>${hcDesc}<br><br>3年目の給料を受け取りました。<br><br>3年度の「保険」に入りますか？`;
-        promptInsurance(p, 3, cell, txt31);
+        phoneBillStep(p, 3, () => promptInsurance(p, 3, cell, txt31));
       };
 
       if(hasDivBond31) {
@@ -7418,10 +7462,16 @@ async function settlePlayer(p) {
   }, p.id);
 
   // ② 市場変動（最終清算専用・ゆっくり4秒表示）
-  const market = await spinRoulette(`${p.name}の市場変動！`, activeMarketPool(), 't-info', 2500, plan.marketId || null);
-  G.market = market;
-  updateMktDisplay();
-  await sleep(500);
+  // 株も金も持っていない人は、相場で変わるものがないので判定しない（待ち時間を減らす）
+  let market = G.market;
+  if((p.stocks||0) > 0 || (p.gold||0) > 0) {
+    market = await spinRoulette(`${p.name}の市場変動！`, activeMarketPool(), 't-info', 2500, plan.marketId || null);
+    G.market = market;
+    updateMktDisplay();
+    await sleep(500);
+  } else {
+    log(`<span style="color:${c.bg}">${p.name}</span> 株・金なし → 相場の判定はなし`);
+  }
 
   // ③ 株式清算（配当 + 売却）
   if(p.stocks > 0) {
@@ -10801,7 +10851,7 @@ function mktRender(first){
         <div class="mg-anm">国債<small>1口 <b>${fmtM(BOND_P)}</b>・利子 <b>${fmtM(BOND_I)}</b>/ターン</small><small>持っている <b>${MK.bonds}口</b>（${M(MK.bonds*BOND_P)}）</small></div>
         ${tb('bonds',-1,'1口',BOND_P,MK.bonds<1)}${tb('bonds',1,'1口',BOND_P,MK.cash<BOND_P)}
       </div>
-      <div class="mg-note">${IC('hint')} デフレは金が高く株が安い。インフレはその逆。安いときに買って、高いときに売ろう。</div>
+      <div class="mg-note">${IC('hint')} デフレは金が高く株が安い。インフレはその逆（ゲームのルール。現実のハイパーインフレでは金は上がりやすい）。安いときに買って、高いときに売ろう。</div>
       <button class="mg-btn" onclick="MG.mktNextTurn()">${MK.turn===MK.maxTurn ? `${IC('flag')} 最終決算へ（全部売って精算）` : 'このターンを終える（相場が動く） ▶'}</button>
     </div>`;
 }

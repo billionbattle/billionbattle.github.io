@@ -559,7 +559,7 @@ budoux/module/parser.js:
       <g transform="translate(400 22)"><rect x="-14" y="0" width="28" height="44" rx="14" fill="#fecaca" stroke="#ff6b6b" stroke-width="3"/><circle cx="0" cy="12" r="6" fill="#ff6b6b"/><circle cx="0" cy="30" r="6" fill="#fff" stroke="#2d3436" stroke-width="2"/></g>
       <g transform="translate(612 18)"><path d="M0 0 V52" stroke="#2d3436" stroke-width="4"/><path d="M0 2 H28 V22 H0" fill="#fde047" stroke="#2d3436" stroke-width="3"/></g>
       <text x="20" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">スタート</text>
-      <text x="210" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">マス10</text>
+      <text x="210" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">マス11</text>
       <text x="400" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">マス24</text>
       <text x="612" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#636e72">ゴール42</text>
     </svg>
@@ -652,7 +652,7 @@ budoux/module/parser.js:
       <div style="background:#fef3c7">保険</div><b>→</b>
       <div style="background:#fde047">株・国債の売買</div>
     </div>
-    <p class="vr-cap">マス10（1年目おわり）とマス24（2年目おわり）。ゴールでは全部をお金にかえて清算。</p>
+    <p class="vr-cap">マス11（1年目おわり）とマス24（2年目おわり）。ゴールでは全部をお金にかえて清算。</p>
   </section>
 
   <section class="vr-ch" id="v-invest">
@@ -662,7 +662,7 @@ budoux/module/parser.js:
       <div class="vr-tile"><b>国債</b><span>利子が手堅く入る（1年債+25%）</span><small>財政悪化・金融危機で失うことも</small></div>
       <div class="vr-tile"><b>不動産</b><span>ゴールで<strong>3倍</strong></span><small>火災・地震でいちばん高い物件を失うことも</small></div>
       <div class="vr-tile"><b>金</b><span>デフレで高い（20万→最大60万）</span><small>株と反対に動く守りの資産</small></div>
-      <div class="vr-tile"><b>NISA</b><span>早く積むほど増える（最大3倍）</span><small>1年に1マス：マス6は3倍・マス13は2.5倍・マス33は2倍</small></div>
+      <div class="vr-tile"><b>NISA</b><span>早く積むほど増える（最大3倍）</span><small>1年に1マス：マス6（10万まで・3倍）・マス13（20万まで・2.5倍）・マス33（30万まで・2倍）</small></div>
       <div class="vr-tile"><b>未上場株</b><span>当たれば1口200万〜2,000万</span><small>外れると0円</small></div>
       <div class="vr-tile"><b>ビットコイン・宝くじ</b><span>一発勝負</span><small>平均すると損しやすい</small></div>
     </div>
@@ -746,9 +746,9 @@ budoux/module/parser.js:
 <div class="bm-c" style="grid-area:1/9/span 1/span 1;background:#bbf7d0"><i>7</i><b>単発の副業</b><small>+3万円</small></div>
 <div class="bm-c" style="grid-area:1/10/span 1/span 1;background:#bbf7d0"><i>8</i><b>社内コンペ入賞</b><small>会社員+10万/市場</small><em>📈</em></div>
 <div class="bm-c" style="grid-area:1/11/span 1/span 1;background:#fed7aa"><i>9</i><b>不動産を買える</b><small>20/30/50万から</small></div>
-<div class="bm-c bm-stop" style="grid-area:1/12/span 1/span 1;background:#fecaca"><i>10</i><b>🚦1年目おわり</b><small>決算・全員止まる</small></div>
-<div class="bm-c" style="grid-area:2/12/span 1/span 1;background:#fef08a"><i>11</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
-<div class="bm-c" style="grid-area:3/12/span 1/span 1;background:#ffedd5"><i>12</i><b>サブスク解約忘れ</b><small>サイコロ×1万円</small></div>
+<div class="bm-c" style="grid-area:1/12/span 1/span 1;background:#fef08a"><i>10</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
+<div class="bm-c bm-stop" style="grid-area:2/12/span 1/span 1;background:#fecaca"><i>11</i><b>🚦1年目おわり</b><small>決算・全員止まる</small></div>
+<div class="bm-c" style="grid-area:3/12/span 1/span 1;background:#ffedd5"><i>12</i><b>サブスク解約忘れ</b><small>3〜10万円払う</small></div>
 <div class="bm-c" style="grid-area:4/12/span 1/span 1;background:#e2e8f0"><i>13</i><b>サウナで整う</b><small>1回休み・NISA / 市場</small><em>📈</em></div>
 <div class="bm-c" style="grid-area:5/12/span 1/span 1;background:#bae6fd"><i>14</i><b>決算発表</b><small>サイコロで持ち株±3割</small></div>
 <div class="bm-c" style="grid-area:6/12/span 1/span 1;background:#fecdd3"><i>15</i><b>奪い取りチャンス</b><small>他プレイヤーから奪う</small></div>
@@ -764,7 +764,7 @@ budoux/module/parser.js:
 <div class="bm-c" style="grid-area:8/4/span 1/span 1;background:#ffedd5"><i>25</i><b>連帯保証人</b><small>友達破産-30万/市場</small><em>📈</em></div>
 <div class="bm-c" style="grid-area:8/3/span 1/span 1;background:#fef08a"><i>26</i><b>女性首相誕生</b><small>全員ボーナス</small></div>
 <div class="bm-c" style="grid-area:8/2/span 1/span 1;background:#e9d5ff"><i>27</i><b>未上場株</b><small>ゴールで判定</small></div>
-<div class="bm-c" style="grid-area:8/1/span 1/span 1;background:#bae6fd"><i>28</i><b>金利上昇</b><small>国債+／借金の20%</small></div>
+<div class="bm-c" style="grid-area:8/1/span 1/span 1;background:#bae6fd"><i>28</i><b>金利上昇</b><small>国債+／借金の20%を払う</small></div>
 <div class="bm-c" style="grid-area:7/1/span 1/span 1;background:#fef08a"><i>29</i><b>不動産売却＋イベント</b><small>5倍売却＋カード</small></div>
 <div class="bm-c" style="grid-area:6/1/span 1/span 1;background:#fecdd3"><i>30</i><b>ハプニング</b><small>カードを引く</small></div>
 <div class="bm-c" style="grid-area:5/1/span 1/span 1;background:#fef08a"><i>31</i><b>イベントカード</b><small>市場取引</small><em>📈</em></div>
@@ -962,8 +962,8 @@ budoux/module/parser.js:
         </div>
         <div class="job-salary-title" style="margin-bottom:8px">⚡ 特殊能力</div>
         <ul class="skill-list">
-          <li class="skill-item">🔍 <strong>公開操作（便乗取引）</strong>：投資家のターンに市場マス（マス3・5・8・11・13・16・17・20・25・31・33・34）に止まった際、他の投資家も同じ市場で株売買ができる。各投資家は<strong>ゲーム通して2回まで</strong>（「取引する／パス」を選択でき、取引した時だけ消費）。<br><span style="color:var(--red);font-size:11px">⚠️ 強制ストップ中・ゴール後（清算中）は発動しない。会社員のターンでは発動しない。オンラインの検討時間は30分。</span></li>
-          <li class="skill-item">🎮 <strong>市場操作</strong>：市場取引マス到達時、市場カードを事前確認し変動前後どちらかで取引可能。<strong>強制ストップ（マス10・24）の投資フェーズでも</strong>、変動前・変動後どちらの市場で売買するか選べる。</li>
+          <li class="skill-item">🔍 <strong>公開操作（便乗取引）</strong>：投資家のターンに市場マス（マス3・5・8・10・13・16・17・20・25・31・33・34）に止まった際、他の投資家も同じ市場で株売買ができる。各投資家は<strong>ゲーム通して2回まで</strong>（「取引する／パス」を選択でき、取引した時だけ消費）。<br><span style="color:var(--red);font-size:11px">⚠️ 強制ストップ中・ゴール後（清算中）は発動しない。会社員のターンでは発動しない。オンラインの検討時間は30分。</span></li>
+          <li class="skill-item">🎮 <strong>市場操作</strong>：市場取引マス到達時、市場カードを事前確認し変動前後どちらかで取引可能。<strong>強制ストップ（マス11・24）の投資フェーズでも</strong>、変動前・変動後どちらの市場で売買するか選べる。</li>
         </ul>
       </div>
     </div>
@@ -1007,10 +1007,10 @@ budoux/module/parser.js:
     <div class="section-num" style="background:var(--red)">5</div>
     <div>
       <div class="section-title"><svg class="ic"><use href="#ic-signal"></use></svg> 強制ストップマス</div>
-      <div class="section-sub">マス10（1年目終わり）・マス24（2年目終わり）・マス42（ゴール）</div>
+      <div class="section-sub">マス11（1年目終わり）・マス24（2年目終わり）・マス42（ゴール）</div>
     </div>
   </div>
-  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>マス10・マス24・ゴールは<strong>全員ここで止まる</strong></li><li>給料・配当・国債の利子をもらう → 次の年の保険 → 株の売買</li></ul></div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>マス11・マス24・ゴールは<strong>全員ここで止まる</strong></li><li>給料・配当・国債の利子をもらう → 次の年の保険 → 株の売買</li></ul></div>
   <div class="forced-flow">
     <div class="forced-step">
       <div class="forced-step-num">1</div>
@@ -1134,7 +1134,7 @@ budoux/module/parser.js:
       <div class="asset-icon">💹</div>
       <div class="asset-name">積立NISA</div>
       <div class="asset-detail">
-        <strong>いつ：</strong>マス6（1年目）と、毎年の強制ストップ（マス10・24）で積み立てられる<br>
+        <strong>いつ：</strong>1年に1マス：マス6（1年目・10万まで）・マス13（2年目・20万まで）・マス33（3年目・30万まで）で積み立てられる<br>
         <strong>1回：</strong>5万円か10万円<br>
         <strong>ゴール時：</strong>早く積み立てた分ほど大きく増える（1年目の分×3、2年目の分×2.5、3年目の分×2）
       </div>
@@ -1222,7 +1222,7 @@ budoux/module/parser.js:
   <div class="info-box green">
     <strong>保険料：</strong>年3万円（<strong>フリーターは1万円</strong>）。各年度のスタート時に加入を宣言して支払う<br>
     <strong>効果：</strong>加入した年度内の「保険対象」ハプニング被害を<strong>0円</strong>に<br>
-    <strong>年度は人それぞれ：</strong>マス10を通過したら2年目、マス24を通過したら3年目。先に進んだ人がいても、自分の年度の保険で判定する<br>
+    <strong>年度は人それぞれ：</strong>マス11を通過したら2年目、マス24を通過したら3年目。先に進んだ人がいても、自分の年度の保険で判定する<br>
     <strong>対象外：</strong>株価大暴落(40)・財政悪化(39)・信用収縮・税金・国債危機・銀行破綻、および<strong>マス24（2年目決算）のハプニング</strong>は防げない
   </div>
 

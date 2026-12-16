@@ -440,6 +440,17 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .rf-bar > i { display:block; height:100%; }
 .rf-legend { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11px; font-weight:800; color:var(--text2); margin-bottom:6px; }
 .rf-legend b { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; vertical-align:middle; }
+.rg-box { border:3px solid var(--border); border-radius:16px; background:#fffbeb; padding:12px 14px; margin:8px 0 12px; text-align:left; }
+.rg-box h3 { font-size:16px; font-weight:900; margin:0 0 8px; }
+.rg-sum { font-size:13.5px; font-weight:700; line-height:1.7; }
+.rg-sum small { font-size:11px; color:var(--text2); }
+.rg-sum strong { font-size:18px; color:var(--red); }
+.rg-h { font-size:12.5px; font-weight:900; margin:10px 0 4px; }
+.rg-row { display:grid; grid-template-columns:9.4em minmax(0,1fr) 5.5em; gap:8px; align-items:center; font-size:13px; font-weight:900; padding:3px 0; }
+.rg-row span small { display:block; font-size:10.5px; color:var(--text2); font-weight:800; }
+.rg-row i { display:block; height:16px; border:2.5px solid var(--border); border-radius:6px; background:#93c5fd; }
+.rg-row b { text-align:right; }
+.rg-note { margin-top:10px; font-size:12px; font-weight:700; line-height:1.7; color:var(--text2); border-top:2px dashed #e2e8f0; padding-top:8px; }
 .rf-learn { border:3px solid var(--border); border-radius:16px; background:#f0f9ff; padding:10px 12px; margin:8px 0 12px; }
 .rf-learn h3 { font-size:15px; font-weight:900; margin:0 0 6px; }
 .rf-lc { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 8px; padding:7px 0; border-top:2px dashed #cbd5e1; }
@@ -1641,7 +1652,7 @@ body.peeking #peek-back { display:block; }
     <div class="ss-title">
       <span style="color:#ff6b6b">ビ</span><span style="color:#4facfe">リ</span><span style="color:#4ade80">オ</span><span style="color:#ff9f43">ン</span><span style="color:#d8b4fe">バ</span><span style="color:#ff6b6b">ト</span><span style="color:#4facfe">ル</span>
     </div>
-    <div class="ss-sub">知識・運・決断力が試される<br>超実践型金融ボードゲーム</div>
+    <div class="ss-sub">3年で、いちばんお金を<br>増やした人が勝ち。</div>
   </div>
 
   <!-- ボタン -->
@@ -1729,17 +1740,17 @@ body.peeking #peek-back { display:block; }
 
   <!-- タイトルロゴ -->
   <div class="lobby-logo">
-    <div class="ll-badge">💰 FINANCIAL BOARD GAME</div>
+    <div class="ll-badge">FINANCIAL BOARD GAME</div>
     <div class="ll-title">
       <span style="color:#ff6b6b">ビ</span><span style="color:#4facfe">リ</span><span style="color:#4ade80">オ</span><span style="color:#ff9f43">ン</span><span style="color:#d8b4fe">バ</span><span style="color:#ff6b6b">ト</span><span style="color:#4facfe">ル</span>
     </div>
-    <div class="ll-sub">知識・運・決断力が試される超実践型金融ゲーム</div>
+    <div class="ll-sub">3年で、いちばんお金を増やした人が勝ち。</div>
   </div>
 
   <div class="ob-card" style="max-width:400px">
     <!-- 名前 -->
     <div class="ob-field">
-      <label>👤 あなたの名前（最大8文字）</label>
+      <label>あなたの名前（8文字まで）</label>
       <input class="ob-input" id="lobby-name" placeholder="プレイヤー名" maxlength="8">
     </div>
 
@@ -1762,7 +1773,7 @@ body.peeking #peek-back { display:block; }
         <div class="rcb-label">ROOM CODE</div>
         <div class="rcb-code" id="rcb-code">——</div>
         <div class="rcb-url" id="rcb-url"></div>
-        <button class="copy-btn" onclick="copyRoomUrl()">🔗 URLをコピー</button>
+        <button class="copy-btn" onclick="copyRoomUrl()">URLをコピー</button>
       </div>
     </div>
 
@@ -1770,7 +1781,7 @@ body.peeking #peek-back { display:block; }
 
     <!-- ルームコード入力 → 参加 -->
     <div class="ob-field" style="margin-bottom:8px">
-      <label>🔑 ルームコード（6桁）</label>
+      <label>ルームコード（6桁）</label>
       <input class="ob-input ob-input-code" id="join-code" placeholder="XXXXXX"
         maxlength="6" style="text-transform:uppercase;ime-mode:disabled"
         inputmode="text"
@@ -1780,7 +1791,7 @@ body.peeking #peek-back { display:block; }
         oninput="if(!event.isComposing){this.value=this.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,6)}">
     </div>
     <button class="ob-btn ob-btn-blue" onclick="joinRoom()" style="font-size:15px">
-      🚪 参加する →
+      参加する
     </button>
     <button class="ob-btn ob-btn-gray" onclick="backToStart()" style="margin-top:10px">← タイトルに戻る</button>
   </div>
@@ -1794,7 +1805,7 @@ body.peeking #peek-back { display:block; }
       <div class="rcb-label">ROOM CODE</div>
       <div class="rcb-code" id="w-code">——</div>
       <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
-        <button class="copy-btn" onclick="copyRoomUrl()">🔗 URLをコピー</button>
+        <button class="copy-btn" onclick="copyRoomUrl()">URLをコピー</button>
         <button class="copy-btn" onclick="shareRoomInvite()" style="background:#06c755;color:#fff">📤 招待を送る</button>
       </div>
       <div id="w-qr-wrap" style="margin-top:10px;display:none">
@@ -1864,7 +1875,7 @@ body.peeking #peek-back { display:block; }
         <button class="cnt-btn" onclick="setBotFillTarget(5)">5</button>
         <button class="cnt-btn" onclick="setBotFillTarget(6)">6</button>
       </div>
-      <div style="font-size:12px;font-weight:900;color:var(--text2);margin-bottom:6px;text-align:center">🤖 Botの強さ</div>
+      <div style="font-size:12px;font-weight:900;color:var(--text2);margin-bottom:6px;text-align:center">CPUの強さ</div>
       <div class="cnt-row" id="botstrength-row" style="margin-bottom:6px">
         <button class="cnt-btn" onclick="setBotLevelWait('easy')">かんたん</button>
         <button class="cnt-btn active" onclick="setBotLevelWait('normal')">ふつう</button>
@@ -1916,9 +1927,9 @@ body.peeking #peek-back { display:block; }
       <button class="cnt-btn" onclick="setCount(5)">5</button>
       <button class="cnt-btn" onclick="setCount(6)">6</button>
     </div>
-    <div class="s-lbl">プレイヤー名 ＆ 🤖Bot</div>
+    <div class="s-lbl">プレイヤー名（チェックでCPU）</div>
     <div class="names-grid" id="names-grid"></div>
-    <div class="s-lbl">🤖 Botの強さ</div>
+    <div class="s-lbl">CPUの強さ</div>
     <div class="cnt-row" id="bot-level-row">
       <button class="cnt-btn" onclick="setBotLevel('easy')">かんたん</button>
       <button class="cnt-btn" onclick="setBotLevel('normal')">ふつう</button>
@@ -2090,8 +2101,8 @@ body.peeking #peek-back { display:block; }
     <div class="rq-foot">
       <div class="rq-dots" id="rq-dots"></div>
       <div class="tut-nav">
-        <button class="tut-btn" id="rq-prev" onclick="rqGo(-1)">← 戻る</button>
-        <button class="tut-btn go" id="rq-next" onclick="rqGo(1)">次へ →</button>
+        <button class="tut-btn" id="rq-prev" onclick="rqGo(-1)">戻る</button>
+        <button class="tut-btn go" id="rq-next" onclick="rqGo(1)">次へ</button>
       </div>
       <div class="rq-sub">
         <label id="rq-hide-wrap"><input type="checkbox" id="rq-hide">次から表示しない</label>
@@ -2121,11 +2132,11 @@ body.peeking #peek-back { display:block; }
     </div>
     <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:12px">※オンラインゲームの最終順位を自動記録します</div>
     <div class="rp-tab-row">
-      <button class="rp-tab active" id="tab-today" onclick="switchRankTab('today')">📅 今日</button>
-      <button class="rp-tab" id="tab-month" onclick="switchRankTab('month')">📆 今月</button>
+      <button class="rp-tab active" id="tab-today" onclick="switchRankTab('today')">今日</button>
+      <button class="rp-tab" id="tab-month" onclick="switchRankTab('month')">今月</button>
       <button class="rp-tab" id="tab-all"   onclick="switchRankTab('all')"><svg class="ic"><use href="#ic-trophy"></use></svg> 歴代</button>
     </div>
-    <div id="rp-list"><div class="rp-empty">⏳ 読み込み中...</div></div>
+    <div id="rp-list"><div class="rp-empty">読み込み中…</div></div>
   </div>
 </div>
 
@@ -2138,28 +2149,28 @@ body.peeking #peek-back { display:block; }
     <div class="sp-row" style="background:#fffbeb;border-radius:12px;padding-left:8px;padding-right:8px">
       <div class="sp-info">
         <div class="sp-label">🎓 慣れた人モード</div>
-        <div class="sp-desc">何回か遊んだ人向け。<strong>ルール早わかり・かんたん解説・はじめてガイドを出さず、演出を短く</strong>します（サクサクモードON）。株の「最大」ボタンはいつでも使えます。</div>
+        <div class="sp-desc">説明を出さず、演出も短くします。何回か遊んだ人向け</div>
       </div>
       <div class="toggle" id="pro-toggle" onclick="toggleProMode()"></div>
     </div>
     <div class="sp-row">
       <div class="sp-info">
         <div class="sp-label"><svg class="ic"><use href="#ic-hint"></use></svg> かんたん解説モード</div>
-        <div class="sp-desc">ONにすると、株・国債・不動産などを買うときに<strong>「これって何？どんなメリットがある？」</strong>という解説が画面に表示されます。<br>初めてプレイする方や、金融を学びたい方におすすめ！</div>
+        <div class="sp-desc">買うときに、その商品の説明を画面に出します。はじめての人におすすめ</div>
       </div>
       <div class="toggle" id="beginner-toggle" onclick="toggleBeginner()"></div>
     </div>
     <div class="sp-row">
       <div class="sp-info">
         <div class="sp-label"><svg class="ic"><use href="#ic-beginner"></use></svg> はじめてガイド</div>
-        <div class="sp-desc">ゲーム中に<strong>初めて登場した要素だけ</strong>、その場に1行の解説メモを表示します（各要素につき1回だけ・じゃまになりません）。<br><button onclick="resetJitGuide()" style="margin-top:6px;background:#f1f5f9;border:2px solid var(--border);border-radius:10px;padding:3px 10px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit">表示履歴をリセット</button></div>
+        <div class="sp-desc">はじめて出てきたものだけ、1行の説明を出します（1回ずつ）<br><button onclick="resetJitGuide()" style="margin-top:6px;background:#f1f5f9;border:2px solid var(--border);border-radius:10px;padding:3px 10px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit">表示履歴をリセット</button></div>
       </div>
       <div class="toggle" id="jit-toggle" onclick="toggleJitGuide()"></div>
     </div>
     <div class="sp-row">
       <div class="sp-info">
         <div class="sp-label"><svg class="ic"><use href="#ic-bolt"></use></svg> サクサクモード</div>
-        <div class="sp-desc">ルーレット・サイコロ・文字送りなど<strong>演出の待ち時間を短縮</strong>します。ゲームのルールや進行手順は変わりません。<br><strong>ローカルモード専用</strong>（オンライン対戦では通常速度で動作します）。</div>
+        <div class="sp-desc">ルーレットやサイコロの待ち時間を短くします（ルールは同じ・ローカルだけ）</div>
       </div>
       <div class="toggle" id="fastfx-toggle" onclick="toggleFastFx()"></div>
     </div>
@@ -2356,7 +2367,7 @@ function miniMapGo(i){
 }
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
-const APP_VERSION = '2026.12.08';
+const APP_VERSION = '2026.12.16';
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3100,11 +3111,11 @@ function rqRender(){
   document.getElementById('rq-dots').innerHTML = pages.map((_,i)=>`<i class="${i===_rqIdx?'on':''}"></i>`).join('');
   document.getElementById('rq-prev').disabled = _rqIdx === 0;
   const last = _rqIdx === pages.length - 1;
-  document.getElementById('rq-next').textContent = last ? (_rqOpt.atStart ? '🎲 はじめる！' : 'OK') : '次へ →';
+  document.getElementById('rq-next').textContent = last ? (_rqOpt.tutorial ? '練習プレイをはじめる' : _rqOpt.atStart ? 'はじめる' : 'OK') : '次へ';
 }
 function rqGo(d){
   const n = rqPages(_rqOpt).length;
-  if(d > 0 && _rqIdx === n - 1){ closeRuleQuick(); return; }
+  if(d > 0 && _rqIdx === n - 1){ const tut = _rqOpt.tutorial; closeRuleQuick(); if(tut) startTutorialPractice(); return; }
   _rqIdx = Math.max(0, Math.min(n - 1, _rqIdx + d));
   rqRender();
 }
@@ -3117,7 +3128,8 @@ function closeRuleQuick(){
 function openRuleQuickNow(){ openRuleQuick({ short: (G && G.players && G.players.length) ? !!G.shortMode : undefined }); }
 
 let _tutIdx = 0;
-function openTutorial(){ _tutIdx = 0; renderTutSlide(); document.getElementById('tutorial-overlay').classList.add('open'); }
+function openTutorial(){ openRuleQuick({ tutorial:true }); } // 遊び方＝ルール早わかり（最後に練習プレイ）。古いスライドは使わない
+function openTutorialSlidesOld(){ _tutIdx = 0; renderTutSlide(); document.getElementById('tutorial-overlay').classList.add('open'); }
 function closeTutorial(){ document.getElementById('tutorial-overlay').classList.remove('open'); }
 function tutPrev(){ if(_tutIdx > 0){ _tutIdx--; renderTutSlide(); } }
 function tutNext(){
@@ -3427,7 +3439,7 @@ function setCount(n){
     g.innerHTML+=`<div class="nf"><label style="color:${COLORS[i].bg}">Player ${i+1}</label>
       <div style="display:flex;align-items:center;gap:8px">
         <input id="ni-${i}" value="Player ${i+1}" style="flex:1;min-width:0">
-        <label style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;color:var(--text2)"><input type="checkbox" id="bot-${i}" ${i>=1?'checked':''} style="width:17px;height:17px">🤖Bot</label>
+        <label style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;color:var(--text2)"><input type="checkbox" id="bot-${i}" ${i>=1?'checked':''} style="width:17px;height:17px">CPU</label>
       </div></div>`;
   }
 }
@@ -3884,7 +3896,7 @@ function renderAll(){
     } else {
       const turnChip = LOCAL_MODE
         ? (curP.isBot
-            ? `<span class="turn-chip bot">🤖 Botが自動プレイ中…</span>`
+            ? `<span class="turn-chip bot">CPUが自動プレイ中…</span>`
             : `<span class="turn-chip you">${IC('dice')} サイコロを振ろう！</span>`)
         : '';
       turnAnn.innerHTML=`<span style="color:var(--orange); font-size:13px; display:block; margin-bottom:2px;">ビリオンバトル${isShortMode() ? '（⏱️ショート：どのマスでも売買OK）' : ''}</span><strong style="color:${curP.color?.bg||'#333'}; font-size:20px;">${curP.name}</strong> <span style="font-size:12px;">のターン</span>${turnChip}`;
@@ -3894,7 +3906,7 @@ function renderAll(){
     const rollHint = document.querySelector('#dice-area .roll-hint');
     const _botTurn = LOCAL_MODE && !!curP?.isBot;
     if(diceArea) diceArea.classList.toggle('disabled', _botTurn || (typeof isMoving!=='undefined' && isMoving));
-    if(rollHint) rollHint.innerHTML = _botTurn ? '🤖 Bot操作中…' : 'タップして振る！';
+    if(rollHint) rollHint.innerHTML = _botTurn ? 'CPUの番…' : 'タップして振る！';
   }
 
   // ─ モバイル縦画面のみ下部バー更新 ─
@@ -3931,7 +3943,7 @@ function renderAll(){
       mobDiceArea.style.opacity = mobActive ? '1' : '0.45';
       mobDiceArea.style.pointerEvents = mobActive ? 'auto' : 'none';
       const mh = document.getElementById('mob-roll-hint');
-      if(mh && !isMoving) mh.textContent = curP.isBot ? '🤖CPU' : (mobActive ? 'TAP!' : '待機中');
+      if(mh && !isMoving) mh.textContent = curP.isBot ? 'CPU' : (mobActive ? 'TAP!' : '待機中');
     }
   }
 }
@@ -4710,6 +4722,7 @@ function botPickButton(btns){
 // ─── 移動バナー：「🎲4 マス進む → マス12『…』」を画面上部に表示（観戦者にも共有）───
 // 通過ボーナス（止まらずに通り過ぎたとき）を、見逃さないよう画面中央に出す。観戦者にも小窓で共有
 function passPop(p, name, amt, note){
+  if(amt > 0) p.earned = (p.earned||0) + amt;
   document.getElementById('pass-pop')?.remove();
   const el = document.createElement('div');
   el.id = 'pass-pop';
@@ -4933,14 +4946,14 @@ async function receiveSalary(p, year, textPrefix) {
 
         if(p.job === 'emp') {
             const s = {1:300000, 2:500000, 3:600000}[year] || 0;
-            p.cash += s;
+            p.cash += s; p.earned = (p.earned||0) + s; // 働いて得たお金（最後の「現実とくらべる」用）
             log(`<span style="color:${p.color.bg}">${p.name}</span> 給料 <span class="lp">+${fmtM(s)}</span>`);
             showModal({type:'t-event', tag:'給料日', title:'給料支給！', fullScreen:true, desc: `${textPrefix}<br>会社員の安定したお給料です。`, eff:`+${fmtM(s)}`, effc:'plus', acts:[{lbl:'受け取る', p:true, fn:()=>{closeModal(); resolve(s);}}]});
         } else if(p.job === 'fre') {
             if(year >= 2) {
                 const roll = Math.floor(Math.random()*6)+1;
                 const s = roll*100000;
-                p.cash += s;
+                p.cash += s; p.earned = (p.earned||0) + s; // 働いて得たお金（最後の「現実とくらべる」用）
                 log(`<span style="color:${p.color.bg}">${p.name}</span> フリーター収入(ギグ) <span class="lp">+${fmtM(s)}</span>`);
                 showModal({type:'t-event', tag:'給料日', title:'フリーター収入（ギグ）', fullScreen:true, desc: `${textPrefix}<br>ギグワークの収入！🎲<strong>${roll}</strong> × 10万円`, eff:`+${fmtM(s)}`, effc:'plus', acts:[{lbl:'受け取る', p:true, fn:()=>{closeModal(); resolve(s);}}]});
             } else {
@@ -4966,7 +4979,7 @@ async function receiveSalary(p, year, textPrefix) {
                         die.classList.remove('spin');
                         die.innerHTML = icoAll(['⚀','⚁','⚂','⚃','⚄','⚅'][roll-1]); die.style.color = 'var(--red)'; die.style.transform = 'scale(1.2)';
                         const s = roll * mult;
-                        p.cash += s;
+                        p.cash += s; p.earned = (p.earned||0) + s; // 働いて得たお金（最後の「現実とくらべる」用）
                         log(`<span style="color:${p.color.bg}">${p.name}</span> 投資利益 <span class="lp">+${fmtM(s)}</span>`);
                         setTimeout(() => {
                             showModal({type:'t-event', tag:'給料日', title:'投資の成果！', fullScreen:true, desc: `出目は ${roll}！<br>${roll} × ${fmtM(mult)} = ${fmtM(s)}`, eff:`+${fmtM(s)}`, effc:'plus', acts:[{lbl:'受け取る', p:true, fn:()=>{closeModal(); resolve(s);}}]});
@@ -6383,7 +6396,7 @@ async function processCell(p, cell){
       break;
     }
     case 20:
-      if(p.job==='emp') { p.cash+=500000; showModal({type:'t-event', tag:cell.name, title:'中間ボーナス', desc:buildDesc(cell), eff:'+500,000円', effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); }
+      if(p.job==='emp') { p.cash+=500000; p.earned=(p.earned||0)+500000; showModal({type:'t-event', tag:cell.name, title:'中間ボーナス', desc:buildDesc(cell), eff:'+500,000円', effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); }
       else { showModal({type:'t-info', tag:cell.name, title: p.job==='fre' ? 'フリーターは対象外' : '投資家は対象外', desc:buildDesc(cell, '中間ボーナスは<strong>会社員だけ</strong>がもらえます。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;
     case 21: {
       const hc21 = await spinRoulette('ハプニング発生！', HAPPS, 't-happen');
@@ -6632,7 +6645,7 @@ async function processCell(p, cell){
       break;
     }
     case 34: 
-      if(p.job==='emp') { p.cash+=2000000; p.gotRetire = true; showModal({type:'t-event', tag:cell.name, title:'退職金支給！', desc:buildDesc(cell), eff:'+2,000,000円', effc:'plus', acts:[{lbl:'最高！',p:true,fn:()=>{closeModal();nextFn();}}]}); }
+      if(p.job==='emp') { p.cash+=2000000; p.earned=(p.earned||0)+2000000; p.gotRetire = true; showModal({type:'t-event', tag:cell.name, title:'退職金支給！', desc:buildDesc(cell), eff:'+2,000,000円', effc:'plus', acts:[{lbl:'最高！',p:true,fn:()=>{closeModal();nextFn();}}]}); }
       else { showModal({type:'t-info', tag:cell.name, title: p.job==='fre' ? 'フリーターは対象外' : '投資家は対象外', desc:buildDesc(cell, '退職金は<strong>会社員だけ</strong>がもらえます。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;
     // case 35（旧:国債売却2倍）・case 38（旧:ふるさと納税）はイベントカードマスへ転用（上の case 3/11/16/31/35/38 で処理）
     case 36: promptBuyGold(p, cell, nextFn); break;
@@ -6963,12 +6976,14 @@ function showReflection(){
   const b = document.createElement('button');
   b.id = 'w-reflect'; b.className = 'wreflect'; b.textContent = 'ふりかえり（現実のお金とくらべる）';
   b.onclick = openReflection;
-  const again = w.querySelector('.wagain');
-  if(again) w.insertBefore(b, again); else w.appendChild(b);
+  // 「もう一度プレイ／タイトルに戻る」の行の前に入れる（ボタンは行の中にあるので、行そのものを基準にする）
+  const again = w.querySelector('.wagain-row') || w.querySelector('.wagain');
+  const ref = again && again.parentNode === w ? again : null;
+  if(ref) w.insertBefore(b, ref); else w.appendChild(b);
   const s = document.createElement('button');
-  s.id = 'w-share'; s.className = 'wreflect'; s.style.background = '#fff'; s.textContent = '📤 結果をシェア';
+  s.id = 'w-share'; s.className = 'wreflect'; s.style.background = '#fff'; s.textContent = '結果をシェア';
   s.onclick = shareResult;
-  if(again) w.insertBefore(s, again); else w.appendChild(s);
+  if(ref) w.insertBefore(s, ref); else w.appendChild(s);
 }
 // 自分（ローカルなら人間プレイヤーの最上位）の順位を、LINE・X などにシェア
 async function shareResult(){
@@ -7040,6 +7055,27 @@ function realWorldLessons(p){
   ['stock','nisa','ins','cash'].forEach(add);
   return pick.map(key => L[key]);
 }
+// ゲームでの増え方を、現実の増え方（毎年一定の利回りと考えた目安）にあてはめると何年分か
+function realGrowthHtml(p){
+  const START = 100000;
+  const base = START + (p.earned || 0);
+  const fin = Math.max(0, p.cash);
+  const mult = base > 0 ? fin / base : 0;
+  const yrs = r => Math.log(mult) / Math.log(1 + r);
+  const fmtY = y => y < 1 ? '1年未満' : y >= 100 ? '100年以上' : `約${Math.round(y)}年`;
+  const rates = [[0.03,'年3%','分散して手堅く'],[0.05,'年5%','世界の株に長く'],[0.07,'年7%','かなりうまくいった']];
+  let body;
+  if(mult > 1.02){
+    const maxY = Math.min(100, yrs(0.03));
+    body = `<div class="rg-sum">働いて得たお金 <b>${fmtM(base)}</b><small>（最初の10万円＋給料・ボーナス）</small><br>→ 最後の資産 <b>${fmtM(fin)}</b> ＝ <strong>${mult.toFixed(1)}倍</strong>（ゲームの3年で）</div>
+      <div class="rg-h">現実で同じ${mult.toFixed(1)}倍にするには</div>
+      ${rates.map(([r,l,d]) => { const y = yrs(r); return `<div class="rg-row"><span>${l}<small>${d}</small></span><i style="width:${Math.max(6, Math.min(100, y / maxY * 100))}%"></i><b>${fmtY(y)}</b></div>`; }).join('')}`;
+  } else {
+    body = `<div class="rg-sum">働いて得たお金 <b>${fmtM(base)}</b> → 最後の資産 <b>${fmtM(fin)}</b>。<strong>${mult < 1 ? '働いたお金より減ってしまった' : 'ほぼ働いたぶんだけ'}</strong>（投資や出来事でのプラスがなかった）</div>`;
+  }
+  return `<div class="rg-box"><h3>ゲームと現実：お金の増え方のちがい</h3>${body}
+    <div class="rg-note"><b>72の法則</b>：お金が2倍になる年数 ≒ 72 ÷ 年利。年5%なら約14年で2倍、約28年で4倍。<br>現実の3年だと、年5%でも約1.16倍。ゲームは何十年分の増え方を3年にぎゅっと詰めています。現実の投資は元本が減ることもあります。</div></div>`;
+}
 function openReflection(){
   document.getElementById('reflect-ov')?.remove();
   const _sortedR = [...G.players].sort((a,b) => b.cash - a.cash);
@@ -7067,7 +7103,8 @@ function openReflection(){
   const ov = document.createElement('div');
   ov.id = 'reflect-ov';
   ov.innerHTML = `<div class="rf-box">
-    <h2>📝 ふりかえり</h2>
+    <h2>ふりかえり</h2>
+    ${realGrowthHtml(_meR)}
     ${learnHtml}
     <div class="rf-sub">どの資産でお金が増えたか、どこで減ったかを見てみよう</div>
     ${cards}
@@ -7337,7 +7374,7 @@ async function loadRanking(tab) {
     });
 
     if(entries.length === 0) {
-      listEl.innerHTML = '<div class="rp-empty">📊 データがありません<br>ゲームを完了すると記録されます！</div>';
+      listEl.innerHTML = '<div class="rp-empty">まだ記録がありません<br>オンラインで1ゲーム終えると記録されます</div>';
       return;
     }
 
@@ -8892,8 +8929,26 @@ function updateBGMBtn(){}
 // ═══════════════════════════════════════════
 //  ターンアナウンスオーバーレイ
 // ═══════════════════════════════════════════
+// はじめての人：最初の3回の自分の番だけ、「次にやること」を1行で出す（慣れた人モード・練習プレイでは出さない）
+function beginnerCoach(player){
+  try {
+    if(!player || player.isBot || window._tutorial) return;
+    if(localStorage.getItem('biribato_pro') === '1') return;
+    if(!LOCAL_MODE && player.id !== myId) return;
+    const n = player._coachN = (player._coachN || 0) + 1;
+    if(n > 3) return;
+    const short = isShortMode();
+    const msg = [
+      `${escHtml(player.name)}の番。<strong>サイコロ</strong>を押すと進みます。止まったマスの指示に従えばOK`,
+      short ? '株は<strong>相場が安いときに買う</strong>のが基本。売買タイムで「株を買う」→ 株数を選ぶ' : '<strong>市場マス（左下に印）</strong>に止まると相場が変わって株を売り買いできる。安いときに買おう',
+      '<strong>マス10</strong>で1年目がおわり、全員止まって給料と配当。保険に入るかもここで決める',
+    ][n-1];
+    setTimeout(() => showCoach(msg, 6500), 300);
+  } catch(e){}
+}
 async function showTurnAnnounce(player) {
   if(!player) return;
+  setTimeout(() => beginnerCoach(player), 1700);
   const isBot = !!player.isBot;
   const isMe = !isBot && (player.id === myId || LOCAL_MODE);
   const col = player.color?.bg || '#888';

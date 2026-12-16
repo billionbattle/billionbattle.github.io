@@ -1307,6 +1307,9 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .mg-turnres .up{color:#16a34a}.mg-turnres .dn{color:var(--red)}
 .mg-turnres .tot{font-size:15px;margin-top:4px}
 .rg-sum strong,.rg-sum b{white-space:nowrap}
+.rf-legh{width:100%;font-size:10.5px;font-weight:900;color:var(--text2)}
+.rf-legend small{margin-left:4px;font-size:10.5px;font-weight:900;white-space:nowrap}
+.rf-legend small.up{color:#16a34a}.rf-legend small.dn{color:var(--red)}
 .tq-chips a.debt{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .tq-chips a.debt small{font-size:10px;font-weight:800}
 .mkt-list .mk-h{font-size:10px;color:var(--text2);border-bottom:1px dashed #cbd5e1}
@@ -2468,7 +2471,7 @@ const CELLS = [
   {i:2,  type:'tax',    name:'会社の飲み会', sub:'会社員は-1万円', forced:false, info:'会社員は交際費として1万円支払います。投資家は参加しません。'},
   {i:3,  type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場で株の売買が可能です。'},
   {i:4,  type:'happen', name:'競馬に行った', sub:'サイコロ勝負！', forced:false, info:'ギャンブルに挑戦。当たるか外れるかは運次第！'},
-  {i:5,  type:'happen', name:'旅行で無駄遣い', sub:'-3万円 / 市場', isMarket:true, forced:false, info:'リフレッシュも大事ですが、出費は痛い。その後市場取引。'},
+  {i:5,  type:'tax',    name:'スマホ代', sub:'月5,000円×12か月 / 市場', isMarket:true, forced:false, info:'【金融知識】毎月かならずかかるお金を「固定費」といいます。月5,000円でも1年で6万円。プランを見直すだけで、何年も効いてきます。'},
   {i:6,  type:'bonds',  name:'積立NISA開始', sub:'NISA（ゴールで3倍）', forced:false, info:'【金融知識】長期・積立・分散投資を支援する非課税制度です。早く始めるほど複利効果で将来の資産が大きくなりやすいです。最大10万円まで積み立てでき、ゴール時に3倍になります。'},
   {i:7,  type:'salary', name:'単発の副業', sub:'+3万円', forced:false, info:'スキルを活かして副収入をゲット！'},
   {i:8,  type:'salary', name:'社内コンペ入賞', sub:'会社員+10万/市場', isMarket:true, forced:false, info:'会社員のみ、社内での活躍が認められ臨時収入。その後市場取引。'},
@@ -2499,7 +2502,7 @@ const CELLS = [
   {i:33, type:'happen', name:'火災発生', sub:'最高額の不動産失う', forced:false, info:'災害リスク。保険に入っていればこの被害を防ぐことができます。'},
   {i:34, type:'event',  name:'遺産相続', sub:'サイコロ×30万・NISA', isMarket:true, forced:false, info:'【金融知識】相続した財産には相続税がかかることがありますが、「3,000万円＋600万円×相続人の数」までは非課税。実際に相続税を払うのは亡くなった人の1割ほどです。'},
   {i:35, type:'pass',   name:'【通過】退職金', sub:'会社員+200万 / 市場', isMarket:true, forced:false, info:'会社員であれば長年の勤務が報われ、大きな退職金が入ります。'},
-  {i:36, type:'event',  name:'国債売却＋イベント', sub:'2倍売却＋カード', forced:false, info:'イベントカードを引き、国債を2倍で売却できる。転落会社員は「出世」で復帰のチャンス。'},
+  {i:36, type:'tax',    name:'保険の見直し', sub:'月3,000円×12か月', forced:false, info:'【金融知識】生命保険やスマホの補償などの保険料も固定費。必要以上に入っていると、毎月少しずつお金が出ていきます。'},
   {i:37, type:'goldbuy',name:'金を買える', sub:'ゴールで換金', forced:false, info:'【金融知識】金（ゴールド）は「有事の金」と呼ばれ、株価暴落時やデフレなど、お金の価値が不安定な時に価値が上がりやすい安全資産です。'},
   {i:38, type:'happen', name:'市場が荒れている', sub:'ハプニングを引く', forced:false, info:'金融ショックの予兆。ハプニングカードを引きます。'},
   {i:39, type:'event',  name:'ふるさと納税＋イベント', sub:'寄付と返礼品＋カード', forced:false, info:'【金融知識】ふるさと納税は、上限までなら実質2,000円の負担で返礼品がもらえる制度。上限は収入や家族構成で決まり、こえた分は税金が戻りません（会社員はワンストップ特例で確定申告なしでもできる）。'},
@@ -4054,10 +4057,10 @@ function fitPcBoard(){
 }
 
 // ─── マスの名前：文節の区切り（|）でだけ改行する。「会社の飲/み会」のような変な改行をなくす ───
-const CELL_LBL = {1:'就職・|独立祝い',2:'会社の|飲み会',3:'イベント|カード',4:'競馬に|行った',5:'旅行で|無駄遣い',6:'積立NISA|開始',7:'単発の|副業',8:'社内コンペ|入賞',9:'不動産を|買える',
+const CELL_LBL = {1:'就職・|独立祝い',2:'会社の|飲み会',3:'イベント|カード',4:'競馬に|行った',5:'スマホ代',6:'積立NISA|開始',7:'単発の|副業',8:'社内コンペ|入賞',9:'不動産を|買える',
   10:'イベント|カード',12:'サブスク|解約忘れ',13:'サウナで|整う',14:'決算|発表',15:'奪い取り|チャンス',16:'イベント|カード',17:'【通過】|2年目給料',18:'ビット|コイン',19:'AIに職を|奪われる',20:'【通過】|中間ボーナス',
   21:'市場が|荒れている',22:'確定申告|忘れる',23:'宝くじ',24:'金利|上昇',26:'連帯|保証人',27:'女性首相|誕生',28:'未上場株',29:'金利|上昇',30:'不動産売却|＋イベント',31:'ハプニング',32:'イベント|カード',33:'火災|発生',34:'遺産|相続',
-  35:'【通過】|退職金',36:'国債売却|＋イベント',37:'金を|買える',38:'市場が|荒れている',39:'ふるさと|納税',40:'財政|悪化',41:'株価|大暴落',42:'インフレで|目減り'};
+  35:'【通過】|退職金',36:'保険の|見直し',37:'金を|買える',38:'市場が|荒れている',39:'ふるさと|納税',40:'財政|悪化',41:'株価|大暴落',42:'インフレで|目減り'};
 function cellLbl(d){
   const raw = CELL_LBL[d.i] || String(d.name || '').replace(/<[^>]+>/g, '');
   return raw.split('|').map(x => `<span class="seg">${x}</span>`).join('<wbr>');
@@ -6792,10 +6795,6 @@ function comboOriginalThenMarket(p, cell){
   const after = () => isShortMode() ? checkMarket(p, cell) : nextTurn(); // 28/35/38 は通常は市場取引なし（ショートは取引チャンスあり）
   if(cellKey(cell.i)===29){ // 不動産5倍売却（どれを売るか選択・複数可）
     sellEstatesMenu(p, cell, after);
-  } else if(cellKey(cell.i)===35){ // 国債2倍売却
-    if(!p.bonds)p.bonds=[]; let bv=0; p.bonds.forEach(b=>{bv+=b.units*5000*2;}); p.cash+=bv; p.bonds=[];
-    if(bv>0){ if(!LOCAL_MODE)pushState(); showModal({type:'t-event', tag:'国債売却', title:'国債2倍売却！', desc:buildDesc(cell), eff:`+${bv.toLocaleString()}円`, effc:'plus', acts:[{lbl:'大儲け！',p:true,fn:()=>{closeModal();after();}}]}); }
-    else after();
   } else if(cellKey(cell.i)===38){ // ふるさと納税：寄付額を選ぶ。上限までなら自己負担2,000円で返礼品（寄付額の3割）、上限を超えた分は戻らない
     promptFurusato(p, after);
   } else after();
@@ -6928,7 +6927,7 @@ function cellKey(i){ return i <= 23 ? i : i === 24 ? 28 : i - 1; }
 async function processCell(p, cell){
   const ck = cellKey(cell.i);
   // 28/35/38 は「イベントカード＋元の効果」を併設（市場取引なし）。イベント処理後に元効果→ターン終了
-  const nextFn = (ck===29 || ck===35 || ck===38)
+  const nextFn = (ck===29 || ck===38)
     ? () => comboOriginalThenMarket(p, cell)
     : () => checkMarket(p, cell);
 
@@ -6943,13 +6942,21 @@ async function processCell(p, cell){
     case 16:
     case 31:
     case 29:
-    case 35:
     case 38: {
       await drawEventCard(p, cell, nextFn);
       break;
     }
     case 4: await playKeiba(p, cell, nextFn); break;
-    case 5: p.cash-=30000; showModal({type:'t-happen', tag:cell.name, title:'無駄遣い...', desc:buildDesc(cell), eff:'-30,000円', effc:'minus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
+    case 5: { // スマホ代（固定費）：月5,000円×12か月
+      const amt5 = 5000 * 12; p.cash -= amt5; renderAll();
+      showModal({type:'t-happen', tag:'固定費', title:'スマホ代を1年分払う', desc:`<div style="font-size:13.5px;font-weight:800;line-height:1.7">月 <b style="white-space:nowrap">5,000円</b> × 12か月 ＝ <strong style="color:var(--red);white-space:nowrap">年 ${fmtM(amt5)}</strong></div><div style="margin-top:6px;font-size:12px;color:var(--text2)">毎月かならず出ていくお金（固定費）は、小さく見えても1年でこんなに。安いプランにするだけで、毎年この差が残ります。</div>` + buildDesc(cell, ''), eff:`-${fmtM(amt5)}`, effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
+      break;
+    }
+    case 35: { // 保険の見直し（固定費）：月3,000円×12か月
+      const amt35 = 3000 * 12; p.cash -= amt35; renderAll();
+      showModal({type:'t-happen', tag:'固定費', title:'保険料を1年分払う', desc:`<div style="font-size:13.5px;font-weight:800;line-height:1.7">月 <b style="white-space:nowrap">3,000円</b> × 12か月 ＝ <strong style="color:var(--red);white-space:nowrap">年 ${fmtM(amt35)}</strong></div><div style="margin-top:6px;font-size:12px;color:var(--text2)">保険は「起きたら困ること」への備え。でも入りすぎると、毎月の固定費がふくらみます。何に入っているかをときどき見直そう。</div>` + buildDesc(cell, ''), eff:`-${fmtM(amt35)}`, effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
+      break;
+    }
     case 6: promptNisa(p, cell, nextFn); break;
     case 7: p.cash+=30000; showModal({type:'t-event', tag:cell.name, title:cell.sub, desc:buildDesc(cell), eff:'+30,000円', effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
     case 8:
@@ -7775,7 +7782,12 @@ function openReflection(){
     const seg = ['start','estates','stocks','ipo','gold','bonds','nisa'].map(key => [key, Math.max(0, Math.round(k[key]||0))]).filter(x => x[1] > 0);
     const tot = seg.reduce((a, x) => a + x[1], 0) || 1;
     const bar = seg.map(([key, v]) => `<i style="width:${(v/tot*100).toFixed(1)}%;background:${cols[key]}"></i>`).join('');
-    const leg = seg.map(([key, v]) => `<span><b style="background:${cols[key]}"></b>${names[key]} ${fmtM(v)}</span>`).join('');
+    // 内訳は「ゴールで受け取った額」。もうけ（受け取った額−買った値段）も並べて、あとから入れたお金が強く見えないようにする
+    const c0 = k.cost || {};
+    const pl = { estates:(k.estates||0)-(c0.estates||0), stocks:(k.stocks||0)-(c0.stocks||0)+(k.stkPL||0), ipo:(k.ipo||0)-(c0.ipo||0), gold:(k.gold||0)-(c0.gold||0), bonds:(k.bonds||0)-(c0.bonds||0), nisa:(k.nisa||0)-(c0.nisa||0) };
+    const plTxt = key => key === 'start' || !k.cost ? '' : `<small class="${pl[key]>=0?'up':'dn'}">もうけ ${pl[key]>=0?'+':'−'}${fmtM(Math.abs(Math.round(pl[key])))}</small>`;
+    const leg = `<div class="rf-legh">ゴールで受け取った額</div>` + seg.map(([key, v]) => `<span><b style="background:${cols[key]}"></b>${names[key]} ${fmtM(v)}${plTxt(key)}</span>`).join('')
+      + ((k.stkPL||0) !== 0 && !seg.some(x => x[0]==='stocks') ? `<span><b style="background:${cols.stocks}"></b>株（ゲーム中に売った分）<small class="${k.stkPL>=0?'up':'dn'}">もうけ ${k.stkPL>=0?'+':'−'}${fmtM(Math.abs(Math.round(k.stkPL)))}</small></span>` : '');
     const tips = reflectionTips(p).map(t => `<div class="rf-tip">${t}</div>`).join('');
     const c = p.color || {bg:'#888', tx:'#fff'};
     return `<div class="rf-card" style="border-color:${c.bg}">

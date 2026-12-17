@@ -230,7 +230,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .meff.plus { color: var(--green); } .meff.minus { color: var(--red); } .meff.gold { color: var(--orange); }
 .macts { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 /* PCでもボタンはいつも見える位置に（中身が長いときも、スクロールしないで押せる） */
-.mb { padding-bottom: 0; }
+.mb { padding-bottom: 0; overflow-x: hidden; }
 .mb > .macts { position: sticky; bottom: 0; z-index: 3; background: #fff; margin: 12px -28px 0; padding: 12px 28px 22px; border-radius: 0 0 20px 20px; box-shadow: 0 -8px 12px -10px rgba(15,23,42,.25); }
 .mb > .macts:empty { position: static; box-shadow: none; padding: 0; height: 22px; }
 .mbtn { flex: 1; min-width: 120px; padding: 14px 12px; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 900; font-size: 16px; border: 3px solid var(--border); cursor: pointer; border-radius: 16px; transition: all .1s; box-shadow: 0 4px 0 var(--border); -webkit-tap-highlight-color: transparent; }
@@ -1301,6 +1301,13 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .fx-cap{font-size:11px;font-weight:800;color:var(--text2);margin-top:4px}
 .fx-bar{display:block;width:100%;height:auto;margin:4px 0}
 .fx-its{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;font-weight:800}.fx-it{white-space:nowrap;display:inline-flex;align-items:center;gap:3px}.fx-it i{width:10px;height:10px;border:1.5px solid #2d3436;border-radius:3px;display:inline-block}.fx-it em{font-style:normal;font-size:10px;color:#16a34a;margin-left:2px}
+.fx-sum{font-size:12px;font-weight:900;margin:2px 0 4px}.fx-sum .ok{color:#15803d}.fx-sum .ng{color:#dc2626}
+.fx-chance{margin-top:8px;padding:8px;background:#ecfdf5;border:2px solid #34d399;border-radius:10px;font-size:12px;font-weight:800;line-height:1.5}
+.fx-ch-h{font-size:12px;font-weight:900;margin-bottom:6px}
+.fx-ch-b{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;width:100%;margin:0 0 5px;padding:6px 10px;background:#fff;border:2.5px solid #2d3436;border-radius:10px;font:inherit;font-weight:900;font-size:13px;text-align:left;cursor:pointer;box-shadow:0 3px 0 #2d3436}
+.fx-ch-b small{grid-column:1;font-size:11px;font-weight:800;color:var(--text2)}.fx-ch-b b{grid-row:1/3;grid-column:2;color:#15803d;white-space:nowrap}
+.fx-ch-b:active{transform:translateY(2px);box-shadow:0 1px 0 #2d3436}
+.fx-ch-n{font-size:11px;color:var(--text2)}
 .fx-note{font-size:11.5px;font-weight:800;color:var(--text2);margin-top:4px;line-height:1.5}
 .fx-rev{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 8px}
 .ins-sum{font-size:12.5px;font-weight:800;line-height:1.6;background:#eff6ff;border:2px solid #93c5fd;border-radius:10px;padding:7px 10px;margin:0 0 8px;text-align:left}
@@ -2462,7 +2469,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v65（2026.12.18）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v66（2026.12.18）</div>
   </div>
 </div>
 
@@ -2501,7 +2508,7 @@ const CELLS = [
   {i:16, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
   {i:17, type:'pass',   name:'【通過】2年目給料', sub:'不動産 / 市場', isMarket:true, forced:false, info:'マスを通過するだけでも給料がもらえます。止まれば不動産も買えます。'},
   {i:18, type:'ipo',    name:'ビットコイン', sub:'いくら入れる？', forced:false, info:'【金融知識】暗号資産は価格変動（ボラティリティ）が非常に激しい資産です。ハイリスク・ハイリターンの投機的な側面があります。'},
-  {i:19, type:'happen', name:'AIに職を奪われる', sub:'リストラ/イベント', forced:false, info:'時代の変化。会社員は次年度の給料が0円になる厳しいイベント。投資家は影響を受けません。'},
+  {i:19, type:'happen', name:'AIに職を奪われる', sub:'リストラ/イベント', forced:false, info:'時代の変化。会社員はフリーターになり、給料がギグ収入（サイコロ×10万円）に変わる厳しいイベント。投資家は影響を受けません。'},
   {i:20, type:'pass',   name:'【通過】中間ボーナス', sub:'会社員+50万 / 市場', isMarket:true, forced:false, info:'会社員特権のボーナス支給！その後市場取引。'},
   {i:21, type:'happen', name:'市場が荒れている', sub:'ハプニングカード', forced:false, info:'金融ショックが来た！ハプニングカードを引きます。保険加入状況で被害が変わります。'},
   {i:22, type:'tax',    name:'確定申告忘れる', sub:'会社員-5万/他-20万', forced:false, info:'【金融知識】会社員は会社が「年末調整」で税金を計算してくれますが、副業や投資のもうけ・自営業の収入は自分で「確定申告」が必要。申告を忘れると、本来の税金に加えて無申告加算税（15〜30%）や延滞税がかかります。'},
@@ -2651,7 +2658,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v65'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v66'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3403,7 +3410,7 @@ function rqAssetCards(){
     ['ビットコイン', btc, '×0.2〜3', '大きく増えるか、大きく減るか', ''],
     ['保険', ins, '年3万円', '火事・事故などのハプニングを防ぐ', 'def'],
     ['借金', debt, '利子20%', '現金がマイナスだと借金。会社員は5%', 'risk'],
-    ['固定費', fixedArt, '年15万', '毎年の決算で全員が払う。マス5・12・36で見直すと毎年安くなる', 'risk'],
+    ['固定費', fixedArt, '年10〜20万', '毎年の決算で全員が払う。見直さないと年々重くなる。決算の給料画面かマス5・12・36で見直す', 'risk'],
   ];
   return items.map(([n, art, big, t, c]) =>
     `<div class="rq-a ${c}"><div class="rq-a-art"><svg viewBox="0 0 120 80" aria-hidden="true">${art}</svg></div>`
@@ -6165,73 +6172,125 @@ function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
 }
 
 // 保険で防げるもの・防げないものの一覧（入る前に見せる）。カードの定義から作るので、数字やカードを変えても自動でそろう
-function insCoverHtml(){
+function insCoverHtml(cost){
+  cost = cost || 30000;
   const dmg = h => h.type==='cash' ? `（-${Math.abs(h.val)/10000}万）` : h.type==='estLoss' ? '（不動産1軒）' : '';
   const ok = HAPPS.filter(h => h.ins).map(h => h.name + dmg(h)).concat(['火災発生（マス33・不動産1軒）']);
   const ng = HAPPS.filter(h => !h.ins).map(h => h.name).concat(['株価大暴落（マス41）','財政悪化（マス40）','2年目おわりのハプニング']);
-  return `<div class="ins-sum">保険料は<b>1年 3万円</b>（入った年だけ有効。次の年の終わりにまた選ぶ）。防げるハプニングは<b>1回 10〜30万円</b>か<b>不動産1軒</b>の損。<br>1回でも当たれば元がとれる。何も起きなければ3万円は「安心料」。</div><div class="ins-cover"><div class="ok"><b>防げる</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
+  return `<div class="ins-sum">ハプニング保険は<b>1年 ${fmtM(cost)}</b>（入った年だけ有効。次の年の終わりにまた選ぶ。固定費の生命保険料とは別もの）。防げるハプニングは<b>1回 10〜30万円</b>か<b>不動産1軒</b>の損。<br>1回でも当たれば元がとれる。何も起きなければ保険料は「安心料」。</div><div class="ins-cover"><div class="ok"><b>防げる</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
 }
-// ─── 固定費（毎年の決算で全員が払う）。見直しマス（5・12・36）で見直すと、次の決算から毎年安くなる ───
+// ─── 固定費（毎年の決算で全員が払う）。1年目は軽く、見直さないと年々重くなる（値上げ・サブスクが増える）。
+//     見直しマス（5・12・36）か、年の終わりの給料画面の「見直しチャンス」で見直すと、次の年から毎年安い額で固定 ───
 const FIXED = {
-  phone: { name:'スマホ代', base:60000, cut:24000, fee:10000, color:'#fca5a5', how:'格安プランに乗りかえ', baseTxt:'大手プラン 月5,000円', cutTxt:'格安プラン 月2,000円' },
-  subs:  { name:'サブスク', base:54000, cut:12000, fee:0,     color:'#fcd34d', how:'使っていないサブスクを解約', baseTxt:'動画・音楽・ゲームなど 月4,500円', cutTxt:'よく使う1つだけ 月1,000円' },
-  ins:   { name:'保険料',   base:36000, cut:12000, fee:0,     color:'#c4b5fd', how:'入りすぎた保険を減らす', baseTxt:'スマホの補償・特約など 月3,000円', cutTxt:'必要なものだけ 月1,000円' },
+  phone: { name:'スマホ代',   base:[42000, 60000, 72000], cut:24000, fee:10000, color:'#fca5a5', how:'格安プランに乗りかえ',     baseTxt:['月3,500円','月5,000円','月6,000円'], cutTxt:'格安プラン 月2,000円' },
+  subs:  { name:'サブスク',   base:[30000, 54000, 72000], cut:12000, fee:0,     color:'#fcd34d', how:'使っていないサブスクを解約', baseTxt:['月2,500円','月4,500円','月6,000円'], cutTxt:'よく使う1つだけ 月1,000円' },
+  ins:   { name:'生命保険料', base:[30000, 36000, 54000], cut:12000, fee:0,     color:'#c4b5fd', how:'入りすぎた特約を外す',       baseTxt:['月2,500円','月3,000円','月4,500円'], cutTxt:'必要なものだけ 月1,000円' },
 };
 const FIXED_KEYS = ['phone','subs','ins'];
-function fixedItems(p){ const fx = p.fxCut || {}; return FIXED_KEYS.map(k => ({ k, name: FIXED[k].name, amt: fx[k] ? FIXED[k].cut : FIXED[k].base, base: FIXED[k].base, color: FIXED[k].color, cut: !!fx[k] })); }
-function fixedTotal(p){ return fixedItems(p).reduce((a, x) => a + x.amt, 0); }
-// 1年分の固定費を払う（決算の給料画面の中で呼ぶ）。払った額とその内訳を返す
+const FIXED_WHY = ['', 'サブスクが増えた・スマホを高いプランに変えた', '値上げ（スマホ・サブスク）と、保険の特約を足した'];
+function fxYearOfPos(pos){ return pos <= 11 ? 1 : pos <= 25 ? 2 : 3; } // 次に払う固定費が何年目の分か
+function fixedItems(p, yearNo){ const fx = p.fxCut || {}, y = Math.min(3, Math.max(1, yearNo||1)) - 1;
+  return FIXED_KEYS.map(k => ({ k, name: FIXED[k].name, amt: fx[k] ? FIXED[k].cut : FIXED[k].base[y], base: FIXED[k].base[y], color: FIXED[k].color, cut: !!fx[k] })); }
+function fixedTotal(p, yearNo){ return fixedItems(p, yearNo).reduce((a, x) => a + x.amt, 0); }
+// 1年分の固定費を払う（決算の給料画面の中で呼ぶ）
 function chargeFixed(p, yearNo){
-  const items = fixedItems(p), total = items.reduce((a, x) => a + x.amt, 0);
+  const items = fixedItems(p, yearNo), total = items.reduce((a, x) => a + x.amt, 0);
   p.cash -= total; p.fixedPaid = (p.fixedPaid||0) + total;
   p.fixedSavedAmt = (p.fixedSavedAmt||0) + items.reduce((a, x) => a + (x.base - x.amt), 0);
+  p.fixedMaxSave = (p.fixedMaxSave||0) + items.reduce((a, x) => a + (x.base - FIXED[x.k].cut), 0); // 全部見直していたら減らせた額
   log(`<span style="color:${p.color.bg}">${p.name}</span> 固定費（${yearNo}年目の1年分） <span class="lm">-${fmtM(total)}</span>`);
   return { items, total };
 }
-// 収入の帯：「固定費」と「手もとに残る分」に分ける（SVG）
+// 収入の帯：収入を「固定費」と「手もとに残る分」に分ける。固定費が収入より多いときは、はみ出した分を赤で見せる（SVG）
 function fixedBarSvg(income, items){
   const total = items.reduce((a, x) => a + x.amt, 0);
-  const W = 300, H = 30, scale = W / Math.max(income, total, 1);
+  const W = 300, H = 30, top = income > 0 ? 14 : 0, scale = W / Math.max(income, total, 1);
   let x = 0, segs = '';
-  items.forEach(it => { const w = it.amt * scale; segs += `<rect x="${x}" y="0" width="${w}" height="${H}" fill="${it.color}" stroke="#2d3436" stroke-width="2"/>` + (w >= 34 ? `<text x="${x + w/2}" y="19" font-size="10.5" font-weight="900" text-anchor="middle" fill="#2d3436">${it.name}</text>` : ''); x += w; });
+  items.forEach(it => { const w = it.amt * scale; segs += `<rect x="${x}" y="${top}" width="${w}" height="${H}" fill="${it.color}" stroke="#2d3436" stroke-width="2"/>` + (w >= 40 ? `<text x="${x + w/2}" y="${top+19}" font-size="10" font-weight="900" text-anchor="middle" fill="#2d3436">${it.name}</text>` : ''); x += w; });
   const rest = Math.max(0, income - total) * scale;
-  if(rest > 0) segs += `<rect x="${x}" y="0" width="${rest}" height="${H}" fill="#86efac" stroke="#2d3436" stroke-width="2"/>` + (rest >= 70 ? `<text x="${x + rest/2}" y="19" font-size="11" font-weight="900" text-anchor="middle" fill="#14532d">手もとに残る</text>` : '');
-  return `<svg class="fx-bar" viewBox="-2 -2 ${W+4} ${H+4}" aria-hidden="true">${segs}</svg>`;
+  if(rest > 0) segs += `<rect x="${x}" y="${top}" width="${rest}" height="${H}" fill="#86efac" stroke="#2d3436" stroke-width="2"/>` + (rest >= 60 ? `<text x="${x + rest/2}" y="${top+19}" font-size="11" font-weight="900" text-anchor="middle" fill="#14532d">手もと ${fmtM(income - total)}</text>` : '');
+  if(income > 0){ // 収入の長さを上に示す。固定費のほうが長ければ、はみ出しを赤で
+    const iw = income * scale;
+    segs = `<path d="M0 10 V3 H${iw} V10" fill="none" stroke="#2d3436" stroke-width="2"/><text x="${Math.min(iw/2, W-40)}" y="9" font-size="9.5" font-weight="900" text-anchor="middle" fill="#2d3436">収入 ${fmtM(income)}</text>` + segs;
+    if(total > income) segs += `<rect x="${iw}" y="${top}" width="${(total-income)*scale}" height="${H}" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 3"/><text x="${iw + (total-income)*scale/2}" y="${top+H+12}" font-size="10" font-weight="900" text-anchor="middle" fill="#dc2626">足りない ${fmtM(total-income)}</text>`;
+  }
+  const h = top + H + (income > 0 && total > income ? 16 : 4);
+  return `<svg class="fx-bar" viewBox="-2 -2 ${W+4} ${h+2}" aria-hidden="true">${segs}</svg>`;
 }
+// 見直しを1つ決める（見直しマス・年の終わりの見直しチャンス共通）
+function applyFixedReview(p, key){
+  const F = FIXED[key]; p.fxCut = p.fxCut || {}; if(p.fxCut[key]) return false;
+  p.fxCut[key] = true; if(F.fee) p.cash -= F.fee;
+  log(`<span style="color:${p.color.bg}">${p.name}</span> ${F.name}を見直した（${F.how}）${F.fee ? ` <span class="lm">-${fmtM(F.fee)}</span>` : ''}`);
+  return true;
+}
+// CPUの見直し：次の年にいちばん効くものを1つ（easyは気まぐれ）
+function botPickReview(p, nextYear){
+  const lv = window._botLevel || 'normal'; if(lv === 'easy' && Math.random() < 0.5) return null;
+  const y = Math.min(3, nextYear) - 1, left = FIXED_KEYS.filter(k => !(p.fxCut||{})[k]);
+  if(!left.length) return null;
+  left.sort((a, b) => (FIXED[b].base[y] - FIXED[b].cut - FIXED[b].fee) - (FIXED[a].base[y] - FIXED[a].cut - FIXED[a].fee));
+  return left[0];
+}
+// 給料画面の見直しチャンス（人が押す）
+window.fxReviewPick = function(key){
+  const p = window._fxReviewP; if(!p || window._fxReviewDone) return;
+  if(!applyFixedReview(p, key)) return;
+  window._fxReviewDone = true;
+  const box = document.getElementById('fx-chance');
+  if(box) box.innerHTML = `<b>${FIXED[key].name}を見直しました。</b>次の年から毎年 ${FIXED[key].cutTxt}（${fmtM(FIXED[key].cut)}）${FIXED[key].fee ? `。手数料 ${fmtM(FIXED[key].fee)}` : ''}`;
+  try { renderAll(); if(!LOCAL_MODE) pushState(); } catch(e){}
+};
 function fixedBlockHtml(p, income, yearNo){
   const r = chargeFixed(p, yearNo);
   const rows = r.items.map(it => `<span class="fx-it"><i style="background:${it.color}"></i>${it.name} <b>${fmtM(it.amt)}</b>${it.cut ? '<em>見直し済み</em>' : ''}</span>`).join('');
   const saved = r.items.filter(x => x.cut).reduce((a, x) => a + x.base - x.amt, 0);
-  return `<div class="fx-box"><div class="fx-h">毎年かならず出ていくお金（固定費）<b>-${fmtM(r.total)}</b></div>
-    ${income > 0 ? `<div class="fx-cap">今回の収入 ${fmtM(income)} のうち</div>` : ''}${fixedBarSvg(income, r.items)}
-    <div class="fx-its">${rows}</div>
-    <div class="fx-note">${saved > 0 ? `見直したおかげで、毎年 <b>${fmtM(saved)}</b> 少なくてすんでいます。` : '月にすると小さくても、1年分だと大きい。見直しマス（5・12・36）で減らせます。'}</div></div>`;
+  const left = income - r.total;
+  const sumLine = income > 0 ? `<div class="fx-sum">収入 ${fmtM(income)} − 固定費 ${fmtM(r.total)} ＝ <b class="${left < 0 ? 'ng' : 'ok'}">${left < 0 ? '足りない ' + fmtM(-left) + '（現金から払う）' : '手もとに ' + fmtM(left)}</b></div>` : '';
+  // 見直しチャンス（3年目の分を払ったあとはもう先がないので出さない）
+  let chance = '';
+  const notCut = FIXED_KEYS.filter(k => !(p.fxCut||{})[k]);
+  if(yearNo < 3 && notCut.length){
+    const ny = yearNo + 1;
+    if(p.isBot){
+      const k = botPickReview(p, ny);
+      chance = k && applyFixedReview(p, k) ? `<div class="fx-chance" id="fx-chance"><b>${escHtml(p.name)}は${FIXED[k].name}を見直した。</b>次の年から毎年 ${fmtM(FIXED[k].cut)}</div>` : '';
+    } else {
+      window._fxReviewP = p; window._fxReviewDone = false;
+      chance = `<div class="fx-chance" id="fx-chance"><div class="fx-ch-h">見直しチャンス：1つだけ見直せる（次の年から安くなる）</div>` +
+        notCut.map(k => { const F = FIXED[k], d = F.base[ny-1] - F.cut; return `<button class="fx-ch-b" onclick="fxReviewPick('${k}')">${F.name}<small>${ny}年目 ${fmtM(F.base[ny-1])} → ${fmtM(F.cut)}${F.fee ? `（手数料${fmtM(F.fee)}）` : ''}</small><b>-${fmtM(d)}/年</b></button>`; }).join('') +
+        `<div class="fx-ch-n">選ばなければ、そのまま「受け取る」でOK</div></div>`;
+    }
+  }
+  const nextNote = yearNo < 3 ? `<div class="fx-note">次の年は${FIXED_WHY[yearNo]}ので、見直さないと <b>${fmtM(fixedTotal(p, yearNo+1))}</b> になります。</div>` : (saved > 0 ? `<div class="fx-note">見直したおかげで、今年は <b>${fmtM(saved)}</b> 少なくてすみました。</div>` : '');
+  return `<div class="fx-box"><div class="fx-h">この1年分の固定費（毎月かならず出ていくお金）<b>-${fmtM(r.total)}</b></div>
+    ${fixedBarSvg(income, r.items)}${sumLine}
+    <div class="fx-its">${rows}</div>${nextNote}${chance}</div>`;
 }
 // 見直しマス：止まったら、その固定費を見直すか選ぶ（見直すと次の決算から毎年安くなる）
 function promptFixedReview(p, key, cell, nextFn){
   const F = FIXED[key]; p.fxCut = p.fxCut || {};
   if(p.fxCut[key]){
-    showModal({type:'t-info', tag:'固定費の見直し', title:`${F.name}はもう見直し済み`, desc:`毎年 <b>${fmtM(F.base - F.cut)}</b> 少なくてすんでいます。` + buildDesc(cell, ''), acts:[{lbl:'OK', p:true, fn:()=>{ closeModal(); nextFn(); }}]});
+    showModal({type:'t-info', tag:'固定費の見直し', title:`${F.name}はもう見直し済み`, desc:`毎年 ${fmtM(F.cut)}（${F.cutTxt}）で固定されています。` + buildDesc(cell, ''), acts:[{lbl:'OK', p:true, fn:()=>{ closeModal(); nextFn(); }}]});
     return;
   }
-  const yearsLeft = p.pos <= 11 ? 3 : p.pos <= 25 ? 2 : 1; // この先、決算で払う回数
-  const save = (F.base - F.cut) * yearsLeft - F.fee;
-  const W = 240, sc = 200 / F.base;
-  const art = `<svg class="fx-rev" viewBox="0 0 ${W} 74" aria-hidden="true">
-    <text x="0" y="13" font-size="11" font-weight="900" fill="#2d3436">いま：${F.baseTxt}</text>
-    <rect x="0" y="18" width="${F.base*sc}" height="14" rx="4" fill="${F.color}" stroke="#2d3436" stroke-width="2"/><text x="${F.base*sc+4}" y="29" font-size="11" font-weight="900" fill="#2d3436">年${F.base/10000}万</text>
-    <text x="0" y="51" font-size="11" font-weight="900" fill="#2d3436">見直すと：${F.cutTxt}</text>
-    <rect x="0" y="56" width="${F.cut*sc}" height="14" rx="4" fill="#86efac" stroke="#2d3436" stroke-width="2"/><text x="${F.cut*sc+4}" y="67" font-size="11" font-weight="900" fill="#2d3436">年${F.cut/10000}万</text></svg>`;
+  const y0 = fxYearOfPos(p.pos); // 次に払うのは何年目の分か
+  let save = -F.fee; for(let y = y0; y <= 3; y++) save += F.base[y-1] - F.cut;
+  const W = 240, maxB = F.base[2], sc = 150 / maxB;
+  const rows = [1,2,3].map((y, i) => { const b = F.base[y-1], yy = 4 + i*20, past = y < y0;
+    return `<text x="0" y="${yy+11}" font-size="10.5" font-weight="900" fill="#2d3436">${y}年目</text>
+      <rect x="34" y="${yy}" width="${b*sc}" height="13" rx="3" fill="${past ? '#e5e7eb' : F.color}" stroke="#2d3436" stroke-width="1.8"/>
+      ${past ? '' : `<rect x="34" y="${yy}" width="${F.cut*sc}" height="13" rx="3" fill="#86efac" stroke="#2d3436" stroke-width="1.8"/>`}
+      <text x="${34 + b*sc + 4}" y="${yy+11}" font-size="10" font-weight="900" fill="#2d3436">${past ? '払いずみ' : `${fmtM(b)} → ${fmtM(F.cut)}`}</text>`; }).join('');
+  const art = `<svg class="fx-rev" viewBox="0 0 ${W} 66" aria-hidden="true">${rows}</svg>`;
   showModal({type:'t-event', tag:'固定費の見直し', title:`${F.name}を見直す？`,
     desc: art + `<div style="font-size:13px;font-weight:800;line-height:1.7;text-align:left">
-      ・固定費は<b>毎年の決算</b>で全員が払います（マス11・25・ゴール）。<br>
-      ・${F.how}と、次の決算から毎年 <b style="color:#16a34a">${fmtM(F.base - F.cut)}</b> 少なくなる${F.fee ? `（今だけ手数料 ${fmtM(F.fee)}）` : ''}。<br>
+      ・見直さないと、値上げなどで<b>年々高く</b>なります（色の棒）。<br>
+      ・${F.how}と、次の決算から毎年 <b style="color:#16a34a">${fmtM(F.cut)}</b> で固定（緑の棒）${F.fee ? `。今だけ手数料 ${fmtM(F.fee)}` : ''}。<br>
       ・ゴールまでに <b style="color:#16a34a">約${fmtM(save)}</b> の差。早く見直すほど得。</div>` + buildDesc(cell, ''),
     acts:[
       {lbl: F.fee ? `見直す（手数料 -${fmtM(F.fee)}）` : '見直す', p:true, fn:()=>{ closeModal();
-        p.fxCut[key] = true; if(F.fee){ p.cash -= F.fee; }
-        log(`<span style="color:${p.color.bg}">${p.name}</span> ${F.name}を見直した（毎年 ${fmtM(F.base - F.cut)} 安く）${F.fee ? ` <span class="lm">-${fmtM(F.fee)}</span>` : ''}`);
-        renderAll(); if(!LOCAL_MODE) pushState(); afterForcedPayment(p, nextFn); }},
+        applyFixedReview(p, key); renderAll(); if(!LOCAL_MODE) pushState(); afterForcedPayment(p, nextFn); }},
       {lbl:'このまま', p:false, fn:()=>{ closeModal(); nextFn(); }}
     ]});
 }
@@ -6273,7 +6332,7 @@ function promptInsurance(p, year, cell, descText) {
         : '';
     showModal({
         type:'t-forced', tag:'強制ストップ', title:`${year-1}年目終わり`,
-        desc: buildHint('insurance') + insCoverHtml() + buildDesc(cell, descText + discHint),
+        desc: buildHint('insurance') + insCoverHtml(normalCost) + buildDesc(cell, descText + discHint),
         acts
     });
 }
@@ -6346,9 +6405,9 @@ async function playKeiba(p, cell, nextFn) {
 async function runKeiba(p, cell, targets, nextFn) {
     const roll = await rollDiceExcitement('競馬レース！', buildDesc(cell, `${targets[0]}・${targets[1]} で勝負！`));
     if(targets.includes(roll)) {
-        p.cash += 100000; showModal({type:'t-event', tag:'的中！', title:`🎲${roll} 出た！`, eff:'+100,000円', effc:'plus', acts:[{lbl:'やった！', p:true, fn:()=>{closeModal();nextFn();}}]});
+        p.cash += 100000; log(`<span style="color:${p.color.bg}">${p.name}</span> 競馬 的中 <span class="lp">+¥100,000</span>`); showModal({type:'t-event', tag:'的中！', title:`🎲${roll} 出た！`, eff:'+100,000円', effc:'plus', acts:[{lbl:'やった！', p:true, fn:()=>{closeModal();nextFn();}}]});
     } else {
-        p.cash -= 10000; showModal({type:'t-happen', tag:'ハズレ...', title:`🎲${roll} だった...`, eff:'-10,000円', effc:'minus', acts:[{lbl:'残念', p:true, fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
+        p.cash -= 10000; log(`<span style="color:${p.color.bg}">${p.name}</span> 競馬 ハズレ <span class="lm">-¥10,000</span>`); showModal({type:'t-happen', tag:'ハズレ...', title:`🎲${roll} だった...`, eff:'-10,000円', effc:'minus', acts:[{lbl:'残念', p:true, fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
     }
 }
 
@@ -7036,6 +7095,7 @@ async function drawEventCard(p, cell, nextFn) {
       bondDown:_bu ? `持っている国債 ${_bu}口の利率が<strong>-10%</strong>（受け取りが減る）` : '国債を持っていないので<strong>影響なし</strong>',
     }[ec.type];
     const _resHtml = _res ? `<div style="margin-top:8px;padding:8px 10px;background:#fff;border:3px solid var(--border);border-radius:12px;text-align:left"><div style="font-size:11px;font-weight:900;color:var(--text2);margin-bottom:2px">📋 結果</div><div style="font-size:13px;font-weight:800;line-height:1.6">${_res}</div></div>` : '';
+    log(`<span style="color:${p.color.bg}">${p.name}</span> カード「${ec.name}」${ec.val ? ` <span class="lp">+${fmtM(ec.val)}</span>` : ''}`);
     showModal({type:'t-event', tag:'決定！', title:ec.name, fullScreen:true, desc:buildDesc(cell, ec.desc) + _resHtml + assetStripHtml(p), eff:ec.val&&ec.val>0?`+${ec.val}円`:'', effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
 }
 
@@ -7140,7 +7200,7 @@ async function processCell(p, cell){
         renderAll();
         if(!LOCAL_MODE) pushState();
         showModal({type:'t-happen', tag:'AIに職を奪われる', title:'会社員→フリーターに…', fullScreen:true,
-          desc: buildDesc(cell, '会社員の仕事がAIに奪われました。<br>今後の給料・ボーナスはすべて<strong>フリーター扱い</strong>になります。<br>（2年目以降：ギグ収入 サイコロ×10万円）<br>💳 信用力（借金の利子0%）はそのまま使えます。<br><br>💡 イベントカード「<strong>出世</strong>」が出れば会社員に戻れます！<br><strong>続けてイベントカードを1枚引きます。</strong>'),
+          desc: buildDesc(cell, '会社員の仕事がAIに奪われました。<br>今後の給料・ボーナスはすべて<strong>フリーター扱い</strong>になります。<br>（2年目以降：ギグ収入 サイコロ×10万円）<br>💳 借金の利子は会社員と同じ5%のままです。<br><br>💡 イベントカード「<strong>出世</strong>」が出れば会社員に戻れます！<br><strong>続けてイベントカードを1枚引きます。</strong>'),
           eff:'フリーターに転落...', effc:'minus',
           acts:[{lbl:'イベントカードを引く', p:true, fn:draw19}]});
       } else if(p.job === 'fre') {
@@ -7866,7 +7926,7 @@ function realWorldLessons(p){
     debt:['💳','借金の利子','現実のリボ払いやカードローンの利子は年15%前後。借りたお金で投資して、それ以上増やすのはかなり難しいです。'],
     ins:['🛡️','保険', (p && (p.insPaid||0) > 0 && !(p.hapSaved||0)) ? `保険料 ${fmtM(p.insPaid)} を払いましたが、保険で防げる事故は起きませんでした。それは損ではなく「何もなくてよかった」結果。保険は、めったに起きないけど起きたら困る大きな損への備えです。入りすぎは損、貯金で払える小さな損には入らなくてよい。` : (p && (p.hapSaved||0) > 0) ? `保険がハプニングを${p.hapSaved}回防ぎました。保険は、めったに起きないけど起きたら困る大きな損への備えです。` : '「めったに起きないけど、起きたら困ること」に、少しのお金で備えるのが保険。入りすぎも、入らなさすぎも損になります。'],
     btc:['🪙','暗号資産（ビットコインなど）','値動きがとても激しく、短い期間で半分以下になることもあります。入れるなら、なくなっても困らないお金だけ。'],
-    fixed:['📱','固定費（スマホ代・サブスク・保険料）', (p && (p.fixedPaid||0) > 0) ? `3年で固定費を ${fmtM(p.fixedPaid)} 払いました。${(p.fixedSavedAmt||0) > 0 ? `見直したおかげで ${fmtM(p.fixedSavedAmt)} 少なくてすみました。` : '見直しマスで減らしていれば、もっと残せました。'}現実でも、毎月かかるお金は一度見直すと毎年効いてきます。` : '毎月かかるお金（固定費）は、一度見直すと毎年効いてきます。'],
+    fixed:['📱','固定費（スマホ代・サブスク・保険料）', (p && (p.fixedPaid||0) > 0) ? `3年で固定費を ${fmtM(p.fixedPaid)} 払いました。${(p.fixedSavedAmt||0) > 0 ? `見直したおかげで ${fmtM(p.fixedSavedAmt)} 少なくてすみました。` : ''}${((p.fixedMaxSave||0) - (p.fixedSavedAmt||0)) > 0 ? `1年目から全部見直していれば、さらに ${fmtM((p.fixedMaxSave||0) - (p.fixedSavedAmt||0))} 残せました。` : ''}現実でも、毎月かかるお金は一度見直すと毎年効いてきます。` : '毎月かかるお金（固定費）は、一度見直すと毎年効いてきます。'],
     cash:['💴','現金だけで持つと','減らないかわりに増えません。物価が上がると、同じお金で買えるものは少しずつ減っていきます。'],
   };
   const pick = [];

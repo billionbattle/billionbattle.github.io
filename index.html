@@ -2469,7 +2469,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v66（2026.12.18）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v67（2026.12.18）</div>
   </div>
 </div>
 
@@ -2494,7 +2494,7 @@ const CELLS = [
   {i:2,  type:'tax',    name:'会社の飲み会', sub:'会社員は-1万円', forced:false, info:'会社員は交際費として1万円支払います。投資家は参加しません。'},
   {i:3,  type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場で株の売買が可能です。'},
   {i:4,  type:'happen', name:'競馬に行った', sub:'サイコロ勝負！', forced:false, info:'ギャンブルに挑戦。当たるか外れるかは運次第！'},
-  {i:5,  type:'tax',    name:'スマホ代の見直し', sub:'固定費を減らせる / 市場', isMarket:true, forced:false, info:'【金融知識】毎月かならずかかるお金を「固定費」といいます。スマホ代は大手プランで月5,000円＝年6万円。格安プランなら月2,000円＝年2.4万円。一度見直すと毎年効いてきます。'},
+  {i:5,  type:'tax',    name:'スマホ代の見直し', sub:'固定費を減らせる / 市場', isMarket:true, forced:false, info:'【金融知識】毎月かならずかかるお金を「固定費」といいます。スマホ代は大手プランだと年に何万円も。格安プランに乗りかえると大きく減らせます。一度見直すと毎年効いてきます。'},
   {i:6,  type:'bonds',  name:'積立NISA開始', sub:'NISA（1年目分は3倍）', forced:false, info:'【金融知識】長期・積立・分散投資を支援する非課税制度です。早く始めるほど複利効果で将来の資産が大きくなりやすいです。最大10万円まで積み立てでき、ゴール時に3倍になります。'},
   {i:7,  type:'salary', name:'単発の副業', sub:'+3万円', forced:false, info:'スキルを活かして副収入をゲット！'},
   {i:8,  type:'salary', name:'社内コンペ入賞', sub:'会社員+10万/市場', isMarket:true, forced:false, info:'会社員のみ、社内での活躍が認められ臨時収入。その後市場取引。'},
@@ -2658,7 +2658,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v66'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v67'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -6182,9 +6182,10 @@ function insCoverHtml(cost){
 // ─── 固定費（毎年の決算で全員が払う）。1年目は軽く、見直さないと年々重くなる（値上げ・サブスクが増える）。
 //     見直しマス（5・12・36）か、年の終わりの給料画面の「見直しチャンス」で見直すと、次の年から毎年安い額で固定 ───
 const FIXED = {
-  phone: { name:'スマホ代',   base:[42000, 60000, 72000], cut:24000, fee:10000, color:'#fca5a5', how:'格安プランに乗りかえ',     baseTxt:['月3,500円','月5,000円','月6,000円'], cutTxt:'格安プラン 月2,000円' },
-  subs:  { name:'サブスク',   base:[30000, 54000, 72000], cut:12000, fee:0,     color:'#fcd34d', how:'使っていないサブスクを解約', baseTxt:['月2,500円','月4,500円','月6,000円'], cutTxt:'よく使う1つだけ 月1,000円' },
-  ins:   { name:'生命保険料', base:[30000, 36000, 54000], cut:12000, fee:0,     color:'#c4b5fd', how:'入りすぎた特約を外す',       baseTxt:['月2,500円','月3,000円','月4,500円'], cutTxt:'必要なものだけ 月1,000円' },
+  // 金額はすべて万円単位（1年分）
+  phone: { name:'スマホ代',   base:[40000, 60000, 80000], cut:20000, fee:10000, color:'#fca5a5', how:'格安プランに乗りかえ',     cutTxt:'格安プラン' },
+  subs:  { name:'サブスク',   base:[30000, 50000, 70000], cut:10000, fee:0,     color:'#fcd34d', how:'使っていないサブスクを解約', cutTxt:'よく使う1つだけ' },
+  ins:   { name:'生命保険料', base:[30000, 40000, 50000], cut:10000, fee:0,     color:'#c4b5fd', how:'入りすぎた特約を外す',       cutTxt:'必要なものだけ' },
 };
 const FIXED_KEYS = ['phone','subs','ins'];
 const FIXED_WHY = ['', 'サブスクが増えた・スマホを高いプランに変えた', '値上げ（スマホ・サブスク）と、保険の特約を足した'];

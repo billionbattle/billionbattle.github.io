@@ -4,7 +4,7 @@
 //    → ローカルモードはオフラインでも遊べる。アップデートも自然に反映される。
 //  - アイコン等の静的ファイルはキャッシュ優先。
 //  - Firebase / Google認証への通信は一切キャッシュしない（オンライン対戦はリアルタイムが命）。
-const CACHE = 'biribato-v68'; // 2026.12.15 更新：ルール早わかり・職業えらび・盤面並び替え（3年目を長く）・ビットコイン・操作画面ミラー・駒・iPad・豆知識
+const CACHE = 'biribato-v69'; // 2026.12.15 更新：ルール早わかり・職業えらび・盤面並び替え（3年目を長く）・ビットコイン・操作画面ミラー・駒・iPad・豆知識
 const CORE = ['./index.html', './rules.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

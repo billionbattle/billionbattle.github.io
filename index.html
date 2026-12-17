@@ -2469,7 +2469,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v67（2026.12.18）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v68（2026.12.18）</div>
   </div>
 </div>
 
@@ -2658,7 +2658,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v67'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v68'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3041,6 +3041,7 @@ function log(html){
 // ─── 全員影響カット表示 ──────────────────────────────
 // changes = [{player, before, delta}]
 function showAllPlayerCut(title, changes, nextFn, note) {
+  try { log(`📢 ${String(title).replace(/<[^>]+>/g,'')}：` + changes.map(({player: op, delta}) => `<span style="color:${op.color?.bg||'#888'}">${op.name}</span> <span class="${delta>=0?'lp':'lm'}">${delta>=0?'+':''}${fmtM(delta)}</span>`).join('・')); } catch(e){}
   const rows = changes.map(({player: op, before, delta}) => {
     const after  = op.cash;
     const sign   = delta >= 0 ? '+' : '';
@@ -3410,7 +3411,7 @@ function rqAssetCards(){
     ['ビットコイン', btc, '×0.2〜3', '大きく増えるか、大きく減るか', ''],
     ['保険', ins, '年3万円', '火事・事故などのハプニングを防ぐ', 'def'],
     ['借金', debt, '利子20%', '現金がマイナスだと借金。会社員は5%', 'risk'],
-    ['固定費', fixedArt, '年10〜20万', '毎年の決算で全員が払う。見直さないと年々重くなる。決算の給料画面かマス5・12・36で見直す', 'risk'],
+    ['固定費', fixedArt, '年10〜20万', '毎年の決算で全員が払う。見直さないと年々重くなる。マス5・12・36に止まると見直せる', 'risk'],
   ];
   return items.map(([n, art, big, t, c]) =>
     `<div class="rq-a ${c}"><div class="rq-a-art"><svg viewBox="0 0 120 80" aria-hidden="true">${art}</svg></div>`
@@ -6180,7 +6181,7 @@ function insCoverHtml(cost){
   return `<div class="ins-sum">ハプニング保険は<b>1年 ${fmtM(cost)}</b>（入った年だけ有効。次の年の終わりにまた選ぶ。固定費の生命保険料とは別もの）。防げるハプニングは<b>1回 10〜30万円</b>か<b>不動産1軒</b>の損。<br>1回でも当たれば元がとれる。何も起きなければ保険料は「安心料」。</div><div class="ins-cover"><div class="ok"><b>防げる</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
 }
 // ─── 固定費（毎年の決算で全員が払う）。1年目は軽く、見直さないと年々重くなる（値上げ・サブスクが増える）。
-//     見直しマス（5・12・36）か、年の終わりの給料画面の「見直しチャンス」で見直すと、次の年から毎年安い額で固定 ───
+//     見直しマス（5・12・36）に止まって見直すと、次の年から毎年安い額で固定 ───
 const FIXED = {
   // 金額はすべて万円単位（1年分）
   phone: { name:'スマホ代',   base:[40000, 60000, 80000], cut:20000, fee:10000, color:'#fca5a5', how:'格安プランに乗りかえ',     cutTxt:'格安プラン' },
@@ -6207,7 +6208,7 @@ function fixedBarSvg(income, items){
   const total = items.reduce((a, x) => a + x.amt, 0);
   const W = 300, H = 30, top = income > 0 ? 14 : 0, scale = W / Math.max(income, total, 1);
   let x = 0, segs = '';
-  items.forEach(it => { const w = it.amt * scale; segs += `<rect x="${x}" y="${top}" width="${w}" height="${H}" fill="${it.color}" stroke="#2d3436" stroke-width="2"/>` + (w >= 40 ? `<text x="${x + w/2}" y="${top+19}" font-size="10" font-weight="900" text-anchor="middle" fill="#2d3436">${it.name}</text>` : ''); x += w; });
+  items.forEach(it => { const w = it.amt * scale; segs += `<rect x="${x}" y="${top}" width="${w}" height="${H}" fill="${it.color}" stroke="#2d3436" stroke-width="2"/>` + (w >= 26 ? `<text x="${x + w/2}" y="${top+19}" font-size="9.5" font-weight="900" text-anchor="middle" fill="#2d3436">${({スマホ代:'スマホ',サブスク:'サブスク',生命保険料:'保険'})[it.name] || it.name}</text>` : ''); x += w; });
   const rest = Math.max(0, income - total) * scale;
   if(rest > 0) segs += `<rect x="${x}" y="${top}" width="${rest}" height="${H}" fill="#86efac" stroke="#2d3436" stroke-width="2"/>` + (rest >= 60 ? `<text x="${x + rest/2}" y="${top+19}" font-size="11" font-weight="900" text-anchor="middle" fill="#14532d">手もと ${fmtM(income - total)}</text>` : '');
   if(income > 0){ // 収入の長さを上に示す。固定費のほうが長ければ、はみ出しを赤で
@@ -6239,7 +6240,8 @@ window.fxReviewPick = function(key){
   if(!applyFixedReview(p, key)) return;
   window._fxReviewDone = true;
   const box = document.getElementById('fx-chance');
-  if(box) box.innerHTML = `<b>${FIXED[key].name}を見直しました。</b>次の年から毎年 ${FIXED[key].cutTxt}（${fmtM(FIXED[key].cut)}）${FIXED[key].fee ? `。手数料 ${fmtM(FIXED[key].fee)}` : ''}`;
+  const ny = fxYearOfPos(p.pos) ; // 次に払う年（決算の給料画面では、この年の固定費はもう払い済み）
+  if(box) box.innerHTML = `<b>${FIXED[key].name}を見直しました。</b>次の年から毎年 ${fmtM(FIXED[key].cut)}（${FIXED[key].cutTxt}）${FIXED[key].fee ? `。手数料 ${fmtM(FIXED[key].fee)}` : ''}。<br>次の年の固定費は <b>${fmtM(fixedTotal(p, Math.min(3, ny + (p.pos===11||p.pos===25 ? 1 : 0))))}</b> になります。`;
   try { renderAll(); if(!LOCAL_MODE) pushState(); } catch(e){}
 };
 function fixedBlockHtml(p, income, yearNo){
@@ -6248,25 +6250,12 @@ function fixedBlockHtml(p, income, yearNo){
   const saved = r.items.filter(x => x.cut).reduce((a, x) => a + x.base - x.amt, 0);
   const left = income - r.total;
   const sumLine = income > 0 ? `<div class="fx-sum">収入 ${fmtM(income)} − 固定費 ${fmtM(r.total)} ＝ <b class="${left < 0 ? 'ng' : 'ok'}">${left < 0 ? '足りない ' + fmtM(-left) + '（現金から払う）' : '手もとに ' + fmtM(left)}</b></div>` : '';
-  // 見直しチャンス（3年目の分を払ったあとはもう先がないので出さない）
-  let chance = '';
-  const notCut = FIXED_KEYS.filter(k => !(p.fxCut||{})[k]);
-  if(yearNo < 3 && notCut.length){
-    const ny = yearNo + 1;
-    if(p.isBot){
-      const k = botPickReview(p, ny);
-      chance = k && applyFixedReview(p, k) ? `<div class="fx-chance" id="fx-chance"><b>${escHtml(p.name)}は${FIXED[k].name}を見直した。</b>次の年から毎年 ${fmtM(FIXED[k].cut)}</div>` : '';
-    } else {
-      window._fxReviewP = p; window._fxReviewDone = false;
-      chance = `<div class="fx-chance" id="fx-chance"><div class="fx-ch-h">見直しチャンス：1つだけ見直せる（次の年から安くなる）</div>` +
-        notCut.map(k => { const F = FIXED[k], d = F.base[ny-1] - F.cut; return `<button class="fx-ch-b" onclick="fxReviewPick('${k}')">${F.name}<small>${ny}年目 ${fmtM(F.base[ny-1])} → ${fmtM(F.cut)}${F.fee ? `（手数料${fmtM(F.fee)}）` : ''}</small><b>-${fmtM(d)}/年</b></button>`; }).join('') +
-        `<div class="fx-ch-n">選ばなければ、そのまま「受け取る」でOK</div></div>`;
-    }
-  }
-  const nextNote = yearNo < 3 ? `<div class="fx-note">次の年は${FIXED_WHY[yearNo]}ので、見直さないと <b>${fmtM(fixedTotal(p, yearNo+1))}</b> になります。</div>` : (saved > 0 ? `<div class="fx-note">見直したおかげで、今年は <b>${fmtM(saved)}</b> 少なくてすみました。</div>` : '');
+  // 見直しは見直しマス（5・12・36）に止まったときだけ（ユーザー決定）
+  const nextBefore = yearNo < 3 ? fixedTotal(p, yearNo+1) : 0;
+  const nextNote = yearNo < 3 ? `<div class="fx-note">次の年は${FIXED_WHY[yearNo]}ので、見直さないと <b>${fmtM(nextBefore)}</b> になります。見直しマス（5・12・36）に止まると減らせます。</div>` : (saved > 0 ? `<div class="fx-note">見直したおかげで、今年は <b>${fmtM(saved)}</b> 少なくてすみました。</div>` : '');
   return `<div class="fx-box"><div class="fx-h">この1年分の固定費（毎月かならず出ていくお金）<b>-${fmtM(r.total)}</b></div>
     ${fixedBarSvg(income, r.items)}${sumLine}
-    <div class="fx-its">${rows}</div>${nextNote}${chance}</div>`;
+    <div class="fx-its">${rows}</div>${nextNote}</div>`;
 }
 // 見直しマス：止まったら、その固定費を見直すか選ぶ（見直すと次の決算から毎年安くなる）
 function promptFixedReview(p, key, cell, nextFn){
@@ -6387,7 +6376,7 @@ function doForcedInvestmentMenu(p, cell) {
     acts.push({lbl:'投資を終了して次へ', p:true, fn:()=> { closeModal(); isMoving = false; nextTurn(); }});
     showModal({
         type:'t-info', tag:'投資フェーズ', title:'投資を行いますか？',
-        desc: `現在の市場: ${G.market.emoji} ${G.market.name} (${fmtM(G.market.stockPrice)}/10株)<br>現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span><br><small style="color:var(--red);font-weight:900">⚠️ 強制ストップ中は便乗取引（公開操作）なし</small>`,
+        desc: `現在の市場: ${G.market.emoji} ${G.market.name} (${fmtM(G.market.stockPrice)}/10株)<br>現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span><br><small style="font-weight:900;color:var(--text2)">年の終わりの売買タイムです（ここでの売買には、ほかの人は便乗できません）</small>`,
         acts
     });
 }
@@ -7141,6 +7130,7 @@ async function processCell(p, cell){
 
       // ★ receiveSalary でルーレット演出あり（投資家はサイコロ）
       await receiveSalary(p, 1, '1年目の決算です。', 1);
+      await new Promise(r => afterForcedPayment(p, r)); // 固定費・見直しの手数料で借金の上限をこえたら強制売却へ
 
       const bc10 = p.cash;
       const div10  = applyDividendsAndGetAmt(p);
@@ -7463,6 +7453,7 @@ async function processCell(p, cell){
         if(p.cash < maxDebt31 && p.cash + liq31 < maxDebt31) { declareBankruptcy(p); return; }
 
         let sal3 = await receiveSalary(p, 3, '2年目おわり：3年目の給料です。', 2);
+        await new Promise(r => afterForcedPayment(p, r));
         let insTag = '🚫 保険対象外（2年目決算のハプニングは保険で防げません）';
         let txt31 = `【ハプニング：${hcF.name}】${insTag}<br>${hcDesc}<br><br>3年目の給料を受け取りました。<br><br>3年度の「保険」に入りますか？`;
         promptInsurance(p, 3, cell, txt31);
@@ -7501,7 +7492,7 @@ async function processCell(p, cell){
       // ゴール直前：インフレで現金の価値が目減り（現金だけで持つリスク。投資に回していた人は影響が小さい）
       if(p.cash > 0){
         const loss41 = Math.floor(p.cash * 0.15 / 1000) * 1000;
-        const bef41 = p.cash; p.cash -= loss41;
+        const bef41 = p.cash; p.cash -= loss41; log(`<span style="color:${p.color.bg}">${p.name}</span> インフレで現金が目減り <span class="lm">-${fmtM(loss41)}</span>`);
         showModal({type:'t-happen', tag:cell.name, title:'インフレで現金が目減り', desc:buildDesc(cell, `物価が上がって、お金の価値が下がりました。<br>現金 ${fmtM(bef41)} → <strong style="color:var(--red)">${fmtM(p.cash)}</strong>（15%減）<br><small>株・不動産・金などで持っている分は減りません。</small>`), eff:`-${fmtM(loss41)}`, effc:'minus', acts:[{lbl:'うーん…',p:true,fn:()=>{closeModal();nextFn();}}]});
       } else {
         showModal({type:'t-info', tag:cell.name, title:'現金がないので影響なし', desc:buildDesc(cell, '現金がマイナスなので目減りはありません。<br><small>ただし、インフレでも借金の額は減りません。</small>'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
@@ -7925,7 +7916,7 @@ function realWorldLessons(p){
     bond:['🏦','国債：国にお金を貸して利子をもらう','現実の個人向け国債は元本割れしにくい手堅い商品。そのかわり、増え方はゆっくりです。'],
     estate:['🏠','不動産：ゲームではゴールで3倍','現実では家賃が入ったり値上がりしたりする一方、ローン・修繕・空室のリスクもあります。'],
     debt:['💳','借金の利子','現実のリボ払いやカードローンの利子は年15%前後。借りたお金で投資して、それ以上増やすのはかなり難しいです。'],
-    ins:['🛡️','保険', (p && (p.insPaid||0) > 0 && !(p.hapSaved||0)) ? `保険料 ${fmtM(p.insPaid)} を払いましたが、保険で防げる事故は起きませんでした。それは損ではなく「何もなくてよかった」結果。保険は、めったに起きないけど起きたら困る大きな損への備えです。入りすぎは損、貯金で払える小さな損には入らなくてよい。` : (p && (p.hapSaved||0) > 0) ? `保険がハプニングを${p.hapSaved}回防ぎました。保険は、めったに起きないけど起きたら困る大きな損への備えです。` : '「めったに起きないけど、起きたら困ること」に、少しのお金で備えるのが保険。入りすぎも、入らなさすぎも損になります。'],
+    ins:['🛡️','ハプニング保険', (p && (p.insPaid||0) > 0 && !(p.hapSaved||0)) ? `ハプニング保険に ${fmtM(p.insPaid)} を払いましたが、保険で防げる事故は起きませんでした。それは損ではなく「何もなくてよかった」結果。保険は、めったに起きないけど起きたら困る大きな損への備えです。入りすぎは損、貯金で払える小さな損には入らなくてよい。` : (p && (p.hapSaved||0) > 0) ? `保険がハプニングを${p.hapSaved}回防ぎました。保険は、めったに起きないけど起きたら困る大きな損への備えです。` : '「めったに起きないけど、起きたら困ること」に、少しのお金で備えるのが保険。入りすぎも、入らなさすぎも損になります。'],
     btc:['🪙','暗号資産（ビットコインなど）','値動きがとても激しく、短い期間で半分以下になることもあります。入れるなら、なくなっても困らないお金だけ。'],
     fixed:['📱','固定費（スマホ代・サブスク・保険料）', (p && (p.fixedPaid||0) > 0) ? `3年で固定費を ${fmtM(p.fixedPaid)} 払いました。${(p.fixedSavedAmt||0) > 0 ? `見直したおかげで ${fmtM(p.fixedSavedAmt)} 少なくてすみました。` : ''}${((p.fixedMaxSave||0) - (p.fixedSavedAmt||0)) > 0 ? `1年目から全部見直していれば、さらに ${fmtM((p.fixedMaxSave||0) - (p.fixedSavedAmt||0))} 残せました。` : ''}現実でも、毎月かかるお金は一度見直すと毎年効いてきます。` : '毎月かかるお金（固定費）は、一度見直すと毎年効いてきます。'],
     cash:['💴','現金だけで持つと','減らないかわりに増えません。物価が上がると、同じお金で買えるものは少しずつ減っていきます。'],

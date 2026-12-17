@@ -2462,7 +2462,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v64（2026.12.18）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v65（2026.12.18）</div>
   </div>
 </div>
 
@@ -2651,7 +2651,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v64'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v65'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3403,7 +3403,7 @@ function rqAssetCards(){
     ['ビットコイン', btc, '×0.2〜3', '大きく増えるか、大きく減るか', ''],
     ['保険', ins, '年3万円', '火事・事故などのハプニングを防ぐ', 'def'],
     ['借金', debt, '利子20%', '現金がマイナスだと借金。会社員は5%', 'risk'],
-    ['固定費', fixedArt, '年約15万', '毎年の決算で全員が払う。マス5・12・36で見直すと毎年安くなる', 'risk'],
+    ['固定費', fixedArt, '年15万', '毎年の決算で全員が払う。マス5・12・36で見直すと毎年安くなる', 'risk'],
   ];
   return items.map(([n, art, big, t, c]) =>
     `<div class="rq-a ${c}"><div class="rq-a-art"><svg viewBox="0 0 120 80" aria-hidden="true">${art}</svg></div>`
@@ -6174,7 +6174,7 @@ function insCoverHtml(){
 // ─── 固定費（毎年の決算で全員が払う）。見直しマス（5・12・36）で見直すと、次の決算から毎年安くなる ───
 const FIXED = {
   phone: { name:'スマホ代', base:60000, cut:24000, fee:10000, color:'#fca5a5', how:'格安プランに乗りかえ', baseTxt:'大手プラン 月5,000円', cutTxt:'格安プラン 月2,000円' },
-  subs:  { name:'サブスク', base:50000, cut:10000, fee:0,     color:'#fcd34d', how:'使っていないサブスクを解約', baseTxt:'動画・音楽・ゲームなど いくつも', cutTxt:'よく使う1つだけ' },
+  subs:  { name:'サブスク', base:54000, cut:12000, fee:0,     color:'#fcd34d', how:'使っていないサブスクを解約', baseTxt:'動画・音楽・ゲームなど 月4,500円', cutTxt:'よく使う1つだけ 月1,000円' },
   ins:   { name:'保険料',   base:36000, cut:12000, fee:0,     color:'#c4b5fd', how:'入りすぎた保険を減らす', baseTxt:'スマホの補償・特約など 月3,000円', cutTxt:'必要なものだけ 月1,000円' },
 };
 const FIXED_KEYS = ['phone','subs','ins'];

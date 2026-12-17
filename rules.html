@@ -323,6 +323,11 @@ body{
 .vr-cells span{display:block;font-size:12px;font-weight:900;color:var(--text2);margin-top:6px}
 .vr-cells .bm-mini,.vr-note .bm-mini{height:48px}
 .vr-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.vr-fixed{margin-top:10px;background:#fff7ed;border:3px solid var(--border,#2d3436);border-radius:14px;padding:10px 12px}
+.vr-fixed-h{font-size:13.5px;font-weight:700;line-height:1.6;margin-bottom:6px}
+.vr-fixed-svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 6px}
+.vr-fixed-t{display:grid;gap:3px;font-size:12.5px;font-weight:700;line-height:1.5}.vr-fixed-t i{display:inline-block;width:11px;height:11px;border:2px solid #2d3436;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.vr-fixed-n{margin-top:6px;font-size:12.5px;font-weight:800;color:#9a3412}
 .vr-note{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:center;background:#f8fafc;border:3px dashed #cbd5e1;border-radius:14px;padding:10px}
 .vr-note span{font-size:13.5px;font-weight:700;line-height:1.6}
 .vr-note > span:only-child{grid-column:1/-1}
@@ -672,13 +677,13 @@ budoux/module/parser.js:
     <div class="vr-no">6</div>
     <h2>年の終わり（強制ストップ）でやること</h2>
     <div class="vr-flow">
-      <div style="background:#bbf7d0">給料</div><b>→</b>
+      <div style="background:#bbf7d0">給料<small>固定費1年分を引く</small></div><b>→</b>
       <div style="background:#bae6fd">配当・国債</div><b>→</b>
       <div style="background:#fecdd3">ハプニング<small>2年目だけ</small></div><b>→</b>
-            <div style="background:#fef3c7">保険</div><b>→</b>
+      <div style="background:#fef3c7">保険</div><b>→</b>
       <div style="background:#fde047">株・国債の売買</div>
     </div>
-    <p class="vr-cap">マス11（1年目おわり）とマス25（2年目おわり）。ゴールでは全部をお金にかえて清算。</p>
+    <p class="vr-cap">マス11（1年目おわり）とマス25（2年目おわり）。ゴールでは3年目の固定費を払い、全部をお金にかえて清算。</p>
   </section>
 
   <section class="vr-ch" id="v-invest">
@@ -704,7 +709,29 @@ budoux/module/parser.js:
       <div class="vr-note"><div class="vr-meter"><i style="width:33%">1年目 100万</i><i style="width:33%">2年目 200万</i><i style="width:34%">3年目 300万</i></div>
         <span><b>借金</b>：現金がマイナス＝借金。上限は年ごとに増える。借りた分に、その場で利子がかかります（投資家20%、会社員・フリーター5%）。ゴールの清算でも残りの借金に同じ利子</span></div>
     </div>
-    <div class="vr-note" style="margin-top:10px"><span><b>固定費</b>：毎月かならず出ていくお金。<b>スマホ代</b>（マス5に止まったらプランを選ぶ。大手は年6万円、<b>格安に乗りかえると</b>手数料1万円＋年2.4万円。その人は2・3年目も年の終わりに払う）、<b>サブスク</b>（マス12・年3〜10万円）、<b>保険料</b>（マス36・年3.6万円）。小さく見えても1年分だと大きい</span></div>
+    <div class="vr-fixed">
+      <div class="vr-fixed-h"><b>固定費</b>：毎月かならず出ていくお金。<b>毎年の決算（マス11・25・ゴール）で全員が1年分を払う</b></div>
+      <svg viewBox="0 0 320 112" class="vr-fixed-svg" role="img" aria-label="給料50万円のうち固定費約15万円、見直すと約5万円">
+        <text x="0" y="13" font-size="12" font-weight="900" fill="#2d3436">給料 50万円のうち（見直す前）</text>
+        <rect x="0" y="20" width="320" height="26" rx="5" fill="#86efac" stroke="#2d3436" stroke-width="2.5"/>
+        <rect x="0" y="20" width="38" height="26" fill="#fca5a5" stroke="#2d3436" stroke-width="2.5"/><text x="19" y="37" font-size="10" font-weight="900" text-anchor="middle" fill="#2d3436">スマホ</text>
+        <rect x="38" y="20" width="32" height="26" fill="#fcd34d" stroke="#2d3436" stroke-width="2.5"/><text x="54" y="37" font-size="10" font-weight="900" text-anchor="middle" fill="#2d3436">サブ</text>
+        <rect x="70" y="20" width="23" height="26" fill="#c4b5fd" stroke="#2d3436" stroke-width="2.5"/><text x="81" y="37" font-size="10" font-weight="900" text-anchor="middle" fill="#2d3436">保</text>
+        <text x="206" y="37" font-size="11" font-weight="900" text-anchor="middle" fill="#14532d">手もとに残る 約35万円</text>
+        <text x="0" y="69" font-size="12" font-weight="900" fill="#2d3436">3つとも見直したあと</text>
+        <rect x="0" y="76" width="320" height="26" rx="5" fill="#86efac" stroke="#2d3436" stroke-width="2.5"/>
+        <rect x="0" y="76" width="15" height="26" fill="#fca5a5" stroke="#2d3436" stroke-width="2.5"/>
+        <rect x="15" y="76" width="7" height="26" fill="#fcd34d" stroke="#2d3436" stroke-width="2.5"/>
+        <rect x="22" y="76" width="8" height="26" fill="#c4b5fd" stroke="#2d3436" stroke-width="2.5"/>
+        <text x="175" y="93" font-size="11" font-weight="900" text-anchor="middle" fill="#14532d">手もとに残る 約45万円（毎年 +10万円）</text>
+      </svg>
+      <div class="vr-fixed-t">
+        <div><i style="background:#fca5a5"></i><b>スマホ代</b> 年6万円 → <b>年2.4万円</b>（マス5で見直し・手数料1万円）</div>
+        <div><i style="background:#fcd34d"></i><b>サブスク</b> 年5万円 → <b>年1万円</b>（マス12で見直し）</div>
+        <div><i style="background:#c4b5fd"></i><b>保険料</b> 年3.6万円 → <b>年1.2万円</b>（マス36で見直し）</div>
+      </div>
+      <div class="vr-fixed-n">見直しマスに止まったら「見直す」を選ぶと、<b>次の決算から毎年</b>安くなる。早く見直すほど得</div>
+    </div>
     <h3 class="vr-h3">借金が上限をこえたら？</h3>
     <div class="vr-dflow">
       <div class="vr-fs"><b>買い物</b><small>上限をこえる買い物は、はじめからできない</small></div>
@@ -769,14 +796,14 @@ budoux/module/parser.js:
 <div class="bm-c" style="grid-area:1/4/span 1/span 1;background:#ffedd5"><i>2</i><b><span class="sg">会社の</span><wbr><span class="sg">飲み会</span></b><small><span class="sg">会社員は-1万円</span></small></div>
 <div class="bm-c" style="grid-area:1/5/span 1/span 1;background:#fef08a"><i>3</i><b><span class="sg">イベント</span><wbr><span class="sg">カード</span></b><small><span class="sg">市場取引</span></small><em>📈</em></div>
 <div class="bm-c" style="grid-area:1/6/span 1/span 1;background:#fecdd3"><i>4</i><b><span class="sg">競馬に</span><wbr><span class="sg">行った</span></b><small><span class="sg">サイコロ勝負！</span></small></div>
-<div class="bm-c" style="grid-area:1/7/span 1/span 1;background:#ffedd5"><i>5</i><b><span class="sg">スマホ代</span></b><small><span class="sg">月5,000円</span><wbr><span class="sg">×12か月 /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
+<div class="bm-c" style="grid-area:1/7/span 1/span 1;background:#ffedd5"><i>5</i><b><span class="sg">スマホ代の</span><wbr><span class="sg">見直し</span></b><small><span class="sg">固定費を減らせる /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
 <div class="bm-c" style="grid-area:1/8/span 1/span 1;background:#99f6e4"><i>6</i><b><span class="sg">積立NISA</span><wbr><span class="sg">開始</span></b><small><span class="sg">NISA（1年目分は3倍）</span></small></div>
 <div class="bm-c" style="grid-area:1/9/span 1/span 1;background:#bbf7d0"><i>7</i><b><span class="sg">単発の</span><wbr><span class="sg">副業</span></b><small><span class="sg">+3万円</span></small></div>
 <div class="bm-c" style="grid-area:1/10/span 1/span 1;background:#bbf7d0"><i>8</i><b><span class="sg">社内コンペ</span><wbr><span class="sg">入賞</span></b><small><span class="sg">会社員+10万/</span><wbr><span class="sg">市場</span></small><em>📈</em></div>
 <div class="bm-c" style="grid-area:1/11/span 1/span 1;background:#fed7aa"><i>9</i><b><span class="sg">不動産を</span><wbr><span class="sg">買える</span></b><small><span class="sg">20/</span><wbr><span class="sg">30/</span><wbr><span class="sg">50万から</span></small></div>
 <div class="bm-c" style="grid-area:1/12/span 1/span 1;background:#fef08a"><i>10</i><b><span class="sg">イベント</span><wbr><span class="sg">カード</span></b><small><span class="sg">市場取引</span></small><em>📈</em></div>
 <div class="bm-c bm-stop" style="grid-area:2/12/span 1/span 1;background:#fecaca"><i>11</i><b><span class="sg">🚦1年目</span><wbr><span class="sg">おわり</span></b><small><span class="sg">決算・</span><wbr><span class="sg">全員止まる</span></small></div>
-<div class="bm-c" style="grid-area:3/12/span 1/span 1;background:#ffedd5"><i>12</i><b><span class="sg">サブスク</span><wbr><span class="sg">解約忘れ</span></b><small><span class="sg">3〜10万円払う</span></small></div>
+<div class="bm-c" style="grid-area:3/12/span 1/span 1;background:#ffedd5"><i>12</i><b><span class="sg">サブスク</span><wbr><span class="sg">の見直し</span></b><small><span class="sg">固定費を減らせる</span></small></div>
 <div class="bm-c" style="grid-area:4/12/span 1/span 1;background:#e2e8f0"><i>13</i><b><span class="sg">サウナで</span><wbr><span class="sg">整う</span></b><small><span class="sg">1回休み・</span><wbr><span class="sg">NISA（2.5倍） /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
 <div class="bm-c" style="grid-area:5/12/span 1/span 1;background:#bae6fd"><i>14</i><b><span class="sg">決算</span><wbr><span class="sg">発表</span></b><small><span class="sg">サイコロで持ち株±3割</span></small></div>
 <div class="bm-c" style="grid-area:6/12/span 1/span 1;background:#fecdd3"><i>15</i><b><span class="sg">奪い取り</span><wbr><span class="sg">チャンス</span></b><small><span class="sg">他プレイヤーから奪う</span></small></div>
@@ -800,7 +827,7 @@ budoux/module/parser.js:
 <div class="bm-c" style="grid-area:3/1/span 1/span 1;background:#fecdd3"><i>33</i><b><span class="sg">火災</span><wbr><span class="sg">発生</span></b><small><span class="sg">最高額の不動産失う</span></small></div>
 <div class="bm-c" style="grid-area:3/2/span 1/span 1;background:#fef08a"><i>34</i><b><span class="sg">遺産</span><wbr><span class="sg">相続</span></b><small><span class="sg">サイコロ</span><wbr><span class="sg">×30万・</span><wbr><span class="sg">NISA（2倍）</span></small><em>📈</em></div>
 <div class="bm-c bm-pass" style="grid-area:3/3/span 1/span 1;background:#bbf7d0"><i>35</i><b><span class="sg">【通過】</span><wbr><span class="sg">退職金</span></b><small><span class="sg">会社員+200万 /</span><wbr><span class="sg"> 市場</span></small><em>📈</em></div>
-<div class="bm-c" style="grid-area:3/4/span 1/span 1;background:#ffedd5"><i>36</i><b><span class="sg">保険の</span><wbr><span class="sg">見直し</span></b><small><span class="sg">月3,000円</span><wbr><span class="sg">×12か月</span></small></div>
+<div class="bm-c" style="grid-area:3/4/span 1/span 1;background:#ffedd5"><i>36</i><b><span class="sg">保険の</span><wbr><span class="sg">見直し</span></b><small><span class="sg">固定費を減らせる</span></small></div>
 <div class="bm-c" style="grid-area:3/5/span 1/span 1;background:#fde047"><i>37</i><b><span class="sg">金を</span><wbr><span class="sg">買える</span></b><small><span class="sg">ゴールで換金</span></small></div>
 <div class="bm-c" style="grid-area:3/6/span 1/span 1;background:#fecdd3"><i>38</i><b><span class="sg">市場が</span><wbr><span class="sg">荒れている</span></b><small><span class="sg">ハプニングを引く</span></small></div>
 <div class="bm-c" style="grid-area:3/7/span 1/span 1;background:#fef08a"><i>39</i><b><span class="sg">ふるさと</span><wbr><span class="sg">納税</span></b><small><span class="sg">寄付と返礼品</span><wbr><span class="sg">＋カード</span></small></div>
@@ -1487,7 +1514,8 @@ function rbBack(){
 <script>
 /* さくいん：押した言葉が、飛んだ先で光って、短い説明が出る */
 (function(){
-  var GL = {"IPO（未上場株）": "まだ株式市場に出ていない会社の株。マス28で1口20万円（フリーター10万円）、1人3口まで（フリーター5口）。ゴールでサイコロ判定し、倒産0円・上場200万円・ユニコーン2,000万円。", "未上場株": "まだ株式市場に出ていない会社の株（IPO）。ゴールでサイコロ判定。当たれば大きいが、外れると0円。", "イベントカード": "いいことが起きやすいカード。臨時収入、株主優待、相場を決める「市場操作」など。", "インフレ・デフレ": "インフレ＝物の値段が上がること、デフレ＝物の値段が下がること。ゲームでは相場の名前として使い、インフレほど株が高く金が安い。ただし現実のハイパーインフレでは、お金の価値が下がるので金はむしろ値上がりしやすい。", "会社員": "給料が決まっている守り型。ボーナス50万円（マス20）・退職金200万円（マス35）。借金の利子は5%。", "金（ゴールド）": "1口20万円。ゴールのときの相場で換金。株と逆に動き、デフレほど高い（深刻なデフレで1口60万円）。", "強制ストップ": "1年目おわり（マス11）と2年目おわり（マス25）。全員ここで止まり、給料・配当・国債を受け取り、保険を選び、売買する。", "国債": "国にお金を貸して利子をもらう。1口5,000円。1年債は次の決算で+25%、2年債は合計+60%。相場で値段が変わらない手堅い増やし方。", "借金・利子": "現金がマイナスになると借金。借りた分に利子がかかる（会社員・フリーター5%、投資家20%）。上限は1年目100万・2年目200万・3年目300万。", "市場マス": "止まると相場（株の値段）が変わるマス。盤面では赤い「市場」タグが目印。そのあと株の売買ができる。", "職業のえらび方": "会社員＝安定・守り、投資家＝攻め。人数がだいたい半々になるように決まる。迷ったら「おまかせ」。", "ショートモード": "サイコロ2個（0〜6）で速く進むモード。毎ターン売買タイムがある。約15分。", "総資産": "ゴールで全部をお金にしたときの合計。現金＋株＋国債＋不動産×3＋金・NISA・未上場株−借金。これがいちばん多い人が勝ち。", "相場": "いまの株の値段の状態。10株で2万円（深刻なデフレ）〜8万円（ハイパーインフレ）。市場マスに止まると変わる。", "退職金": "会社員だけ、マス35を通ると200万円もらえる。", "通過マス": "止まらずに通るだけで効果があるマス（2年目給料マス17・中間ボーナスマス20・退職金マス35）。", "積立NISA": "1年に1マスで積み立てる。マス6（10万円まで・3倍）、マス13（20万円まで・2.5倍）、マス34（30万円まで・2倍）。早いほど大きく増える。", "投資家": "攻め型。市場マスで相場を動かしてから売買できる（毎回）。ほかの投資家に便乗できる（1ゲーム2回）。給料はサイコロ、借金の利子20%。", "配当": "株を持っている人に会社がくれるお金。決算（マス11・25・ゴール）ごとに10株につき1,000円。", "売買タイム": "株を買ったり売ったりできる時間。ふつうは市場マスと強制ストップ、ショートモードは毎ターン。", "破産": "支払いで借金の上限をこえ、資産を全部売っても戻らないとき。そこで脱落。", "ハプニングカード": "困ったことが起きやすいカード。事故・病気など。保険で防げるものと防げないものがある。", "盤面マップ": "すべてのマスの一覧。マスの色で種類がわかる。", "ビットコイン": "マス18。いくら入れるか決めて、×0.2〜×3のどれかになる。大きく増えるか、大きく減るか。", "不動産": "マス9などで買える。ゴールで買った値段の3倍で売れる。火災・地震でいちばん高い物件を失うことがある（保険で防げる）。", "フリーター": "会社員がマス19（AIに職を奪われる）で転落するとなる。給料はサイコロ、未上場株が半額・5口まで。", "便乗取引": "投資家だけの技。ほかの投資家が市場マスで売買したら、同じ相場で売買できる。1ゲーム2回まで。", "保険": "1年ごとに入る（年3万円、フリーター1万円）。事故・入院・火災などのハプニングを防ぐ。2年目おわりのハプニングや株価大暴落は防げない。", "リアル志向モード": "相場の動きが小さくなる設定。現実に近い、ゆっくりした値動き。"};
+  var GL = {"IPO（未上場株）": "まだ株式市場に出ていない会社の株。マス28で1口20万円（フリーター10万円）、1人3口まで（フリーター5口）。ゴールでサイコロ判定し、倒産0円・上場200万円・ユニコーン2,000万円。", "未上場株": "まだ株式市場に出ていない会社の株（IPO）。ゴールでサイコロ判定。当たれば大きいが、外れると0円。", "イベントカード": "いいことが起きやすいカード。臨時収入、株主優待、相場を決める「市場操作」など。", "インフレ・デフレ": "インフレ＝物の値段が上がること、デフレ＝物の値段が下がること。ゲームでは相場の名前として使い、インフレほど株が高く金が安い。ただし現実のハイパーインフレでは、お金の価値が下がるので金はむしろ値上がりしやすい。", "会社員": "給料が決まっている守り型。ボーナス50万円（マス20）・退職金200万円（マス35）。借金の利子は5%。", "金（ゴールド）": "1口20万円。ゴールのときの相場で換金。株と逆に動き、デフレほど高い（深刻なデフレで1口60万円）。", "固定費": "毎月かならず出ていくお金（スマホ代・サブスク・保険料）。ゲームでは毎年の決算（マス11・25・ゴール）で1年分を払う。マス5・12・36で見直すと、次から毎年安くなる。",
+  "強制ストップ": "1年目おわり（マス11）と2年目おわり（マス25）。全員ここで止まり、給料・配当・国債を受け取り、1年分の固定費を払い、保険を選び、売買する。", "国債": "国にお金を貸して利子をもらう。1口5,000円。1年債は次の決算で+25%、2年債は合計+60%。相場で値段が変わらない手堅い増やし方。", "借金・利子": "現金がマイナスになると借金。借りた分に利子がかかる（会社員・フリーター5%、投資家20%）。上限は1年目100万・2年目200万・3年目300万。", "市場マス": "止まると相場（株の値段）が変わるマス。盤面では赤い「市場」タグが目印。そのあと株の売買ができる。", "職業のえらび方": "会社員＝安定・守り、投資家＝攻め。人数がだいたい半々になるように決まる。迷ったら「おまかせ」。", "ショートモード": "サイコロ2個（0〜6）で速く進むモード。毎ターン売買タイムがある。約15分。", "総資産": "ゴールで全部をお金にしたときの合計。現金＋株＋国債＋不動産×3＋金・NISA・未上場株−借金。これがいちばん多い人が勝ち。", "相場": "いまの株の値段の状態。10株で2万円（深刻なデフレ）〜8万円（ハイパーインフレ）。市場マスに止まると変わる。", "退職金": "会社員だけ、マス35を通ると200万円もらえる。", "通過マス": "止まらずに通るだけで効果があるマス（2年目給料マス17・中間ボーナスマス20・退職金マス35）。", "積立NISA": "1年に1マスで積み立てる。マス6（10万円まで・3倍）、マス13（20万円まで・2.5倍）、マス34（30万円まで・2倍）。早いほど大きく増える。", "投資家": "攻め型。市場マスで相場を動かしてから売買できる（毎回）。ほかの投資家に便乗できる（1ゲーム2回）。給料はサイコロ、借金の利子20%。", "配当": "株を持っている人に会社がくれるお金。決算（マス11・25・ゴール）ごとに10株につき1,000円。", "売買タイム": "株を買ったり売ったりできる時間。ふつうは市場マスと強制ストップ、ショートモードは毎ターン。", "破産": "支払いで借金の上限をこえ、資産を全部売っても戻らないとき。そこで脱落。", "ハプニングカード": "困ったことが起きやすいカード。事故・病気など。保険で防げるものと防げないものがある。", "盤面マップ": "すべてのマスの一覧。マスの色で種類がわかる。", "ビットコイン": "マス18。いくら入れるか決めて、×0.2〜×3のどれかになる。大きく増えるか、大きく減るか。", "不動産": "マス9などで買える。ゴールで買った値段の3倍で売れる。火災・地震でいちばん高い物件を失うことがある（保険で防げる）。", "フリーター": "会社員がマス19（AIに職を奪われる）で転落するとなる。給料はサイコロ、未上場株が半額・5口まで。", "便乗取引": "投資家だけの技。ほかの投資家が市場マスで売買したら、同じ相場で売買できる。1ゲーム2回まで。", "保険": "1年ごとに入る（年3万円、フリーター1万円）。事故・入院・火災などのハプニングを防ぐ。2年目おわりのハプニングや株価大暴落は防げない。", "リアル志向モード": "相場の動きが小さくなる設定。現実に近い、ゆっくりした値動き。"};
   var pop;
   function showPop(term, text){
     if(!pop){ pop = document.createElement('div'); pop.id = 'ix-pop'; document.body.appendChild(pop); }

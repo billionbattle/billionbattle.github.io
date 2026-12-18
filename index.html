@@ -2483,7 +2483,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v72（2026.12.19）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v73（2026.12.19）</div>
   </div>
 </div>
 
@@ -2673,7 +2673,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v72'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v73'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -5047,12 +5047,12 @@ function botPickButton(btns){
     if(lv === 'easy' && Math.random() < 0.4) return find(['しない']) || _furu[0];
     return (p.job === 'emp' ? _furu.find(b => /30万円/.test(L(b))) : _furu.find(b => /10万円/.test(L(b)))) || _furu[0];
   }
-  // 毎年の積立NISA：かんたん=しない、ふつう=余裕があれば5万、つよい=10万
+  // 毎年の積立NISA：かんたん=しない、ふつう=現金に10万残る範囲、つよい=現金の範囲でいちばん多く（借金はしない）
   const _nisaY = btns.filter(b => /万円 積み立てる/.test(L(b)));
   if(_nisaY.length){
-    if(lv === 'hard') return _nisaY[0];
-    if(lv === 'normal' && p.cash >= 200000) return _nisaY.find(b => /5万円/.test(L(b))) || _nisaY[0];
-    return find(['今年はしない']) || btns[btns.length-1];
+    const keep = lv === 'hard' ? 0 : lv === 'normal' ? 100000 : Infinity;
+    const pick = _nisaY.find(b => p.cash - parseInt(L(b), 10) * 10000 >= keep); // ボタンは多い順
+    return pick || find(['しない', '今年はしない']) || btns[btns.length-1];
   }
   // 宝くじ：かんたん=1口、ふつう=5口（なければ1口）、つよい=買わない（平均では損だと知っている）
   const _lotto = btns.filter(b => /口買う/.test(L(b)));
@@ -5152,19 +5152,23 @@ function botPickButton(btns){
   const gqIn = document.getElementById('gq');
   if(gqIn && find(['買う'])){
     let want = lv==='hard' ? 2 : lv==='normal' ? 1 : 0;
-    while(want > 0 && p.cash - want*200000 < (lv==='hard' ? 0 : 150000)) want--;
+    while(want > 0 && p.cash - want*GOLD_UNIT < (lv==='hard' ? 0 : 150000)) want--;
     if(want > 0){ gqIn.value = want; return find(['買う']); }
     return find(['買わない']) || btns[btns.length-1];
   }
   // ── 不動産（ゴールで購入額の3倍）：買える中でいちばん高い物件。normalは借金しない範囲、hardは上限内なら借金も ──
-  const estBtns = btns.filter(b => /^\d+万$/.test(L(b).trim()));
+  const estBtns = btns.filter(b => /^\d+万の物件/.test(L(b).trim()));
   if(estBtns.length){
-    const disc = p.job === 'emp' ? 100000 : 0;
-    const cost = b => Math.max(0, parseInt(L(b), 10) * 10000 - disc);
+    // ボタン「30万の物件（払うのは20万）」→ 実際に払う額。割引はボタンの表示に入っている
+    const cost = b => { const t = L(b), m = t.match(/払うのは(\d+)万/); return (m ? +m[1] : parseInt(t, 10)) * 10000; };
+    // 同じ場面で3回目に来たら買わない（「戻る」→再表示のくり返しを防ぐ）
+    const _ek = p.id + ':' + (G.turn || 0) + ':' + p.pos;
+    window._botEstSeen = window._botEstSeen || {};
+    if((window._botEstSeen[_ek] = (window._botEstSeen[_ek] || 0) + 1) > 2) return find(['買わない']) || btns[btns.length-1];
     const hiFirst = estBtns.slice().sort((a, b) => cost(b) - cost(a));
     let pick = null;
     if(lv === 'hard') pick = hiFirst.find(b => botCanAfford(p, cost(b)) && (p.cash - cost(b)) >= botDebtFloor(p) / 2);
-    else if(lv === 'normal') pick = hiFirst.find(b => p.cash - cost(b) >= 50000);
+    else if(lv === 'normal') pick = hiFirst.find(b => botCanAfford(p, cost(b)) && (p.cash - cost(b)) >= botDebtFloor(p) * 0.45); // 借金は上限の4〜5割まで
     else if(Math.random() < 0.5) pick = hiFirst.slice().reverse().find(b => p.cash - cost(b) >= 200000);
     return pick || find(['買わない']) || btns[btns.length-1];
   }
@@ -5175,7 +5179,7 @@ function botPickButton(btns){
   // 「不動産を購入しますか？」の前段（通過時など）と、株主優待②の使用確認
   if(find(['今回使う'])) return find(['今回使う']); // 割引は使えるときに使う
   if(btns.length === 2 && find(['購入する']) && find(['買わない'])){
-    const go = lv === 'hard' ? botCanAfford(p, 200000) : lv === 'normal' ? p.cash >= 250000 : (p.cash >= 500000 && Math.random() < 0.5);
+    const go = lv === 'hard' ? botCanAfford(p, 200000) : lv === 'normal' ? (botCanAfford(p, 300000) && p.cash - 300000 >= botDebtFloor(p) * 0.45) : (p.cash >= 500000 && Math.random() < 0.5);
     return go ? find(['購入する']) : find(['買わない']);
   }
 
@@ -7364,7 +7368,7 @@ async function processCell(p, cell){
       if(gain28 || pay28) log(`<span style="color:${p.color.bg}">${p.name}</span> 金利上昇：国債 <span class="lp">+${fmtM(gain28)}</span>／借金の利子 <span class="lm">-${fmtM(pay28)}</span>`);
       renderAll(); if(!LOCAL_MODE) pushState();
       const lines28 = [];
-      lines28.push(bu28 > 0 ? `国債 ${bu28}口 × 3,000円 ＝ <strong style="color:var(--green)">+${fmtM(gain28)}</strong>（利子が増えた）` : '国債なし：ボーナスなし');
+      lines28.push(bu28 > 0 ? `国債 ${bu28}口 × 6万円 ＝ <strong style="color:var(--green)">+${fmtM(gain28)}</strong>（利子が増えた）` : '国債なし：ボーナスなし');
       lines28.push(debt28 > 0 ? `借金 ${fmtM(debt28)} × 20% ＝ <strong style="color:var(--red)">-${fmtM(pay28)}</strong>（返す利子が増えた）` : '借金なし：支払いなし');
       showModal({type: pay28 > gain28 ? 't-happen' : 't-event', tag:cell.name, title: pay28 > gain28 ? '金利上昇…借金の利子が重い' : '金利上昇！', desc:buildDesc(cell, lines28.map(x=>`<div style="text-align:left;font-size:13px;font-weight:800;line-height:1.7">・${x}</div>`).join('') + `<div style="margin-top:6px;font-size:12px;color:var(--text2)">金利が上がると、貸している人は得、借りている人は損。</div>`),
         eff: `${p.cash - before28 >= 0 ? '+' : '-'}${fmtM(Math.abs(p.cash - before28))}`, effc: p.cash >= before28 ? 'plus' : 'minus',

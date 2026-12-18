@@ -13,7 +13,7 @@
 2. 職業（2つだけ・給料差と借金利子のみ）
    - 会社員・投資家の2つ（フリーター転落・AIリストラは削除）
    - 投資家の「相場を動かす」「便乗取引」は削除
-   - 会社員：給料 30万・50万・60万、ボーナス50万、退職金200万、借金利子5%（本編と同じ）
+   - 会社員：給料 30万・50万・60万、ボーナス50万、退職金100万、借金利子5%（本編と同じ）
    - 投資家：給料 サイコロ×10万・×30万・×50万、借金利子20%（本編と同じ）
 
 3. 相場（5段階 → 3段階）
@@ -21,13 +21,13 @@
    - かんたん版：安い（3万円）/ ふつう（5万円）/ 高い（7万円）の3段階（10株あたり）
 
 4. 投資先（3つにまとめる）
-   - ① 株：10株単位（3万・5万・7万円）。配当は10株につき1万円（本編：1,000円）
+   - ① 株：10株単位（3万・5万・7万円）。配当は10株につき3,000円（本編：1,000円）
    - ② NISA：上限・倍率は本編と同じ（1年目10万まで3倍、2年目20万まで2.5倍、3年目30万まで2倍）
             ただし10万円単位のみにして、ゴール受け取りがすべて「〇万円」のきりのいい数字になるよう調整
    - ③ 安全（国債・金）：
        ・国債：1年債・2年債の区別をなくし「1口10万円 → 次の決算で+10%（11万円）」の1種類に統一
                （本編：1口5,000円×10口＝5万円、1年債+25%・2年債+30%×2）
-       ・金：1口10万円（本編：20万円）。ゴール時の換金は 安い15万円 / ふつう10万円 / 高い8万円
+       ・金：1口10万円（本編：20万円）。ゴール時の換金は 安い20万円 / ふつう10万円 / 高い5万円
              （本編：5万〜60万円）
 
 5. 借金（1行ルールに簡略化）
@@ -72,17 +72,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ビリバト">
-<meta name="description" content="中学生からあそべる金融すごろく（かんたん版）。株・NISA・安全資産（国債・金）と固定費の見直しで、3年間のお金のふやし方を楽しく学べます。">
+<meta name="description" content="中学生から遊べる金融すごろく（かんたん版）。株・NISA・安全資産（国債・金）と固定費の見直しで、3年間のお金の増やし方を楽しく学べます。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ビリオンバトル（ビリバト）">
 <meta property="og:title" content="ビリオンバトル — 遊んで学べる金融すごろく">
-<meta property="og:description" content="株・NISA・安全資産（国債・金）で3年間の資産をふやす中学生向けかんたん版。CPUとすぐ遊べます。">
+<meta property="og:description" content="株・NISA・安全資産（国債・金）で3年間の資産を増やす中学生向けかんたん版。CPUとすぐ遊べます。">
 <meta property="og:url" content="https://billionbattle.github.io/">
 <meta property="og:image" content="https://billionbattle.github.io/icon-512.png">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="ビリオンバトル — 遊んで学べる金融すごろく">
-<meta name="twitter:description" content="株・NISA・安全資産（国債・金）で3年間の資産をふやす中学生向けかんたん版。CPUとすぐ遊べます。">
+<meta name="twitter:description" content="株・NISA・安全資産（国債・金）で3年間の資産を増やす中学生向けかんたん版。CPUとすぐ遊べます。">
 <meta name="twitter:image" content="https://billionbattle.github.io/icon-512.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -1243,7 +1243,8 @@ body:has(#live-overlay.show:not(.mini)) #owl-fab { display:none; }
 .tut-skip{ text-align:center;font-size:12px;font-weight:800;color:var(--text2);cursor:pointer;text-decoration:underline; }
 .tut-skip:first-child{ color:#7c3aed; }
 /* ─── 売買の株数と金額の計算 ─── */
-.tq-step{ display:inline-flex; align-items:center; gap:4px; }
+button, .tq-step button { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.tq-step{ display:inline-flex; align-items:center; gap:4px; flex-wrap:nowrap; }
 .tq-step button{ width:34px; height:34px; border:2px solid var(--border); border-radius:10px; background:#fff; font-size:18px; font-weight:900; cursor:pointer; font-family:inherit; }
 .tq-step .tinp{ width:84px; text-align:center; }
 .tq-calc{ margin-top:8px; font-size:12px; font-weight:700; line-height:1.7; color:var(--text2); text-align:left; }
@@ -1490,14 +1491,20 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .m-cash.neg { background:#fef2f2; color:var(--red); }
 .m-peek { font-size:13px; font-weight:900; background:#fff; border:2px solid var(--border); border-radius:20px; padding:4px 12px; cursor:pointer; font-family:inherit; white-space:nowrap; box-shadow:0 2px 0 var(--border); }
 #modal.peek { opacity:0; pointer-events:none; }
-#peek-back { display:none; position:fixed; left:50%; top:calc(76px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:9800;
-  font-family:inherit; font-size:18px; font-weight:900; padding:14px 28px; border:4px solid var(--border); border-radius:30px; background:var(--gold); box-shadow:0 5px 0 var(--border); cursor:pointer; white-space:nowrap; }
+#peek-back { display:none; position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); top:auto; transform:translateX(-50%); z-index:9800;
+  font-family:inherit; font-size:17px; font-weight:900; padding:12px 26px; border:4px solid var(--border); border-radius:30px; background:var(--gold); box-shadow:0 5px 0 var(--border); cursor:pointer; white-space:nowrap; }
 body.peeking #peek-back { display:block; }
+body.peeking .mob-bottom { opacity:.22; pointer-events:none; }
+#cell-info-ov { position:fixed; inset:0; z-index:9950; background:rgba(45,52,54,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
+#cell-info-ov .ci-card { background:#fff; border:4px solid var(--border); border-radius:20px; box-shadow:6px 6px 0 var(--border); max-width:360px; width:100%; padding:16px 18px; text-align:center; }
+#cell-info-ov .ci-tag { display:inline-block; font-size:11px; font-weight:900; background:var(--gold); border:2px solid var(--border); border-radius:12px; padding:2px 10px; margin-bottom:6px; }
+#cell-info-ov .ci-ttl { font-size:18px; font-weight:900; margin-bottom:8px; color:var(--border); }
+#cell-info-ov .ci-btn { margin-top:12px; width:100%; padding:10px; font-family:inherit; font-size:15px; font-weight:900; background:var(--gold); border:3px solid var(--border); border-radius:14px; box-shadow:0 3px 0 var(--border); cursor:pointer; }
 /* 最終清算は観戦者にも画面いっぱいで見せる */
 #live-overlay.final { inset:0; top:0; bottom:0 !important; left:0 !important; width:auto !important; height:auto !important; background:rgba(15,23,42,.72); justify-content:center; padding:16px; pointer-events:auto; }
 #live-overlay.final .lo-body { max-height:72vh; }
 /* ─── 通過ボーナス ─── */
-#pass-pop{ position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:900;background:#fff;border:4px solid var(--border);
+#pass-pop{ position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:980;pointer-events:auto;background:#fff;border:4px solid var(--border);
   border-radius:20px;box-shadow:6px 6px 0 var(--border);padding:12px 22px 14px;text-align:center;min-width:220px;max-width:calc(100vw - 32px);
   animation:mIn .3s cubic-bezier(.34,1.56,.64,1) both;pointer-events:none; }
 #pass-pop.out{ opacity:0;transition:opacity .25s; }
@@ -2322,7 +2329,7 @@ budoux/module/parser.js:
           <div class="phd">🃏 カードの効果</div>
           <div class="card-rules">
             <div class="cr-title" style="color:var(--orange);">🎊 イベントカード：</div>
-            <div class="cr-desc">臨時収入やボーナスなど、<br>お金をふやすチャンス！</div>
+            <div class="cr-desc">臨時収入やボーナスなど、<br>お金を増やすチャンス！</div>
             <div class="cr-title" style="color:var(--red);">⚡ ハプニングカード</div>
             <div class="cr-desc" style="margin-bottom:0;">じこ・入院など「保険で防げる○」と、<br>株価下がりなど「防げない×」があるよ！</div>
           </div>
@@ -2349,7 +2356,7 @@ budoux/module/parser.js:
   </div>
 </div>
 
-<button id="peek-back" onclick="peekBoard(false)">← 選択画面にもどる</button>
+<button id="peek-back" onclick="peekBoard(false)">← 選択画面に戻る</button>
 <!-- ═══ モバイル下部固定バー ═══ -->
 <div class="mob-bottom" id="mob-bottom">
   <div class="mob-bottom-top">
@@ -2510,7 +2517,7 @@ budoux/module/parser.js:
         <div class="sp-label"><svg class="ic"><use href="#ic-book"></use></svg> ルールブック</div>
         <div class="sp-desc">公式ルールブックを別タブで開きます。</div>
       </div>
-      <button onclick="closeSettings();openRuleQuick({})" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button></div><div class="set-row" style="margin-top:8px"><div><div class="set-lbl">🏠 タイトルに戻る</div><div class="set-sub">ゲームをおわって最初の画面にもどります</div></div><button onclick="closeSettings();goTitle()" style="background:#fee2e2;color:#b91c1c;border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">タイトルへ</button>
+      <button onclick="closeSettings();openRuleQuick({})" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button></div><div class="set-row" style="margin-top:8px"><div><div class="set-lbl">🏠 タイトルに戻る</div><div class="set-sub">ゲームをおわって最初の画面に戻ります</div></div><button onclick="closeSettings();goTitle()" style="background:#fee2e2;color:#b91c1c;border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">タイトルへ</button>
     </div>
     <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン 2026.12.16</div>
   </div>
@@ -2532,50 +2539,50 @@ let _pc = 3;
 
 // 盤面データ（全44マス 画像・リストと効果を完全一致。さらに金融知識説明も追加）
 const CELLS = [
-  {i:0,  type:'start',  name:'スタート', sub:'1年目<br>職業きめ', forced:false, info:'ゲームスタート！はじめのお金は10万円。会社員か投資家で給料のちがいをくらべよう。'},
-  {i:1,  type:'event',  name:'おいわい金', sub:'+5万円', forced:false, info:'あたらしいスタートのおいわいとして、5万円もらえます。'},
-  {i:2,  type:'tax',    name:'会社のおつきあい', sub:'会社員は-1万円', forced:false, info:'会社員は1万円はらいます。投資家ははらいません。'},
-  {i:3,  type:'event',  name:'イベントカード', sub:'市場で売買', isMarket:true, forced:false, info:'イベントがおきます。そのあと相場がかわって、株の売買ができます。'},
-  {i:4,  type:'salary', name:'おてつだい', sub:'+3万円', forced:false, info:'コツコツはたらいて3万円ゲット！'},
-  {i:5,  type:'tax',    name:'スマホ代', sub:'固定費-6万円・株売買', isMarket:true, forced:false, info:'月5,000円でも1年で6万円。毎月かならず出ていく「固定費」は1年まとめると大きくなります。'},
-  {i:6,  type:'bonds',  name:'積立NISA', sub:'1年目・ゴールで3倍', forced:false, info:'早くはじめて長く持つほどふえる「NISA」。1年目は10万円まで積み立てできて、ゴールで3倍になります。'},
-  {i:7,  type:'salary', name:'たんぱつバイト', sub:'+3万円', forced:false, info:'みじかいお仕事で3万円をもらえます。'},
-  {i:8,  type:'salary', name:'会社でひょうしょう', sub:'会社員+10万・株売買', isMarket:true, forced:false, info:'会社員だけ10万円もらえます。そのあと市場で株の売買ができます。'},
-  {i:9,  type:'goldbuy',name:'安全資産を買う', sub:'国債・金（1口10万）', forced:false, info:'株だけでなく、ねだんが安定しやすい「国債」や「金」に分けて持つ（分散）と安心です。'},
-  {i:10, type:'event',  name:'イベントカード', sub:'市場で売買', isMarket:true, forced:false, info:'イベントがおきます。そのあと市場で株の売買ができます。'},
-  {i:11, type:'forced', name:'強制ストップ', sub:'1年目おわり・決算', forced:true, info:'1年目の決算！給料・配当・国債のお金をもらって、保険に入るか選びます。そのあと投資タイム！'},
-  {i:12, type:'tax',    name:'サブスク解約わすれ', sub:'固定費 -3〜10万円', forced:false, info:'使っていない動画や音楽のサブスクも、1年たつと大きな固定費になります。'},
+  {i:0,  type:'start',  name:'スタート', sub:'1年目<br>職業決め', forced:false, info:'ゲームスタート！はじめのお金は10万円。会社員か投資家で給料の違いを比べよう。'},
+  {i:1,  type:'event',  name:'お祝い金', sub:'+5万円', forced:false, info:'新しいスタートのお祝いとして、5万円もらえます。'},
+  {i:2,  type:'tax',    name:'会社のお付き合い', sub:'会社員は-1万円', forced:false, info:'会社員は1万円払います。投資家は払いません。'},
+  {i:3,  type:'event',  name:'イベントカード', sub:'市場で売買', isMarket:true, forced:false, info:'イベントが起きます。そのあと相場が変わって、株の売買ができます。'},
+  {i:4,  type:'salary', name:'お手伝い', sub:'+3万円', forced:false, info:'コツコツ働いて3万円ゲット！'},
+  {i:5,  type:'tax',    name:'スマホ代', sub:'固定費-6万円・株売買', isMarket:true, forced:false, info:'月5,000円でも1年で6万円。毎月必ず出ていく「固定費」は1年まとめると大きくなります。'},
+  {i:6,  type:'bonds',  name:'積立NISA', sub:'1年目・ゴールで3倍', forced:false, info:'早くはじめて長く持つほど増える「NISA」。1年目は10万円まで積み立てできて、ゴールで3倍になります。'},
+  {i:7,  type:'salary', name:'単発バイト', sub:'+3万円', forced:false, info:'短いお仕事で3万円をもらえます。'},
+  {i:8,  type:'salary', name:'会社で表彰', sub:'会社員+10万・株売買', isMarket:true, forced:false, info:'会社員だけ10万円もらえます。そのあと市場で株の売買ができます。'},
+  {i:9,  type:'goldbuy',name:'安全資産を買う', sub:'国債・金（1口10万）', forced:false, info:'株だけでなく、値段が安定しやすい「国債」や「金」に分けて持つ（分散）と安心です。'},
+  {i:10, type:'event',  name:'イベントカード', sub:'市場で売買', isMarket:true, forced:false, info:'イベントが起きます。そのあと市場で株の売買ができます。'},
+  {i:11, type:'forced', name:'強制ストップ', sub:'1年目終わり・決算', forced:true, info:'1年目の決算！給料・配当・国債のお金をもらって、保険に入るか選びます。そのあと投資タイム！'},
+  {i:12, type:'tax',    name:'サブスク解約忘れ', sub:'固定費 -3〜10万円', forced:false, info:'使っていない動画や音楽のサブスクも、1年たつと大きな固定費になります。'},
   {i:13, type:'rest',   name:'ひと休み＆NISA', sub:'1回休み・NISA・株売買', isMarket:true, forced:false, info:'1回お休みして、2年目の積立NISA（20万円まで・ゴールで2.5倍）ができます。'},
-  {i:14, type:'market', name:'会社の決算発表', sub:'サイコロで持ち株が3割増減', forced:false, info:'会社のもうけの成績（決算）で、持っている株がふえたりへったりします。'},
+  {i:14, type:'market', name:'会社の決算発表', sub:'サイコロで持ち株が3割増減', forced:false, info:'会社のもうけの成績（決算）で、持っている株が増えたり減ったりします。'},
   {i:15, type:'event',  name:'分散ボーナス', sub:'2種類以上で+10万円', forced:false, info:'「株」「NISA」「安全（国債・金）」のうち2種類以上に分けて持っていると、分散ボーナス+10万円！'},
-  {i:16, type:'event',  name:'イベントカード', sub:'市場で売買', isMarket:true, forced:false, info:'イベントがおきます。そのあと市場で株の売買ができます。'},
+  {i:16, type:'event',  name:'イベントカード', sub:'市場で売買', isMarket:true, forced:false, info:'イベントが起きます。そのあと市場で株の売買ができます。'},
   {i:17, type:'pass',   name:'【通過】2年目給料', sub:'安全資産・株売買', isMarket:true, forced:false, info:'通るだけで2年目の給料がもらえます。止まると安全資産（国債・金）も買えます。'},
   {i:18, type:'tax',    name:'ゲーム課金しすぎ', sub:'固定費 -5万円', forced:false, info:'毎月のちょっとした課金も、1年まとめると5万円の出費になります。'},
   {i:19, type:'event',  name:'イベントカード', sub:'カードを引く', forced:false, info:'イベントカードを1枚引きます。'},
   {i:20, type:'pass',   name:'【通過】中間ボーナス', sub:'会社員+50万・株売買', isMarket:true, forced:false, info:'会社員だけボーナス50万円がもらえます（通るだけでもOK）。'},
   {i:21, type:'happen', name:'ピンチ発生', sub:'ハプニングカード', forced:false, info:'ハプニングカードを引きます。保険に入っていれば防げる（○）ものと、防げない（×）ものがあります。'},
-  {i:22, type:'event',  name:'スマホ見直し', sub:'固定費へらして+5万円', forced:false, info:'スマホのプランを見直して、1年で5万円の固定費をうかせました！'},
+  {i:22, type:'event',  name:'スマホ見直し', sub:'固定費減らして+5万円', forced:false, info:'スマホのプランを見直して、1年で5万円の固定費を浮かせました！'},
   {i:23, type:'event',  name:'分散ボーナス', sub:'2種類以上で+10万円', forced:false, info:'「株」「NISA」「安全（国債・金）」のうち2種類以上に分けて持っていると、分散ボーナス+10万円！'},
-  {i:24, type:'rate',   name:'金利が上がった', sub:'国債+1万 / 借金10%払う', forced:false, info:'金利が上がると、お金を貸している人（国債）は得をして、借りている人（借金）は利子がふえます。'},
-  {i:25, type:'forced', name:'強制ストップ', sub:'2年目おわり・決算', forced:true, info:'2年目の決算！ハプニングのあと、3年目の給料・配当・国債をもらって保険と投資を選びます。'},
-  {i:26, type:'event',  name:'サブスク見直し', sub:'固定費へらして+5万・株売買', isMarket:true, forced:false, info:'使っていないサブスクを解約して、1年で5万円うかせました！そのあと市場で売買。'},
+  {i:24, type:'rate',   name:'金利が上がった', sub:'国債+1万 / 借金10%払う', forced:false, info:'金利が上がると、お金を貸している人（国債）は得をして、借りている人（借金）は利子が増えます。'},
+  {i:25, type:'forced', name:'強制ストップ', sub:'2年目終わり・決算', forced:true, info:'2年目の決算！ハプニングのあと、3年目の給料・配当・国債をもらって保険と投資を選びます。'},
+  {i:26, type:'event',  name:'サブスク見直し', sub:'固定費減らして+5万・株売買', isMarket:true, forced:false, info:'使っていないサブスクを解約して、1年で5万円浮かせました！そのあと市場で売買。'},
   {i:27, type:'event',  name:'景気がよくなった', sub:'全員ボーナス', forced:false, info:'みんなにボーナス！サイコロの目×10万円が全員に入ります。'},
   {i:28, type:'goldbuy',name:'安全資産を買う', sub:'国債・金（1口10万）', forced:false, info:'株だけでなく、国債や金にも分けて持つと、ピンチに強くなります。'},
   {i:29, type:'market', name:'金利が上がった', sub:'国債+1万 / 借金10%払う', forced:false, info:'金利が上がると、国債を持っている人は得、借金がある人は利子を払います。'},
   {i:30, type:'event',  name:'イベントカード', sub:'カードを引く', forced:false, info:'イベントカードを1枚引きます。'},
-  {i:31, type:'happen', name:'ハプニング', sub:'カードを引く', forced:false, info:'予期しないピンチがおきます。保険で防げるかチェック！'},
-  {i:32, type:'event',  name:'イベントカード', sub:'市場で売買', isMarket:true, forced:false, info:'イベントがおきます。そのあと市場で株の売買ができます。'},
-  {i:33, type:'happen', name:'スマホがこわれた', sub:'-10万円（保険○）', forced:false, info:'急な修理で10万円かかります。保険に入っていれば0円で防げます（○）。'},
+  {i:31, type:'happen', name:'ハプニング', sub:'カードを引く', forced:false, info:'予期しないピンチが起きます。保険で防げるかチェック！'},
+  {i:32, type:'event',  name:'イベントカード', sub:'市場で売買', isMarket:true, forced:false, info:'イベントが起きます。そのあと市場で株の売買ができます。'},
+  {i:33, type:'happen', name:'スマホが壊れた', sub:'-10万円（保険○）', forced:false, info:'急な修理で10万円かかります。保険に入っていれば0円で防げます（○）。'},
   {i:34, type:'event',  name:'ボーナス＆NISA', sub:'サイコロ×10万・NISA', isMarket:true, forced:false, info:'サイコロ×10万円のボーナスと、3年目の積立NISA（30万円まで・ゴールで2倍）ができます。'},
-  {i:35, type:'pass',   name:'【通過】退職金', sub:'会社員+200万・株売買', isMarket:true, forced:false, info:'会社員だけ退職金200万円がもらえます（通るだけでもOK）。'},
+  {i:35, type:'pass',   name:'【通過】退職金', sub:'会社員+100万・株売買', isMarket:true, forced:false, info:'会社員だけ退職金100万円がもらえます（通るだけでもOK）。'},
   {i:36, type:'tax',    name:'サブスクまとめ払い', sub:'固定費 -4万円', forced:false, info:'毎月の小さなサービスも、1年分まとまると4万円の固定費になります。'},
-  {i:37, type:'goldbuy',name:'金（ゴールド）を買う', sub:'1口10万円・ゴールで換金', forced:false, info:'金は「安い相場」のときに高く売れる安全資産。株とねうごきが逆になりやすいよ。'},
+  {i:37, type:'goldbuy',name:'金（ゴールド）を買う', sub:'1口10万円・ゴールで換金', forced:false, info:'金は「安い相場」のときに高く売れる安全資産。株と値動きが逆になりやすいよ。'},
   {i:38, type:'happen', name:'ピンチ発生', sub:'ハプニングカード', forced:false, info:'ハプニングカードを引きます。保険で防げる（○）かチェック！'},
   {i:39, type:'event',  name:'イベントカード', sub:'カードを引く', forced:false, info:'イベントカードを1枚引きます。'},
-  {i:40, type:'happen', name:'国の信用が下がった', sub:'国債を半分うしなう(保険×)', forced:false, info:'国債の半分をうしないます（保険では防げません×）。分けて持つのが大事！'},
-  {i:41, type:'happen', name:'株価が大下がり', sub:'持ち株を半分うしなう(保険×)', forced:false, info:'持っている株の半分をうしないます（保険では防げません×）。株だけに集中しないのがコツ！'},
-  {i:42, type:'happen', name:'物価が上がった', sub:'現金の10%がへる', forced:false, info:'物のねだんが上がる（インフレ）と、現金だけで持っているお金の価値は少しずつへっていきます。'},
-  {i:43, type:'goal',   name:'GOAL', sub:'3年目おわり・決算', forced:false, info:'ゴール！全員がついたら、持っている資産をぜんぶお金にかえて順位をきめます。'},
+  {i:40, type:'happen', name:'国の信用が下がった', sub:'国債を半分失う(保険×)', forced:false, info:'国債の半分を失います（保険では防げません×）。分けて持つのが大事！'},
+  {i:41, type:'happen', name:'株価が大下がり', sub:'持ち株を半分失う(保険×)', forced:false, info:'持っている株の半分を失います（保険では防げません×）。株だけに集中しないのがコツ！'},
+  {i:42, type:'happen', name:'物価が上がった', sub:'現金の10%が減る', forced:false, info:'物の値段が上がる（インフレ）と、現金だけで持っているお金の価値は少しずつ減っていきます。'},
+  {i:43, type:'goal',   name:'GOAL', sub:'3年目終わり・決算', forced:false, info:'ゴール！全員がついたら、持っている資産を全部お金に換えて順位を決めます。'},
   {i:44, type:'goal',   name:'GOAL', sub:'待機', forced:false, info:''}
 ];
 
@@ -2624,21 +2631,21 @@ const EVTS = [
   {name:'出世（しゅっせ）', desc:'会社員は＋40万円！投資家はそのままです。', type:'promo'},
   {name:'配当が2倍！', desc:'次の決算でもらえる株の配当が2倍になります。（株を10株以上持っているとき）', type:'dbldiv', cond:'stocks10'},
   {name:'配当なし…', desc:'次の決算でもらえる株の配当が0円になります。（株を10株以上持っているとき）', type:'nodiv', cond:'stocks10'},
-  {name:'金利が上がった', desc:'借金がある人は、借金の10%がふえます。これからの借金の利子も上がります（会社員10%・投資家30%）。', type:'intUp'},
-  {name:'金利がもどった', desc:'金利が上がっていたら、もとの利子（会社員5%・投資家20%）にもどります。', type:'intDown'},
+  {name:'金利が上がった', desc:'借金がある人は、借金の10%が増えます。これからの借金の利子も上がります（会社員10%・投資家30%）。', type:'intUp'},
+  {name:'金利が戻った', desc:'金利が上がっていたら、もとの利子（会社員5%・投資家20%）に戻ります。', type:'intDown'},
   {name:'みんなからおうえん', desc:'ほかの人みんなから10万円ずつもらえます。', type:'collect', val:100000},
-  {name:'固定費をみなおした', desc:'スマホ代やサブスクを見直して、10万円うきました！', type:'cashSelf', val:100000}
+  {name:'固定費を見直した', desc:'スマホ代やサブスクを見直して、10万円浮きました！', type:'cashSelf', val:100000}
 ];
 
 // ハプニングカード（保険で防げる○／防げない×をわかりやすく）
 const HAPPS = [
-  {name:'自転車じこ', ins:true, desc:'しゅうり代などで20万円はらいます。（保険で防げる○）', type:'cash', val:-200000},
-  {name:'急なにゅういん', ins:true, desc:'びょういん代で15万円はらいます。（保険で防げる○）', type:'cash', val:-150000},
-  {name:'カードふせいりよう', ins:true, desc:'20万円はらいます。（保険で防げる○）', type:'cash', val:-200000},
-  {name:'にもつふんしつ', ins:true, desc:'10万円はらいます。（保険で防げる○）', type:'cash', val:-100000},
+  {name:'自転車じこ', ins:true, desc:'しゅうり代などで20万円払います。（保険で防げる○）', type:'cash', val:-200000},
+  {name:'急なにゅういん', ins:true, desc:'びょういん代で15万円払います。（保険で防げる○）', type:'cash', val:-150000},
+  {name:'カードふせいりよう', ins:true, desc:'20万円払います。（保険で防げる○）', type:'cash', val:-200000},
+  {name:'にもつふんしつ', ins:true, desc:'10万円払います。（保険で防げる○）', type:'cash', val:-100000},
   {name:'給料がもらえない', ins:false, desc:'次の決算の給料が0円になります。（保険では防げない×）', type:'noSal'},
-  {name:'借金の追加利子', ins:false, desc:'借金がある人だけ、借金の20%（1万円単位）を追加ではらいます。（保険では防げない×）', type:'creditCrunch'},
-  {name:'国のピンチ', ins:false, desc:'持っている国債を3分の1うしないます。（保険では防げない×）', type:'bondCrisis'},
+  {name:'借金の追加利子', ins:false, desc:'借金がある人だけ、借金の20%（1万円単位）を追加で払います。（保険では防げない×）', type:'creditCrunch'},
+  {name:'国のピンチ', ins:false, desc:'持っている国債を3分の1失います。（保険では防げない×）', type:'bondCrisis'},
   {name:'銀行がこまった', ins:false, desc:'現金を100万円より多く持っていると、100万円までになります。（保険では防げない×）', type:'bankFail'}
 ];
 
@@ -2675,14 +2682,14 @@ function openMiniMap(){
     const d = CELLS[s.i]; if(!d || d.i > 43) return '';
     const tk = G.players.filter(p => p.pos === d.i && !p.isBankrupt)
       .map(p => `<i style="background:${p.color?.bg||'#888'};color:${p.color?.tx||'#fff'}">${escHtml((p.name||'?')[0])}</i>`).join('');
-    return `<div class="mm-cell c-${d.type}${cur && cur.pos===d.i ? ' mm-cur':''}" style="grid-area:${s.r}/${s.c}" onclick="miniMapGo(${d.i})">
+    return `<div class="mm-cell c-${d.type}${cur && cur.pos===d.i ? ' mm-cur':''}" style="grid-area:${s.r}/${s.c}" onclick="showCellInfo(${d.i})">
       <div class="mm-n">${d.i}</div><div class="mm-t">${escHtml(String(d.name).replace(/<[^>]+>/g,''))}</div><div class="mm-tk">${tk}</div></div>`;
   }).join('');
   const legend = G.players.map(p => `<span><i style="background:${p.color?.bg||'#888'}"></i>${escHtml(p.name)}：${p.isBankrupt?'脱落':p.isGoal?'ゴール':'マス'+p.pos}</span>`).join('');
   const ov = document.createElement('div');
   ov.id = 'minimap-ov';
   ov.onclick = e => { if(e.target === ov) ov.remove(); };
-  ov.innerHTML = `<div class="mm-box"><div class="mm-top">🗺️ 全体マップ <small style="color:var(--text2)">マスをタップでその場所へ</small><button onclick="document.getElementById('minimap-ov').remove()">✕</button></div>
+  ov.innerHTML = `<div class="mm-box"><div class="mm-top">🗺️ 全体マップ <small style="color:var(--text2)">マスをタップで説明を見る</small><button onclick="document.getElementById('minimap-ov').remove()">✕</button></div>
     <div class="mm-grid">${html}</div><div class="mm-legend">${legend}</div></div>`;
   document.body.appendChild(ov);
 }
@@ -2732,7 +2739,7 @@ function quickPlayCPU(lv){
   if(!lv){
     document.getElementById('qp-ov')?.remove();
     const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } };
-    window._qp = { lv: get('tousika_quick_lv','normal'), short: get('qp_short','1') === '1', real: get('qp_real','0') === '1', cpus: parseInt(get('qp_cpus','2')) || 2, spd: get('cpu_speed','normal') };
+    window._qp = { lv: get('tousika_quick_lv','normal'), short: get('qp_short','1') === '1', real: get('qp_real','0') === '1', cpus: parseInt(get('qp_cpus','3')) || 3, spd: get('cpu_speed','normal') };
     const ov = document.createElement('div');
     ov.id = 'qp-ov';
     ov.style.cssText = 'position:fixed;inset:0;z-index:9650;background:rgba(45,52,54,.72);display:flex;align-items:center;justify-content:center;padding:16px';
@@ -2740,7 +2747,7 @@ function quickPlayCPU(lv){
       <div class="qp-h">CPUとすぐ遊ぶ</div>
       <div class="qp-row"><span>長さ</span><div class="qp-seg" data-k="short"><button data-v="1">ショート 約8〜10分</button><button data-v="0">ふつう 約15〜20分</button></div></div>
       <div class="qp-row"><span>相場</span><div class="qp-seg" data-k="real"><button data-v="0">ゲームらしく大きく動く</button><button data-v="1">リアル寄り（安定）</button></div></div>
-      <div class="qp-row"><span>CPU</span><div class="qp-seg" data-k="cpus"><button data-v="1">1人</button><button data-v="2">2人</button><button data-v="3">3人</button><button data-v="4">4人</button><button data-v="5">5人</button></div></div>
+      <div class="qp-row"><span>人数</span><div class="qp-seg" data-k="cpus"><button data-v="1">2人</button><button data-v="2">3人</button><button data-v="3">4人</button><button data-v="4">5人</button><button data-v="5">6人</button></div></div>
       <div class="qp-row"><span>強さ</span><div class="qp-seg" data-k="lv"><button data-v="easy">かんたん</button><button data-v="normal">ふつう</button><button data-v="hard">つよい</button></div></div>
       <div class="qp-row"><span>CPUの速さ</span><div class="qp-seg" data-k="spd"><button data-v="slow">ゆっくり</button><button data-v="normal">ふつう</button><button data-v="fast">はやい</button></div></div>
       <div class="qp-note" id="qp-note"></div>
@@ -2753,7 +2760,7 @@ function quickPlayCPU(lv){
         const k = g.dataset.k, v = b.dataset.v, cur = window._qp[k];
         b.classList.toggle('on', String(k==='short'||k==='real' ? (cur?'1':'0') : cur) === v);
       }));
-      document.getElementById('qp-note').textContent = notes[window._qp.lv] + (window._qp.real ? '。相場はゆっくり動く' : '');
+      document.getElementById('qp-note').textContent = `あなた＋CPU${window._qp.cpus}人（合計${window._qp.cpus + 1}人）／` + notes[window._qp.lv] + (window._qp.real ? '。相場はゆっくり動く' : '');
     };
     ov.querySelectorAll('.qp-seg').forEach(g => g.addEventListener('click', e => {
       const b = e.target.closest('button'); if(!b) return;
@@ -3003,12 +3010,12 @@ function _jitSeen(){ try { return JSON.parse(localStorage.getItem('tousika_jit_s
 const JIT_TIPS = [
   {key:'forced', test:(tg,ti)=> tg==='強制ストップ', tip:'強制ストップ＝1年の決算。給料や配当を受け取り、🛡️保険（防げる○／防げない×）に入るか選び、そのあと投資ができる大事な場面！'},
   {key:'invest', test:(tg,ti)=> tg==='投資タイム' || tg==='投資フェーズ', tip:'決算の投資タイム。いまの相場（安い・ふつう・高い）を見て、株や国債を買うか売るか決めよう！'},
-  {key:'trade',  test:(tg,ti)=> tg==='市場取引', tip:'株は10株単位で売買。相場（安い⇄高い）でねだんが変わるので「安く買って高く売る」が基本！'},
+  {key:'trade',  test:(tg,ti)=> tg==='市場取引', tip:'株は10株単位で売買。相場（安い⇄高い）で値段が変わるので「安く買って高く売る」が基本！'},
   {key:'happen', test:(tg,ti)=> tg.includes('ルーレット') && ti.includes('ハプニング'), tip:'ハプニングカードはピンチのできごと！🛡️保険で防げる○ものと、防げない×ものがあるよ。'},
   {key:'market', test:(tg,ti)=> tg.includes('ルーレット') && (ti.includes('市場') || ti.includes('相場')), tip:'ルーレットで相場が決まる。📉安い相場は金が高く、📈高い相場は株が高い！'},
-  {key:'event',  test:(tg,ti)=> tg.includes('ルーレット') && ti.includes('イベント'), tip:'イベントカードはお金がふえるラッキー系。ハプニングカードとのちがいを覚えよう！'},
-  {key:'nisa',   test:(tg,ti)=> ti.includes('NISA'), tip:'積立NISAは1年に1マス。早くはじめるほどゴールで大きくふえる（1年目は3倍）。'},
-  {key:'gold',   test:(tg,ti)=> ti.includes('金を購入') || ti.includes('金を買う'), tip:'金は「まもりの資産」。相場が「安い」ときほど高く売れるよ。ゴール時の相場で換金！'},
+  {key:'event',  test:(tg,ti)=> tg.includes('ルーレット') && ti.includes('イベント'), tip:'イベントカードはお金が増えるラッキー系。ハプニングカードとの違いを覚えよう！'},
+  {key:'nisa',   test:(tg,ti)=> ti.includes('NISA'), tip:'積立NISAは1年に1マス。早くはじめるほどゴールで大きく増える（1年目は3倍）。'},
+  {key:'gold',   test:(tg,ti)=> ti.includes('金を購入') || ti.includes('金を買う'), tip:'金は「守りの資産」。相場が「安い」ときほど高く売れるよ。ゴール時の相場で換金！'},
   {key:'bond',   test:(tg,ti)=> ti.includes('国債') && (ti.includes('買') || ti.includes('購入')), tip:'国債＝国にお金を貸して利子をもらう安全な投資。1口10万円で次の決算で11万円（+10%）になるよ。'},
 ];
 function jitTipFor(tag, title){
@@ -3346,8 +3353,8 @@ const TUT_SLIDES = [
     📈 <strong>投資家</strong>：毎年の給料はサイコロしだい。借金の利子は20%</div>` },
   { icon:'💎', title:'投資先は3つだけ',
     html:`1つにまとめず、分けて持つとピンチに強いよ。<br>
-    <div class="tut-illu">① 📈 <strong>株</strong>：相場（安い・ふつう・高い）でねだんが変わる。決算で配当ももらえる<br>
-    ② 💹 <strong>NISA</strong>：早くはじめるほどゴールで大きくふえる（最大3倍）<br>
+    <div class="tut-illu">① 📈 <strong>株</strong>：相場（安い・ふつう・高い）で値段が変わる。決算で配当ももらえる<br>
+    ② 💹 <strong>NISA</strong>：早くはじめるほどゴールで大きく増える（最大3倍）<br>
     ③ 🏦 <strong>安全（国債・金）</strong>：国債は次の決算で+10%、金は安い相場で高く売れる</div>` },
   { icon:'🚦', title:'強制ストップ（決算）',
     html:`各年のおわり（マス11・25・ゴール）は全員が止まる大事なポイント。<br>
@@ -3402,20 +3409,20 @@ function rqPages(o){
      <div class="rq-steps"><div class="rq-step"><b>1</b>サイコロをふる</div><div class="rq-step"><b>2</b>出た目だけすすむ</div><div class="rq-step"><b>3</b>マスのいうとおりに</div></div>
      <div class="rq-mcs">
        ${MC(3,'いいことカード')}${MC(21,'ピンチカード')}${MC(6,'NISAつみたて')}
-       ${MC(5,'固定費をはらう')}${MC(9,'安全資産を買う')}${MC(15,'分けて持つボーナス')}
+       ${MC(5,'固定費を払う')}${MC(9,'安全資産を買う')}${MC(15,'分けて持つボーナス')}
      </div>
-     <div class="rq-mstop"><i>11</i><b>🚦 1年目おわり（決算）</b><span>強制ストップ：出た目の余りは消えて全員ここで止まり、給料・配当・国債のお金をもらう（ショートのサイコロは0〜6の目が出ます）</span></div>
+     <div class="rq-mstop"><i>11</i><b>🚦 1年目終わり（決算）</b><span>強制ストップ：出た目の余りは消えて全員ここで止まり、給料・配当・国債のお金をもらう（ショートのサイコロは0〜6の目が出ます）</span></div>
      <p class="rq-p">むずかしい言葉は、出てくるたびに下にひとこと説明が出ます。</p>`,
 
     `<div class="rq-t">株は<em>安く買って、高く売る</em></div>
      <div class="rq-ladder">${lad}</div>
      <div class="rq-buysell"><span>↑ 安い相場で買う（3万円）</span><span>高い相場で売る（7万円） ↓</span></div>
-     <p class="rq-p">相場は<strong>安い・ふつう・高い</strong>の3段階だけ。株を10株持つと、決算ごとに<strong>配当1万円</strong>ももらえます。</p>
+     <p class="rq-p">相場は<strong>安い・ふつう・高い</strong>の3段階だけ。株を10株持つと、決算ごとに<strong>配当3,000円</strong>ももらえます。</p>
      <div class="rq-mode">${modeLine}</div>`,
 
     `<div class="rq-t">3つの投資先と、<em>借金・保険</em></div>
      <div class="rq-as">${rqAssetCards()}</div>
-     <p class="rq-p">借金は<strong>上限（100万→200万→300万）と利子（会社員5%・投資家20%）</strong>だけ。破産や強制売却はありません。</p>`
+     <p class="rq-p">借金は<strong>上限（100万→200万→300万）と利子（会社員5%・投資家20%）</strong>だけ。破産や強制売却はありません。</p>`,`<h3 style="margin:0 0 6px;font-size:16px">固定費でこれだけ出ていく！</h3><p class="rq-p">スマホ代やサブスクなど、毎月自動で出ていくお金が<strong>固定費</strong>。放っておくと3年間で<strong>最大25万円</strong>近くかかります。</p>${jrFixedIntroSvg()}<p class="rq-p">途中の<strong>見直しマス（22・26）</strong>に止まると、<strong>年6万円 → 年1万円</strong>に下げて5万円ずつ浮かせられます。</p>`
   ];
 }
 function rqAssetCards(){
@@ -3424,10 +3431,10 @@ function rqAssetCards(){
   const ins = `<path d="M60 10 L92 22 V42 Q92 62 60 74 Q28 62 28 42 V22 Z" fill="#6ee7b7" ${S}/><path d="M46 42 L56 52 L76 30" fill="none" stroke="#2d3436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
   const debt = `<rect x="22" y="16" width="76" height="52" rx="6" fill="#fff" ${S}/><path d="M34 30 H86 M34 42 H70" ${S}/><text x="76" y="62" text-anchor="middle" font-size="16" font-weight="900" fill="#ef4444" font-family="Nunito,sans-serif">−¥</text>`;
   const items = [
-    ['① 株', A('market'), '3〜7万', '安く買って高く売る。決算で10株ごと配当1万円', ''],
-    ['② NISA', A('nisa'), '最大×3', '早く積むほどふえる（1年目3倍・2年目2.5倍・3年目2倍）', ''],
-    ['③ 安全：国債', A('bonds'), '+10%', '1口10万円。次の決算で11万円になってもどる', ''],
-    ['③ 安全：金', A('goldbuy'), '8〜15万', '1口10万円。相場が「安い」ときほど高く売れる', ''],
+    ['① 株', A('market'), '3〜7万', '安く買って高く売る。決算で10株ごと配当3,000円', ''],
+    ['② NISA', A('nisa'), '最大×3', '早く積むほど増える（1年目3倍・2年目2.5倍・3年目2倍）', ''],
+    ['③ 安全：国債', A('bonds'), '+10%', '1口10万円。次の決算で11万円になって戻る', ''],
+    ['③ 安全：金', A('goldbuy'), '5〜20万', '1口10万円。相場が「安い」ときほど高く売れる', ''],
     ['保険（○/×）', ins, '年3万円', '防げる○（じこ・入院など）／防げない×（暴落など）', ''],
     ['借金', debt, '5%/20%', '上限（100/200/300万）まで買える。破産なし', ''],
   ];
@@ -3575,24 +3582,24 @@ const OWL_TIPS = [
   '相場が<strong>「安い」</strong>ときは株が3万円＝<strong>買いチャンス</strong>！安く買って高く売ろう。',
   '相場が<strong>「高い」</strong>ときは株が7万円＝持ち株の<strong>売りどき</strong>！',
   '<strong>国債</strong>は1口10万円→次の決算で11万円（+10%）。コツコツ安全にふやせるよ。',
-  '<strong>金（ゴールド）</strong>は相場が「安い」ときほど高く売れる（15万円）。株と逆に動くのがポイント！',
-  '<strong>NISA</strong>は早くはじめるほどふえる！1年目3倍・2年目2.5倍・3年目2倍だよ。',
+  '<strong>金（ゴールド）</strong>は相場が「安い」ときほど高く売れる（20万円）。株と逆に動くのがポイント！',
+  '<strong>NISA</strong>は早くはじめるほど増える！1年目3倍・2年目2.5倍・3年目2倍だよ。',
   '<strong>保険</strong>（年3万円）は「防げる○」のピンチを0円にするよ。「防げない×」もあるから分けて持とう！',
   '<strong>固定費</strong>（スマホ代・サブスク）は毎月は小さく見えても、1年まとめると大きい出費になるよ。',
   '<strong>借金</strong>には利子がかかる（会社員5%・投資家20%）。借りすぎると利子でふえにくくなるよ。',
-  '現金だけで持つと、<strong>物価が上がった</strong>ときに価値がへるよ（マス42）。少しずつ分けて投資しよう。',
+  '現金だけで持つと、<strong>物価が上がった</strong>ときに価値が減るよ（マス42）。少しずつ分けて投資しよう。',
   '<strong>市場マス</strong>では相場をチェック。安いときに買って高いときに売る、それだけ！',
 ];
 // タイトル画面専用のヒント
 const OWL_TIPS_MENU = [
   'まずは<strong>「CPUとすぐ遊ぶ」</strong>がおすすめ！ショートモードで約8〜10分で1ゲーム遊べるよ。',
-  'ルールに迷ったら、右上の<strong>「ルール早わかり」</strong>を見てみよう。4枚でぜんぶわかるよ！',
+  'ルールに迷ったら、右上の<strong>「ルール早わかり」</strong>を見てみよう。4枚で全部わかるよ！',
 ];
 let _lastOwlTip = -1;
 function owlHint(){
   const isResult = document.getElementById('wov')?.classList.contains('show');
   if(isResult){
-    showCoach('🏁 おつかれさま！下の<strong>「ふりかえり」</strong>を見ると、どの投資がいちばんふえたか分かるよ。', 8000);
+    showCoach('🏁 おつかれさま！下の<strong>「ふりかえり」</strong>を見ると、どの投資がいちばん増えたか分かるよ。', 8000);
     return;
   }
   const inGame = document.getElementById('game-screen')?.style.display === 'block' && typeof G !== 'undefined' && G && G.market;
@@ -3635,7 +3642,7 @@ const HINTS = {
   stock: {
     icon:'📈',
     title:'株（かぶ）とは？',
-    text:'会社の持ち分を少し買うイメージです。相場が「高い」ときに売ると利益になり、決算ごとに10株につき1万円の配当ももらえます。',
+    text:'会社の持ち分を少し買うイメージです。相場が「高い」ときに売ると利益になり、決算ごとに10株につき3,000円の配当ももらえます。',
     tags:[
       {text:'配当あり', cls:'good'},
       {text:'相場で上下', cls:'risk'},
@@ -3644,7 +3651,7 @@ const HINTS = {
     tips: [
       '💡 相場が「高い（7万円）」ときに売るのがベスト！',
       '💡 相場が「安い（3万円）」ときに買うと大きくふやせる！',
-      '💡 持っているだけで決算ごとに配当（10株＝1万円）がもらえる！',
+      '💡 持っているだけで決算ごとに配当（10株＝3,000円）がもらえる！',
     ]
   },
   bond1yr: {
@@ -3664,34 +3671,34 @@ const HINTS = {
   gold: {
     icon:'🥇',
     title:'金（ゴールド）とは？',
-    text:'1口10万円で買える「まもりの資産」。ゴールのときの相場で換金されます。相場が「安い」ときほど高く売れるのが特徴です。',
+    text:'1口10万円で買える「守りの資産」。ゴールのときの相場で換金されます。相場が「安い」ときほど高く売れるのが特徴です。',
     tags:[
-      {text:'安い相場で15万円', cls:'good'},
-      {text:'高い相場で8万円', cls:'risk'},
+      {text:'安い相場で20万円', cls:'good'},
+      {text:'高い相場で5万円', cls:'risk'},
       {text:'株と逆に動く', cls:'info'},
     ],
     tips: [
       '💡 株と分けて持つ（分散）のにぴったり！',
-      '💡 ゴールが「安い」相場なら1口15万円、「ふつう」なら10万円、「高い」なら8万円！',
+      '💡 ゴールが「安い」相場なら1口20万円、「ふつう」なら10万円、「高い」なら5万円！',
     ]
   },
   nisa: {
     icon:'💹',
     title:'積立NISAとは？',
-    text:'早くはじめて長く持つほどふえるつみたて投資。1年目（10万円まで・3倍）、2年目（20万円まで・2.5倍）、3年目（30万円まで・2倍）です。',
+    text:'早くはじめて長く持つほど増えるつみたて投資。1年目（10万円まで・3倍）、2年目（20万円まで・2.5倍）、3年目（30万円まで・2倍）です。',
     tags:[
-      {text:'早く積むほどふえる', cls:'good'},
+      {text:'早く積むほど増える', cls:'good'},
       {text:'10万円単位', cls:'info'},
     ],
     tips: [
       '💡 1年目に10万円つみたてると、ゴールで30万円（3倍）になるよ！',
-      '💡 途中で減らないので、コツコツふやすのにぴったり！',
+      '💡 途中で減らないので、コツコツ増やすのにぴったり！',
     ]
   },
   insurance: {
     icon:'🛡️',
     title:'保険とは？',
-    text:'年3万円はらうと、その年の「防げる○」のハプニング（自転車じこ・入院・スマホ故障など）の損を0円にできます。',
+    text:'年3万円払うと、その年の「防げる○」のハプニング（自転車じこ・入院・スマホ故障など）の損を0円にできます。',
     tags:[
       {text:'防げる○を0円に', cls:'good'},
       {text:'防げない×もある', cls:'risk'},
@@ -3799,7 +3806,7 @@ function jobCardsHtml(){
   const rows = [
     ['毎年の収入<small>マス11・22・25</small>', '給料 30万・50万・60万円', '投資利益 🎲×10万・×30万・×50万円'],
     ['ボーナス', '50万円<small>マス20を通ると</small>', '<span class="jc-no">なし</span>'],
-    ['退職金<small>3年目のごほうび</small>', '200万円<small>マス35を通ると</small>', '<span class="jc-no">なし</span>'],
+    ['退職金<small>3年目のごほうび</small>', '100万円<small>マス35を通ると</small>', '<span class="jc-no">なし</span>'],
     ['3年の合計', '<b>390万円</b><small>きまっている</small>', '<b>90〜540万円</b><small>へいきん315万円・運しだい</small>'],
     ['借金の利子', '<b class="jc-good">5%</b>', '<b class="jc-bad">20%</b>'],
     ['とくちょう', '毎年きまった給料で安心', '投資家の収入はサイコロで決まる'],
@@ -3998,7 +4005,7 @@ function buildBoard(){
     const spanC = p.sc ? p.sc : 1;
     board.innerHTML += `
       <div class="cell c-${def.type}" id="cell-${def.i}" style="grid-area: ${p.r} / ${p.c} / ${p.r + spanR} / ${p.c + spanC};" onclick="showCellInfo(${def.i})">
-        <span class="cn">${def.i}</span><span class="ct">${def.type==='forced' ? (def.i===11 ? '🚦1年目おわり' : '🚦2年目おわり') : (CELL_LBL[def.i] ? cellLbl(def) : def.name)}</span><span class="${cs2Cls}">${segHtml(def.type==='forced' ? '決算・全員止まる' : def.sub)}</span><div class="tw" id="tw-${def.i}"></div>
+        <span class="cn">${def.i}</span><span class="ct">${def.type==='forced' ? (def.i===11 ? '🚦1年目終わり' : '🚦2年目終わり') : (CELL_LBL[def.i] ? cellLbl(def) : def.name)}</span><span class="${cs2Cls}">${segHtml(def.type==='forced' ? '決算・全員止まる' : def.sub)}</span><div class="tw" id="tw-${def.i}"></div>
       </div>`;
   });
   board.innerHTML += `
@@ -4007,9 +4014,9 @@ function buildBoard(){
       <div class="mkt-now" id="cp-mv"><svg class="ic"><use href="#ic-chart"></use></svg> ふつう</div>
       <div class="mkt-list">
         <div class="mk-h"><span>相場</span><span>株10株 ／ 金1口</span></div>
-        <div><span>📈 高い</span><span>7万 ／ 8万</span></div>
+        <div><span>📈 高い</span><span>7万 ／ 5万</span></div>
         <div><span>📊 ふつう</span><span>5万 ／ 10万</span></div>
-        <div><span>📉 安い</span><span>3万 ／ 15万</span></div>
+        <div><span>📉 安い</span><span>3万 ／ 20万</span></div>
       </div>
     </div>
     <div class="turn-announce" id="turn-ann" style="grid-area: 6 / 2 / 8 / 5;"></div>
@@ -4057,7 +4064,7 @@ function fitPcBoard(){
 }
 
 // ─── マスの名前：文節の区切り（|）でだけ改行する。「会社の飲/み会」のような変な改行をなくす ───
-const CELL_LBL = {1:'おいわい|金',2:'会社の|おつきあい',3:'イベント|カード',4:'おてつだい',5:'スマホ代',6:'積立NISA|開始',7:'たんぱつ|バイト',8:'会社で|ひょうしょう',9:'安全資産|を買う',10:'イベント|カード',11:'1年目|おわり',12:'サブスク|解約わすれ',13:'ひと休み|＆NISA',14:'決算|発表',15:'分散|ボーナス',16:'イベント|カード',17:'【通過】|2年目給料',18:'ゲーム|課金しすぎ',19:'イベント|カード',20:'【通過】|中間ボーナス',21:'ピンチ|発生',22:'スマホ|見直し',23:'分散|ボーナス',24:'金利が|上がった',25:'2年目|おわり',26:'サブスク|見直し',27:'景気が|よくなった',28:'安全資産|を買う',29:'金利が|上がった',30:'イベント|カード',31:'ハプニング',32:'イベント|カード',33:'スマホが|こわれた',34:'ボーナス|＆NISA',35:'【通過】|退職金',36:'サブスク|まとめ払い',37:'金を|買う',38:'ピンチ|発生',39:'イベント|カード',40:'国の信用が|下がった',41:'株価が|大下がり',42:'物価が|上がった'};
+const CELL_LBL = {1:'お祝い|金',2:'会社の|お付き合い',3:'イベント|カード',4:'お手伝い',5:'スマホ代',6:'積立NISA|開始',7:'単発|バイト',8:'会社で|表彰',9:'安全資産|を買う',10:'イベント|カード',11:'1年目|おわり',12:'サブスク|解約忘れ',13:'ひと休み|＆NISA',14:'決算|発表',15:'分散|ボーナス',16:'イベント|カード',17:'【通過】|2年目給料',18:'ゲーム|課金しすぎ',19:'イベント|カード',20:'【通過】|中間ボーナス',21:'ピンチ|発生',22:'スマホ|見直し',23:'分散|ボーナス',24:'金利が|上がった',25:'2年目|おわり',26:'サブスク|見直し',27:'景気が|よくなった',28:'安全資産|を買う',29:'金利が|上がった',30:'イベント|カード',31:'ハプニング',32:'イベント|カード',33:'スマホが|壊れた',34:'ボーナス|＆NISA',35:'【通過】|退職金',36:'サブスク|まとめ払い',37:'金を|買う',38:'ピンチ|発生',39:'イベント|カード',40:'国の信用が|下がった',41:'株価が|大下がり',42:'物価が|上がった'};
 function cellLbl(d){
   const raw = CELL_LBL[d.i] || String(d.name || '').replace(/<[^>]+>/g, '');
   return raw.split('|').map(x => `<span class="seg">${x}</span>`).join('<wbr>');
@@ -4126,6 +4133,8 @@ function fitMobileBoard(cols){
   wrap.style.height = Math.max(200, window.innerHeight - top - barH) + 'px';
   wrap.style.overflowY = 'auto';
   wrap.style.overflowX = 'hidden'; // 駒がマスの外にはみ出しても横にずれないように
+  wrap.scrollLeft = 0;
+  try { window.scrollTo(0, 0); } catch(e){}
   wrap.style.paddingBottom = '12px';
   board.classList.add('fit');
   board.classList.remove('tight');
@@ -4157,9 +4166,9 @@ function buildMobileBoard() {
   // 年ごとのブロック：1年目(0〜10) → 🚦マス11 → 2年目(12〜23) → 🚦マス25 → 3年目(25〜41) → 🏁マス43
   const SEGS = [
     {year:'1年目', from:0,  to:10},
-    {stop:11, title:'🚦 1年目おわり（決算）', sub:'全員ここで止まる：給料・配当・国債 → 保険 → 売買タイム'},
+    {stop:11, title:'🚦 1年目終わり（決算）', sub:'全員ここで止まる：給料・配当・国債 → 保険 → 売買タイム'},
     {year:'2年目', from:12, to:24},
-    {stop:25, title:'🚦 2年目おわり（決算）', sub:'全員ここで止まる：ハプニング → 給料 → 保険 → 売買タイム'},
+    {stop:25, title:'🚦 2年目終わり（決算）', sub:'全員ここで止まる：ハプニング → 給料 → 保険 → 売買タイム'},
     {year:'3年目', from:26, to:42},
     {stop:43, title:'🏁 ゴール', sub:'全員そろったら最終清算（資産をすべて現金にして順位を決める）'},
   ];
@@ -4195,13 +4204,19 @@ function buildMobileBoard() {
 }
 
 function showCellInfo(idx){
-    if(isMoving) return;
-    const def = CELLS[idx];
-    showModal({
-        type: 't-info', tag: `マス${def.i}の説明`, title: String(def.name).replace(/<[^>]+>/g,''),
-        desc: cellArtHtml(def.i===6?'nisa':def.type) + `<div style="font-size:15px;font-weight:900;margin-bottom:6px">${def.sub}</div>` + (def.isMarket ? '<div style="font-size:12px;font-weight:800;margin-bottom:6px">市場マス：止まると相場が変わり、そのあと売買タイム</div>' : '') + buildDesc(def, ''),  
-        acts: [{lbl:'閉じる', p:true, fn:closeModal}]
-    });
+    const peeking = document.body.classList.contains('peeking') || !!document.getElementById('minimap-ov');
+    if(isMoving && !peeking) return;
+    const def = CELLS[idx]; if(!def) return;
+    document.getElementById('cell-info-ov')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'cell-info-ov';
+    ov.onclick = e => { if(e.target === ov) ov.remove(); };
+    const bodyHtml = cellArtHtml(def.i===6?'nisa':def.type)
+      + `<div style="font-size:15px;font-weight:900;margin-bottom:6px">${def.sub}</div>`
+      + (def.isMarket ? '<div style="font-size:12px;font-weight:800;margin-bottom:6px">市場マス：止まると相場が変わり、そのあと売買タイム</div>' : '')
+      + buildDesc(def, '');
+    ov.innerHTML = `<div class="ci-card"><div class="ci-tag">マス${def.i}の説明</div><div class="ci-ttl">${escHtml(String(def.name).replace(/<[^>]+>/g,''))}</div><div>${bodyHtml}</div><button class="ci-btn" onclick="document.getElementById('cell-info-ov')?.remove()">閉じる</button></div>`;
+    document.body.appendChild(ov);
 }
 
 function renderAll(){
@@ -4212,7 +4227,7 @@ function renderAll(){
   const list=document.getElementById('plist'); list.innerHTML='';
   G.players.forEach((p,i)=>{
     const act=i===G.ci?' active':'';
-    const jl = G.jobsPending ? '<span class="jpill" style="color:var(--text2);border-color:#cbd5e1">職業きめ中</span>' : p.job==='emp' ? '<span class="jpill">会社員</span>' :
+    const jl = G.jobsPending ? '<span class="jpill" style="color:var(--text2);border-color:#cbd5e1">職業決め中</span>' : p.job==='emp' ? '<span class="jpill">会社員</span>' :
                p.job==='fre' ? '<span class="jpill" style="color:var(--orange);border-color:var(--orange)">フリーター</span>' :
                '<span class="jpill" style="color:var(--green)">投資家</span>';
     const bankruptTag = p.forfeited ? ' <span class="jpill" style="color:#fff;background:#64748b;border-color:#64748b">🔌離脱</span>'
@@ -4425,9 +4440,9 @@ function lottoRun(p, n, nextFn){
       const diff = won - cost;
       log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじ${n}口 → 当せん金${fmtM(won)} <span class="${diff>=0?'lp':'lm'}">${diff>=0?'+':''}${fmtM(diff)}</span>`);
       renderAll();
-      broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}が当たった！` : 'ぜんぶハズレ…',
+      broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}が当たった！` : '全部ハズレ…',
         desc:`${n}口 ${fmtM(cost)} → 当せん金 ${fmtM(won)}`, eff:`${diff>=0?'+':''}${fmtM(diff)}`, effc: diff>=0?'plus':'minus', _rouletteFinal:true }, true).catch(()=>{});
-      showModal({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}（${best.amt>=10000?(best.amt/10000)+'万円':best.amt+'円'}）が当たった！` : 'ぜんぶハズレ…',
+      showModal({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}（${best.amt>=10000?(best.amt/10000)+'万円':best.amt+'円'}）が当たった！` : '全部ハズレ…',
         desc:`<div style="font-size:14px;font-weight:900">${n}口 ${fmtM(cost)} → 当せん金 <span style="color:${won>0?'#16a34a':'var(--text2)'}">${fmtM(won)}</span></div>` + cardTipHtml('宝くじ'),
         eff:`${diff>=0?'+':''}${diff.toLocaleString()}円`, effc: diff>=0?'plus':'minus',
         acts:[{ lbl: diff>=0 ? 'やったー！' : 'くやしい…', p:true, fn:()=>{ closeModal(); if(p.cash < 0) afterForcedPayment(p, nextFn); else nextFn(); resolve(); } }] });
@@ -4599,7 +4614,7 @@ function confirmPurchase(p, cost, text, confirmCallback, cancelCallback) {
 
         showModal({
             type: 't-happen', tag: '⚠️ 借金のかくにん', title: '借金して買いますか？',
-            desc: `<div style="font-size:12px;background:#fef2f2;border:2px solid #fca5a5;border-radius:10px;padding:6px 8px;margin-bottom:8px;font-weight:800">借金ルール：上限 <strong>${limitLabel}</strong> まで・利子 <strong>${Math.round(intRate*100)}%</strong>（破産なし・上限まで行ったら買えないだけ）</div>${text}<br><br>いまの現金: ${fmtM(p.cash)}<br>ねだん: <span style="color:var(--red)">${fmtM(cost)}</span><br>${intTxt}`,
+            desc: `<div style="font-size:12px;background:#fef2f2;border:2px solid #fca5a5;border-radius:10px;padding:6px 8px;margin-bottom:8px;font-weight:800">借金ルール：上限 <strong>${limitLabel}</strong> まで・利子 <strong>${Math.round(intRate*100)}%</strong>（破産なし・上限まで行ったら買えないだけ）</div>${text}<br><br>いまの現金: ${fmtM(p.cash)}<br>値段: <span style="color:var(--red)">${fmtM(cost)}</span><br>${intTxt}`,
             acts: [
                 {lbl: `借金して買う（${fmtM(cost + interestNow)}）`, p: true, fn: () => {
                   p.everBorrowed = true; // やりこみ実績「無借金経営」用
@@ -4621,9 +4636,9 @@ function confirmPurchase(p, cost, text, confirmCallback, cancelCallback) {
         const overBy = Math.abs(cashAfterAll) - Math.abs(maxDebt);
         showModal({
             type: 't-happen', tag: '🚫 買えません', title: '借金の上限をこえます',
-            desc: `借金は <strong>${limitLabel}</strong> まで（利子${Math.round(intRate*100)}%）。<br>いまの現金: ${fmtM(p.cash)} ／ ねだん: ${fmtM(cost)}${interestNow>0?` ＋ 利子 ${fmtM(interestNow)}`:''}<br>上限を <strong>${fmtM(overBy)}</strong> こえるので買えません。`,
+            desc: `借金は <strong>${limitLabel}</strong> まで（利子${Math.round(intRate*100)}%）。<br>いまの現金: ${fmtM(p.cash)} ／ 値段: ${fmtM(cost)}${interestNow>0?` ＋ 利子 ${fmtM(interestNow)}`:''}<br>上限を <strong>${fmtM(overBy)}</strong> こえるので買えません。`,
             acts: [
-                {lbl: 'もどる', p: true, fn: cancelCallback}
+                {lbl: '戻る', p: true, fn: cancelCallback}
             ]
         });
     }
@@ -4849,11 +4864,21 @@ function maybeBotTurn(){
   if(window._botRollTimer && window._botRollKey === key) return;
   if(window._botRollTimer) clearTimeout(window._botRollTimer);
   window._botRollKey = key;
-  toast(`${botActor().name} の番…`);
+  let _waitCnt = 0;
+  const _hasPrevNotice = () => !!(
+    document.querySelector('.toast:not(.toast-turn)') ||
+    document.getElementById('move-banner') ||
+    document.getElementById('pass-pop') ||
+    document.querySelector('#choice-res .cr-item')
+  );
   const _tryRoll = () => {
     window._botRollTimer = null;
     if(!isBotActing() || isMoving) return;
     if(_userViewingBoard()){ window._botRollTimer = setTimeout(_tryRoll, 700); return; }
+    if(_hasPrevNotice() && _waitCnt < 12){ _waitCnt++; window._botRollTimer = setTimeout(_tryRoll, 350); return; }
+    const _tt = document.createElement('div');
+    _tt.className = 'toast toast-turn'; _tt.innerHTML = icoAll(escHtml(`${botActor().name} の番…`));
+    document.body.appendChild(_tt); setTimeout(() => _tt.remove(), 1400);
     onRoll();
   };
   window._botRollTimer = setTimeout(_tryRoll, _botDelayNow().roll);
@@ -5105,17 +5130,48 @@ function botPickButton(btns){
 
 // ─── 移動バナー：「🎲4 マス進む → マス12『…』」を画面上部に表示（観戦者にも共有）───
 // 通過ボーナス（止まらずに通り過ぎたとき）を、見逃さないよう画面中央に出す。観戦者にも小窓で共有
+
+function jrFixedCompareSvg(label, beforeMan, afterMan){
+  const W = 250, sc = 150 / Math.max(beforeMan, 1);
+  return `<svg viewBox="0 0 ${W} 54" style="width:100%;max-width:280px;display:block;margin:6px auto" aria-hidden="true">`
+    + `<text x="0" y="16" font-size="11" font-weight="900" fill="#2d3436">見直し前</text>`
+    + `<rect x="52" y="4" width="${Math.round(beforeMan*sc)}" height="16" rx="4" fill="#fca5a5" stroke="#2d3436" stroke-width="2"/>`
+    + `<text x="${58 + Math.round(beforeMan*sc)}" y="16" font-size="11" font-weight="900" fill="#dc2626">年${beforeMan}万円</text>`
+    + `<text x="0" y="42" font-size="11" font-weight="900" fill="#2d3436">見直し後</text>`
+    + `<rect x="52" y="30" width="${Math.round(afterMan*sc)}" height="16" rx="4" fill="#86efac" stroke="#2d3436" stroke-width="2"/>`
+    + `<text x="${58 + Math.round(afterMan*sc)}" y="42" font-size="11" font-weight="900" fill="#16a34a">年${afterMan}万円（-${beforeMan-afterMan}万円）</text>`
+    + `</svg>`;
+}
+function jrFixedIntroSvg(){
+  return `<svg viewBox="0 0 280 94" style="width:100%;max-width:300px;display:block;margin:8px auto" aria-hidden="true">`
+    + `<text x="0" y="15" font-size="11" font-weight="900" fill="#2d3436">スマホ代</text><rect x="74" y="4" width="96" height="14" rx="4" fill="#fca5a5" stroke="#2d3436" stroke-width="1.8"/><text x="176" y="15" font-size="11" font-weight="900" fill="#dc2626">-6万円</text>`
+    + `<text x="0" y="37" font-size="11" font-weight="900" fill="#2d3436">サブスク放置</text><rect x="74" y="26" width="112" height="14" rx="4" fill="#fcd34d" stroke="#2d3436" stroke-width="1.8"/><text x="192" y="37" font-size="11" font-weight="900" fill="#b45309">-3〜10万円</text>`
+    + `<text x="0" y="59" font-size="11" font-weight="900" fill="#2d3436">ゲーム課金</text><rect x="74" y="48" width="80" height="14" rx="4" fill="#fdba74" stroke="#2d3436" stroke-width="1.8"/><text x="160" y="59" font-size="11" font-weight="900" fill="#c2410c">-5万円</text>`
+    + `<text x="0" y="81" font-size="11" font-weight="900" fill="#2d3436">まとめ払い</text><rect x="74" y="70" width="64" height="14" rx="4" fill="#c4b5fd" stroke="#2d3436" stroke-width="1.8"/><text x="144" y="81" font-size="11" font-weight="900" fill="#6d28d9">-4万円</text>`
+    + `</svg>`;
+}
 function passPop(p, name, amt, note){
   if(amt > 0) p.earned = (p.earned||0) + amt;
+  document.getElementById('move-banner')?.remove();
   document.getElementById('pass-pop')?.remove();
   const el = document.createElement('div');
   el.id = 'pass-pop';
-  el.innerHTML = `<div class="pp-tag">通過！</div><div class="pp-name">${escHtml(name)}</div>`
+  const isHuman = !p.isBot && (LOCAL_MODE || p.id === myId);
+  el.innerHTML = `<div class="pp-tag">${amt > 0 ? '🎉 通過ボーナスをもらった！' : '通過！'}</div><div class="pp-name">${escHtml(name)}</div>`
     + (amt > 0 ? `<div class="pp-amt">+${fmtM(amt)}</div><div class="pp-who">${escHtml(p.name)}　現金 ${fmtM(p.cash)}</div>`
-               : `<div class="pp-no">${escHtml(note||'対象外')}</div>`);
+               : `<div class="pp-no">${escHtml(note||'対象外')}</div>`)
+    + (isHuman ? `<button id="pp-ok-btn" style="margin-top:10px;padding:8px 22px;font-family:inherit;font-size:14px;font-weight:900;background:var(--gold);border:3px solid var(--border);border-radius:14px;box-shadow:0 3px 0 var(--border);cursor:pointer">${amt > 0 ? '受け取る' : 'OK'}</button>` : '');
   document.body.appendChild(el);
-  broadcastLive({ type: amt>0?'t-event':'t-info', tag:'通過ボーナス', title:`${name}${amt>0?'':'（対象外）'}`, desc: amt>0 ? `${p.name} 現金 ${fmtM(p.cash)}` : (note||''), eff: amt>0 ? `+${fmtM(amt)}` : '', effc:'plus' }, false).catch(()=>{});
-  return new Promise(r => setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); r(); }, 250); }, fx(amt > 0 ? 1700 : 1300)));
+  broadcastLive({ type: amt>0?'t-event':'t-info', tag:'通過ボーナス', title:`${name}${amt>0?'をもらった！':'（対象外）'}`, desc: amt>0 ? `${p.name} 現金 ${fmtM(p.cash)}` : (note||''), eff: amt>0 ? `+${fmtM(amt)}` : '', effc:'plus' }, false).catch(()=>{});
+  return new Promise(r => {
+    const closePop = () => {
+      if(el._closed) return; el._closed = true;
+      el.classList.add('out'); setTimeout(() => { el.remove(); r(); }, 220);
+    };
+    const btn = el.querySelector('#pp-ok-btn');
+    if(btn) btn.onclick = closePop;
+    else setTimeout(closePop, fx(amt > 0 ? 2100 : 1400));
+  });
 }
 function showMoveBanner(p, roll, dest, dicePrefix='') {
   document.getElementById('move-banner')?.remove();
@@ -5234,7 +5290,7 @@ async function onRoll(){
         renderAll();
     }
     if(p.pos===35 && s < roll - 1) {
-        if(p.job==='emp') { p.cash += 2000000; p.gotRetire = true; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過退職金 <span class="lp">+¥2,000,000</span>`); renderAll(); await passPop(p, '退職金', 2000000); }
+        if(p.job==='emp') { p.cash += 1000000; p.gotRetire = true; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過退職金 <span class="lp">+¥1,000,000</span>`); renderAll(); await passPop(p, '退職金', 1000000); }
         else await passPop(p, '退職金', 0, p.job==='inv' ? '投資家はもらえません（会社員だけ）' : 'フリーターはもらえません（会社員だけ）');
     }
     if(p.pos===43) break;
@@ -5387,9 +5443,9 @@ function showDivBondCut(p, beforeCash, divAmt, bondLines, year, thenFn) {
   if(!rows) rows = `<div class="dbc-row" style="color:var(--text2)">配当・国債なし</div>`;
   // 「急にお金が入った」ではなく、なぜもらえたかを説明する
   const why = [];
-  if(divAmt > 0) why.push(`<div class="dbc-why"><b>配当とは？</b>株を持っている人に、会社がもうけの一部を分けてくれるお金。かんたん版では決算ごとに<strong>10株につき1万円</strong>（${p.stocks}株 → ${fmtM(divAmt)}）。株は売らずに持っているだけでも、お金を生みます</div>`);
-  else if((p.stocks||0) < 10) why.push(`<div class="dbc-why dim"><b>配当</b>株を10株以上持っていると、決算ごとに10株につき1万円の配当がもらえます</div>`);
-  if(bondLines.length) why.push(`<div class="dbc-why"><b>国債のお金とは？</b>国に貸したお金が、利子つきで戻ってきたもの。かんたん版の国債は、次の決算で+10%（10万円→11万円）になってもどります</div>`);
+  if(divAmt > 0) why.push(`<div class="dbc-why"><b>配当とは？</b>株を持っている人に、会社がもうけの一部を分けてくれるお金。かんたん版では決算ごとに<strong>10株につき3,000円</strong>（${p.stocks}株 → ${fmtM(divAmt)}）。株は売らずに持っているだけでも、お金を生みます</div>`);
+  else if((p.stocks||0) < 10) why.push(`<div class="dbc-why dim"><b>配当</b>株を10株以上持っていると、決算ごとに10株につき3,000円の配当がもらえます</div>`);
+  if(bondLines.length) why.push(`<div class="dbc-why"><b>国債のお金とは？</b>国に貸したお金が、利子つきで戻ってきたもの。かんたん版の国債は、次の決算で+10%（10万円→11万円）になって戻ります</div>`);
   rows += why.join('');
 
   showModal({
@@ -5414,7 +5470,7 @@ function showDivBondCut(p, beforeCash, divAmt, bondLines, year, thenFn) {
 // 配当を適用して差分を返す
 function applyDividendsAndGetAmt(p) {
   if(p.stocks >= 10) {
-    let div = (Math.floor(p.stocks/10)) * 10000 * (p.divMod !== undefined ? p.divMod : 1);
+    let div = (Math.floor(p.stocks/10)) * 3000 * (p.divMod !== undefined ? p.divMod : 1);
     p.cash += div;
     p.divMod = 1;
     if(div > 0) log(`<span style="color:${p.color.bg}">${p.name}</span> 配当金 <span class="lp">+${fmtM(div)}</span>`);
@@ -5521,14 +5577,14 @@ function holdingsChips(p){
 }
 // ─── 豆知識：カードの結果画面に、現実のお金の制度・ことばを1つ添える ───
 const CARD_TIPS = {
-  '物価が上がって現金が目減り':'物のねだんが年2%上がり続けると、35年ほどで同じお金で買えるものは約半分に。現金だけでなく、分けて投資する理由のひとつです。',
-  '国の信用が下がった':'国の借金が大きくなりすぎると、国債のねだんが大きく下がることがあります。国債にも「国の信用」というリスクがあります。',
+  '物価が上がって現金が目減り':'物の値段が年2%上がり続けると、35年ほどで同じお金で買えるものは約半分に。現金だけでなく、分けて投資する理由のひとつです。',
+  '国の信用が下がった':'国の借金が大きくなりすぎると、国債の値段が大きく下がることがあります。国債にも「国の信用」というリスクがあります。',
   '自転車じこ':'自転車のじこでも大きな賠償になることがあります。自転車保険や個人賠償責任保険で備える人がふえています。',
   '急な入院':'日本には<strong>高額療養費制度</strong>があり、1か月の医療費の自己負担には上限があります。',
   'スマホ故障':'スマホの修理代は数万円になることも。ふだんの固定費（補償プラン）とのバランスを考えよう。',
-  'おこづかいアップ':'収入がふえたら、ぜんぶ使わず一部を貯金や投資に回すと将来がラクになります。',
+  'おこづかいアップ':'収入が増えたら、全部使わず一部を貯金や投資に回すと将来がラクになります。',
   '配当アップ':'株の<strong>配当</strong>には現実だと約20%の税金がかかります。NISAの口座なら税金がかかりません。',
-  '金利が上がった':'金利が上がると、借金の利子がふえます。借りすぎに気をつけよう。',
+  '金利が上がった':'金利が上がると、借金の利子が増えます。借りすぎに気をつけよう。',
 };
 function cardTipHtml(name){
   const t = CARD_TIPS[name];
@@ -5537,19 +5593,18 @@ function cardTipHtml(name){
 
 // 中学生版：用語（相場・配当・決算・NISA・固定費）が画面に出たら下にひとこと説明を自動で出す
 const JR_GLOSSARY = [
-  { key:'相場',   txt:'株（かぶ）の今のねだんのこと。安いときに買って、高いときに売るとふえます。' },
-  { key:'配当',   txt:'株を持っていると、決算のときにもらえるお金（10株ごとに1万円）。' },
-  { key:'決算',   txt:'1年のおわりに、給料・配当・国債のお金をまとめてうけとること。' },
-  { key:'NISA',   txt:'早くはじめて長く持つほど、ゴールで大きくふえるつみたてのしくみ。' },
-  { key:'固定費', txt:'スマホ代やサブスクなど、毎月かならず出ていくお金。1年まとめると大きいよ。' },
+  { key:'相場',   txt:'株（かぶ）の今の値段のこと。安いときに買って、高いときに売ると増えます。' },
+  { key:'配当',   txt:'株を持っていると、決算のときにもらえるお金（10株ごとに3,000円）。' },
+  { key:'決算',   txt:'1年の終わりに、給料・配当・国債のお金をまとめて受け取ること。' },
+  { key:'NISA',   txt:'早くはじめて長く持つほど、ゴールで大きく増えるつみたてのしくみ。' },
+  { key:'固定費', txt:'スマホ代やサブスクなど、毎月必ず出ていくお金。1年まとめると大きいよ。' },
 ];
 function jrGlossaryHtml(tag, title, desc, extra){
   const hay = `${tag||''} ${title||''} ${desc||''} ${extra||''}`;
   const hits = JR_GLOSSARY.filter(g => hay.includes(g.key));
   if(!hits.length) return '';
-  return `<div class="jr-gloss"><div class="jr-gloss-h">📖 ことばのメモ</div>`
-    + hits.map(g => `<div class="jr-gloss-row"><b>${g.key}</b>：${g.txt}</div>`).join('')
-    + `</div>`;
+  return `<details class="jr-gloss" style="text-align:left"><summary class="jr-gloss-h" style="cursor:pointer;list-style:none">▶ 📖 ことばのメモ（${hits.length}件・タップで見る）</summary>`
+    + `<div style="margin-top:6px">` + hits.map(g => `<div class="jr-gloss-row"><b>${g.key}</b>：${g.txt}</div>`).join('') + `</div></details>`;
 }
 
 function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', acts, fullScreen=false, isFinal=false, suppressBroadcast=false, human=false}){
@@ -5651,11 +5706,19 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
   // （オンラインでもホストがBotを代行。botRespond側の isBotActing() ガードで人間のモーダルには反応しない）
   if(botDriveAllowed() && acts && acts.length > 0 && typeof scheduleBotResponse === 'function') scheduleBotResponse();
 }
-// モーダルを一時的に隠して盤面を見る（「選択画面にもどる」で戻る）
+// モーダルを一時的に隠して盤面を見る（「選択画面に戻る」で戻る）
+function _resetBoardScroll(){
+  const w = document.querySelector('.board-wrap');
+  if(w) w.scrollLeft = 0;
+  try { window.scrollTo(0, 0); } catch(e){}
+}
 function peekBoard(on){
   const m = document.getElementById('modal'); if(!m) return;
+  document.getElementById('cell-info-ov')?.remove();
   m.classList.toggle('peek', !!on);
   document.body.classList.toggle('peeking', !!on);
+  _resetBoardScroll();
+  if(on && typeof fitMobileBoard === 'function') { try { fitMobileBoard(6); } catch(e){} }
 }
 // ─── 選んだ結果を毎回みんなに見せる（「Player 2 は『保険に入る』を選んだ」）───
 function showChoiceResult(name, color, label){
@@ -5693,6 +5756,7 @@ document.addEventListener('click', e => {
   if(!selfPick) showChoiceResult(ch.name, ch.color, ch.lbl);
 }, true);
 function closeModal(){
+  document.getElementById('cell-info-ov')?.remove();
   peekBoard(false);
   document.getElementById('modal').classList.remove('show');
   if(!LOCAL_MODE && roomCode){
@@ -5755,7 +5819,7 @@ function bqCalc(t){
   const maxDebt = botAffordableLots(p, BOND_UNIT, getMaxDebt(p));
   out.innerHTML = `<div class="tq-big">${q}口 ＝ <b>${fmtM(cost)}</b></div>
     <div class="tq-row"><span class="tq-k buy">買うと</span><span class="tq-v">${buyAfterHtml(p, cost)}</span></div>
-    <div class="tq-row"><span class="tq-k sell">もどる</span><span class="tq-v">${q ? back : '<span class="tq-dim">—</span>'}</span></div>
+    <div class="tq-row"><span class="tq-k sell">戻る</span><span class="tq-v">${q ? back : '<span class="tq-dim">—</span>'}</span></div>
     <div class="tq-chips">最大：<a onclick="bqSet('${t}',${maxCash})">現金で${maxCash}口</a><a onclick="bqSet('${t}',${maxDebt})">借金して${maxDebt}口</a></div>`;
 }
 function tqCalc(){
@@ -5776,7 +5840,7 @@ function tqCalc(){
   const sellLine = q === 0 ? '<span class="tq-dim">—</span>' : q > (p.stocks||0)
     ? `<span class="tq-dim">持ち株が${p.stocks||0}株なので売れない</span>`
     : `現金 <b class="tq-ok">${fmtM(p.cash + cost)}</b>`;
-  const rateNote = (p.cash < 0 || debtAmt > 0) && rate > 0 ? `<div class="tq-note">借金が残ったままゴールすると、最後の清算でも残りに利子${Math.round(rate*100)}%がかかります</div>` : '';
+  const rateNote = '';
   out.innerHTML = `<div class="tq-big">${q}株 ＝ <b>${fmtM(cost)}</b></div>
     <div class="tq-row"><span class="tq-k buy">買うと</span><span class="tq-v">${buyLine}</span></div>
     <div class="tq-row"><span class="tq-k sell">売ると</span><span class="tq-v">${sellLine}</span></div>
@@ -5807,13 +5871,13 @@ function openTrade(p, cell, mode, isForced=false, isFollow=false){
   const price = G.market.stockPrice;
   showModal({
     type:'t-info', tag:'💹 売買タイム', title:mode==='buy'?'株を買う':'株を売る', fullScreen:true,
-    desc: stockGuideFor(p) + buildHint('stock') + `<div style="font-size:11.5px;font-weight:900;color:var(--text2);margin-bottom:4px">${isFollow ? '🤝 便乗（ほかの投資家の市場マスに乗る）' : isForced ? '🚦 強制ストップの売買タイム' : window._quickTradeNow ? '➡️ 相場はそのまま（市場マス以外）' : '📈 市場マス：相場が変わったあとの値段'}</div>` + buildDesc(cell, `市場: <strong>${G.market.emoji} ${G.market.name}</strong> (${fmtM(price)}/10株)<br>手持ち現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span><br>保有株: ${p.stocks}株`),
+    desc: `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;font-weight:900;margin-bottom:6px"><span>${G.market.emoji} ${G.market.name}（${fmtM(price)}/10株）</span><span>現金 <b class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</b></span><span>保有 <b>${p.stocks}株</b></span></div>` + stockGuideFor(p),
     extra:(() => {
       window._tqP = p; window._tqPrice = price;
       window._tqMax = { cash: Math.floor(Math.max(0, p.cash) / price) * 10, debt: botAffordableLots(p, price, getMaxDebt(p)) * 10 };
       setTimeout(tqCalc, 0);
       return `<div class="tpanel"><div class="tr"><label>株数(10株単位)</label>
-          <span class="tq-step"><button type="button" onclick="tqAdd(-10)">−</button><input type="number" id="tq" class="tinp" value="10" step="10" min="0" oninput="tqCalc()"><button type="button" onclick="tqAdd(10)">＋</button></span></div>
+          <span class="tq-step"><button type="button" style="width:38px;font-size:12px" onclick="tqAdd(-50)">-50</button><button type="button" onclick="tqAdd(-10)">−</button><input type="number" id="tq" class="tinp" value="10" step="10" min="0" readonly inputmode="none" style="width:64px" oninput="tqCalc()"><button type="button" onclick="tqAdd(10)">＋</button><button type="button" style="width:38px;font-size:12px" onclick="tqAdd(50)">+50</button></span></div>
         <div class="tq-calc" id="tq-calc"></div></div>`;
     })(),
     acts:[
@@ -5955,7 +6019,7 @@ window.openBonds = function(p, cell, backFn) {
         <div class="tst" style="color:var(--blue); border-bottom:2px dotted #cbd5e1; margin-bottom:8px;">🏦 国債（1口10万円・次の決算で+10%）</div>
         <div class="tr">
             <label>口数（1口＝10万円）</label>
-            <span class="tq-step"><button type="button" onclick="bqAdd('1yr',-1)">−</button><input class="tinp" id="bq-1yr" type="number" min="1" step="1" value="1" oninput="bqCalc('1yr')"><button type="button" onclick="bqAdd('1yr',1)">＋</button></span>
+            <span class="tq-step"><button type="button" style="width:36px;font-size:12px" onclick="bqAdd('1yr',-5)">-5</button><button type="button" onclick="bqAdd('1yr',-1)">−</button><input class="tinp" id="bq-1yr" type="number" min="1" step="1" value="1" readonly inputmode="none" style="width:56px" oninput="bqCalc('1yr')"><button type="button" onclick="bqAdd('1yr',1)">＋</button><button type="button" style="width:36px;font-size:12px" onclick="bqAdd('1yr',5)">+5</button></span>
         </div>
         <div class="tq-calc" id="bq-calc-1yr"></div>
         <button class="tbtn tbbuy" style="width:100%; margin-top:8px;" onclick="execBond('1yr', '${p.id}', ${cell ? cell.i : -1})">国債を買う（1口10万円）</button>
@@ -5964,9 +6028,9 @@ window.openBonds = function(p, cell, backFn) {
     window._bqP = p; setTimeout(() => { bqCalc('1yr'); }, 0);
     showModal({
         type: 't-info', tag: '安全資産：国債', title: '国債を買う（次の決算で+10%）', fullScreen: true,
-        desc: `<div style="font-size:12.5px;font-weight:800">国にお金を貸すと、次の決算で <strong>+10%（10万円→11万円）</strong> になってもどります。<br>いまの現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span></div>`,
+        desc: `<div style="font-size:12.5px;font-weight:800">国にお金を貸すと、次の決算で <strong>+10%（10万円→11万円）</strong> になって戻ります。<br>いまの現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span></div>`,
         extra: extraHtml,
-        acts: [{lbl: 'もどる', p: false, fn: () => { const bf = window._bondBackFn; window._bondBackFn = null; bf ? bf() : doForcedInvestmentMenu(p, cell); }}]
+        acts: [{lbl: '戻る', p: false, fn: () => { const bf = window._bondBackFn; window._bondBackFn = null; bf ? bf() : doForcedInvestmentMenu(p, cell); }}]
     });
 }
 
@@ -5980,7 +6044,7 @@ window.execBond = function(type, pid, cellIdx) {
     const cost = qty * BOND_UNIT;
     const bf = window._bondBackFn;
 
-    confirmPurchase(p, cost, `国債を ${qty}口（${fmtM(cost)}）買います。次の決算で ${fmtM(qty*110000)} になってもどります。`, () => {
+    confirmPurchase(p, cost, `国債を ${qty}口（${fmtM(cost)}）買います。次の決算で ${fmtM(qty*110000)} になって戻ります。`, () => {
         if(!p.bonds) p.bonds = [];
         p.bonds.push({type: '1yr', units: qty, bn: p.forcedN, int: 0.1});
         log(`<span style="color:${p.color.bg}">${p.name}</span> 国債 ${qty}口購入（${fmtM(cost)}）`);
@@ -5988,7 +6052,7 @@ window.execBond = function(type, pid, cellIdx) {
         if(!LOCAL_MODE) pushState();
         showModal({
             type:'t-info', tag:'購入かんりょう', title:'国債を買いました！', fullScreen:true,
-            desc: `国債を ${qty}口（${fmtM(cost)}）買いました。<br>次の決算で <strong>${fmtM(qty*110000)}</strong> もどります。<br>いまの現金: ${fmtM(p.cash)}`,
+            desc: `国債を ${qty}口（${fmtM(cost)}）買いました。<br>次の決算で <strong>${fmtM(qty*110000)}</strong> 戻ります。<br>いまの現金: ${fmtM(p.cash)}`,
             acts: [{lbl:'つづけて買う', p:false, fn:()=> openBonds(p, cell, bf)}, {lbl:'おわる', p:true, fn:()=> { window._bondBackFn = null; bf ? bf() : doForcedInvestmentMenu(p, cell); }}]
         });
     }, () => {
@@ -6048,7 +6112,7 @@ function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
 // 保険で防げるもの・防げないものの一覧（入る前に見せる）。カードの定義から作るので、数字やカードを変えても自動でそろう
 function insCoverHtml(){
   const ok = HAPPS.filter(h => h.ins).map(h => h.name).concat(['スマホ故障（マス33）']);
-  const ng = HAPPS.filter(h => !h.ins).map(h => h.name).concat(['株価が大下がり（マス41）','国の信用が下がった（マス40）','2年目おわりのハプニング']);
+  const ng = HAPPS.filter(h => !h.ins).map(h => h.name).concat(['株価が大下がり（マス41）','国の信用が下がった（マス40）','2年目終わりのハプニング']);
   return `<div style="font-size:12px;font-weight:900;color:#0f766e;background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:6px 8px;margin-bottom:6px;text-align:left">🛡️ <b>1年間だけ有効</b>（次の決算で期限切れ・毎年入り直し）。防げる○のピンチ（最大30万円ほど）を0円にします。</div><div class="ins-cover"><div class="ok"><b>防げる ○</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない ×</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
 }
 function promptInsurance(p, year, cell, descText) {
@@ -6119,12 +6183,11 @@ function doForcedInvestmentMenu(p, cell) {
         {lbl:`株を買う（10株 ${fmtM(sp)}）`, p:false, fn:()=> openTrade(p, cell, 'buy', true)},
         {lbl:`株を売る（10株 ${fmtM(sp)}）`, p:false, dis:(p.stocks||0)<10?'株がないので売れません':'', fn:()=> openTrade(p, cell, 'sell', true)},
         {lbl:'安全：国債を買う（1口10万円）', p:false, fn:()=> openBonds(p, cell, () => doForcedInvestmentMenu(p, cell))},
-        {lbl:'安全：金を買う（1口10万円）', p:false, fn:()=> promptBuyGold(p, cell, () => doForcedInvestmentMenu(p, cell))},
         {lbl:'投資を終了して次へ', p:true, fn:()=> { closeModal(); isMoving = false; nextTurn(); }}
     ];
     showModal({
         type:'t-info', tag:'投資タイム', title:'どれに投資しますか？',
-        desc: `いまの相場: <strong>${G.market.emoji} ${G.market.name}</strong>（10株 ${fmtM(sp)}）<br>いまの現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span><br><small style="color:var(--text2)">株と安全資産（国債・金）に分けて持つと安心です。</small>`,
+        desc: `いまの相場: <strong>${G.market.emoji} ${G.market.name}</strong>（10株 ${fmtM(sp)}）<br>いまの現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span><br><small style="color:var(--text2)">株と安全資産（国債）に分けて持つと安心です（金は金マスで買えます）。</small>`,
         acts
     });
 }
@@ -6243,26 +6306,26 @@ function buyGuide(kind, p){
       return row('効果', '1口10万円。<strong>ゴールのときの相場</strong>で換金されます。')
         + `<div class="bg-gold">${tbl}</div>`
         + row('ねらい目', '株と<strong>反対</strong>に動く。株が安くなる<strong>「安い」相場</strong>ほど金は高い → 株の値下がりに備える「まもり」に')
-        + row('注意', 'ゴールが「高い」相場だと1口8万円に下がる。換金はゴールだけ')
+        + row('注意', 'ゴールが「高い」相場だと1口5万円に下がる。換金はゴールだけ')
         + row('買い方', '口数を入れて「買う」（何口でもOK）');
     },
-    nisa: () => row('効果', 'つみたてた分がゴールでふえる。<strong>1年に1マス</strong>：マス6（10万円まで・3倍）、マス13（20万円まで・2.5倍）、マス34（30万円まで・2倍）')
-      + row('ねらい目', '早くはじめるほど大きくふえる。途中で減ることはない')
+    nisa: () => row('効果', 'つみたてた分がゴールで増える。<strong>1年に1マス</strong>：マス6（10万円まで・3倍）、マス13（20万円まで・2.5倍）、マス34（30万円まで・2倍）')
+      + row('ねらい目', '早くはじめるほど大きく増える。途中で減ることはない')
       + row('買い方', '金額のボタンを押す'),
-    bond: () => row('効果', '国にお金を貸して<strong>利子</strong>をもらう。株とちがって相場でねだんが変わらない「安全な」ふやし方')
+    bond: () => row('効果', '国にお金を貸して<strong>利子</strong>をもらう。株とちがって相場で値段が変わらない「安全な」増やし方')
       + `<div class="bg-bond"><div><small>国債</small><b>1口 10万円</b><i>次の決算で</i><b class="up">11万円</b><em>+10%</em></div></div>`
-      + row('ねらい目', '使う予定のないお金を安全にふやす場所に')
+      + row('ねらい目', '使う予定のないお金を安全に増やす場所に')
       + row('注意', '「国の信用が下がった」で国債が半分になることがある（保険では防げない×）')
       + row('買い方', '口数を入れて「国債を買う」を押す'),
     stock: () => {
       const cur = (G && G.market) ? G.market : null;
       const tbl = MARKETS.map(m => `<div class="bg-g${m.stockPrice<=30000?' up':m.stockPrice>=70000?' dn':''}${cur && cur.id===m.id?' cur':''}"><small>${m.name}</small><b>${m.stockPrice/10000}万円</b></div>`).join('');
-      const verdict = !cur ? '' : cur.stockPrice <= 30000 ? '<strong style="color:#16a34a">いまは買いどき</strong>（安い）' : cur.stockPrice >= 70000 ? '<strong style="color:var(--red)">いまは売りどき</strong>（高い）' : 'いまはふつうのねだん';
+      const verdict = !cur ? '' : cur.stockPrice <= 30000 ? '<strong style="color:#16a34a">いまは買いどき</strong>（安い）' : cur.stockPrice >= 70000 ? '<strong style="color:var(--red)">いまは売りどき</strong>（高い）' : 'いまはふつうの値段';
       const lots = p ? Math.floor((p.stocks||0)/10) : 0;
-      return row('効果', '<strong>安く買って高く売る</strong>と、その差がもうけ。ねだん（10株）は相場で<strong>3万円〜7万円</strong>に変わる')
+      return row('効果', '<strong>安く買って高く売る</strong>と、その差がもうけ。値段（10株）は相場で<strong>3万円〜7万円</strong>に変わる')
         + `<div class="bg-gold">${tbl}</div>`
         + row('ねらい目', `${verdict}。相場が「安い」ときに買って、「高い」ときに売るのが基本`)
-        + row('配当', `持っているだけで、決算（マス11・25・ゴール）ごとに<strong>10株につき1万円</strong>${lots ? `（いまの${p.stocks}株なら <strong>${fmtM(lots*10000)}</strong>）` : '（10株なら1万円）'}`)
+        + row('配当', `持っているだけで、決算（マス11・25・ゴール）ごとに<strong>10株につき3,000円</strong>${lots ? `（いまの${p.stocks}株なら <strong>${fmtM(lots*10000)}</strong>）` : '（10株なら3,000円）'}`)
         + row('注意', '「株価が大下がり」で持ち株が半分になることも（保険では防げない×）。ゴールの相場で換金');
     },
   };
@@ -6288,13 +6351,13 @@ function qcCalc(id){
 function qcPanel(id, cfg){
   window._qc = window._qc || {}; window._qc[id] = cfg; setTimeout(() => qcCalc(id), 0);
   return `<div class="tpanel"><div class="tr"><label>口数</label>
-    <span class="tq-step"><button type="button" onclick="qcAdd('${id}',-1,${cfg.max||999})">−</button><input type="number" id="${id}" class="tinp" value="1" min="1" ${cfg.max ? `max="${cfg.max}"` : ''} oninput="qcCalc('${id}')"><button type="button" onclick="qcAdd('${id}',1,${cfg.max||999})">＋</button></span></div>
+    <span class="tq-step"><button type="button" style="width:36px;font-size:12px" onclick="qcAdd('${id}',-5,${cfg.max||999})">-5</button><button type="button" onclick="qcAdd('${id}',-1,${cfg.max||999})">−</button><input type="number" id="${id}" class="tinp" value="1" min="1" ${cfg.max ? `max="${cfg.max}"` : ''} readonly inputmode="none" style="width:56px" oninput="qcCalc('${id}')"><button type="button" onclick="qcAdd('${id}',1,${cfg.max||999})">＋</button><button type="button" style="width:36px;font-size:12px" onclick="qcAdd('${id}',5,${cfg.max||999})">+5</button></span></div>
     <div class="tq-calc" id="${id}-calc"></div></div>`;
 }
 function promptSafeAsset(p, cell, nextFn) {
     showModal({
         type:'t-info', tag:'安全資産（国債・金）', title:'安全資産を買いますか？',
-        desc: `株だけでなく「安全資産」にも分けて持つと安心です。<br>・<strong>国債（1口10万円）</strong>：次の決算で+10%（11万円）<br>・<strong>金（1口10万円）</strong>：ゴールで相場が安いほど高い（15万／10万／8万）<br>いまの現金: <strong>${fmtM(p.cash)}</strong>`,
+        desc: `株だけでなく「安全資産」にも分けて持つと安心です。<br>・<strong>国債（1口10万円）</strong>：次の決算で+10%（11万円）<br>・<strong>金（1口10万円）</strong>：ゴールで相場が安いほど高い（20万／10万／5万）<br>いまの現金: <strong>${fmtM(p.cash)}</strong>`,
         acts:[
             {lbl:'国債を買う（1口10万円）', p:true, fn:()=> openBonds(p, cell, nextFn)},
             {lbl:'金を買う（1口10万円）', p:false, fn:()=> promptBuyGold(p, cell, nextFn)},
@@ -6304,8 +6367,8 @@ function promptSafeAsset(p, cell, nextFn) {
 }
 function promptBuyGold(p, cell, nextFn) {
     showModal({
-        type:'t-info', tag:'安全資産：金（ゴールド）', title:'金を買いますか？（1口10万円）', desc: buildDesc(cell, '相場が<strong>安い</strong>ときに高く売れる安全資産です（安い15万円／ふつう10万円／高い8万円）。'),
-        extra: qcPanel('gq', { p, unit:100000, goal: q => `ゴールで <b class="tq-ok">${fmtM(q*80000)}〜${fmtM(q*150000)}</b><small>安い相場なら1口15万円・ふつう10万円・高い8万円（いま：${G.market.name}）</small>` }),
+        type:'t-info', tag:'安全資産：金（ゴールド）', title:'金を買いますか？（1口10万円）', desc: buildDesc(cell, '相場が<strong>安い</strong>ときに高く売れる安全資産です（安い20万円／ふつう10万円／高い5万円）。'),
+        extra: qcPanel('gq', { p, unit:100000, goal: q => `ゴールで <b class="tq-ok">${fmtM(q*50000)}〜${fmtM(q*200000)}</b><small>安い相場なら1口20万円・ふつう10万円・高い8万円（いま：${G.market.name}）</small>` }),
         acts:[{lbl:'金を買う（1口10万円）', p:true, fn:()=>{ 
             let q = parseInt(document.getElementById('gq').value)||0; 
             if(q<=0) return;
@@ -6761,7 +6824,7 @@ async function drawEventCard(p, cell, nextFn) {
         p.job='emp';
         // 退職金マス(34)を既に通過済みで復帰した場合は、退職金200万を一時金として支給（遅い復帰でも価値が出る）
         let _retireNote = '';
-        if(p.pos > 35 && !p.gotRetire){ p.cash += 2000000; p.gotRetire = true; _retireNote = '<br><strong style="color:var(--green)">退職金マスを過ぎての復職のため、再就職一時金200万円を支給！</strong>'; }
+        if(p.pos > 35 && !p.gotRetire){ p.cash += 1000000; p.gotRetire = true; _retireNote = '<br><strong style="color:var(--green)">退職金マスを過ぎての復職のため、再就職一時金200万円を支給！</strong>'; }
         renderAll(); if(!LOCAL_MODE) pushState();
         showModal({type:'t-event', tag:'出世！', title:'会社員に復帰！', desc:buildDesc(cell, 'フリーターから会社員に昇格！今後は会社員として給料・ボーナスを受け取れます。'+_retireNote), eff: _retireNote? '再就職一時金 +2,000,000円':'会社員に復帰！', effc:'plus', acts:[{lbl:'やった！',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
       } else {
@@ -6798,7 +6861,7 @@ async function drawEventCard(p, cell, nextFn) {
 
     } else if(ec.type === 'cashSelf') {
       p.cash += ec.val; renderAll();
-      showModal({type:'t-event', tag:'固定費みなおし', title:ec.name, desc:buildDesc(cell, ec.desc), eff:`+${fmtM(ec.val)}`, effc:'plus', acts:[{lbl:'やった！',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
+      showModal({type:'t-event', tag:'固定費見直し', title:ec.name, desc:buildDesc(cell, ec.desc), eff:`+${fmtM(ec.val)}`, effc:'plus', acts:[{lbl:'やった！',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
     } else if(ec.type === 'dbldiv') { p.divMod=2;
     } else if(ec.type === 'nodiv')  { p.divMod=0;
     } else if(ec.type === 'estDisc'){ p.estDisc=true;
@@ -6811,14 +6874,14 @@ async function drawEventCard(p, cell, nextFn) {
 
     renderAll();
     const _bu = pBonds(p).reduce((s,b)=>s+(b.units||0),0);
-    const _div = Math.floor((p.stocks||0)/10) * 10000;
+    const _div = Math.floor((p.stocks||0)/10) * 3000;
     const _res = {
       dbldiv:  `次の決算の配当が<strong>2倍</strong>に（いまの持ち株 ${p.stocks}株 → 配当 ${fmtM(_div*2)} の予定）`,
       nodiv:   `次の決算の配当が<strong>0円</strong>に（本来は ${fmtM(_div)}）`,
       estDisc: `<strong>株主優待②</strong>を手に入れた：次に不動産を買うとき10万円引き（使うタイミングは選べる）`,
       insDisc: `<strong>株主優待①</strong>を手に入れた：次の保険に1万円で入れる`,
       intUp:   `${(window._intUpLines||[]).length ? window._intUpLines.join('<br>') + '<br>' : '借金がある人はいなかった<br>'}これからの借金の利子：投資家30%・会社員とフリーター10%（あなたは<strong>${Math.round(debtRate(p)*100)}%</strong>）`,
-      intDown: `借金の利子が元に戻った：投資家20%・会社員とフリーター0%（あなたは<strong>${Math.round(debtRate(p)*100)}%</strong>）`,
+      intDown: `借金の利子が元に戻った：投資家20%・会社員5%（あなたは<strong>${Math.round(debtRate(p)*100)}%</strong>）`,
       bondUp:  _bu ? `持っている国債 ${_bu}口の利率が<strong>+10%</strong>（受け取りが増える）` : '国債を持っていないので<strong>影響なし</strong>',
       bondDown:_bu ? `持っている国債 ${_bu}口の利率が<strong>-10%</strong>（受け取りが減る）` : '国債を持っていないので<strong>影響なし</strong>',
     }[ec.type];
@@ -6827,7 +6890,7 @@ async function drawEventCard(p, cell, nextFn) {
 }
 
 // ─── 全マスの効果処理 ───
-// マスを1つ足したので、処理の中身は「元の番号」で引く（新24＝金利上昇は元28と同じ、新25＝2年目おわり、それ以降は1つ前の番号）
+// マスを1つ足したので、処理の中身は「元の番号」で引く（新24＝金利上昇は元28と同じ、新25＝2年目終わり、それ以降は1つ前の番号）
 function cellKey(i){ return i <= 23 ? i : i === 24 ? 28 : i - 1; }
 async function processCell(p, cell){
   const ck = cellKey(cell.i);
@@ -6851,15 +6914,15 @@ async function processCell(p, cell){
       await drawEventCard(p, cell, nextFn);
       break;
     }
-    case 4: p.cash+=30000; showModal({type:'t-event', tag:cell.name, title:'おてつだい +3万円', desc:buildDesc(cell), eff:'+3万円', effc:'plus', acts:[{lbl:'もらう（+3万円）',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
+    case 4: p.cash+=30000; showModal({type:'t-event', tag:cell.name, title:'お手伝い +3万円', desc:buildDesc(cell), eff:'+3万円', effc:'plus', acts:[{lbl:'もらう（+3万円）',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
     case 5: { // スマホ代（固定費）：月5,000円×12か月
       const amt5 = 5000 * 12; p.cash -= amt5; renderAll();
-      showModal({type:'t-happen', tag:'固定費', title:'スマホ代を1年分払う', desc:`<div style="font-size:13.5px;font-weight:800;line-height:1.7">月 <b style="white-space:nowrap">5,000円</b> × 12か月 ＝ <strong style="color:var(--red);white-space:nowrap">年 ${fmtM(amt5)}</strong></div><div style="margin-top:6px;font-size:12px;color:var(--text2)">毎月かならず出ていくお金（固定費）は、小さく見えても1年でこんなに。安いプランにするだけで、毎年この差が残ります。</div>` + buildDesc(cell, ''), eff:`-${fmtM(amt5)}`, effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
+      showModal({type:'t-happen', tag:'固定費', title:'スマホ代を1年分払う', desc:`<div style="font-size:13.5px;font-weight:800;line-height:1.7">月 <b style="white-space:nowrap">5,000円</b> × 12か月 ＝ <strong style="color:var(--red);white-space:nowrap">年 ${fmtM(amt5)}</strong></div><div style="margin-top:6px;font-size:12px;color:var(--text2)">毎月必ず出ていくお金（固定費）は、小さく見えても1年でこんなに。安いプランにするだけで、毎年この差が残ります。</div>` + buildDesc(cell, ''), eff:`-${fmtM(amt5)}`, effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
       break;
     }
     case 35: { // 保険の見直し（固定費）：月3,000円×12か月
       const amt35 = 40000; p.cash -= amt35; renderAll();
-      showModal({type:'t-happen', tag:'固定費', title:'サブスクのまとめ払い（-4万円）', desc:`<div style="font-size:13.5px;font-weight:800;line-height:1.7">1年分のサブスク ＝ <strong style="color:var(--red);white-space:nowrap">年 ${fmtM(amt35)}</strong></div><div style="margin-top:6px;font-size:12px;color:var(--text2)">使っていないサービスは早めに解約すると、毎年の固定費がぐっとへります。</div>` + buildDesc(cell, ''), eff:`-${fmtM(amt35)}`, effc:'minus', acts:[{lbl:'はらう（-4万円）',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
+      showModal({type:'t-happen', tag:'固定費', title:'サブスクのまとめ払い（-4万円）', desc:`<div style="font-size:13.5px;font-weight:800;line-height:1.7">1年分のサブスク ＝ <strong style="color:var(--red);white-space:nowrap">年 ${fmtM(amt35)}</strong></div><div style="margin-top:6px;font-size:12px;color:var(--text2)">使っていないサービスは早めに解約すると、毎年の固定費がぐっとへります。</div>` + buildDesc(cell, ''), eff:`-${fmtM(amt35)}`, effc:'minus', acts:[{lbl:'払う（-4万円）',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
       break;
     }
     case 6: promptNisa(p, cell, nextFn); break;
@@ -6910,7 +6973,7 @@ async function processCell(p, cell){
       // 決算発表：サイコロで 1〜2 悪い決算（持ち株の3割を失う）／3〜4 予想どおり／5〜6 よい決算（持ち株が3割増える＝株価が上がった分）
       const before14 = p.stocks || 0;
       if(before14 < 10){ showModal({type:'t-info', tag:cell.name, title:'株を持っていないので影響なし', desc:buildDesc(cell, '株を持っている人だけ、決算で株の価値が上がったり下がったりします。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break; }
-      const r14 = await rollDiceExcitement('決算発表', buildDesc(cell, `持ち株 ${before14}株。🎲1〜2：悪い決算（3割へる）／3〜4：予想どおり／5〜6：よい決算（3割ふえる）`));
+      const r14 = await rollDiceExcitement('決算発表', buildDesc(cell, `持ち株 ${before14}株。🎲1〜2：悪い決算（3割減る）／3〜4：予想どおり／5〜6：よい決算（3割増える）`));
       const d14 = Math.floor(before14 * 0.3 / 10) * 10;
       const val14 = (d14 / 10) * G.market.stockPrice;
       let t14, e14, c14, x14;
@@ -6920,9 +6983,9 @@ async function processCell(p, cell){
       renderAll(); if(!LOCAL_MODE) pushState();
       const v0 = (before14/10) * G.market.stockPrice, v1 = (p.stocks/10) * G.market.stockPrice;
       const arrow14 = r14<=2 ? '↓' : r14<=4 ? '→' : '↑';
-      const flow14 = `<div class="kk-flow"><div><small>①</small>会社が<b>決算</b>（もうけの成績）を発表</div><i>▶</i><div><small>②</small>${r14<=2 ? '成績が悪い → <b class="dn">株価が下がる</b>' : r14<=4 ? '予想どおり → <b>株価そのまま</b>' : '成績がよい → <b class="up">株価が上がる</b>'}</div><i>▶</i><div><small>③</small>持っている株の価値が${r14<=2 ? '<b class="dn">3割へる</b>' : r14<=4 ? '<b>変わらない</b>' : '<b class="up">3割ふえる</b>'}</div></div>`;
+      const flow14 = `<div class="kk-flow"><div><small>①</small>会社が<b>決算</b>（もうけの成績）を発表</div><i>▶</i><div><small>②</small>${r14<=2 ? '成績が悪い → <b class="dn">株価が下がる</b>' : r14<=4 ? '予想どおり → <b>株価そのまま</b>' : '成績がよい → <b class="up">株価が上がる</b>'}</div><i>▶</i><div><small>③</small>持っている株の価値が${r14<=2 ? '<b class="dn">3割減る</b>' : r14<=4 ? '<b>変わらない</b>' : '<b class="up">3割増える</b>'}</div></div>`;
       const val14Html = `<div class="kk-val">持ち株の価値（今の相場）<br><b>${fmtM(v0)}</b> ${arrow14} <b class="${r14<=2?'dn':r14>=5?'up':''}">${fmtM(v1)}</b></div>`;
-      showModal({type: r14<=2 ? 't-happen' : 't-event', tag:cell.name, title:t14, desc: flow14 + val14Html + `<div style="font-size:12px;color:var(--text2);line-height:1.6">ゲームでは、株価が上がった・下がった分を<b>株の数がふえる・へる</b>形であらわしています（${e14}）。お金になるのは売ったときです。</div>` + buildDesc(cell, ''), eff:e14, effc:c14, acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
+      showModal({type: r14<=2 ? 't-happen' : 't-event', tag:cell.name, title:t14, desc: flow14 + val14Html + `<div style="font-size:12px;color:var(--text2);line-height:1.6">ゲームでは、株価が上がった・下がった分を<b>株の数が増える・減る</b>形であらわしています（${e14}）。お金になるのは売ったときです。</div>` + buildDesc(cell, ''), eff:e14, effc:c14, acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
       break;
     }
     case 15: {
@@ -6936,8 +6999,8 @@ async function processCell(p, cell){
       }
       break;
     }
-    case 22: p.cash+=50000; renderAll(); showModal({type:'t-event', tag:'固定費みなおし', title:'スマホのプラン見直し（+5万円）', desc:buildDesc(cell, '安いプランにかえて、1年で5万円うかせました！'), eff:'+5万円', effc:'plus', acts:[{lbl:'もらう（+5万円）',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
-    case 18: p.cash-=50000; renderAll(); showModal({type:'t-happen', tag:'固定費', title:'ゲーム課金しすぎ（-5万円）', desc:buildDesc(cell, '毎月すこしずつの課金も、1年まとめると5万円になります。'), eff:'-5万円', effc:'minus', acts:[{lbl:'はらう（-5万円）',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
+    case 22: p.cash+=50000; renderAll(); showModal({type:'t-event', tag:'固定費の見直し', title:'スマホ代：年6万円 → 年1万円', desc:jrFixedCompareSvg('スマホ代', 6, 1) + buildDesc(cell, '格安プランに変えて、年間<strong>6万円 → 1万円</strong>（<strong>5万円おトク</strong>）になりました！'), eff:'+5万円', effc:'plus', acts:[{lbl:'受け取る（+5万円）',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
+    case 18: p.cash-=50000; renderAll(); showModal({type:'t-happen', tag:'固定費', title:'ゲーム課金しすぎ（-5万円）', desc:buildDesc(cell, '毎月少しずつの課金も、1年まとめると5万円になります。'), eff:'-5万円', effc:'minus', acts:[{lbl:'払う（-5万円）',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
     case 19: await drawEventCard(p, cell, nextFn); break;
     case 20:
       if(p.job==='emp') { p.cash+=500000; p.earned=(p.earned||0)+500000; showModal({type:'t-event', tag:cell.name, title:'中間ボーナス', desc:buildDesc(cell), eff:'+500,000円', effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); }
@@ -6998,7 +7061,7 @@ async function processCell(p, cell){
       showAllPlayerCut(`🎲${r23} が出た！全員 +${fmtM(amt23)}`, before23, nextFn);
       break;
     }
-    case 25: p.cash+=50000; renderAll(); showModal({type:'t-event', tag:'固定費みなおし', title:'サブスクを見直した（+5万円）', desc:buildDesc(cell, '使っていないサブスクをやめて、1年で5万円うきました！'), eff:'+5万円', effc:'plus', acts:[{lbl:'もらう（+5万円）',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
+    case 25: p.cash+=50000; renderAll(); showModal({type:'t-event', tag:'固定費の見直し', title:'サブスク：年6万円 → 年1万円', desc:jrFixedCompareSvg('サブスク', 6, 1) + buildDesc(cell, '使っていないサブスクを解約して、年間<strong>6万円 → 1万円</strong>（<strong>5万円おトク</strong>）になりました！'), eff:'+5万円', effc:'plus', acts:[{lbl:'受け取る（+5万円）',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
     case 23: {
       const hasStk = (p.stocks||0) > 0, hasNisa = (p.nisaAmt||0) > 0, hasSafe = ((p.gold||0) > 0 || pBonds(p).length > 0);
       const kinds = (hasStk?1:0) + (hasNisa?1:0) + (hasSafe?1:0);
@@ -7021,8 +7084,8 @@ async function processCell(p, cell){
       p.cash += gain28 - pay28; if(pay28 > 0) p.paidInterest = (p.paidInterest || 0) + pay28;
       renderAll(); if(!LOCAL_MODE) pushState();
       const lines28 = [];
-      lines28.push(bu28 > 0 ? `国債 ${bu28}口 × 1万円 ＝ <strong style="color:var(--green)">+${fmtM(gain28)}</strong>（利子がふえた）` : '国債なし：ボーナスなし');
-      lines28.push(debt28 > 0 ? `借金 ${fmtM(debt28)} × 10% ＝ <strong style="color:var(--red)">-${fmtM(pay28)}</strong>（かえす利子がふえた）` : '借金なし：しはらいなし');
+      lines28.push(bu28 > 0 ? `国債 ${bu28}口 × 1万円 ＝ <strong style="color:var(--green)">+${fmtM(gain28)}</strong>（利子が増えた）` : '国債なし：ボーナスなし');
+      lines28.push(debt28 > 0 ? `借金 ${fmtM(debt28)} × 10% ＝ <strong style="color:var(--red)">-${fmtM(pay28)}</strong>（かえす利子が増えた）` : '借金なし：支払いなし');
       showModal({type: pay28 > gain28 ? 't-happen' : 't-event', tag:cell.name, title: pay28 > gain28 ? '金利上昇…借金の利子が重い' : '金利上昇！', desc:buildDesc(cell, lines28.map(x=>`<div style="text-align:left;font-size:13px;font-weight:800;line-height:1.7">・${x}</div>`).join('') + `<div style="margin-top:6px;font-size:12px;color:var(--text2)">金利が上がると、貸している人は得、借りている人は損。</div>`),
         eff: `${p.cash - before28 >= 0 ? '+' : '-'}${fmtM(Math.abs(p.cash - before28))}`, effc: p.cash >= before28 ? 'plus' : 'minus',
         acts:[{lbl:'OK',p:true,fn:()=>{closeModal(); afterForcedPayment(p, nextFn);}}]});
@@ -7032,15 +7095,15 @@ async function processCell(p, cell){
     case 32: {
       if(isInsured(p)) {
         p.hapSaved = (p.hapSaved||0) + 1;
-        showModal({type:'t-info', tag:'📱 スマホがこわれた', title:'🛡️ 保険で防いだ！（○）',
+        showModal({type:'t-info', tag:'📱 スマホが壊れた', title:'🛡️ 保険で防いだ！（○）',
           desc:buildDesc(cell, '修理代10万円がかかるところ、保険で0円に防ぎました！'),
           eff:'0円', effc:'plus', acts:[{lbl:'たすかった！',p:true,fn:()=>{closeModal();nextFn();}}]});
       } else {
         p.hapLoss = (p.hapLoss||0) + 1;
         p.cash -= 100000; renderAll();
-        showModal({type:'t-happen', tag:'📱 スマホがこわれた', title:'修理代 10万円（保険○）',
-          desc:buildDesc(cell, '保険に入っていれば防げたピンチです。修理代10万円をはらいます。'),
-          eff:'-10万円', effc:'minus', acts:[{lbl:'はらう（-10万円）',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
+        showModal({type:'t-happen', tag:'📱 スマホが壊れた', title:'修理代 10万円（保険○）',
+          desc:buildDesc(cell, '保険に入っていれば防げたピンチです。修理代10万円を払います。'),
+          eff:'-10万円', effc:'minus', acts:[{lbl:'払う（-10万円）',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]});
       }
       break;
     }
@@ -7191,7 +7254,7 @@ async function processCell(p, cell){
       break;
     }
     case 34: 
-      if(p.job==='emp') { p.cash+=2000000; p.earned=(p.earned||0)+2000000; p.gotRetire = true; showModal({type:'t-event', tag:cell.name, title:'退職金支給！', desc:buildDesc(cell), eff:'+2,000,000円', effc:'plus', acts:[{lbl:'最高！',p:true,fn:()=>{closeModal();nextFn();}}]}); }
+      if(p.job==='emp') { p.cash+=1000000; p.earned=(p.earned||0)+1000000; p.gotRetire = true; showModal({type:'t-event', tag:cell.name, title:'退職金支給！', desc:buildDesc(cell), eff:'+1,000,000円', effc:'plus', acts:[{lbl:'最高！',p:true,fn:()=>{closeModal();nextFn();}}]}); }
       else { showModal({type:'t-info', tag:cell.name, title: p.job==='fre' ? 'フリーターは対象外' : '投資家は対象外', desc:buildDesc(cell, '退職金は<strong>会社員だけ</strong>がもらえます。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;
     // case 35（旧:国債売却2倍）・case 38（旧:ふるさと納税）はイベントカードマスへ転用（上の case 3/11/16/31/35/38 で処理）
     case 36: promptBuyGold(p, cell, nextFn); break;
@@ -7210,7 +7273,7 @@ async function processCell(p, cell){
       if(p.cash > 0){
         const loss41 = Math.floor(p.cash * 0.10 / 10000) * 10000;
         const bef41 = p.cash; p.cash -= loss41;
-        showModal({type:'t-happen', tag:cell.name, title:'物価が上がって現金が目減り', desc:buildDesc(cell, `物のねだんが上がって、現金の価値が下がりました。<br>現金 ${fmtM(bef41)} → <strong style="color:var(--red)">${fmtM(p.cash)}</strong>（10%へる）<br><small>株・NISA・安全（国債・金）で持っている分は減りません。</small>`), eff:`-${fmtM(loss41)}`, effc:'minus', acts:[{lbl:'うーん…',p:true,fn:()=>{closeModal();nextFn();}}]});
+        showModal({type:'t-happen', tag:cell.name, title:'物価が上がって現金が目減り', desc:buildDesc(cell, `物の値段が上がって、現金の価値が下がりました。<br>現金 ${fmtM(bef41)} → <strong style="color:var(--red)">${fmtM(p.cash)}</strong>（10%減る）<br><small>株・NISA・安全（国債・金）で持っている分は減りません。</small>`), eff:`-${fmtM(loss41)}`, effc:'minus', acts:[{lbl:'うーん…',p:true,fn:()=>{closeModal();nextFn();}}]});
       } else {
         showModal({type:'t-info', tag:cell.name, title:'現金がないので影響なし', desc:buildDesc(cell, '現金がマイナスなので目減りはありません。<br><small>ただし、物価が上がっても借金の額は減りません。</small>'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
       }
@@ -7286,7 +7349,7 @@ async function settlePlayer(p) {
   // ③ 株式清算（配当 + 売却）
   if(p.stocks > 0) {
     const stocks = p.stocks;
-    const div = Math.floor(stocks/10) * 10000 * (p.divMod || 1);
+    const div = Math.floor(stocks/10) * 3000 * (p.divMod || 1);
     const sv  = (stocks/10) * market.stockPrice;
     p.cash += div + sv; p.stocks = 0; p.divMod = 1; p.brk.stocks = div + sv;
     log(`<span style="color:${c.bg}">${p.name}</span> 株清算 <span class="lp">+${fmtM(div+sv)}</span>`);
@@ -7395,10 +7458,9 @@ async function settlePlayer(p) {
     }, p.id);
   }
 
-  // ⑨ 借金利子
-  const preInterestCash = p.cash;
-  applyDebtInterest(p);
-  const interestPaid = preInterestCash - p.cash; p.brk.interest = interestPaid + (p.paidInterest || 0); // 最後の清算の利子＋ゲーム中に払った利子
+  // ⑨ 借金利子（ゴール後はかけない：借りたその場の利子のみ）
+  const interestPaid = 0;
+  p.brk.interest = (p.paidInterest || 0);
 
   // ⑩ このプレイヤーのサマリー（次のプレイヤーへ渡す）
   renderAll();
@@ -7469,7 +7531,7 @@ async function showFinalSettlement() {
       window._mySettlementActive = true; // syncGameStateによるG.players上書きをブロック
       window._botActorOverride = p; // このプレイヤーがBotなら自動清算（ホストが代行）
       if(p.isBankrupt) {
-        applyDebtInterest(p);
+        p.brk = p.brk || {}; p.brk.interest = (p.paidInterest || 0);
       } else {
         await settlePlayer(p);
       }
@@ -7575,14 +7637,14 @@ function reflectionTips(p){
   const parts = [['株', gain(k.stocks, c0.stocks) + (k.stkPL || 0)], ['金', gain(k.gold, c0.gold)], ['国債', gain(k.bonds, c0.bonds)], ['積立NISA', gain(k.nisa, c0.nisa)]].filter(x => (x[1]||0) > 0).sort((a,b)=>b[1]-a[1]);
   if(parts.length){
     const [nm, v] = parts[0];
-    const why = { '株':'相場が「安い」ときに買い、「高い」ときに売るのが株の基本。', '金':'金は相場が「安い」ときほど高く売れるまもりの資産。株と逆に動くのが特徴です。', '国債':'国債はねだんが変わらない代わりに利子は+10%で安全。まもりの資産です。', '積立NISA':'積立NISAは早くはじめるほどふえる（1年目3倍〜3年目2倍）。長くつづける力です。' }[nm];
-    tips.push(`💰 いちばんもうかったのは<strong>${nm}（もうけ +${yen(v)}）</strong>。${why}<small style="display:block;color:var(--text2)">もうけ＝売った額 − 買ったねだん</small>`);
+    const why = { '株':'相場が「安い」ときに買い、「高い」ときに売るのが株の基本。', '金':'金は相場が「安い」ときほど高く売れる守りの資産。株と逆に動くのが特徴です。', '国債':'国債は値段が変わらない代わりに利子は+10%で安全。守りの資産です。', '積立NISA':'積立NISAは早くはじめるほど増える（1年目3倍〜3年目2倍）。長くつづける力です。' }[nm];
+    tips.push(`💰 いちばんもうかったのは<strong>${nm}（もうけ +${yen(v)}）</strong>。${why}<small style="display:block;color:var(--text2)">もうけ＝売った額 − 買った値段</small>`);
   } else if(((k.stocks||0)+(k.gold||0)+(k.bonds||0)+(k.nisa||0)) > 0) {
-    tips.push('📉 投資したものは、買ったねだんよりふえませんでした。安いときに買う・長く持つ・分けて持つ、を試してみよう。');
+    tips.push('📉 投資したものは、買った値段よりふえませんでした。安いときに買う・長く持つ・分けて持つ、を試してみよう。');
   } else {
     tips.push('💴 ほぼ現金だけでゴール。現金は減らない代わりにふえません。少しずつでも投資に回すと結果が変わります。');
   }
-  if((k.interest||0) > 0) tips.push(`📉 借金の利子で<strong>${yen(k.interest)}</strong>はらいました。${p.job==='inv' ? '投資家は利子20%。借りてまで買うなら、それ以上ふえる見込みがあるときだけに。' : '会社員の利子は5%。借りるほど利子もふえます。'}`);
+  if((k.interest||0) > 0) tips.push(`📉 借金の利子で<strong>${yen(k.interest)}</strong>払いました。${p.job==='inv' ? '投資家は利子20%。借りてまで買うなら、それ以上増える見込みがあるときだけに。' : '会社員の利子は5%。借りるほど利子も増えます。'}`);
   if((p.hapLoss||0) > 0) tips.push(`🛡️ 保険で防げる○のハプニングで${p.hapLoss}回損をしました。保険は年3万円。大きな出費への備えです。`);
   else if((p.hapSaved||0) > 0) tips.push(`🛡️ 保険がハプニングを${p.hapSaved}回防ぎました。「起きたら困ること」に小さくはらって備えるのが保険です。`);
   return tips.slice(0, 3);
@@ -7595,9 +7657,9 @@ function realWorldLessons(p){
     nisa:['💹','NISA：ゲームでは最大3倍（1年目3倍〜3年目2倍）','現実にある制度で、ふつうは利益の約20%かかる税金がかかりません。毎月少しずつ投資する「つみたて」に向いています。'],
     bond:['🏦','国債：国にお金を貸して利子をもらう','現実の個人向け国債は元本割れしにくい安全な商品。そのかわり、ふえ方はゆっくりです。'],
     fixed:['📱','固定費：スマホ代やサブスクは1年で大きい','毎月数千円でも、1年まとめると数万円になります。使っていないサービスを見直すだけで、ずっと節約できます。'],
-    debt:['💳','借金の利子','現実のリボ払いやカードローンの利子は年15%前後。借りたお金で投資して、それ以上ふやすのはかなり難しいです。'],
+    debt:['💳','借金の利子','現実のリボ払いやカードローンの利子は年15%前後。借りたお金で投資して、それ以上増やすのはかなり難しいです。'],
     ins:['🛡️','保険（防げる○／防げない×）','「めったに起きないけど、起きたら困ること」に少しのお金で備えるのが保険。防げないリスクは分けて持つことで備えます。'],
-    cash:['💴','現金だけで持つと','減らないかわりにふえません。物のねだんが上がると、同じお金で買えるものは少しずつ減っていきます。'],
+    cash:['💴','現金だけで持つと','減らないかわりにふえません。物の値段が上がると、同じお金で買えるものは少しずつ減っていきます。'],
   };
   const pick = [];
   const add = key => { if(!pick.includes(key) && pick.length < 4) pick.push(key); };
@@ -7628,7 +7690,7 @@ function realGrowthHtml(p){
   } else {
     body = `<div class="rg-sum">働いて得たお金 <b>${fmtM(base)}</b> → 最後の資産 <b>${fmtM(fin)}</b>。<strong>${mult < 1 ? '働いたお金より減ってしまった' : 'ほぼ働いたぶんだけ'}</strong>（投資や出来事でのプラスがなかった）</div>`;
   }
-  return `<div class="rg-box"><h3>ゲームと現実：お金の増え方のちがい</h3>${body}
+  return `<div class="rg-box"><h3>ゲームと現実：お金の増え方の違い</h3>${body}
     <div class="rg-note"><b>72の法則</b>：お金が2倍になる年数 ≒ 72 ÷ 年利。年5%なら約14年で2倍、約28年で4倍。<br>現実の3年だと、年5%でも約1.16倍。ゲームは何十年分の増え方を3年にぎゅっと詰めています。現実の投資は元本が減ることもあります。</div></div>`;
 }
 function openReflection(){
@@ -8632,6 +8694,8 @@ function showScreen(id) {
   ['settings-panel','ranking-panel','achievements-panel','rq-overlay','tutorial-overlay'].forEach(x => document.getElementById(x)?.classList.remove('open'));
   ['qp-ov','jp-ov','minimap-ov','reflect-ov','turn-announce-overlay','pass-pop','move-banner'].forEach(x => document.getElementById(x)?.remove());
   document.body.classList.remove('sb-open', 'peeking');
+  document.getElementById('cell-info-ov')?.remove();
+  if(typeof _resetBoardScroll==='function') _resetBoardScroll();
   if(window._botRollTimer){ clearTimeout(window._botRollTimer); window._botRollTimer = null; }
   if(window._botBtnTimer){ clearTimeout(window._botBtnTimer); window._botBtnTimer = null; }
   isMoving = false;
@@ -10105,7 +10169,7 @@ function showLicense(){
       <div class="mg-lic-nm">投資家見習い</div>
     </div>
     <p style="font-size:12.5px;font-weight:700;text-align:left;line-height:1.8;margin:10px 0">
-      じつは…4つのミニゲームは<b>ぜんぶ本編の1マスずつ</b>だったんだ！<br>
+      じつは…4つのミニゲームは<b>全部本編の1マスずつ</b>だったんだ！<br>
       ・相場チャレンジ＝<b>市場マス</b>の売買<br>
       ・保険ディフェンス＝<b>決算</b>の保険えらび<br>
       ・家計やりくり＝<b>資産の配分</b><br>
@@ -10980,7 +11044,7 @@ function cmpStart(){
     box.appendChild(btn);
   });
 }
-// allInv = 毎年ぜんぶ積立投資にしていた場合（同じ相場で計算して最後に比べる）
+// allInv = 毎年全部積立投資にしていた場合（同じ相場で計算して最後に比べる）
 function cmpBegin(d){ CM = { year:1, max:10, cash:0, invest:0, saveOnly:0, allInv:0, d, cfg: CMP_DIFFS.find(x=>x.id===d) }; cmpRender(); }
 function cmpRender(){
   const c = CM.cfg;

@@ -691,8 +691,8 @@ budoux/module/parser.js:
     <h2>増やし方はいろいろ</h2>
     <div class="vr-tiles">
       <div class="vr-tile"><b>国債</b><span>利子が手堅く入る（1年債+25%）</span><small>財政悪化・金融危機で失うことも</small></div>
-      <div class="vr-tile"><b>不動産</b><span>ゴールで<strong>3倍</strong></span><small>火災・地震でいちばん高い物件を失うことも</small></div>
-      <div class="vr-tile"><b>金</b><span>デフレで高い（20万→最大60万）</span><small>株と反対に動く守りの資産（ゲームのルール。現実のハイパーインフレでは金はむしろ上がりやすい）</small></div>
+      <div class="vr-tile"><b>不動産</b><span>ゴールで<strong>3倍</strong></span><small>2年目からは200万円の大きな物件も（ゴールで600万円）。火災・地震でいちばん高い物件を失うことも</small></div>
+      <div class="vr-tile"><b>金</b><span>デフレで高い（1口10万→最大30万）</span><small>株と反対に動く守りの資産（ゲームのルール。現実のハイパーインフレでは金はむしろ上がりやすい）</small></div>
       <div class="vr-tile"><b>NISA</b><span>早く積むほど増える（最大3倍）</span><small>1年に1マス：マス6（10万まで・3倍）・マス13（20万まで・2.5倍）・マス34（30万まで・2倍）</small></div>
       <div class="vr-tile"><b>未上場株</b><span>当たれば1口200万〜2,000万</span><small>外れると0円</small></div>
       <div class="vr-tile"><b>ビットコイン</b><span>値動きがとても大きい</span><small>マス18。入れたお金が×0.2〜×3のどれかに。暗号資産で、国のお金のような価値の保証はない</small></div>
@@ -707,15 +707,15 @@ budoux/module/parser.js:
       <div class="vr-note"><svg viewBox="0 0 64 64" class="vr-ic" aria-hidden="true"><path d="M32 6 L54 14 V30 C54 44 44 54 32 58 C20 54 10 44 10 30 V14 Z" fill="#bbf7d0" stroke="#2d3436" stroke-width="4"/><path d="M22 32 L30 40 L44 24" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span><b>保険</b>：年3万円（フリーター1万円）。事故・入院・地震などのハプニングを防ぐ</span></div>
       <div class="vr-note"><div class="vr-meter"><i style="width:33%">1年目 100万</i><i style="width:33%">2年目 200万</i><i style="width:34%">3年目 300万</i></div>
-        <span><b>借金</b>：現金がマイナス＝借金。上限は年ごとに増える。借りた分に、その場で利子がかかります（投資家20%、会社員・フリーター5%）。ゴールの清算でも残りの借金に同じ利子</span></div>
+        <span><b>借金</b>：現金がマイナス＝借金。上限は年ごとに増える。借りた分に、その場で利子がかかります（投資家20%、会社員・フリーター5%）。ゴールの清算では利子はかからない</span></div>
     </div>
     <div class="vr-fixed">
       <div class="vr-fixed-h"><b>固定費</b>：毎月かならず出ていくお金。<b>毎年の決算（マス11・25・ゴール）で全員が1年分を払う</b>。1年目は軽いけれど、見直さないと年々重くなる</div>
-      <svg viewBox="0 0 320 150" class="vr-fixed-svg" role="img" aria-label="固定費は見直さないと1年目10万円、2年目15万円、3年目20万円。見直すと毎年4万円"><text x="0" y="12" font-size="11.5" font-weight="900" fill="#2d3436">見直さないと（値上げ・サブスクが増える）</text><text x="0" y="34" font-size="11" font-weight="900" fill="#2d3436">1年目</text><rect x="44.0" y="20" width="42.0" height="18" fill="#fca5a5" stroke="#2d3436" stroke-width="2"/><rect x="86.0" y="20" width="31.5" height="18" fill="#fcd34d" stroke="#2d3436" stroke-width="2"/><rect x="117.5" y="20" width="31.5" height="18" fill="#c4b5fd" stroke="#2d3436" stroke-width="2"/><text x="154.0" y="34" font-size="11" font-weight="900" fill="#dc2626">10万円</text><text x="0" y="58" font-size="11" font-weight="900" fill="#2d3436">2年目</text><rect x="44.0" y="44" width="63.0" height="18" fill="#fca5a5" stroke="#2d3436" stroke-width="2"/><rect x="107.0" y="44" width="52.5" height="18" fill="#fcd34d" stroke="#2d3436" stroke-width="2"/><rect x="159.5" y="44" width="42.0" height="18" fill="#c4b5fd" stroke="#2d3436" stroke-width="2"/><text x="206.5" y="58" font-size="11" font-weight="900" fill="#dc2626">15万円</text><text x="0" y="82" font-size="11" font-weight="900" fill="#2d3436">3年目</text><rect x="44.0" y="68" width="84.0" height="18" fill="#fca5a5" stroke="#2d3436" stroke-width="2"/><rect x="128.0" y="68" width="73.5" height="18" fill="#fcd34d" stroke="#2d3436" stroke-width="2"/><rect x="201.5" y="68" width="52.5" height="18" fill="#c4b5fd" stroke="#2d3436" stroke-width="2"/><text x="259.0" y="82" font-size="11" font-weight="900" fill="#dc2626">20万円</text><text x="0" y="104" font-size="11.5" font-weight="900" fill="#2d3436">3つとも見直すと（毎年同じ）</text><text x="0" y="126" font-size="11" font-weight="900" fill="#2d3436">毎年</text><rect x="44.0" y="112" width="21.0" height="18" fill="#fca5a5" stroke="#2d3436" stroke-width="2"/><rect x="65.0" y="112" width="10.5" height="18" fill="#fcd34d" stroke="#2d3436" stroke-width="2"/><rect x="75.5" y="112" width="10.5" height="18" fill="#c4b5fd" stroke="#2d3436" stroke-width="2"/><text x="91.0" y="126" font-size="11" font-weight="900" fill="#15803d">4万円</text></svg>
+      <svg viewBox="0 0 320 150" class="vr-fixed-svg" role="img" aria-label="固定費は見直さないと1年目10万円、2年目15万円、3年目22万円。見直すと毎年4万円"><text x="0" y="12" font-size="11.5" font-weight="900" fill="#2d3436">見直さないと（値上げ・サブスクが増える）</text><text x="0" y="34" font-size="11" font-weight="900" fill="#2d3436">1年目</text><rect x="44.0" y="20" width="42.0" height="18" fill="#fca5a5" stroke="#2d3436" stroke-width="2"/><rect x="86.0" y="20" width="31.5" height="18" fill="#fcd34d" stroke="#2d3436" stroke-width="2"/><rect x="117.5" y="20" width="31.5" height="18" fill="#c4b5fd" stroke="#2d3436" stroke-width="2"/><text x="154.0" y="34" font-size="11" font-weight="900" fill="#dc2626">10万円</text><text x="0" y="58" font-size="11" font-weight="900" fill="#2d3436">2年目</text><rect x="44.0" y="44" width="63.0" height="18" fill="#fca5a5" stroke="#2d3436" stroke-width="2"/><rect x="107.0" y="44" width="52.5" height="18" fill="#fcd34d" stroke="#2d3436" stroke-width="2"/><rect x="159.5" y="44" width="42.0" height="18" fill="#c4b5fd" stroke="#2d3436" stroke-width="2"/><text x="206.5" y="58" font-size="11" font-weight="900" fill="#dc2626">15万円</text><text x="0" y="82" font-size="11" font-weight="900" fill="#2d3436">3年目</text><rect x="44.0" y="68" width="84.0" height="18" fill="#fca5a5" stroke="#2d3436" stroke-width="2"/><rect x="128.0" y="68" width="73.5" height="18" fill="#fcd34d" stroke="#2d3436" stroke-width="2"/><rect x="201.5" y="68" width="73.5" height="18" fill="#c4b5fd" stroke="#2d3436" stroke-width="2"/><text x="280.0" y="82" font-size="11" font-weight="900" fill="#dc2626">22万円</text><text x="0" y="104" font-size="11.5" font-weight="900" fill="#2d3436">3つとも見直すと（毎年同じ）</text><text x="0" y="126" font-size="11" font-weight="900" fill="#2d3436">毎年</text><rect x="44.0" y="112" width="21.0" height="18" fill="#fca5a5" stroke="#2d3436" stroke-width="2"/><rect x="65.0" y="112" width="10.5" height="18" fill="#fcd34d" stroke="#2d3436" stroke-width="2"/><rect x="75.5" y="112" width="10.5" height="18" fill="#c4b5fd" stroke="#2d3436" stroke-width="2"/><text x="91.0" y="126" font-size="11" font-weight="900" fill="#15803d">4万円</text></svg>
       <div class="vr-fixed-t">
         <div><i style="background:#fca5a5"></i><b>スマホ代</b> 年4万→6万→8万 → 見直すと<b>毎年2万円</b>（手数料1万円）</div>
         <div><i style="background:#fcd34d"></i><b>サブスク</b> 年3万→5万→7万 → 見直すと<b>毎年1万円</b></div>
-        <div><i style="background:#c4b5fd"></i><b>生命保険料</b> 年3万→4万→5万 → 見直すと<b>毎年1万円</b>（ハプニング保険とは別）</div>
+        <div><i style="background:#c4b5fd"></i><b>生命保険料</b> 年3万→4万→7万 → 見直すと<b>毎年1万円</b>（ハプニング保険とは別）</div>
       </div>
       <div class="vr-fixed-n"><b>見直しマス（マス5・12・36）</b>に止まったら見直せる。見直すと次の年から安くなる。早いほど得</div>
     </div>
@@ -1035,7 +1035,7 @@ budoux/module/parser.js:
         <div class="job-salary-title" style="margin-bottom:8px">⚡ 特殊能力</div>
         <ul class="skill-list">
           <li class="skill-item">💳 <strong>信用力（低い金利）</strong>：会社員と同じく、借金の利子が5%（投資家は20%）。</li>
-          <li class="skill-item">🚀 <strong>未上場株が得意</strong>：IPOを<strong>1口10万（半額）・最大5口</strong>で買え、判定が有利（🎲4で上場・5〜6でユニコーン）。</li>
+          <li class="skill-item">🚀 <strong>未上場株が得意</strong>：IPOを<strong>1口10万（半額）・最大5口</strong>で買える。マス25（2年目おわり）の売買タイムでも買える（判定はみんなと同じ：🎲5で上場・🎲6でユニコーン）。</li>
           <li class="skill-item">🛡️ <strong>保険料が半額</strong>：年1万円で加入できる。</li>
           <li class="skill-item">🎫 <strong>出世しやすい</strong>：イベントカード「出世」の出現率がUP。会社員に復帰でき、退職金マス通過後の復帰なら<strong>再就職一時金200万</strong>を受け取る。</li>
         </ul>
@@ -1068,7 +1068,7 @@ budoux/module/parser.js:
         <div class="flow-title">💰 収入フェーズ</div>
         <div class="forced-sub">
           <div class="forced-sub-item"><span class="forced-sub-dot">①</span>給料をもらい、同じ画面で<b>その年の固定費</b>を払う（1年目10万・2年目15万）</div>
-          <div class="forced-sub-item"><span class="forced-sub-dot">②</span>株の配当をもらえる（保有株10株につき1,000円）</div>
+          <div class="forced-sub-item"><span class="forced-sub-dot">②</span>株の配当をもらえる（保有株10株につき3,000円）</div>
           <div class="forced-sub-item"><span class="forced-sub-dot">③</span>株を売れる（市場価格で10株単位から、一部だけでも可）</div>
           <div class="forced-sub-item"><span class="forced-sub-dot">④</span>国債の利子を受け取り、満期になったものは現金化</div>
         </div>
@@ -1089,7 +1089,7 @@ budoux/module/parser.js:
     </div>
   </div>
   <div class="info-box gold" style="margin-top:14px">
-    🏁 <strong>ゴール時の清算：</strong>3年目の固定費（見直さないと20万円）を払う → 株売却（市場カードを引いて清算）→ 国債清算 → 不動産：購入額×3倍 → IPO・金を換金
+    🏁 <strong>ゴール時の清算：</strong>3年目の固定費（見直さないと22万円）を払う → 株売却（市場カードを引いて清算）→ 国債清算 → 不動産：購入額×3倍 → IPO・金を換金
   </div>
 </div>
 
@@ -1112,14 +1112,14 @@ budoux/module/parser.js:
         <strong>取引場所：</strong>強制ストップ・市場取引マス<br>
         <strong>単位：</strong>10株単位のみ<br>
         <strong>価格：</strong>現在の市場カードによる<br>
-        <strong>配当：</strong>2・3年目の決算時に<br>　10株につき1,000円
+        <strong>配当：</strong>2・3年目の決算時に<br>　10株につき3,000円
       </div>
     </div>
     <div class="asset-card" style="border-color:var(--teal);background:#f0fdfa">
       <div class="asset-icon">🏦</div>
       <div class="asset-name">国債</div>
       <div class="asset-detail">
-        <strong>1口：</strong>5,000円（10口単位）<br><br>
+        <strong>1口：</strong>10万円<br><br>
         <strong>1年債：</strong>次の強制ストップで満期。<strong>利子25%</strong>。毎決算で現金化でき流動的（途中解約不可）<br><br>
         <strong>2年債：</strong>1年目のみ購入可。次の強制ストップで利子30%、その次で満期＋利子30%（<strong>合計+60%</strong>）。2決算ロックの代わり高利回り<br><br>
         <strong>金利上昇マス(24・29)：</strong>国債1口につき<strong>+3,000円</strong>。借金がある人は<strong>借金の20%</strong>を払う（金利が上がると、貸す人は得・借りる人は損）
@@ -1138,9 +1138,9 @@ budoux/module/parser.js:
       <div class="asset-icon">🚀</div>
       <div class="asset-name">IPO（未上場株）</div>
       <div class="asset-detail">
-        <strong>価格：</strong>1口20万円（3口まで）<br>
+        <strong>価格：</strong>1口10万円（3口まで）<br>
         <strong>判定：</strong>ゴール時にサイコロ<br>
-        <strong style="color:var(--orange)">💼フリーターは半額(10万)・5口・判定有利</strong>
+        <strong style="color:var(--orange)">💼フリーターは半額(10万)・5口（判定はみんなと同じ）。マス25の売買タイムでも買える</strong>
       </div>
       <div class="ipo-table" style="margin-top:8px">
         <div class="ipo-row" style="background:#fef2f2;border-color:#fca5a5">
@@ -1256,9 +1256,9 @@ budoux/module/parser.js:
   </div>
 
   <div class="info-box" style="margin-top:14px">
-    💴 <strong>利子：</strong>買い物で現金が足りずに借りると、借りた分にその場で利子がかかる（投資家<strong>20%</strong>、会社員・フリーター<strong>5%</strong>）。ゴールの清算でも、残っている借金に同じ利子がかかる。返済の操作はなく、ゴールで全部をお金にするときに差し引かれる。<br>
+    💴 <strong>利子：</strong>買い物で現金が足りずに借りると、借りた分にその場で利子がかかる（投資家<strong>20%</strong>、会社員・フリーター<strong>5%</strong>）。ゴールの清算では利子はかからない。返済の操作はなく、ゴールで全部をお金にするときに差し引かれる。<br>
     📈 <strong>金利上昇カード</strong>：借金がある人は全員、借金が10%増える。そのあとの利子は投資家30%・会社員とフリーター10%。<br>
-    🏦 <strong>金利上昇マス（24・29）</strong>：借金がある人は借金の20%を払う。国債を持っている人は1口3,000円もらえる。<br>
+    🏦 <strong>金利上昇マス（24・29）</strong>：借金がある人は借金の20%を払う。国債を持っている人は1口6万円もらえる。<br>
     📌 <strong>借りられるとき：</strong>買い物で現金が足りないとき（上限まで）。ハプニングの支払いで上限をこえたら、資産を売って戻す（強制売却）。
   </div>
 
@@ -1501,8 +1501,8 @@ function rbBack(){
 <script>
 /* さくいん：押した言葉が、飛んだ先で光って、短い説明が出る */
 (function(){
-  var GL = {"IPO（未上場株）": "まだ株式市場に出ていない会社の株。マス28で1口20万円（フリーター10万円）、1人3口まで（フリーター5口）。ゴールでサイコロ判定し、倒産0円・上場200万円・ユニコーン2,000万円。", "未上場株": "まだ株式市場に出ていない会社の株（IPO）。ゴールでサイコロ判定。当たれば大きいが、外れると0円。", "イベントカード": "いいことが起きやすいカード。臨時収入、株主優待、相場を決める「市場操作」など。", "インフレ・デフレ": "インフレ＝物の値段が上がること、デフレ＝物の値段が下がること。ゲームでは相場の名前として使い、インフレほど株が高く金が安い。ただし現実のハイパーインフレでは、お金の価値が下がるので金はむしろ値上がりしやすい。", "会社員": "給料が決まっている守り型。ボーナス50万円（マス20）・退職金200万円（マス35）。借金の利子は5%。", "金（ゴールド）": "1口20万円。ゴールのときの相場で換金。株と逆に動き、デフレほど高い（深刻なデフレで1口60万円）。", "固定費": "毎月かならず出ていくお金（スマホ代・サブスク・生命保険料）。ゲームでは毎年の決算（マス11・25・ゴール）で1年分を払う。1年目は10万円、見直さないと2年目15万円・3年目20万円と重くなる。マス5・12・36に止まって見直すと、次の年から安くなる。",
-  "強制ストップ": "1年目おわり（マス11）と2年目おわり（マス25）。全員ここで止まり、給料・配当・国債を受け取り、1年分の固定費を払い、保険を選び、売買する。", "国債": "国にお金を貸して利子をもらう。1口5,000円。1年債は次の決算で+25%、2年債は合計+60%。相場で値段が変わらない手堅い増やし方。", "借金・利子": "現金がマイナスになると借金。借りた分に利子がかかる（会社員・フリーター5%、投資家20%）。上限は1年目100万・2年目200万・3年目300万。", "市場マス": "止まると相場（株の値段）が変わるマス。盤面では赤い「市場」タグが目印。そのあと株の売買ができる。", "職業のえらび方": "会社員＝安定・守り、投資家＝攻め。人数がだいたい半々になるように決まる。迷ったら「おまかせ」。", "ショートモード": "サイコロ2個（0〜6）で速く進むモード。毎ターン売買タイムがある。約15分。", "総資産": "ゴールで全部をお金にしたときの合計。現金＋株＋国債＋不動産×3＋金・NISA・未上場株−借金。これがいちばん多い人が勝ち。", "相場": "いまの株の値段の状態。10株で2万円（深刻なデフレ）〜8万円（ハイパーインフレ）。市場マスに止まると変わる。", "退職金": "会社員だけ、マス35を通ると200万円もらえる。", "通過マス": "止まらずに通るだけで効果があるマス（2年目給料マス17・中間ボーナスマス20・退職金マス35）。", "積立NISA": "1年に1マスで積み立てる。マス6（10万円まで・3倍）、マス13（20万円まで・2.5倍）、マス34（30万円まで・2倍）。早いほど大きく増える。", "投資家": "攻め型。市場マスで相場を動かしてから売買できる（毎回）。ほかの投資家に便乗できる（1ゲーム2回）。給料はサイコロ、借金の利子20%。", "配当": "株を持っている人に会社がくれるお金。決算（マス11・25・ゴール）ごとに10株につき1,000円。", "売買タイム": "株を買ったり売ったりできる時間。ふつうは市場マスと強制ストップ、ショートモードは毎ターン。", "破産": "支払いで借金の上限をこえ、資産を全部売っても戻らないとき。そこで脱落。", "ハプニングカード": "困ったことが起きやすいカード。事故・病気など。保険で防げるものと防げないものがある。", "盤面マップ": "すべてのマスの一覧。マスの色で種類がわかる。", "ビットコイン": "マス18。いくら入れるか決めて、×0.2〜×3のどれかになる。大きく増えるか、大きく減るか。", "不動産": "マス9などで買える。ゴールで買った値段の3倍で売れる。火災・地震でいちばん高い物件を失うことがある（保険で防げる）。", "フリーター": "会社員がマス19（AIに職を奪われる）で転落するとなる。給料はサイコロ、未上場株が半額・5口まで。", "便乗取引": "投資家だけの技。ほかの投資家が市場マスで売買したら、同じ相場で売買できる。1ゲーム2回まで。", "保険": "1年ごとに入る（年3万円、フリーター1万円）。事故・入院・火災などのハプニングを防ぐ。2年目おわりのハプニングや株価大暴落は防げない。", "リアル志向モード": "相場の動きが小さくなる設定。現実に近い、ゆっくりした値動き。"};
+  var GL = {"IPO（未上場株）": "まだ株式市場に出ていない会社の株。マス28で1口20万円（フリーター10万円・マス25でも買える）、1人3口まで（フリーター5口）。ゴールでサイコロ判定し、倒産0円・上場200万円・ユニコーン2,000万円。", "未上場株": "まだ株式市場に出ていない会社の株（IPO）。ゴールでサイコロ判定。当たれば大きいが、外れると0円。", "イベントカード": "いいことが起きやすいカード。臨時収入、株主優待、相場を決める「市場操作」など。", "インフレ・デフレ": "インフレ＝物の値段が上がること、デフレ＝物の値段が下がること。ゲームでは相場の名前として使い、インフレほど株が高く金が安い。ただし現実のハイパーインフレでは、お金の価値が下がるので金はむしろ値上がりしやすい。", "会社員": "給料が決まっている守り型。ボーナス50万円（マス20）・退職金200万円（マス35）。借金の利子は5%。", "金（ゴールド）": "1口10万円。ゴールのときの相場で換金。株と逆に動き、デフレほど高い（深刻なデフレで1口30万円、ハイパーインフレで2.5万円）。", "固定費": "毎月かならず出ていくお金（スマホ代・サブスク・生命保険料）。ゲームでは毎年の決算（マス11・25・ゴール）で1年分を払う。1年目は10万円、見直さないと2年目15万円・3年目22万円と重くなる。マス5・12・36に止まって見直すと、次の年から安くなる。",
+  "強制ストップ": "1年目おわり（マス11）と2年目おわり（マス25）。全員ここで止まり、給料・配当・国債を受け取り、1年分の固定費を払い、保険を選び、売買する。", "国債": "国にお金を貸して利子をもらう。1口10万円。1年債は次の決算で+25%、2年債は合計+60%。相場で値段が変わらない手堅い増やし方。", "借金・利子": "現金がマイナスになると借金。借りた分に利子がかかる（会社員・フリーター5%、投資家20%）。上限は1年目100万・2年目200万・3年目300万。利子は借りたその場（と金利上昇のとき）だけで、ゴールの清算ではかからない。", "市場マス": "止まると相場（株の値段）が変わるマス。盤面では赤い「市場」タグが目印。そのあと株の売買ができる。", "職業のえらび方": "会社員＝安定・守り、投資家＝攻め。人数がだいたい半々になるように決まる。迷ったら「おまかせ」。", "ショートモード": "サイコロ2個（0〜6）で速く進むモード。毎ターン売買タイムがある。約15分。", "総資産": "ゴールで全部をお金にしたときの合計。現金＋株＋国債＋不動産×3＋金・NISA・未上場株−借金。これがいちばん多い人が勝ち。", "相場": "いまの株の値段の状態。10株で2万円（深刻なデフレ）〜8万円（ハイパーインフレ）。市場マスに止まると変わる。", "退職金": "会社員だけ、マス35を通ると200万円もらえる。", "通過マス": "止まらずに通るだけで効果があるマス（2年目給料マス17・中間ボーナスマス20・退職金マス35）。", "積立NISA": "1年に1マスで積み立てる。マス6（10万円まで・3倍）、マス13（20万円まで・2.5倍）、マス34（30万円まで・2倍）。早いほど大きく増える。", "投資家": "攻め型。市場マスで相場を動かしてから売買できる（毎回）。ほかの投資家に便乗できる（1ゲーム2回）。給料はサイコロ、借金の利子20%。", "配当": "株を持っている人に会社がくれるお金。決算（マス11・25・ゴール）ごとに10株につき3,000円。", "売買タイム": "株を買ったり売ったりできる時間。ふつうは市場マスと強制ストップ、ショートモードは毎ターン。", "破産": "支払いで借金の上限をこえ、資産を全部売っても戻らないとき。そこで脱落。", "ハプニングカード": "困ったことが起きやすいカード。事故・病気など。保険で防げるものと防げないものがある。", "盤面マップ": "すべてのマスの一覧。マスの色で種類がわかる。", "ビットコイン": "マス18。いくら入れるか決めて、×0.2〜×3のどれかになる。大きく増えるか、大きく減るか。", "不動産": "マス9などで買える。ゴールで買った値段の3倍で売れる。火災・地震でいちばん高い物件を失うことがある（保険で防げる）。", "フリーター": "会社員がマス19（AIに職を奪われる）で転落するとなる。給料はサイコロ、未上場株が半額・5口まで（マス25の売買タイムでも買える。判定はみんなと同じ）。", "便乗取引": "投資家だけの技。ほかの投資家が市場マスで売買したら、同じ相場で売買できる。1ゲーム2回まで。", "保険": "1年ごとに入る（年3万円、フリーター1万円）。事故・入院・火災などのハプニングを防ぐ。2年目おわりのハプニングや株価大暴落は防げない。", "リアル志向モード": "相場の動きが小さくなる設定。現実に近い、ゆっくりした値動き。"};
   var pop;
   function showPop(term, text){
     if(!pop){ pop = document.createElement('div'); pop.id = 'ix-pop'; document.body.appendChild(pop); }

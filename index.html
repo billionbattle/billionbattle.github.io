@@ -1472,7 +1472,7 @@ body.peeking #peek-back { display:block; }
 #live-overlay.final { inset:0; top:0; bottom:0 !important; left:0 !important; width:auto !important; height:auto !important; background:rgba(15,23,42,.72); justify-content:center; padding:16px; pointer-events:auto; }
 #live-overlay.final .lo-body { max-height:72vh; }
 /* ─── 通過ボーナス ─── */
-#pass-pop{ position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:980;background:#fff;border:4px solid var(--border);
+#pass-pop{ position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9990;background:#fff;border:4px solid var(--border);
   border-radius:20px;box-shadow:6px 6px 0 var(--border);padding:12px 22px 14px;text-align:center;min-width:220px;max-width:calc(100vw - 32px);
   animation:mIn .3s cubic-bezier(.34,1.56,.64,1) both;pointer-events:none; }
 #pass-pop.out{ opacity:0;transition:opacity .25s; }
@@ -2483,7 +2483,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v71（2026.12.18）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v72（2026.12.19）</div>
   </div>
 </div>
 
@@ -2512,7 +2512,7 @@ const CELLS = [
   {i:6,  type:'bonds',  name:'積立NISA開始', sub:'NISA（1年目分は3倍）', forced:false, info:'【金融知識】長期・積立・分散投資を支援する非課税制度です。早く始めるほど複利効果で将来の資産が大きくなりやすいです。最大10万円まで積み立てでき、ゴール時に3倍になります。'},
   {i:7,  type:'salary', name:'単発の副業', sub:'+3万円', forced:false, info:'スキルを活かして副収入をゲット！'},
   {i:8,  type:'salary', name:'社内コンペ入賞', sub:'会社員+10万/市場', isMarket:true, forced:false, info:'会社員のみ、社内での活躍が認められ臨時収入。その後市場取引。'},
-  {i:9,  type:'estate', name:'不動産を買える', sub:'20/30/50万から', forced:false, info:'【金融知識】実物資産への投資。まとまった資金が必要ですが、インフレに強く、ゴール時に購入額の3倍で売却できます。'},
+  {i:9,  type:'estate', name:'不動産を買える', sub:'30/50/100万から', forced:false, info:'【金融知識】実物資産への投資。まとまった資金が必要ですが、インフレに強く、ゴール時に購入額の3倍で売却できます。'},
   {i:10, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
   {i:11, type:'forced', name:'強制ストップ', sub:'1年目給料・保険', forced:true, info:'1年目の決算。給料や配当を受け取り、万が一に備える「保険」に加入するか選択します。その後投資メニューが開きます。'},
   {i:12, type:'tax',    name:'サブスクの見直し', sub:'固定費を減らせる', forced:false, info:'【金融知識】使っていないサブスクは、月数百円でも積み重なると年に数万円。ときどき一覧を見て、使っていないものは解約しよう。'},
@@ -2673,7 +2673,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v71'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v72'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3238,10 +3238,10 @@ function modeExplainHtml(short){
 }
 // ショートモード：市場マス以外に止まったときの「取引チャンス」（相場はそのまま・ルーレットなし）
 // ショートモード：株の売買タイムから、そのマスの買い物（金・不動産・NISA・未上場株）に戻れるようにする
-// 上限：NISAは1年ごとに上限（1年目10万・2年目20万・3年目30万。その年のマスに何回止まっても合計で）／未上場株は1人3口まで（フリーターは5口）
+// 上限：NISAは1年ごとに上限（1年目20万・2年目40万・3年目60万。その年のマスに何回止まっても合計で）／未上場株は1人3口まで（フリーターは5口）
 // 金・不動産は何度でも買える（売買タイムから戻って買い足しOK）
-// NISAの1年の上限：1年目10万（3倍）・2年目20万（2.5倍）・3年目30万（2倍）。後半ほど多く積めるが、増える倍率は下がる
-function nisaYearMax(yr){ return [0, 100000, 200000, 300000][yr] || 100000; }
+// NISAの1年の上限：1年目20万（3倍）・2年目40万（2.5倍）・3年目60万（2倍）。後半ほど多く積めるが、増える倍率は下がる
+function nisaYearMax(yr){ return [0, 200000, 400000, 600000][yr] || 200000; } // 案B：上限を倍に
 function nisaLeft(p, yr){ return Math.max(0, nisaYearMax(yr) - ((p.nisaByYear || {})[yr] || 0)); }
 function ipoMax(p){ return p && p.job === 'fre' ? 5 : 3; }
 function markCellBought(){}
@@ -3438,7 +3438,7 @@ function rqAssetCards(){
   const items = [
     ['国債', A('bonds'), '利子', '国にお金を貸す。決算で利子つきで戻る', ''],
     ['不動産', A('estate'), '×3', 'ゴールで買った値段の3倍で売れる', ''],
-    ['NISA', A('nisa'), '最大×3', 'マス6・13・34で積立（10万・20万・30万まで）', ''],
+    ['NISA', A('nisa'), '最大×3', 'マス6・13・34で積立（20万・40万・60万まで）', ''],
     ['金', A('goldbuy'), '相場', 'デフレほど高く売れる。株の逆（現実のハイパーインフレでは金は上がりやすい）', ''],
     ['ビットコイン', btc, '×0.2〜3', '大きく増えるか、大きく減るか', ''],
     ['保険', ins, '年3万円', '火事・事故などのハプニングを防ぐ', 'def'],
@@ -5331,7 +5331,7 @@ async function onRoll(){
           await new Promise(r22 => {
             showModal({
               type:'t-info', tag:'🏠 不動産購入チャンス', title:'通過！不動産を購入しますか？',
-              desc: buildDesc(CELLS[17], `通過でも不動産を購入できます。物件は<strong>30万・40万・60万円</strong>${p.job==='emp' ? '（会社員は10万円引き）' : ''}。<br>ゴールで買った値段の3倍で売れます。`),
+              desc: buildDesc(CELLS[17], `通過でも不動産を購入できます。物件は<strong>50万・100万・200万円</strong>${p.job==='emp' ? '（会社員は10万円引き）' : ''}。<br>ゴールで買った値段の3倍で売れます。`),
               acts:[
                 {lbl:'購入する', p:true, fn:()=>{ closeModal(); promptBuyEstateAsync(p, CELLS[17], [300000, 400000, 600000]).then(r22); }},
                 {lbl:'買わない', p:false, fn:()=>{ closeModal(); r22(); }}
@@ -6178,8 +6178,8 @@ window.execBond = function(type, pid, cellIdx) {
 
 // ─── 不動産・他ヘルパー ───
 function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
-    // 2年目以降は200万円の大きな物件も（ゴールで3倍＝600万円）
-    if(pYear(p) >= 2 && !options.includes(2000000)) options = options.concat([2000000]);
+    // 物件の値段（案B）：1年目 30/50/100万、2年目から 50/100/200万（ゴールで3倍）
+    options = pYear(p) >= 2 ? [500000, 1000000, 2000000] : [300000, 500000, 1000000];
     return new Promise(resolve => {
         // 株主優待②を持っていて、まだ使うか決めていない場合は先に確認
         if(p.estDisc && _discChoice === null) {
@@ -6571,7 +6571,7 @@ function buyGuide(kind, p){
       + row('ねらい目', '少しだけ買う「夢枠」。当たれば一発逆転。外れても困らない金額だけにする')
       + row('注意', `<strong>${p && p.job === 'fre' ? '半分' : '3回に2回'}は0円</strong>になる。1人${p && p.job === 'fre' ? '5' : '3'}口まで`)
       + row('買い方', '口数を入れて「買う」'),
-    nisa: () => row('効果', '積み立てた分がゴールで増える。<strong>1年に1マス</strong>：マス6（10万まで・3倍）、マス13（20万まで・2.5倍）、マス34（30万まで・2倍）')
+    nisa: () => row('効果', '積み立てた分がゴールで増える。<strong>1年に1マス</strong>：マス6（20万まで・3倍）、マス13（40万まで・2.5倍）、マス34（60万まで・2倍）')
       + row('ねらい目', '早く始めるほど大きく増える。途中で減ることはない')
       + row('買い方', '金額のボタンを押す'),
     bond: () => row('効果', '国にお金を貸して<strong>利子</strong>をもらう。株とちがって相場で値段が変わらない「手堅い」増やし方')
@@ -6668,7 +6668,7 @@ function promptNisa(p, cell, nextFn) {
       return;
     }
     const nxt = ['マス13（2年目・2.5倍）','マス34（3年目・2倍）',''][yr-1];
-    const opt = amt => ({ lbl:`${amt/10000}万円 積み立てる`, p: amt === 100000, fn:()=>{
+    const opt = amt => ({ lbl:`${amt/10000}万円 積み立てる`, p: amt === 200000, fn:()=>{
       confirmPurchase(p, amt, `NISAに${amt/10000}万円積み立てます（ゴールで${m}倍）。`, () => {
         addNisa(p, amt, yr); markCellBought(p, cell); renderPlayers(); if(!LOCAL_MODE) pushState();
         log(`<span style="color:${p.color.bg}">${p.name}</span> 💹 NISA積立 ${fmtM(amt)}`);
@@ -6678,7 +6678,7 @@ function promptNisa(p, cell, nextFn) {
     showModal({type:'t-info', tag:`積立NISA（${yr}年目）`, title:`NISAに積み立てる？（ゴールで${m}倍）`,
       desc: buildGuideFirst('nisa', p) + buildHint('nisa')
         + `<div style="font-size:13px;font-weight:800;line-height:1.6">今積み立てた分は、ゴールで<strong>${m}倍</strong>になります（${yr}年目は${fmtM(nisaYearMax(yr))}まで。今年あと<strong>${fmtM(left)}</strong>）。<br>これまでの積立：<strong>${fmtM(p.nisaAmt||0)}</strong>　現金：<strong>${fmtM(p.cash)}</strong>${nxt ? `<br><small style="color:var(--text2)">次のチャンス：${nxt}</small>` : '<br><small style="color:var(--text2)">これが最後のNISAマスです</small>'}</div>`,
-      acts:[ ...[300000, 200000, 100000, 50000].filter(a => a <= left).slice(0, 3).map(opt), {lbl:'しない', p:false, fn:()=>{ closeModal(); nextFn(); }} ]});
+      acts:[ ...[600000, 400000, 200000, 100000].filter(a => a <= left).slice(0, 3).map(opt), {lbl:'しない', p:false, fn:()=>{ closeModal(); nextFn(); }} ]});
 }
 
 // ═══════════════════════════════════════════

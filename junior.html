@@ -108,7 +108,7 @@ body { background: var(--bg); color: var(--text); font-family: 'M PLUS Rounded 1
 #owl-fab.in-bar { position:static; width:42px; height:42px; padding:4px; flex-shrink:0; box-shadow:2px 2px 0 var(--border); z-index:auto; }
 #owl-fab.in-bar .ss-owl-hint { top:-6px; right:-6px; transform:scale(.8); }
 /* モーダル・ふりかえり・全体マップを開いている間はフクロウを隠す（文字に重なるため） */
-body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minimap-ov) #owl-fab, body:has(#pass-pop) #owl-fab { display:none; }
+body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minimap-ov) #owl-fab, body:has(#pass-pop) #owl-fab, body:has(#wov.show) #owl-fab { display:none; }
 #owl-fab .ss-owl-hint { top:-4px; right:-4px; }
 #owl-fab:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--border); }
 @media(max-width:1024px) and (orientation:portrait){ #owl-fab { left:8px; bottom:calc(160px + env(safe-area-inset-bottom)); width:46px; height:46px; } }
@@ -2520,7 +2520,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="closeSettings();openRuleQuick({})" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button></div><div class="set-row" style="margin-top:8px"><div><div class="set-lbl">🏠 タイトルに戻る</div><div class="set-sub">ゲームをおわって最初の画面に戻ります</div></div><button onclick="closeSettings();goTitle()" style="background:#fee2e2;color:#b91c1c;border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">タイトルへ</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン 2026.12.16</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v75（かんたん版）</div>
   </div>
 </div>
 
@@ -2701,7 +2701,7 @@ function miniMapGo(i){
 }
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
-const APP_VERSION = '2026.12.16';
+const APP_VERSION = 'v75';
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -6953,6 +6953,7 @@ async function processCell(p, cell){
       else { showModal({type:'t-info', tag:cell.name, title:'投資家は対象外', desc:buildDesc(cell), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;
     case 9: promptSafeAsset(p, cell, nextFn); break;
     case 11: {
+      if((p.forcedN||0) >= 1) { nextFn(); break; }
       p.forcedN++;
       G.year = Math.max(G.year||1, 2); document.getElementById('yr-badge').textContent=G.year+'年目';
       if(!LOCAL_MODE) pushState(); // 強制ストップ状態を即保存
@@ -6991,22 +6992,40 @@ async function processCell(p, cell){
     }
     case 13: p.skips=1; showModal({type:'t-info', tag:cell.name, title:'1回休み', desc:buildDesc(cell, 'ひと休みのついでに、2年目の<strong>積立NISA</strong>ができます。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal(); promptNisa(p, cell, nextFn);}}]}); break;
     case 14: {
-      // 決算発表：サイコロで 1〜2 悪い決算（持ち株の3割を失う）／3〜4 予想どおり／5〜6 よい決算（持ち株が3割増える＝株価が上がった分）
+      // 決算発表：サイコロで 1〜2 悪い決算（持ち株の3割減）／3〜4 予想どおり／5〜6 よい決算（持ち株の3割増）
+      // 10株ちょうどのときは10株単位で増減すると±100%（倍増・消滅）になるため、ちょうど3割分を現金で加減算する
       const before14 = p.stocks || 0;
       if(before14 < 10){ showModal({type:'t-info', tag:cell.name, title:'株を持っていないので影響なし', desc:buildDesc(cell, '株を持っている人だけ、決算で株の価値が上がったり下がったりします。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break; }
       const r14 = await rollDiceExcitement('決算発表', buildDesc(cell, `持ち株 ${before14}株。🎲1〜2：悪い決算（3割減る）／3〜4：予想どおり／5〜6：よい決算（3割増える）`));
+      const isCashMode14 = (before14 < 20);
+      const cashDelta14 = Math.round((before14 / 10) * G.market.stockPrice * 0.3 / 1000) * 1000;
       const d14 = Math.max(10, Math.round(before14 * 0.3 / 10) * 10);
-      const val14 = (d14 / 10) * G.market.stockPrice;
-      let t14, e14, c14, x14;
-      if(r14 <= 2){ p.stocks = Math.max(0, before14 - d14); t14 = `🎲${r14} 悪い決算…株価が下がった`; e14 = `${before14}株 → ${p.stocks}株`; c14 = 'minus'; x14 = `株価が下がって、持っている株の価値が3割へりました（今の相場で約${fmtM(val14)}分）。`; }
-      else if(r14 <= 4){ t14 = `🎲${r14} 予想どおりの決算`; e14 = `${before14}株のまま`; c14 = 'gold'; x14 = '予想どおりの成績だったので、株価はほとんど動きませんでした。'; }
-      else { p.stocks = before14 + d14; t14 = `🎲${r14} よい決算！株価が上がった`; e14 = `${before14}株 → ${p.stocks}株`; c14 = 'plus'; x14 = `株価が上がって、持っている株の価値が3割ふえました（今の相場で約${fmtM(val14)}分）。`; }
+      const val14 = isCashMode14 ? cashDelta14 : (d14 / 10) * G.market.stockPrice;
+      let t14, e14, c14;
+      if(r14 <= 2){
+        if(isCashMode14){ p.cash -= cashDelta14; e14 = `-${fmtM(cashDelta14)}`; }
+        else { p.stocks = Math.max(0, before14 - d14); e14 = `${before14}株 → ${p.stocks}株`; }
+        t14 = `🎲${r14} 悪い決算…株価が下がった`; c14 = 'minus';
+        log(`<span style="color:${p.color.bg}">${p.name}</span> 決算発表（悪い決算） ${e14}`);
+      } else if(r14 <= 4){
+        t14 = `🎲${r14} 予想どおりの決算`; e14 = `${before14}株のまま`; c14 = 'gold';
+        log(`<span style="color:${p.color.bg}">${p.name}</span> 決算発表（予想どおり）`);
+      } else {
+        if(isCashMode14){ p.cash += cashDelta14; e14 = `+${fmtM(cashDelta14)}`; }
+        else { p.stocks = before14 + d14; e14 = `${before14}株 → ${p.stocks}株`; }
+        t14 = `🎲${r14} よい決算！株価が上がった`; c14 = 'plus';
+        log(`<span style="color:${p.color.bg}">${p.name}</span> 決算発表（よい決算） ${e14}`);
+      }
       renderAll(); if(!LOCAL_MODE) pushState();
-      const v0 = (before14/10) * G.market.stockPrice, v1 = (p.stocks/10) * G.market.stockPrice;
+      const v0 = (before14/10) * G.market.stockPrice;
+      const v1 = isCashMode14 ? (r14<=2 ? v0 - cashDelta14 : r14>=5 ? v0 + cashDelta14 : v0) : (p.stocks/10) * G.market.stockPrice;
       const arrow14 = r14<=2 ? '↓' : r14<=4 ? '→' : '↑';
       const flow14 = `<div class="kk-flow"><div><small>①</small>会社が<b>決算</b>（もうけの成績）を発表</div><i>▶</i><div><small>②</small>${r14<=2 ? '成績が悪い → <b class="dn">株価が下がる</b>' : r14<=4 ? '予想どおり → <b>株価そのまま</b>' : '成績がよい → <b class="up">株価が上がる</b>'}</div><i>▶</i><div><small>③</small>持っている株の価値が${r14<=2 ? '<b class="dn">3割減る</b>' : r14<=4 ? '<b>変わらない</b>' : '<b class="up">3割増える</b>'}</div></div>`;
       const val14Html = `<div class="kk-val">持ち株の価値（今の相場）<br><b>${fmtM(v0)}</b> ${arrow14} <b class="${r14<=2?'dn':r14>=5?'up':''}">${fmtM(v1)}</b></div>`;
-      showModal({type: r14<=2 ? 't-happen' : 't-event', tag:cell.name, title:t14, desc: flow14 + val14Html + `<div style="font-size:12px;color:var(--text2);line-height:1.6">ゲームでは、株価が上がった・下がった分を<b>株の数が増える・減る</b>形であらわしています（${e14}）。お金になるのは売ったときです。</div>` + buildDesc(cell, ''), eff:e14, effc:c14, acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
+      const note14 = isCashMode14
+        ? `10株保有のため、株価の3割分（${e14}）を現金で調整しました（持ち株は${before14}株のまま）。`
+        : `ゲームでは、株価が上がった・下がった分を<b>株の数が増える・減る</b>形であらわしています（${e14}）。お金になるのは売ったときです。`;
+      showModal({type: r14<=2 ? 't-happen' : 't-event', tag:cell.name, title:t14, desc: flow14 + val14Html + `<div style="font-size:12px;color:var(--text2);line-height:1.6">${note14}</div>` + buildDesc(cell, ''), eff:e14, effc:c14, acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
       break;
     }
     case 15: {
@@ -7024,7 +7043,7 @@ async function processCell(p, cell){
     case 18: p.cash-=50000; renderAll(); showModal({type:'t-happen', tag:'固定費', title:'ゲーム課金しすぎ（-5万円）', desc:buildDesc(cell, '毎月少しずつの課金も、1年まとめると5万円になります。'), eff:'-5万円', effc:'minus', acts:[{lbl:'払う（-5万円）',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
     case 19: await drawEventCard(p, cell, nextFn); break;
     case 20:
-      if(p.job==='emp') { p.cash+=500000; p.earned=(p.earned||0)+500000; showModal({type:'t-event', tag:cell.name, title:'中間ボーナス', desc:buildDesc(cell), eff:'+500,000円', effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); }
+      if(p.job==='emp') { p.cash+=500000; p.earned=(p.earned||0)+500000; log(`<span style="color:${p.color.bg}">${p.name}</span> 中間ボーナス <span class="lp">+¥500,000</span>`); renderAll(); if(!LOCAL_MODE) pushState(); showModal({type:'t-event', tag:cell.name, title:'中間ボーナス', desc:buildDesc(cell), eff:'+500,000円', effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); }
       else { showModal({type:'t-info', tag:cell.name, title: p.job==='fre' ? 'フリーターは対象外' : '投資家は対象外', desc:buildDesc(cell, '中間ボーナスは<strong>会社員だけ</strong>がもらえます。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;
     case 21: {
       const hc21 = await spinRoulette('ハプニング発生！', HAPPS, 't-happen');
@@ -7499,7 +7518,7 @@ async function settlePlayer(p) {
         <div style="font-size:32px;font-weight:900;color:${c.bg};margin-bottom:6px">${fmtM(p.cash)}</div>
         ${interestPaid>0?`<div style="font-size:13px;color:var(--red);margin-top:4px">（借金利子 -${fmtM(interestPaid)} 引き後）</div>`:''}
         <div style="margin-top:14px;background:#f0fdf4;border:2px solid #4ade80;border-radius:12px;padding:10px;font-size:13px;font-weight:900;color:#166534">
-          ✓ ${p.name} の清算が完了しました！<br>次のプレイヤーへ画面を渡してください
+          ✓ ${p.name} の清算が完了しました！<br>${LOCAL_MODE ? '次のプレイヤーへ画面を渡してください' : '次のプレイヤーの清算に進みます'}
         </div>
       </div>`,
     eff:'', effc:'gold',
@@ -7537,25 +7556,63 @@ async function showFinalSettlement() {
     await sleep(1200); // 他デバイスが受信するまで待機
   }
 
-  // 開始アナウンス（全員に全画面・各自で押す）
+  // 待機バナー表示・削除ヘルパー（オンラインで他人の清算中に今の番と自分の順番を明示）
+  const _showSettleWaitBar = (curIdx) => {
+    document.getElementById('settle-wait-bar')?.remove();
+    const curPl = G.players.find(pl => pl.id === order[curIdx]);
+    const myOrd = order.indexOf(myId);
+    const nextPl = curIdx + 1 < order.length ? G.players.find(pl => pl.id === order[curIdx + 1]) : null;
+    const bar = document.createElement('div');
+    bar.id = 'settle-wait-bar';
+    bar.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:1200;background:#1e293b;color:#fff;border:3px solid #facc15;border-radius:16px;padding:8px 18px;font-size:13px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.35);text-align:center;max-width:92vw;pointer-events:none';
+    bar.innerHTML = `⏳ <span style="color:#fde047">${escHtml(curPl?.name||'')}</span> さんの清算中（${curIdx+1}/${order.length}）`
+      + (nextPl ? `　次：${escHtml(nextPl.name)}` : '')
+      + (myOrd >= 0 && myOrd > curIdx ? `<div style="font-size:11px;color:#cbd5e1;margin-top:2px">あなたの番は ${myOrd+1}番目です（そのままお待ちください）</div>` : '');
+    document.body.appendChild(bar);
+  };
+  const _hideSettleWaitBar = () => { document.getElementById('settle-wait-bar')?.remove(); };
+
+  // 開始アナウンス（1番目だけ「清算スタート！」、2番目以降は「確認（待機）」で誤操作・混乱を防止）
+  const firstId = order[0];
+  const firstPl = G.players.find(pl => pl.id === firstId);
+  const amFirst = LOCAL_MODE || firstId === myId || (isHost && !!firstPl?.isBot);
+  const myRankOrder = order.indexOf(myId);
   await waitForSettleAction(
     {type:'t-event', tag:'最終清算スタート', title:'全員がゴールしました！', fullScreen:true, isFinal:true,
-      desc:`ゴール順に各自が清算します。<br><strong>あなたの番になったら自分で操作してください！</strong><br><br>
-        清算順: ${order.map(id=>{
+      suppressBroadcast: true,
+      desc:`ゴール順に1人ずつ清算します。<br><strong>${amFirst ? 'あなたが1番目です！「清算スタート！」を押してください。' : `まずは ${escHtml(firstPl?.name||'1番目')} さんの清算から始まります（あなたは${myRankOrder+1}番目）。`}</strong><br><br>
+        清算順：<br>${order.map((id, idx)=>{
           const pl=G.players.find(p=>p.id===id);
-          return `<span style="color:${pl?.color?.bg||'#888'};font-weight:900">${pl?.name}</span>`;
+          const meMark = (!LOCAL_MODE && id === myId) ? '（あなた）' : '';
+          return `<span style="color:${pl?.color?.bg||'#888'};font-weight:900">${idx+1}.${escHtml(pl?.name||'')}${meMark}</span>`;
         }).join(' → ')}`,
-      acts:[{lbl:'清算スタート！', p:true}]},
-    null // 全員が押せる
+      acts:[{lbl: amFirst ? '清算スタート！' : `確認（${firstPl?.name||'1番目'}さんの清算を待つ）`, p:true}]},
+    null
   );
 
-  for(const playerId of order) {
-    const p = G.players.find(pl => pl.id === playerId);
+  for(let oi = 0; oi < order.length; oi++) {
+    const playerId = order[oi];
+    let p = G.players.find(pl => pl.id === playerId);
     if(!p) continue;
 
     if(LOCAL_MODE || p.id === myId || (isHost && p.isBot)) {
-      // 自分のプレイヤー（またはオンラインBot補充ではホストが代行）→ 清算を実行してFirebaseへ同期
+      // 自分の番：観戦オーバーレイ・待機バナーを確実に消してから、最新の状態をFirebaseから取り込む
+      _hideSettleWaitBar();
+      hideLiveOverlay();
+      _hideSmallCard();
       window._mySettlementActive = true; // syncGameStateによるG.players上書きをブロック
+      if(!LOCAL_MODE) {
+        try {
+          const gsPre = await fbGet(`rooms/${roomCode}/gameState`);
+          if(gsPre && gsPre.players) {
+            lastVersion = Math.max(lastVersion || 0, gsPre.version || 0);
+            Object.assign(G, gsPre);
+            G.players = _restorePlayers(gsPre.players);
+            if(G.market?.id) G.market = MARKETS.find(m => m.id === G.market.id) || G.market;
+            p = G.players.find(pl => pl.id === playerId) || p;
+          }
+        } catch(e) {}
+      }
       window._botActorOverride = p; // このプレイヤーがBotなら自動清算（ホストが代行）
       if(p.isBankrupt) {
         p.brk = p.brk || {}; p.brk.interest = (p.paidInterest || 0);
@@ -7563,18 +7620,50 @@ async function showFinalSettlement() {
         await settlePlayer(p);
       }
       window._botActorOverride = null;
-      window._mySettlementActive = false;
+      // オンライン：最新のFirebase gameStateを読み込み、対象プレイヤー1人分とsettledPlayersだけを安全にマージして保存
       if(!LOCAL_MODE) {
-        G.settledPlayers = [...(G.settledPlayers || []), playerId];
-        await pushState();
+        try {
+          const remote = await fbGet(`rooms/${roomCode}/gameState`);
+          if(remote && remote !== '__PERMISSION_DENIED__' && remote.players) {
+            const arr = Array.isArray(remote.players) ? remote.players : Object.values(remote.players);
+            const idx = arr.findIndex(pl => pl && pl.id === playerId);
+            if(idx >= 0) arr[idx] = JSON.parse(JSON.stringify(p));
+            remote.players = arr;
+            const prevSettled = Array.isArray(remote.settledPlayers) ? remote.settledPlayers : Object.values(remote.settledPlayers || {});
+            remote.settledPlayers = [...new Set([...prevSettled, ...(G.settledPlayers || []), playerId])];
+            remote.settlementPhase = true;
+            if(G.market) remote.market = G.market;
+            remote.version = Math.max(remote.version || 0, G.version || 0) + 1;
+            _isPushing = true;
+            try {
+              const ok = await fbSet(`rooms/${roomCode}/gameState`, remote);
+              if(ok) {
+                Object.assign(G, remote);
+                G.players = _restorePlayers(arr);
+                if(G.market?.id) G.market = MARKETS.find(m => m.id === G.market.id) || G.market;
+                lastVersion = remote.version;
+              }
+            } finally { _isPushing = false; }
+          } else {
+            G.settledPlayers = [...new Set([...(G.settledPlayers || []), playerId])];
+            await pushState();
+          }
+        } catch(e) {
+          G.settledPlayers = [...new Set([...(G.settledPlayers || []), playerId])];
+          await pushState();
+        }
       }
+      window._mySettlementActive = false;
     } else {
-      // 他プレイヤーのデバイス → Firebase経由で完了を待つ
+      // 他プレイヤーの番 → 残留モーダルを閉じ、今の番を表示しながらFirebase経由で完了を待つ
+      closeModal();
+      _showSettleWaitBar(oi);
       await waitForPlayerSettlement(playerId);
       // Firebase から最新状態を取得して G.players を更新
       try {
         const gs = await fbGet(`rooms/${roomCode}/gameState`);
         if(gs) {
+          lastVersion = Math.max(lastVersion || 0, gs.version || 0);
           Object.assign(G, gs);
           G.players = _restorePlayers(gs.players);
           if(G.market?.id) G.market = MARKETS.find(m => m.id === G.market.id) || G.market;
@@ -7582,6 +7671,22 @@ async function showFinalSettlement() {
         }
       } catch(e) {}
     }
+  }
+  _hideSettleWaitBar();
+  closeModal();
+  hideLiveOverlay();
+  _hideSmallCard();
+  // 最終結果発表前に必ずFirebaseから全員分の清算済み状態を取得（順位ずれ防止）
+  if(!LOCAL_MODE) {
+    try {
+      const gsEnd = await fbGet(`rooms/${roomCode}/gameState`);
+      if(gsEnd && gsEnd.players) {
+        lastVersion = Math.max(lastVersion || 0, gsEnd.version || 0);
+        Object.assign(G, gsEnd);
+        G.players = _restorePlayers(gsEnd.players);
+        if(G.market?.id) G.market = MARKETS.find(m => m.id === G.market.id) || G.market;
+      }
+    } catch(e) {}
   }
   renderAll();
   showWinner();
@@ -7601,6 +7706,10 @@ function waitForSettleAction(modalOpts, settlePlayerId) {
   return new Promise(resolve => {
     const isMyAction = LOCAL_MODE || settlePlayerId === null || settlePlayerId === myId || (isHost && !!G.players.find(pl => pl.id === settlePlayerId)?.isBot); // オンラインのCPUはホストが代行して演出・共有する
     if(!isMyAction) { resolve(); return; }
+    // 自分の操作画面が他人の観戦オーバーレイに覆われないよう確実に閉じる
+    hideLiveOverlay();
+    _hideSmallCard();
+    document.getElementById('settle-wait-bar')?.remove();
     const acts = (modalOpts.acts || []).map(a => ({
       ...a,
       fn: () => {
@@ -7769,6 +7878,7 @@ let _winnerShown = false;
 function revealRankings(list) {
   if(_winnerShown) return;
   _winnerShown = true;
+  try { closeModal(); hideLiveOverlay(); _hideSmallCard(); document.getElementById('settle-wait-bar')?.remove(); } catch(e) {}
   const jobName = j => j==='emp'?'会社員':j==='fre'?'フリーター':'投資家';
   const medals = ['🥇','🥈','🥉','4位','5位','6位'];
   const wname = document.getElementById('wname');
@@ -8600,6 +8710,7 @@ async function livePollTick() {
 
       // 通常観戦 OR 他プレイヤー清算を観戦中（大窓表示）
       // 便乗取引中は観戦カードを抑制する
+      if(G.gameOver || _winnerShown) { hideLiveOverlay(); _hideSmallCard(); return; }
       const _watching = (!isMyTurn() && !window._settlementStarted && !window._myFollowTradeActive) ||
                         (window._settlementStarted && !window._mySettlementActive && (live._final || live.fullScreen));
       if(_watching) showSpectatorCard(live);
@@ -9707,6 +9818,7 @@ async function showTurnAnnounce(player) {
 // ═══════════════════════════════════════════
 function showSpectatorCard(live) {
   if(!live) return;
+  if(G.gameOver || _winnerShown || window._mySettlementActive) { hideLiveOverlay(); _hideSmallCard(); return; }
   // 最終清算中は「手番(G.ci)」の概念が無い（各自が順に清算）。ここで isMyTurn() 早期returnすると
   // 手番だった1人だけ清算のIPOサイコロ等が見えなくなるため、清算中はこのガードを無効化。
   if(isMyTurn() && !live._final && !window._settlementStarted) { hideLiveOverlay(); _hideSmallCard(); return; }

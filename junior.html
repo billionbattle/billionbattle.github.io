@@ -37,7 +37,7 @@
 
 6. 外したもの（盤面・カード・メニューから削除）
    - 未上場株（IPO）、競馬、奪い取り、ビットコイン、連帯保証人、確定申告・追徴課税
-   - 不動産（購入・3倍/4倍/5倍売却）、株主優待・保有カード、市場操作カード、宝くじ、ふるさと納税
+   - 不動産（購入・3倍/4倍/5倍売却）、株主優待・保有カード、相場チェンジカード、宝くじ、ふるさと納税
 
 7. 盤面マス（44マス構成・強制ストップ11＆25・ゴール43は本編と同じ）
    - 外したマスを「分散ボーナス(+10万円)」「安全資産（国債・金）」「固定費の見直し(+5万円)」
@@ -3542,12 +3542,12 @@ function tutorMarketCoach(p, isFollow){
     showCoach('💹 また市場マス！ '+marketAdvice(), 9000);
   }
 }
-// ─── チュートリアル: 便乗取引（公開操作）のコーチ ───
+// ─── チュートリアル: 便乗取引のコーチ ───
 function tutorFollowCoach(follower){
   if(!window._tutorial || !follower || follower.isBot) return; // 人間が便乗できるときだけ
   if(!window._tutFollowSeen){
     window._tutFollowSeen = true;
-    showCoach('🤝 <strong>便乗取引（公開操作）</strong>のチャンス！ 他の投資家が取引したので、あなたも<strong>同じ相場で</strong>売買できます（ゲーム中2回まで）。'+marketAdvice(), 13000);
+    showCoach('🤝 <strong>便乗取引</strong>のチャンス！ 他の投資家が取引したので、あなたも<strong>同じ相場で</strong>売買できます（ゲーム中2回まで）。'+marketAdvice(), 13000);
   } else {
     showCoach('🤝 便乗取引のチャンス！ '+marketAdvice(), 9000);
   }
@@ -4965,7 +4965,7 @@ function botPickButton(btns){
   const L = b => (b.textContent||'');
   const find = kw => btns.find(b => kw.some(k => L(b).includes(k)));
 
-  // 投資家スキル「市場操作」：どちらの市場で取引するか（変動前/変動後）
+  // 投資家スキル「相場の先読み」：どちらの市場で取引するか（変動前/変動後）
   //   基本は安い市場で買う。株をたくさん持っていて高値の市場があれば、高い方で売る
   const _mktByName = [...MARKETS].sort((a,b)=>b.name.length-a.name.length);
   const mktOf = b => _mktByName.find(m => L(b).includes(m.name));
@@ -5343,7 +5343,7 @@ async function nextTurn(){
       tries++;
   }
   
-  // 市場操作で一時変更した市場を元に戻す（市場操作はその取引限り）
+  // 相場の先読みで一時変更した市場を元に戻す（その取引限り）
   if(window._revertMarketAfter){ G.market = window._revertMarketAfter; window._revertMarketAfter = null; updateMktDisplay(); }
   G.ci = next; G.turn++; isMoving=false;
   document.getElementById('dice-area')?.classList.remove('disabled');
@@ -5538,7 +5538,7 @@ const CARD_ART = {
   '株主優待①': `<rect x="26" y="34" width="68" height="34" rx="4" fill="#fecdd3" ${ART_S}/><rect x="22" y="24" width="76" height="12" rx="3" fill="#ff6b6b" ${ART_S}/><path d="M60 24 V68" ${ART_S}/><path d="M60 24 C50 10 38 14 46 24 M60 24 C70 10 82 14 74 24" fill="none" ${ART_S}/>`,
   '株主優待②': `<rect x="26" y="34" width="68" height="34" rx="4" fill="#fef08a" ${ART_S}/><rect x="22" y="24" width="76" height="12" rx="3" fill="#f59e0b" ${ART_S}/><path d="M60 24 V68" ${ART_S}/><path d="M60 24 C50 10 38 14 46 24 M60 24 C70 10 82 14 74 24" fill="none" ${ART_S}/>`,
   '不動産価格上昇': `<path d="M24 44 L48 24 L72 44 V68 H24 Z" fill="#fed7aa" ${ART_S}/><rect x="40" y="50" width="14" height="18" fill="#fff" ${ART_S}/><path d="M82 64 V24" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/><path d="M72 34 L82 22 L92 34" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
-  '市場操作': `<circle cx="60" cy="44" r="26" fill="#fff" ${ART_S}/><path d="M60 44 L76 30" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="44" r="5" fill="#2d3436"/><path d="M40 60 A26 26 0 0 1 36 36" fill="none" stroke="#16a34a" stroke-width="4"/><path d="M84 36 A26 26 0 0 1 80 60" fill="none" stroke="#dc2626" stroke-width="4"/>`,
+  '相場チェンジ': `<circle cx="60" cy="44" r="26" fill="#fff" ${ART_S}/><path d="M60 44 L76 30" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="44" r="5" fill="#2d3436"/><path d="M40 60 A26 26 0 0 1 36 36" fill="none" stroke="#16a34a" stroke-width="4"/><path d="M84 36 A26 26 0 0 1 80 60" fill="none" stroke="#dc2626" stroke-width="4"/>`,
   '金利上昇': `<circle cx="44" cy="44" r="22" fill="#fecaca" ${ART_S}/><text x="44" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#2d3436">%</text><path d="M84 66 V22" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/><path d="M74 32 L84 20 L94 32" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
   'マイナス金利政策': `<circle cx="44" cy="44" r="22" fill="#bae6fd" ${ART_S}/><text x="44" y="52" text-anchor="middle" font-size="22" font-weight="900" fill="#2d3436">%</text><path d="M84 22 V66" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/><path d="M74 56 L84 68 L94 56" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
   'クラウドファンディング': `<circle cx="30" cy="30" r="9" fill="#93c5fd" ${ART_S}/><circle cx="90" cy="30" r="9" fill="#fecdd3" ${ART_S}/><circle cx="60" cy="18" r="9" fill="#bbf7d0" ${ART_S}/><path d="M36 38 L52 54 M84 38 L68 54 M60 28 V50" stroke="#2d3436" stroke-width="3" stroke-dasharray="4 4"/><circle cx="60" cy="62" r="13" fill="#fde047" ${ART_S}/><text x="60" y="67" text-anchor="middle" font-size="13" font-weight="900" fill="#2d3436">¥</text>`,
@@ -5568,7 +5568,7 @@ const CELL_ART = {
   tax: `<rect x="30" y="16" width="48" height="56" rx="4" fill="#fff" ${ART_S}/><path d="M38 30 H70 M38 40 H70 M38 50 H58" ${ART_S}/><circle cx="82" cy="56" r="14" fill="#ffedd5" ${ART_S}/><text x="82" y="61" text-anchor="middle" font-size="13" font-weight="900" fill="#2d3436">払</text>`,
   ipo: `<path d="M60 12 C76 22 80 40 74 56 H46 C40 40 44 22 60 12 Z" fill="#e9d5ff" ${ART_S}/><circle cx="60" cy="34" r="6" fill="#fff" ${ART_S}/><path d="M46 56 L38 66 H50 M74 56 L82 66 H70" fill="#fdba74" ${ART_S}/>`,
   goldbuy: `<path d="M26 60 L36 40 H62 L72 60 Z" fill="#fde047" ${ART_S}/><path d="M52 40 L60 24 H84 L94 40 Z" fill="#facc15" ${ART_S}/><path d="M64 60 L72 44 H96 L104 60 Z" fill="#fde047" ${ART_S}/>`,
-  bonds: CARD_ART['利回り上昇'], market: CARD_ART['市場操作'], rate: CARD_ART['金利上昇'],
+  bonds: CARD_ART['利回り上昇'], market: CARD_ART['相場チェンジ'], rate: CARD_ART['金利上昇'],
   rest: `<path d="M30 60 Q60 20 90 60" fill="#e2e8f0" ${ART_S}/><text x="60" y="56" text-anchor="middle" font-size="14" font-weight="900" fill="#2d3436">Zz</text>`,
 };
 function cardArtHtml(name){ const a = CARD_ART[name]; return a ? `<div class="card-art"><svg viewBox="0 0 120 80" aria-hidden="true">${a}</svg></div>` : ''; }
@@ -5790,7 +5790,7 @@ function closeModal(){
 async function checkMarket(p, cell){
   if(cell.isMarket){
       tutorMarketCoach(p); // チュートリアル: 市場マスでの取引を解説（初回詳しく/以降は相場助言）
-      // 市場操作カードによる介入チェック
+      // 相場チェンジカードによる介入チェック
       if(G.marketManip && G.marketManip.targetId === p.id) {
         const manip = G.marketManip;
         G.marketManip = null;
@@ -5799,7 +5799,7 @@ async function checkMarket(p, cell){
         G.market = m; updateMktDisplay();
         window._revertMarketAfter = prevMarket; // この取引後に元の市場へ戻す
         showModal({
-          type:'t-happen', tag:'⚡ 市場操作発動！', title:`${manip.controllerName}の市場操作！`,
+          type:'t-happen', tag:'⚡ 相場チェンジ発動！', title:`${manip.controllerName}の相場チェンジ！`,
           desc:`${p.name}の市場が <strong>${m.emoji}${m.name}</strong> に固定されました（${manip.controllerName}が指定）。<br><small>※この取引のみ。終わると元の市場(${prevMarket.emoji}${prevMarket.name})に戻ります。</small>`,
           acts:[{lbl:'取引する', p:true, fn:()=>{ closeModal(); openTrade(p, cell, 'buy'); }}]
         });
@@ -5970,7 +5970,7 @@ function processFollowTrade(activeP, isForced, cell) {
       // ローカル / オンラインBot補充: その場で表示（便乗操作はfollowerが行う → 操作対象をfollowerに切替）
       // Botフォロワーはホストが代行するため、オンラインでもブロードキャスト待ちにしない
       window._botActorOverride = follower;
-      tutorFollowCoach(follower); // チュートリアル: 便乗取引（公開操作）を解説（人間が便乗できるときだけ）
+      tutorFollowCoach(follower); // チュートリアル: 便乗取引を解説（人間が便乗できるときだけ）
       showModal({
         type:'t-info', tag:'便乗チャンス（投資家）', title:`${follower.name}：便乗する？`,
         desc: followCountHtml(follower) + `${activeP.name}が市場マスで売買しました。<br>${follower.name}も<strong>同じ相場</strong>で売買できます。<br>相場: ${G.market.emoji} ${G.market.name} (${fmtM(G.market.stockPrice)}/10株)<br>手持ち現金: ${fmtM(follower.cash)}`,
@@ -5987,7 +5987,7 @@ function processFollowTrade(activeP, isForced, cell) {
       // ★ 先に自分の最新状態（直前の売買）を書き込み終えてから招待を出す。
       //   書き込み前に招待すると、便乗する側が古い状態を読んで売買し、どちらかの売買や便乗回数が上書きで消えることがあった。
       const _inviteFollow = () => broadcastLive({
-        type:'t-info', tag:'📈 公開操作チャンス！', title:`${follower.name} へ`,
+        type:'t-info', tag:'📈 便乗取引チャンス！', title:`${follower.name} へ`,
         desc:`${activeP.name}が市場取引しました！
 【投資家スキル】あなたも今すぐ便乗取引できます。`,
         _followTrade: true,
@@ -6051,7 +6051,7 @@ window.openBonds = function(p, cell, backFn) {
         type: 't-info', tag: '安全資産：国債', title: '国債を買う（次の決算で+10%）', fullScreen: true,
         desc: `<div style="font-size:12.5px;font-weight:800">国にお金を貸すと、次の決算で <strong>+10%（10万円→11万円）</strong> になって戻ります。<br>いまの現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span></div>`,
         extra: extraHtml,
-        acts: [{lbl: '戻る', p: false, fn: () => { const bf = window._bondBackFn; window._bondBackFn = null; bf ? bf() : doForcedInvestmentMenu(p, cell); }}]
+        acts: [{lbl: '戻る', p: false, fn: () => { const bf = window._bondBackFn; window._bondBackFn = null; closeModal(); bf ? bf() : doForcedInvestmentMenu(p, cell); }}]
     });
 }
 
@@ -6074,7 +6074,7 @@ window.execBond = function(type, pid, cellIdx) {
         showModal({
             type:'t-info', tag:'購入かんりょう', title:'国債を買いました！', fullScreen:true,
             desc: `国債を ${qty}口（${fmtM(cost)}）買いました。<br>次の決算で <strong>${fmtM(qty*110000)}</strong> 戻ります。<br>いまの現金: ${fmtM(p.cash)}`,
-            acts: [{lbl:'つづけて買う', p:false, fn:()=> openBonds(p, cell, bf)}, {lbl:'おわる', p:true, fn:()=> { window._bondBackFn = null; bf ? bf() : doForcedInvestmentMenu(p, cell); }}]
+            acts: [{lbl:'つづけて買う', p:false, fn:()=> openBonds(p, cell, bf)}, {lbl:'おわる', p:true, fn:()=> { window._bondBackFn = null; closeModal(); bf ? bf() : doForcedInvestmentMenu(p, cell); }}]
         });
     }, () => {
         openBonds(p, cell, bf);
@@ -6864,21 +6864,21 @@ async function drawEventCard(p, cell, nextFn) {
     } else if(ec.type === 'mktControl') {
       // プレイヤー指定 → 次の市場取引の市場を操作。引いた人がその場で「対象」と「市場状態」の両方を選ぶ
       const targets = G.players.filter(op=>op.id!==p.id);
-      if(targets.length===0){showModal({type:'t-info',tag:'市場操作',title:'対象なし',desc:'他のプレイヤーがいません。',acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});return;}
+      if(targets.length===0){showModal({type:'t-info',tag:'相場チェンジ',title:'対象なし',desc:'他のプレイヤーがいません。',acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});return;}
       const pickMarket = (op) => {
-        showModal({type:'t-event', tag:'市場操作', title:`${op.name}の市場をどれにする？`,
+        showModal({type:'t-event', tag:'相場チェンジ', title:`${op.name}の市場をどれにする？`,
           desc:`${op.name}の次の市場取引を、選んだ市場状態に固定できます。`,
           acts: MARKETS.map(m=>({lbl:`${m.emoji}${m.name}（株${fmtM(m.stockPrice)}/10株）`, p:false, fn:()=>{
             G.marketManip={targetId:op.id, controllerId:p.id, marketId:m.id, controllerName:p.name};
             if(!LOCAL_MODE) pushState();
-            showModal({type:'t-event', tag:'市場操作セット完了', title:'市場操作セット！',
+            showModal({type:'t-event', tag:'相場チェンジ セット完了', title:'相場チェンジ セット！',
               desc:`${op.name}の次の市場取引は <strong>${m.emoji}${m.name}</strong> に固定されます（${p.name}が指定）。`,
               acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
           }}))
         });
       };
       const tActs = targets.map(op=>({ lbl: op.name, p:true, fn:()=>{ closeModal(); pickMarket(op); } }));
-      showModal({type:'t-event', tag:'市場操作', title:'誰の市場を操作する？', desc:buildDesc(cell,ec.desc), acts:tActs}); return;
+      showModal({type:'t-event', tag:'相場チェンジ', title:'だれの相場を決める？', desc:buildDesc(cell,ec.desc), acts:tActs}); return;
 
     } else if(ec.type === 'cashSelf') {
       p.cash += ec.val; renderAll();
@@ -8509,7 +8509,7 @@ async function livePollTick() {
       _lastLiveTs = live.ts; window._lastLiveId = live.liveId || null;
       window._lastLiveSeenAt = Date.now(); // 受信時刻（ローカル時計）。手番タイムアウトの活動判定に使う
 
-      // ── 公開操作チャンス: 自分が対象投資家なら取引モーダルを出す ──
+      // ── 便乗取引チャンス: 自分が対象投資家なら取引モーダルを出す ──
       // _followDone が立っている場合は自分が送った完了通知なので招待として扱わない
       if(live._followTrade && live._followerId === myId && !live._followSkip && !live._followDone) {
         // ★同一招待(ts)を処理済みなら再表示しない（二重操作・古い招待の再発火を防止）。
@@ -8566,7 +8566,7 @@ async function livePollTick() {
         return; // spectator card は表示しない
       }
 
-      // 公開操作完了通知: アクティブプレイヤー側のタイマーをクリアして次の便乗者へ
+      // 便乗取引の完了通知: アクティブプレイヤー側のタイマーをクリアして次の便乗者へ
       if(live._followTrade && live._followDone && isMyTurn()) {
         if(!_pendingFollow) return; // すでに時間切れ・スキップで先に進んでいる（二重に進まないように）
         if(window._followTradeTimer) { clearTimeout(window._followTradeTimer); window._followTradeTimer = null; }

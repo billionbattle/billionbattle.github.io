@@ -2520,7 +2520,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="closeSettings();openRuleQuick({})" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button></div><div class="set-row" style="margin-top:8px"><div><div class="set-lbl">🏠 タイトルに戻る</div><div class="set-sub">ゲームをおわって最初の画面に戻ります</div></div><button onclick="closeSettings();goTitle()" style="background:#fee2e2;color:#b91c1c;border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">タイトルへ</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v75（かんたん版）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v77（かんたん版）</div>
   </div>
 </div>
 
@@ -2701,7 +2701,7 @@ function miniMapGo(i){
 }
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
-const APP_VERSION = 'v75';
+const APP_VERSION = 'v77';
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -2957,7 +2957,7 @@ window.addEventListener('load', () => {
     }
   } catch(e) {}
   updateResumeBtn(); updateInstallBtn();
-  const v = document.getElementById('ss-ver'); if(v) v.textContent = `ビリオンバトル v${APP_VERSION}`;
+  const v = document.getElementById('ss-ver'); if(v) v.textContent = `ビリオンバトル ${APP_VERSION}`;
 });
 
 // ─── 安全なプレイヤープロパティアクセス ───

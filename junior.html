@@ -108,7 +108,7 @@ body { background: var(--bg); color: var(--text); font-family: 'M PLUS Rounded 1
 #owl-fab.in-bar { position:static; width:42px; height:42px; padding:4px; flex-shrink:0; box-shadow:2px 2px 0 var(--border); z-index:auto; }
 #owl-fab.in-bar .ss-owl-hint { top:-6px; right:-6px; transform:scale(.8); }
 /* モーダル・ふりかえり・全体マップを開いている間はフクロウを隠す（文字に重なるため） */
-body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minimap-ov) #owl-fab { display:none; }
+body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minimap-ov) #owl-fab, body:has(#pass-pop) #owl-fab { display:none; }
 #owl-fab .ss-owl-hint { top:-4px; right:-4px; }
 #owl-fab:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--border); }
 @media(max-width:1024px) and (orientation:portrait){ #owl-fab { left:8px; bottom:calc(160px + env(safe-area-inset-bottom)); width:46px; height:46px; } }
@@ -1504,9 +1504,10 @@ body.peeking .mob-bottom { opacity:.22; pointer-events:none; }
 #live-overlay.final { inset:0; top:0; bottom:0 !important; left:0 !important; width:auto !important; height:auto !important; background:rgba(15,23,42,.72); justify-content:center; padding:16px; pointer-events:auto; }
 #live-overlay.final .lo-body { max-height:72vh; }
 /* ─── 通過ボーナス ─── */
-#pass-pop{ position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:980;pointer-events:auto;background:#fff;border:4px solid var(--border);
+#pass-pop-bg{ position:fixed;inset:0;z-index:9994;background:rgba(45,52,54,.35);pointer-events:auto; }
+#pass-pop{ position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:9995;pointer-events:auto;background:#fff;border:4px solid var(--border);
   border-radius:20px;box-shadow:6px 6px 0 var(--border);padding:12px 22px 14px;text-align:center;min-width:220px;max-width:calc(100vw - 32px);
-  animation:mIn .3s cubic-bezier(.34,1.56,.64,1) both;pointer-events:none; }
+  animation:mIn .3s cubic-bezier(.34,1.56,.64,1) both; }
 #pass-pop.out{ opacity:0;transition:opacity .25s; }
 #pass-pop .pp-tag{ display:inline-block;background:var(--green);color:#fff;font-size:12px;font-weight:900;border:2px solid var(--border);border-radius:20px;padding:1px 12px; }
 #pass-pop .pp-name{ font-size:20px;font-weight:900;margin-top:4px; }
@@ -4220,7 +4221,7 @@ function showCellInfo(idx){
 }
 
 function renderAll(){
-  try { const cp = G.players[G.ci], yb = document.getElementById('yr-badge'); if(cp && yb){ const y = cp.pos <= 11 ? 1 : cp.pos <= 25 ? 2 : 3; yb.textContent = (cp.isGoal ? 'ゴール' : y + '年目'); } } catch(e){}
+  try { const cp = G.players[G.ci], yb = document.getElementById('yr-badge'); if(yb){ yb.textContent = G.settlementPhase ? '最終清算' : (cp && cp.isGoal ? 'ゴール' : (G.year || (cp ? (cp.pos <= 11 ? 1 : cp.pos <= 25 ? 2 : 3) : 1)) + '年目'); } } catch(e){}
   // 自己修復: 表示すべき盤面が空なら再構築（画面幅カテゴリの切替漏れ対策）
   const _ab = document.getElementById(isPortraitMobile() ? 'board-mobile' : 'board');
   if(_ab && _ab.children.length === 0) buildBoard();
@@ -4232,12 +4233,13 @@ function renderAll(){
                '<span class="jpill" style="color:var(--green)">投資家</span>';
     const bankruptTag = p.forfeited ? ' <span class="jpill" style="color:#fff;background:#64748b;border-color:#64748b">🔌離脱</span>'
                       : p.isBankrupt ? ' <span class="jpill" style="color:#fff;background:var(--red);border-color:var(--red)">💥破産</span>' : '';
+    const insTag = p.ins ? ' <span class="jpill" style="color:#166534;background:#dcfce7;border-color:#16a34a">🛡️保険○</span>' : '';
     const b1 = pBonds(p).filter(b=>b.type==='1yr').reduce((a,b)=>a+b.units,0);
     const b2 = pBonds(p).filter(b=>b.type==='2yr').reduce((a,b)=>a+b.units,0);
 
     list.innerHTML+=`<div class="pcard${act}" id="pc-${i}">
       <div class="pa pa-koma" style="border-color:${p.color.bg};">${komaSvg(p.color.bg, 20)}</div>
-      <div class="pi"><div class="pn">${p.name} ${jl}${bankruptTag} ${p.isGoal&&!p.isBankrupt?'🏁':''}</div><div class="pj">${holdingsChips(p)}</div></div>
+      <div class="pi"><div class="pn">${p.name} ${jl}${insTag}${bankruptTag} ${p.isGoal&&!p.isBankrupt?'🏁':''}</div><div class="pj">${holdingsChips(p)}</div></div>
       <div class="pas"><div style="font-size:9px;font-weight:900;color:var(--text2);line-height:1">${p.isGoal&&G.gameOver?'総資産':'現金'}</div><div class="pm${p.cash<0?' neg':''}">${fmtM(p.cash)}</div></div>
     </div>`;
   });
@@ -4251,7 +4253,11 @@ function renderAll(){
   if(turnAnn) {
     const curP = G.players[G.ci];
     if(!curP) { turnAnn.innerHTML = ''; }
-    else if(curP.pos === 25) {
+    else if(G.settlementPhase) {
+      turnAnn.innerHTML = `<span style="color:var(--orange);font-size:13px;font-weight:900;display:block;margin-bottom:2px">🏁 最終清算中…</span><span style="font-size:12px;font-weight:800;color:var(--text2)">ゴール順に資産を清算しています</span>`;
+    } else if(curP.isGoal) {
+      turnAnn.innerHTML = `<span style="color:var(--green);font-size:13px;font-weight:900;display:block;margin-bottom:2px">🏁 ${escHtml(curP.name)} ゴール待機中</span><span style="font-size:12px;font-weight:800;color:var(--text2)">全員ゴール後に最終清算が始まります</span>`;
+    } else if(curP.pos === 25) {
       turnAnn.innerHTML=`
         <span style="color:var(--orange);font-size:12px;font-weight:900;display:block;margin-bottom:4px">📍 ${curP.name}のターン</span>
         <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
@@ -4271,8 +4277,9 @@ function renderAll(){
     const rollHint = document.querySelector('#dice-area .roll-hint');
     const _botTurn = !!curP?.isBot;
     const _otherTurn = !LOCAL_MODE && !curP?.isBot && curP?.id !== myId; // オンライン：ほかの人の番
-    if(diceArea) diceArea.classList.toggle('disabled', _botTurn || _otherTurn || (typeof isMoving!=='undefined' && isMoving));
-    if(rollHint) rollHint.innerHTML = _botTurn ? 'CPUの番…' : _otherTurn ? `${escHtml(curP.name)}の番…` : 'タップして振る！';
+    const _noRoll = !!G.settlementPhase || !!curP?.isGoal;
+    if(diceArea) diceArea.classList.toggle('disabled', _noRoll || _botTurn || _otherTurn || (typeof isMoving!=='undefined' && isMoving));
+    if(rollHint) rollHint.innerHTML = G.settlementPhase ? '最終清算中…' : curP?.isGoal ? 'ゴール待機中…' : _botTurn ? 'CPUの番…' : _otherTurn ? `${escHtml(curP.name)}の番…` : 'タップして振る！';
   }
 
   // ─ モバイル縦画面のみ下部バー更新 ─
@@ -5154,23 +5161,37 @@ function passPop(p, name, amt, note){
   if(amt > 0) p.earned = (p.earned||0) + amt;
   document.getElementById('move-banner')?.remove();
   document.getElementById('pass-pop')?.remove();
+  document.getElementById('pass-pop-bg')?.remove();
+  const isHuman = !p.isBot && (LOCAL_MODE || p.id === myId);
+  let bg = null;
+  if(isHuman){
+    bg = document.createElement('div');
+    bg.id = 'pass-pop-bg';
+    document.body.appendChild(bg);
+  }
   const el = document.createElement('div');
   el.id = 'pass-pop';
-  const isHuman = !p.isBot && (LOCAL_MODE || p.id === myId);
   el.innerHTML = `<div class="pp-tag">${amt > 0 ? '🎉 通過ボーナスをもらった！' : '通過！'}</div><div class="pp-name">${escHtml(name)}</div>`
     + (amt > 0 ? `<div class="pp-amt">+${fmtM(amt)}</div><div class="pp-who">${escHtml(p.name)}　現金 ${fmtM(p.cash)}</div>`
                : `<div class="pp-no">${escHtml(note||'対象外')}</div>`)
-    + (isHuman ? `<button id="pp-ok-btn" style="margin-top:10px;padding:8px 22px;font-family:inherit;font-size:14px;font-weight:900;background:var(--gold);border:3px solid var(--border);border-radius:14px;box-shadow:0 3px 0 var(--border);cursor:pointer">${amt > 0 ? '受け取る' : 'OK'}</button>` : '');
+    + (isHuman ? `<button id="pp-ok-btn" type="button" style="margin-top:10px;padding:10px 26px;font-family:inherit;font-size:15px;font-weight:900;background:var(--gold);border:3px solid var(--border);border-radius:14px;box-shadow:0 3px 0 var(--border);cursor:pointer;pointer-events:auto;position:relative;z-index:2">${amt > 0 ? '受け取る' : 'OK'}</button>` : '');
   document.body.appendChild(el);
   broadcastLive({ type: amt>0?'t-event':'t-info', tag:'通過ボーナス', title:`${name}${amt>0?'をもらった！':'（対象外）'}`, desc: amt>0 ? `${p.name} 現金 ${fmtM(p.cash)}` : (note||''), eff: amt>0 ? `+${fmtM(amt)}` : '', effc:'plus' }, false).catch(()=>{});
   return new Promise(r => {
+    const onKey = (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closePop(); } };
     const closePop = () => {
       if(el._closed) return; el._closed = true;
+      document.removeEventListener('keydown', onKey);
+      if(bg) bg.remove();
       el.classList.add('out'); setTimeout(() => { el.remove(); r(); }, 220);
     };
     const btn = el.querySelector('#pp-ok-btn');
-    if(btn) btn.onclick = closePop;
-    else setTimeout(closePop, fx(amt > 0 ? 2100 : 1400));
+    if(btn){
+      btn.onclick = closePop;
+      document.addEventListener('keydown', onKey);
+    } else {
+      setTimeout(closePop, fx(amt > 0 ? 2100 : 1400));
+    }
   });
 }
 function showMoveBanner(p, roll, dest, dicePrefix='') {
@@ -5495,7 +5516,7 @@ function resolveBondsAndGetLines(p, isGoal=false) {
     }
   });
   p.bonds = p.bonds.filter(Boolean);
-  if(lines.length > 0) log(`<span style="color:${p.color.bg}">${p.name}</span> 国債もどり ${lines.map(l=>'+'+fmtM(l.amount)).join(' / ')}`);
+  if(lines.length > 0 && !isGoal) log(`<span style="color:${p.color.bg}">${p.name}</span> 国債もどり ${lines.map(l=>'+'+fmtM(l.amount)).join(' / ')}`);
   return lines;
 }
 
@@ -6325,7 +6346,7 @@ function buyGuide(kind, p){
       return row('効果', '<strong>安く買って高く売る</strong>と、その差がもうけ。値段（10株）は相場で<strong>3万円〜7万円</strong>に変わる')
         + `<div class="bg-gold">${tbl}</div>`
         + row('ねらい目', `${verdict}。相場が「安い」ときに買って、「高い」ときに売るのが基本`)
-        + row('配当', `持っているだけで、決算（マス11・25・ゴール）ごとに<strong>10株につき3,000円</strong>${lots ? `（いまの${p.stocks}株なら <strong>${fmtM(lots*10000)}</strong>）` : '（10株なら3,000円）'}`)
+        + row('配当', `持っているだけで、決算（マス11・25・ゴール）ごとに<strong>10株につき3,000円</strong>${lots ? `（いまの${p.stocks}株なら <strong>${(lots*3000).toLocaleString()}円</strong>）` : '（10株なら3,000円）'}`)
         + row('注意', '「株価が大下がり」で持ち株が半分になることも（保険では防げない×）。ゴールの相場で換金');
     },
   };
@@ -6368,13 +6389,13 @@ function promptSafeAsset(p, cell, nextFn) {
 function promptBuyGold(p, cell, nextFn) {
     showModal({
         type:'t-info', tag:'安全資産：金（ゴールド）', title:'金を買いますか？（1口10万円）', desc: buildDesc(cell, '相場が<strong>安い</strong>ときに高く売れる安全資産です（安い20万円／ふつう10万円／高い5万円）。'),
-        extra: qcPanel('gq', { p, unit:100000, goal: q => `ゴールで <b class="tq-ok">${fmtM(q*50000)}〜${fmtM(q*200000)}</b><small>安い相場なら1口20万円・ふつう10万円・高い8万円（いま：${G.market.name}）</small>` }),
+        extra: qcPanel('gq', { p, unit:100000, goal: q => `ゴールで <b class="tq-ok">${fmtM(q*50000)}〜${fmtM(q*200000)}</b><small>安い相場なら1口20万円・ふつう10万円・高い5万円（いま：${G.market.name}）</small>` }),
         acts:[{lbl:'金を買う（1口10万円）', p:true, fn:()=>{ 
             let q = parseInt(document.getElementById('gq').value)||0; 
             if(q<=0) return;
             let cost = q*100000;
             confirmPurchase(p, cost, `金を ${q}口（${fmtM(cost)}）買います。`, () => {
-                p.gold+=q; p.goldCost = (p.goldCost || 0) + cost; renderPlayers();
+                p.gold+=q; p.goldCost = (p.goldCost || 0) + cost; log(`<span style="color:${p.color.bg}">${p.name}</span> 🥇 金を${q}口購入（-${fmtM(cost)}）`); renderPlayers(); if(!LOCAL_MODE) pushState();
                 showModal({type:'t-info', tag:'購入かんりょう', title:'金を買いました！', desc:`金を ${q}口（${fmtM(cost)}）買いました！`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); nextFn(); }}]});
             }, () => { promptBuyGold(p, cell, nextFn); });
         }}, {lbl:'買わない', p:false, fn:()=>{ closeModal(); nextFn(); }}]
@@ -6426,7 +6447,7 @@ function promptNisa(p, cell, nextFn) {
     showModal({type:'t-info', tag:`積立NISA（${yr}年目）`, title:`NISAに積み立てる？（ゴールで${m}倍）`,
       desc: buildGuideFirst('nisa', p) + buildHint('nisa')
         + `<div style="font-size:13px;font-weight:800;line-height:1.6">今積み立てた分は、ゴールで<strong>${m}倍</strong>になります（${yr}年目は${fmtM(nisaYearMax(yr))}まで。今年あと<strong>${fmtM(left)}</strong>）。<br>これまでの積立：<strong>${fmtM(p.nisaAmt||0)}</strong>　現金：<strong>${fmtM(p.cash)}</strong>${nxt ? `<br><small style="color:var(--text2)">次のチャンス：${nxt}</small>` : '<br><small style="color:var(--text2)">これが最後のNISAマスです</small>'}</div>`,
-      acts:[ ...[300000, 200000, 100000].filter(a => a <= left).map(opt), {lbl:'しない', p:false, fn:()=>{ closeModal(); nextFn(); }} ]});
+      acts:[ ...[300000, 200000, 100000].filter(a => a <= left && a <= p.cash).map(opt), {lbl:'しない', p:false, fn:()=>{ closeModal(); nextFn(); }} ]});
 }
 
 // ═══════════════════════════════════════════
@@ -6960,7 +6981,7 @@ async function processCell(p, cell){
       const r12 = await rollDiceExcitement('サブスク解約忘れ', buildDesc(cell, '使っていないサブスク、いくつ解約し忘れてる…？'));
       const amt12 = [3,4,5,6,8,10][r12-1] * 10000;
       const subs12 = ['動画','音楽','ジム','マンガ','ゲーム','クラウド'].slice(0, r12);
-      p.cash -= amt12; renderAll();
+      p.cash -= amt12; log(`<span style="color:${p.color.bg}">${p.name}</span> サブスク解約忘れ -${fmtM(amt12)}`); renderAll(); if(!LOCAL_MODE) pushState();
       const chips12 = subs12.map(n => `<span class="sub-chip">${n}</span>`).join('');
       showModal({type:'t-happen', tag:'サブスク解約忘れ', title:`🎲${r12}　${r12}つ解約し忘れていた`, desc:`<div class="sub-chips">${chips12}</div>
         <div style="font-size:13px;font-weight:800;line-height:1.7">ひとつは月数百円〜千円くらいでも、<br>合わせて<strong>月 約${fmtM(Math.round(amt12/12/100)*100)}</strong> × 12か月 ＝ <strong style="color:var(--red)">年 ${fmtM(amt12)}</strong></div>
@@ -6974,10 +6995,10 @@ async function processCell(p, cell){
       const before14 = p.stocks || 0;
       if(before14 < 10){ showModal({type:'t-info', tag:cell.name, title:'株を持っていないので影響なし', desc:buildDesc(cell, '株を持っている人だけ、決算で株の価値が上がったり下がったりします。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break; }
       const r14 = await rollDiceExcitement('決算発表', buildDesc(cell, `持ち株 ${before14}株。🎲1〜2：悪い決算（3割減る）／3〜4：予想どおり／5〜6：よい決算（3割増える）`));
-      const d14 = Math.floor(before14 * 0.3 / 10) * 10;
+      const d14 = Math.max(10, Math.round(before14 * 0.3 / 10) * 10);
       const val14 = (d14 / 10) * G.market.stockPrice;
       let t14, e14, c14, x14;
-      if(r14 <= 2){ p.stocks = before14 - d14; t14 = `🎲${r14} 悪い決算…株価が下がった`; e14 = `${before14}株 → ${p.stocks}株`; c14 = 'minus'; x14 = `株価が下がって、持っている株の価値が3割へりました（今の相場で約${fmtM(val14)}分）。`; }
+      if(r14 <= 2){ p.stocks = Math.max(0, before14 - d14); t14 = `🎲${r14} 悪い決算…株価が下がった`; e14 = `${before14}株 → ${p.stocks}株`; c14 = 'minus'; x14 = `株価が下がって、持っている株の価値が3割へりました（今の相場で約${fmtM(val14)}分）。`; }
       else if(r14 <= 4){ t14 = `🎲${r14} 予想どおりの決算`; e14 = `${before14}株のまま`; c14 = 'gold'; x14 = '予想どおりの成績だったので、株価はほとんど動きませんでした。'; }
       else { p.stocks = before14 + d14; t14 = `🎲${r14} よい決算！株価が上がった`; e14 = `${before14}株 → ${p.stocks}株`; c14 = 'plus'; x14 = `株価が上がって、持っている株の価値が3割ふえました（今の相場で約${fmtM(val14)}分）。`; }
       renderAll(); if(!LOCAL_MODE) pushState();
@@ -6992,7 +7013,7 @@ async function processCell(p, cell){
       const hasStk = (p.stocks||0) > 0, hasNisa = (p.nisaAmt||0) > 0, hasSafe = ((p.gold||0) > 0 || pBonds(p).length > 0);
       const kinds = (hasStk?1:0) + (hasNisa?1:0) + (hasSafe?1:0);
       if(kinds >= 2) {
-        p.cash += 100000; renderAll();
+        p.cash += 100000; p.earned = (p.earned||0) + 100000; log(`<span style="color:${p.color.bg}">${p.name}</span> 分散ボーナス +10万円`); renderAll(); if(!LOCAL_MODE) pushState();
         showModal({type:'t-event', tag:'分散ボーナス', title:'分けて持っていて＋10万円！', desc:buildDesc(cell, `株・NISA・安全資産のうち<strong>${kinds}種類</strong>に分けて持っています！リスクをわけるのがうまいね。`), eff:'+10万円', effc:'plus', acts:[{lbl:'もらう（+10万円）',p:true,fn:()=>{closeModal();nextFn();}}]});
       } else {
         showModal({type:'t-info', tag:'分散チェック', title:`いまは ${kinds}種類だけ`, desc:buildDesc(cell, '「株」「NISA」「安全（国債・金）」のうち2種類以上に分けて持つと、ピンチに強くなるよ！'), acts:[{lbl:'わかった',p:true,fn:()=>{closeModal();nextFn();}}]});
@@ -7066,7 +7087,7 @@ async function processCell(p, cell){
       const hasStk = (p.stocks||0) > 0, hasNisa = (p.nisaAmt||0) > 0, hasSafe = ((p.gold||0) > 0 || pBonds(p).length > 0);
       const kinds = (hasStk?1:0) + (hasNisa?1:0) + (hasSafe?1:0);
       if(kinds >= 2) {
-        p.cash += 100000; renderAll();
+        p.cash += 100000; p.earned = (p.earned||0) + 100000; log(`<span style="color:${p.color.bg}">${p.name}</span> 分散ボーナス +10万円`); renderAll(); if(!LOCAL_MODE) pushState();
         showModal({type:'t-event', tag:'分散ボーナス', title:'分けて持っていて＋10万円！', desc:buildDesc(cell, `株・NISA・安全資産のうち<strong>${kinds}種類</strong>に分けて持っています！`), eff:'+10万円', effc:'plus', acts:[{lbl:'もらう（+10万円）',p:true,fn:()=>{closeModal();nextFn();}}]});
       } else {
         showModal({type:'t-info', tag:'分散チェック', title:`いまは ${kinds}種類だけ`, desc:buildDesc(cell, '「株」「NISA」「安全（国債・金）」のうち2種類以上に分けて持つと、ピンチに強くなるよ！'), acts:[{lbl:'わかった',p:true,fn:()=>{closeModal();nextFn();}}]});
@@ -7176,7 +7197,7 @@ async function processCell(p, cell){
         const hcF = {...await spinRoulette('2年目終わり ハプニング！', HAPPS, 't-happen')}; // 共有カードを直接書き換えないようコピー
         const cashBefore31H = p.cash; // 効果適用前を記録
         let hcDesc = hcF.desc;
-        let hcInsured = false; // ★マス25（2年目終わり）のハプニングは保険対象外
+        let hcInsured = !!(p.ins && hcF.ins); // 2年目の保険が有効かつ保険対象カードなら防げる
         const fx31 = []; // お金以外に何が起きたか（国債・不動産・給料など）
         if(hcInsured) {
           const savedAmt = Math.abs(hcF.val || 0);
@@ -7223,7 +7244,7 @@ async function processCell(p, cell){
             desc:`<div style="font-size:14px;font-weight:800;line-height:1.6">${hcF.desc}</div>
               <div style="margin-top:10px;padding:10px 12px;background:#fff;border:3px solid var(--border);border-radius:12px;text-align:left;font-size:13.5px;font-weight:800;line-height:1.8">
                 <div style="font-size:11px;font-weight:900;color:var(--text2);margin-bottom:2px">${escHtml(p.name)} に起きたこと</div>${lines31.join('<br>')}</div>
-              <div style="margin-top:8px;font-size:11px;font-weight:800;color:var(--text2)">🚫 2年目決算のハプニングは保険で防げません</div>`,
+              <div style="margin-top:8px;font-size:11px;font-weight:800;color:var(--text2)">${hcInsured ? '🛡️ 2年目の保険で被害を防ぎました！' : (hcF.ins ? '⚠️ 保険に入っていれば防げたハプニングです' : '🚫 保険対象外のハプニングです')}</div>`,
             eff: d31 !== 0 ? `${d31<0?'-':'+'}${fmtM(Math.abs(d31))}` : (fx31.length && !/影響なし/.test(fx31.join('')) ? '被害あり' : '影響なし'),
             effc: d31 < 0 || (fx31.length && !/影響なし/.test(fx31.join(''))) ? 'minus' : 'gold',
             acts:[{lbl:'3年目の給料を受け取る', p:true, fn:()=>{ closeModal(); res31(); }}]
@@ -7234,7 +7255,7 @@ async function processCell(p, cell){
         // 中学生版：破産なし
 
         let sal3 = await receiveSalary(p, 3, '3年目の決算です。');
-        let insTag = '🚫 保険対象外（2年目決算のハプニングは保険で防げません）';
+        let insTag = hcInsured ? '🛡️ 保険で無効化！' : (hcF.ins ? '⚠️ 保険なし' : '🚫 保険対象外');
         let txt31 = `【ハプニング：${hcF.name}】${insTag}<br>${hcDesc}<br><br>3年目の給料を受け取りました。<br><br>3年度の「保険」に入りますか？`;
         promptInsurance(p, 3, cell, txt31);
       };
@@ -7249,8 +7270,10 @@ async function processCell(p, cell){
     case 33: {
       // 遺産相続：サイコロ×30万円（30万〜180万円）
       const r33 = await rollDiceExcitement('ボーナス＆NISA', buildDesc(cell, 'サイコロの目×10万円をもらえます！'));
-      const amt33 = r33 * 100000; p.cash += amt33;
-      showModal({type:'t-event', tag:cell.name, title:`🎲${r33}　${fmtM(amt33)}を相続`, desc:buildDesc(cell), eff:`+${amt33.toLocaleString()}円`, effc:'plus', acts:[{lbl:'ありがとう',p:true,fn:()=>{closeModal(); promptNisa(p, cell, nextFn);}}]});
+      const amt33 = r33 * 100000; p.cash += amt33; p.earned = (p.earned||0) + amt33;
+      log(`<span style="color:${p.color.bg}">${p.name}</span> ボーナス +${fmtM(amt33)}`);
+      renderAll(); if(!LOCAL_MODE) pushState();
+      showModal({type:'t-event', tag:cell.name, title:`🎲${r33}　ボーナス ${fmtM(amt33)}！`, desc:buildDesc(cell), eff:`+${amt33.toLocaleString()}円`, effc:'plus', acts:[{lbl:'ありがとう',p:true,fn:()=>{closeModal(); promptNisa(p, cell, nextFn);}}]});
       break;
     }
     case 34: 
@@ -7263,10 +7286,14 @@ async function processCell(p, cell){
       const tot39=p.bonds.reduce((s,b)=>s+b.units,0);
       if(tot39===0){ showModal({type:'t-info', tag:cell.name, title:'国債なし（影響なし）', desc:buildDesc(cell, '保有している国債が無いため被害はありません。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break; }
       let rem39=Math.floor(tot39/2); const lost39=rem39;
+      if(lost39===0){
+        showModal({type:'t-info', tag:cell.name, title:'国債1口だけなので無事！', desc:buildDesc(cell, '保有している国債が1口だけ（半分は切り捨てで0口）のため、今回は失われませんでした。'), acts:[{lbl:'ほっ…',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
+      }
       for(const b of p.bonds){if(rem39<=0)break;const t=Math.min(b.units,rem39);b.units-=t;rem39-=t;}
       p.bonds=p.bonds.filter(b=>b.units>0);
+      log(`<span style="color:${p.color.bg}">${p.name}</span> 国債を${lost39}口失った（残り${tot39-lost39}口）`);
       if(!LOCAL_MODE) pushState(); renderAll();
-      showModal({type:'t-happen', tag:cell.name, title:'国債を半分失う...', desc:buildDesc(cell, `保有国債 ${tot39}口 → ${lost39}口が失われました（残り${tot39-lost39}口）。<br><small style="color:var(--red);font-weight:900">⚠️ 保険対象外（保険でも防げません）</small>`), eff:`-${lost39}口`, effc:'minus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
+      showModal({type:'t-happen', tag:cell.name, title:'国債を半分失う...', desc:buildDesc(cell, `保有国債 ${tot39}口のうち ${lost39}口が失われました（残り${tot39-lost39}口）。<br><small style="color:var(--red);font-weight:900">⚠️ 保険対象外（保険でも防げません）</small>`), eff:`-${lost39}口`, effc:'minus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); break;
     }
     case 41: {
       // ゴール直前：インフレで現金の価値が目減り（現金だけで持つリスク。投資に回していた人は影響が小さい）
@@ -7432,7 +7459,7 @@ async function settlePlayer(p) {
   // ⑦ 金（ゴールド）清算
   if(p.gold > 0) {
     const goldCount = p.gold;
-    const gp = {low:150000, normal:100000, high:80000}[market.id] || 100000;
+    const gp = {low:200000, normal:100000, high:50000}[market.id] || 100000;
     const gv = goldCount * gp; p.cash += gv; p.gold = 0; p.brk.gold = gv;
     log(`<span style="color:${c.bg}">${p.name}</span> 金清算 <span class="lp">+${fmtM(gv)}</span>`);
     await waitForSettleAction({

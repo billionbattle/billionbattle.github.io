@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
 <title>ビリオンバトル（ビリバト） — 金融すごろく | Team 金融すごろく（YouKey College）</title>
 <!-- ═══ PWA（アプリ化）設定 ═══ -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -26,7 +27,7 @@
 <meta name="twitter:image" content="https://billionbattle.github.io/icon-512.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root {
+:root { color-scheme: light;
   --bg: #fffce8; --bg2: #ffe4a0; --panel: #ffffff;
   --green: #4ade80; --red: #ff6b6b; --blue: #4facfe;
   --gold: #fde047; --orange: #ff9f43; --teal: #2dd4bf;
@@ -2483,7 +2484,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v73（2026.12.19）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v74（2026.12.19）</div>
   </div>
 </div>
 
@@ -2673,7 +2674,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v73'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v74'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3438,7 +3439,7 @@ function rqAssetCards(){
   const items = [
     ['国債', A('bonds'), '利子', '国にお金を貸す。決算で利子つきで戻る', ''],
     ['不動産', A('estate'), '×3', 'ゴールで買った値段の3倍で売れる', ''],
-    ['NISA', A('nisa'), '最大×3', 'マス6・13・34で積立（20万・40万・60万まで）', ''],
+    ['NISA', A('nisa'), '最大×3', 'マス6・13（サウナ）・34（遺産相続）で積立（20万・40万・60万まで）', ''],
     ['金', A('goldbuy'), '相場', 'デフレほど高く売れる。株の逆（現実のハイパーインフレでは金は上がりやすい）', ''],
     ['ビットコイン', btc, '×0.2〜3', '大きく増えるか、大きく減るか', ''],
     ['保険', ins, '年3万円', '火事・事故などのハプニングを防ぐ', 'def'],
@@ -4975,6 +4976,12 @@ function botRespond(){
   if(document.getElementById('fsl-body')){
     const done = document.getElementById('fsl-done');
     if(done && !done.disabled){ try{ done.click(); }catch(e){} return; }
+    const sq = document.getElementById('fsl-stocks-qty');
+    if(sq){ // 株は足りない分をまとめて売る（10株ずつ何回もくり返さない）
+      const bp = window._fslP || botActor(), need = Math.max(0, getMaxDebt(bp) - bp.cash), sp = G.market.stockPrice || 1;
+      const n = Math.min(bp.stocks, Math.max(10, Math.ceil(need / sp) * 10));
+      sq.value = (n >= bp.stocks) ? bp.stocks : n;
+    }
     const sellBtns = [...document.querySelectorAll('#fsl-body .tbtn, #macts .tbtn')].filter(b=>/売却|売る/.test(b.textContent||''));
     if(sellBtns.length){ try{ sellBtns[0].click(); }catch(e){} setTimeout(botRespond, 500); return; } // 売って再評価
     if(done){ try{ done.click(); }catch(e){} } // 売る資産が無い場合のフォールバック
@@ -5050,8 +5057,10 @@ function botPickButton(btns){
   // 毎年の積立NISA：かんたん=しない、ふつう=現金に10万残る範囲、つよい=現金の範囲でいちばん多く（借金はしない）
   const _nisaY = btns.filter(b => /万円 積み立てる/.test(L(b)));
   if(_nisaY.length){
-    const keep = lv === 'hard' ? 0 : lv === 'normal' ? 100000 : Infinity;
-    const pick = _nisaY.find(b => p.cash - parseInt(L(b), 10) * 10000 >= keep); // ボタンは多い順
+    // つよい＝NISAは2〜3倍になるので、借金上限の半分までなら借りてでも積む／ふつう＝現金の範囲／かんたん＝しない
+    const amtOf = b => parseInt(L(b), 10) * 10000;
+    const pick = lv === 'hard' ? _nisaY.find(b => botCanAfford(p, amtOf(b)) && p.cash - amtOf(b) >= botDebtFloor(p) * 0.5)
+               : lv === 'normal' ? _nisaY.find(b => p.cash - amtOf(b) >= 0) : null; // ボタンは多い順
     return pick || find(['しない', '今年はしない']) || btns[btns.length-1];
   }
   // 宝くじ：かんたん=1口、ふつう=5口（なければ1口）、つよい=買わない（平均では損だと知っている）
@@ -6558,12 +6567,12 @@ function buyGuide(kind, p){
   const row = (h, t) => `<div class="bg-r"><b>${h}</b><span>${t}</span></div>`;
   const G_ = {
     gold: () => {
-      const tbl = [['深刻なデフレ',60],['デフレ',50],['安定',20],['インフレ',10],['ハイパー',5]]
-        .map(([n,v]) => `<div class="bg-g${v>20?' up':v<20?' dn':''}"><small>${n}</small><b>${v}万</b></div>`).join('');
+      const tbl = [['深刻なデフレ','severe_deflation'],['デフレ','deflation'],['安定','stable'],['インフレ','inflation'],['ハイパー','hyperinflation']]
+        .map(([n,k]) => { const v = GOLD_PRICE[k] / 10000; return `<div class="bg-g${v>10?' up':v<10?' dn':''}"><small>${n}</small><b>${v}万</b></div>`; }).join('');
       return row('効果', '1口10万円。<strong>ゴールのときの相場</strong>で換金されます。')
         + `<div class="bg-gold">${tbl}</div>`
         + row('ねらい目', '株と<strong>反対</strong>に動く。株が安くなる<strong>デフレ</strong>ほど金は高い → 株の値下がりに備える「守り」に')
-        + row('注意', 'ゴールがインフレだと1口5万〜10万円に下がる。ゴールまで売れない（換金はゴールだけ）')
+        + row('注意', 'ゴールがインフレだと1口2.5万〜5万円に下がる。ゴールまで売れない（換金はゴールだけ）')
         + row('買い方', '口数を入れて「買う」（何口でもOK）');
     },
     estate: () => row('効果', 'ゴールで<strong>買った値段の3倍</strong>で売れる（例：30万円 → 90万円）')
@@ -6671,7 +6680,7 @@ function promptNisa(p, cell, nextFn) {
       showModal({type:'t-info', tag:`積立NISA（${yr}年目）`, title:'今年の積立は上限まで済み', desc:`${yr}年目の積立NISAは<strong>${fmtM(nisaYearMax(yr))}まで</strong>。もう積み立て済みなので、今年はこれ以上できません。<br>これまでの積立：<strong>${fmtM(p.nisaAmt||0)}</strong>`, acts:[{lbl:'次へ', p:true, fn:()=>{ closeModal(); nextFn(); }}]});
       return;
     }
-    const nxt = ['マス13（2年目・2.5倍）','マス34（3年目・2倍）',''][yr-1];
+    const nxt = ['マス13「サウナで整う」（2年目・2.5倍）','マス34「遺産相続」（3年目・2倍）',''][yr-1];
     const opt = amt => ({ lbl:`${amt/10000}万円 積み立てる`, p: amt === 200000, fn:()=>{
       confirmPurchase(p, amt, `NISAに${amt/10000}万円積み立てます（ゴールで${m}倍）。`, () => {
         addNisa(p, amt, yr); markCellBought(p, cell); renderPlayers(); if(!LOCAL_MODE) pushState();
@@ -6806,6 +6815,7 @@ function showForcedSell(p, maxDebt, nextFn) {
   const gp = GOLD_PRICE[G.market.id] || GOLD_UNIT;
   const startCash = p.cash;
   const sold = []; // 売却記録 {label, amount}
+  window._fslP = p; // CPUが売る量を決めるため
   const yrLabel = maxDebt <= -3000000 ? '3年目' : maxDebt <= -2000000 ? '2年目' : '1年目';
   const soldHtml = () => sold.length === 0
     ? '<div style="font-size:12px;color:var(--text2)">まだ何も売却していません</div>'
@@ -6814,15 +6824,15 @@ function showForcedSell(p, maxDebt, nextFn) {
   function buildSellPanel() {
     let rows = '';
     // ── 株（口数指定）──
-    if(p.stocks >= 10) {
+    if(p.stocks > 0) {
       const unitPrice = sp; // 株は今の相場で売る（追証の強制決済。半値ではない）
       rows += `<div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:12px;padding:10px;margin-bottom:8px">
         <div style="font-weight:900;font-size:13px;margin-bottom:6px">📈 株（${p.stocks}株保有 / 今の相場で売却）</div>
         <div style="font-size:11px;color:var(--text2);margin-bottom:6px">10株 = ${fmtM(unitPrice)}（${G.market.name}の値段）で売却。<b>株だけは半値にならない</b></div>
         <div style="display:flex;align-items:center;gap:8px">
-          <input type="number" id="fsl-stocks-qty" class="tinp" value="10" min="10" max="${p.stocks}" step="10" style="width:80px" oninput="updateFslStocksPreview()">
+          <input type="number" id="fsl-stocks-qty" class="tinp" value="${Math.min(10, p.stocks)}" min="1" max="${p.stocks}" step="${p.stocks >= 10 ? 10 : 1}" style="width:80px" oninput="updateFslStocksPreview()">
           <span style="font-size:12px;font-weight:900">株</span>
-          <span id="fsl-stocks-preview" style="color:var(--green);font-weight:900;font-size:13px">${fmtM(unitPrice)}</span>
+          <span id="fsl-stocks-preview" style="color:var(--green);font-weight:900;font-size:13px">${fmtM(Math.floor(Math.min(10, p.stocks) / 10 * unitPrice))}</span>
           <button class="tbtn tbbuy" style="margin-left:auto" onclick="forceSellStocks()">売却</button>
         </div>
       </div>`;
@@ -6882,7 +6892,8 @@ function showForcedSell(p, maxDebt, nextFn) {
     if(cashEl)  cashEl.textContent  = fmtM(p.cash);
     if(limitEl) limitEl.textContent = fmtM(cur);
     if(bodyEl)  bodyEl.innerHTML    = buildSellPanel();
-    if(btn)     { btn.disabled = !ok; btn.style.opacity = ok ? '1' : '0.4'; }
+    const nothingLeft = !ok && calcLiquidationValue(p) <= 0;
+    if(btn)     { btn.disabled = !ok && !nothingLeft; btn.style.opacity = (ok || nothingLeft) ? '1' : '0.4'; btn.textContent = nothingLeft ? '売れる資産がない（破産）' : '支払い完了'; }
     if(statusEl) statusEl.textContent = ok ? '✅ 借金が上限内に戻りました！「支払い完了」を押してください' : `あと ${fmtM(cur - p.cash)} 分売却が必要`;
     if(statusEl) statusEl.style.color = ok ? 'var(--green)' : 'var(--orange)';
     const soldEl = document.getElementById('fsl-sold');
@@ -6910,7 +6921,7 @@ function showForcedSell(p, maxDebt, nextFn) {
   // ── 売却関数（口数指定対応）──
   window.forceSellStocks = () => {
     const q = parseInt(document.getElementById('fsl-stocks-qty')?.value)||0;
-    if(q <= 0 || q % 10 !== 0) { alert('10株単位で入力してください'); return; }
+    if(q <= 0 || (q % 10 !== 0 && q !== p.stocks)) { alert('10株単位で入力してください（全部売るときは端数もOK）'); return; }
     if(q > p.stocks) { alert(`保有株数(${p.stocks}株)を超えています`); return; }
     const price = Math.floor((q/10)*sp);
     p.cash += price; p.stocks -= q; stkSell(p, q, price);
@@ -6967,7 +6978,10 @@ function showForcedSell(p, maxDebt, nextFn) {
     eff:'', effc:'gold',
     acts:[{lbl:'支払い完了', p:true,
       fn:()=>{
-        if(p.cash < getMaxDebt(p)){ alert('まだ借金が上限を超えています'); return; }
+        if(p.cash < getMaxDebt(p)){
+          if(calcLiquidationValue(p) <= 0){ closeModal(); declareBankruptcy(p); return; } // もう売れる物がない
+          alert('まだ借金が上限を超えています'); return;
+        }
         closeModal();
         const total = sold.reduce((a,s)=>a+s.amount, 0);
         if(!LOCAL_MODE) pushState();
@@ -7576,7 +7590,8 @@ async function processCell(p, cell){
     }
     case 42:
       p.isGoal = true;
-      const fx42 = fixedBlockHtml(p, 0, 3); renderAll();
+      p.fixedGoal = fixedTotal(p, 3); // 最終決算の画面で「ゴールで払い済み」と見せる
+      const fx42 = fixedBlockHtml(p, 0, 3); renderAll(); if(!LOCAL_MODE) pushState();
       if(!G.goalOrder.includes(p.id)) G.goalOrder.push(p.id);
       const goalRank = G.goalOrder.indexOf(p.id) + 1;
       const rankLabel = ['🥇 1番乗り！','🥈 2着！','🥉 3着！','4着','5着','6着'][goalRank-1] || `${goalRank}着`;
@@ -7624,7 +7639,8 @@ async function settlePlayer(p) {
     desc:`<div style="text-align:center;padding:16px">
       <div class="ta-koma" style="margin-bottom:8px">${komaSvg(c.bg, 60)}</div>
       <div style="font-size:18px;font-weight:900;color:${c.bg};margin-bottom:6px">${p.name}</div>
-      <div style="font-size:13px;color:var(--text2);margin-bottom:14px">${jobLbl(p.job)}</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:${p.fixedGoal ? 6 : 14}px">${jobLbl(p.job)}</div>
+      ${p.fixedGoal ? `<div style="font-size:12px;font-weight:800;color:#2d3436;margin-bottom:12px">いまの現金 <b>${fmtM(p.cash)}</b>（3年目の固定費 -${fmtM(p.fixedGoal)} はゴールで払い済み）</div>` : ''}
       <div style="background:#fffbeb;border:3px solid #fde047;border-radius:14px;
         padding:12px 16px;font-size:14px;font-weight:900;color:#92400e;line-height:1.7">
         ${p.isBot ? `<strong style="color:${c.bg}">${p.name}</strong> はCPUです。<br>自動で清算します`

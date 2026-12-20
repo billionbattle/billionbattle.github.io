@@ -264,6 +264,9 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 /* サブ機能のコンパクトなアイコン行 */
 .ph-art{display:block;width:100%;max-width:260px;height:auto;margin:0 auto 8px}
 .ss-junior{display:block;margin:10px auto 0;text-align:center;font-size:12.5px;font-weight:900;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.ss-guide-row { display:flex; gap:6px; width:100%; flex-wrap:wrap; }
+.ss-guide { flex:1 1 30%; min-width:0; background:#fff; border:2px solid var(--border); border-radius:12px; padding:7px 4px; font-family:inherit; font-weight:900; font-size:11px; color:var(--text); text-align:center; text-decoration:none; cursor:pointer; white-space:nowrap; }
+.ss-guide.main { flex-basis:100%; background:var(--gold); border-width:3px; font-size:14px; padding:9px 6px; box-shadow:3px 3px 0 var(--border); }
 .ss-mini-row { display:flex; gap:8px; width:100%; }
 .ss-mini { flex:1; background:#fff; border:3px solid var(--border); border-radius:14px; padding:8px 4px 6px; font-family:inherit; font-weight:900; font-size:11px; cursor:pointer; box-shadow:3px 3px 0 var(--border); display:flex; flex-direction:column; align-items:center; gap:2px; color:var(--text); }
 .ss-mini span { font-size:20px; line-height:1; }
@@ -1493,6 +1496,12 @@ body.peeking #peek-back { display:block; }
 .rq-head b{ font-size:15px;font-weight:900; }
 .rq-head .rq-pg{ margin-left:auto;font-size:12px;font-weight:900;background:#fff;border:2px solid var(--border);border-radius:20px;padding:1px 9px; }
 .rq-body{ padding:14px 16px 6px;overflow-y:auto;flex:1;min-height:0; }
+.rq-card{ max-width:620px;height:min(980px,100%); }
+.rq-gimg{ margin:-6px -8px 0;overflow:auto;-webkit-overflow-scrolling:touch;cursor:zoom-in;border:2px solid #e2e8f0;border-radius:10px;background:#fff; }
+.rq-gimg img{ display:block;width:100%;height:auto; }
+.rq-gimg.zoom{ cursor:zoom-out;max-height:none; }
+.rq-gimg.zoom img{ width:220%;max-width:none; }
+.rq-ghint{ text-align:center;font-size:11px;font-weight:800;color:var(--text2);margin:6px 0 2px; }
 .rq-t{ font-size:20px;font-weight:900;line-height:1.3;margin-bottom:10px; }
 .rq-t em{ font-style:normal;color:var(--red); }
 .rq-p{ font-size:13.5px;font-weight:700;line-height:1.7;color:var(--text2);margin:8px 0 0; }
@@ -1992,8 +2001,12 @@ budoux/module/parser.js:
     <div class="ss-mini-row">
       <button class="ss-mini" onclick="openAchievements()"><span><svg class="ic"><use href="#ic-badge"></use></svg></span>実績</button>
       <button class="ss-mini" onclick="openRanking()"><span><svg class="ic"><use href="#ic-trophy"></use></svg></span>ランキング</button>
-      <button class="ss-mini" onclick="window.open('rules.html','_blank')"><span><svg class="ic"><use href="#ic-book"></use></svg></span>ルール</button>
       <button class="ss-mini" onclick="openSettings()"><span><svg class="ic"><use href="#ic-gear"></use></svg></span>設定</button>
+    </div>
+    <div class="ss-guide-row">
+      <button class="ss-guide main" onclick="openRuleQuick({})">📖 あそびかたガイド</button>
+      <a class="ss-guide" href="guide/billion_battle_rule_guide.pdf" target="_blank" rel="noopener">🖨️ 印刷用PDF</a>
+      <a class="ss-guide" href="rules.html" target="_blank" rel="noopener">📚 くわしいルール・マス一覧</a>
     </div>
     <a class="ss-junior" href="junior.html">中学生向け「かんたん版」はこちら（10分・ルール少なめ）</a>
     <button class="ss-install" id="ss-install" onclick="installApp()" style="display:none">📲 ホーム画面に追加してアプリにする</button>
@@ -2110,7 +2123,7 @@ budoux/module/parser.js:
     <!-- 職業えらび（待合室・各自） -->
     <div id="job-pref-wait" style="margin:0 0 12px;text-align:left">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><strong style="font-size:14px">あなたの職業</strong>
-        <button class="copy-btn" style="margin-left:auto" onclick="openRuleQuick({})">ルール早わかり</button></div>
+        <button class="copy-btn" style="margin-left:auto" onclick="openRuleQuick({})">あそびかたガイド</button></div>
       <div id="job-pref-cards"></div>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px">
         <button class="copy-btn jp-btn" data-j="emp" onclick="setJobPref('emp')">会社員</button>
@@ -2203,7 +2216,7 @@ budoux/module/parser.js:
   </div>
   <div class="setup">
     <button class="rule-btn" onclick="backToStart()" style="background:#fff">← タイトルに戻る</button>
-    <button class="rule-btn" onclick="openRuleQuick({})"><svg class="ic"><use href="#ic-book"></use></svg> ルール説明を読む</button>
+    <button class="rule-btn" onclick="openRuleQuick({})"><svg class="ic"><use href="#ic-book"></use></svg> あそびかたガイド</button>
     <!-- 解説モードトグル（ローカルセットアップ） -->
     <div class="hint-bar off" id="hint-bar-title" onclick="toggleBeginnerBar()" style="margin:8px 0 4px">
       <div class="hint-bar-icon"><svg class="ic"><use href="#ic-hint"></use></svg></div>
@@ -2260,7 +2273,7 @@ budoux/module/parser.js:
     <div class="ghdr">
       <div class="g-logo">ビリオンバトル</div>
       <div class="g-meta">
-        <button class="rule-btn" style="margin:0; padding:4px 12px; font-size:11px; box-shadow:2px 2px 0 var(--border);" onclick="openRuleQuickNow()"><svg class="ic"><use href="#ic-book"></use></svg> ルール</button>
+        <button class="rule-btn" style="margin:0; padding:4px 12px; font-size:11px; box-shadow:2px 2px 0 var(--border);" onclick="openRuleQuickNow()" title="あそびかたガイド（対戦は止まりません）"><svg class="ic"><use href="#ic-book"></use></svg> ガイド</button>
         <button onclick="openSettings()" title="設定" style="background:#f1f5f9;border:2px solid var(--border);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:900;color:var(--text);cursor:pointer;white-space:nowrap">⚙️</button>
         <button onclick="emergencyReset()" title="詰まったとき押す" style="background:#fee2e2;border:2px solid var(--red);border-radius:10px;padding:2px 7px;font-size:10px;font-weight:900;color:var(--red);cursor:pointer;white-space:nowrap">⚡リセット</button>
         <div id="sync-dot" onclick="showSyncDebug()" title="タップで診断" style="width:12px;height:12px;border-radius:50%;background:#94a3b8;flex-shrink:0;transition:background .3s;cursor:pointer;box-shadow:0 0 0 2px var(--border)"></div>
@@ -2388,9 +2401,9 @@ budoux/module/parser.js:
 </div>
 
 <!-- ═══ ルール早わかり（ゲーム開始時・ゲーム中の「ルール」ボタン） ═══ -->
-<div id="rq-overlay" role="dialog" aria-modal="true" aria-label="ルール早わかり">
+<div id="rq-overlay" role="dialog" aria-modal="true" aria-label="あそびかたガイド">
   <div class="rq-card">
-    <div class="rq-head"><b id="rq-ttl">ルール早わかり</b><span class="rq-pg" id="rq-pg">1/4</span></div>
+    <div class="rq-head"><b id="rq-ttl">あそびかたガイド</b><span class="rq-pg" id="rq-pg">1/4</span></div>
     <div class="rq-body" id="rq-body"></div>
     <div class="rq-foot">
       <div class="rq-dots" id="rq-dots"></div>
@@ -2400,7 +2413,8 @@ budoux/module/parser.js:
       </div>
       <div class="rq-sub">
         <label id="rq-hide-wrap"><input type="checkbox" id="rq-hide">次から表示しない</label>
-        <a onclick="window.open('rules.html','_blank')">くわしいルール</a>
+        <a onclick="window.open('rules.html','_blank')"><b>くわしいルール・マス一覧</b></a>
+        <a href="guide/billion_battle_rule_guide.pdf" target="_blank" rel="noopener">印刷用PDF</a>
         <a onclick="closeRuleQuick()">とばす</a>
       </div>
     </div>
@@ -2484,7 +2498,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v77（2026.12.19）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v78（2026.12.20）</div>
   </div>
 </div>
 
@@ -2674,7 +2688,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v77'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v78'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3363,7 +3377,12 @@ const TUT_SLIDES = [
 const RQ_HIDE_KEY = 'biribato_rq_hide';
 function rqHidden(){ try { return localStorage.getItem(RQ_HIDE_KEY) === '1'; } catch(e){ return false; } }
 let _rqIdx = 0, _rqResolve = null, _rqOpt = {};
+function rqGuidePage(n){ // あそびかたガイド（PDFを画像にしたもの）。タップで拡大
+  return `<div class="rq-gimg" onclick="this.classList.toggle('zoom')"><img src="guide/guide-${n}.jpg" alt="あそびかたガイド ${n}ページ目" loading="${n===1?'eager':'lazy'}" decoding="async"></div>`
+    + `<div class="rq-ghint">タップで拡大／もう一度タップで戻る</div>`;
+}
 function rqPages(o){
+  return [1, 2, 3].map(rqGuidePage); // 旧「ルール早わかり」はこの3ページに統一（下の古い中身は使わない）
   const sh = o.short;
   const modeLine = sh === true
     ? `<strong>ショートモード</strong>：サイコロ2個（目は<strong>0〜6</strong>。0も出る。合計で進み、0＋0なら動かない）。<strong>どのマスに止まっても売買タイム</strong>があります。`
@@ -3455,7 +3474,7 @@ function openRuleQuick(opt){
   window._rqShownSession = true; // 同じ回で何度も出さない（初回表示→ゲーム開始時など）
   _rqIdx = 0;
   const hw = document.getElementById('rq-hide-wrap'); if(hw) hw.style.display = (_rqOpt.atStart || _rqOpt.auto) && !_rqOpt.first ? '' : 'none';
-  const tt = document.getElementById('rq-ttl'); if(tt) tt.textContent = _rqOpt.invite ? 'ようこそ！まずはルール早わかり' : _rqOpt.first ? 'はじめての人へ：ルール早わかり' : 'ルール早わかり';
+  const tt = document.getElementById('rq-ttl'); if(tt) tt.textContent = _rqOpt.invite ? 'ようこそ！まずはあそびかたガイド' : _rqOpt.first ? 'はじめての人へ：あそびかたガイド' : 'あそびかたガイド';
   const hc = document.getElementById('rq-hide'); if(hc) hc.checked = rqHidden();
   rqRender();
   document.getElementById('rq-overlay').classList.add('open');

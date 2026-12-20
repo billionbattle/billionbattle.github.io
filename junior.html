@@ -2534,7 +2534,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="closeSettings();openRuleQuick({})" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button></div><div class="set-row" style="margin-top:8px"><div><div class="set-lbl">🏠 タイトルに戻る</div><div class="set-sub">ゲームをおわって最初の画面に戻ります</div></div><button onclick="closeSettings();goTitle()" style="background:#fee2e2;color:#b91c1c;border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">タイトルへ</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v78（かんたん版）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v79（かんたん版）</div>
   </div>
 </div>
 
@@ -2715,7 +2715,7 @@ function miniMapGo(i){
 }
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
-const APP_VERSION = 'v78';
+const APP_VERSION = 'v79';
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3542,7 +3542,13 @@ function startTutorialPractice(){
   window._tutMarketSeen = false;      // 市場取引の初回説明フラグ
   window._tutFollowSeen = false;      // 便乗取引の初回説明フラグ
   startGame();
-  setTimeout(()=>showCoach('🎲 まずは画面下の<strong>サイコロ</strong>をタップして進もう！ 出た目だけコマが進みます。', 9000), 1500);
+  // 職業ルーレット・「ゲームスタート！」が終わってから案内を出す（ルーレット中に重ならないように）
+  (function waitStart(n){
+    const md = document.getElementById('modal');
+    const ready = G && G.players && G.players.length && !(md && md.classList.contains('show'));
+    if(ready || n > 150) showCoach('🎲 まずは画面下の<strong>サイコロ</strong>をタップして進もう！ 出た目だけコマが進みます。', 9000);
+    else setTimeout(() => waitStart(n + 1), 400);
+  })(0);
 }
 
 // ─── チュートリアル: 市場マスでの取引コーチ（初回は詳しく、以降は相場に応じた助言） ───

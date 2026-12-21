@@ -1501,7 +1501,7 @@ body.peeking #peek-back { display:block; }
 .rq-gimg img{ display:block;width:100%;height:auto; }
 .rq-gimg.zoom{ cursor:zoom-out;max-height:none; }
 .rq-gimg.zoom img{ width:220%;max-width:none; }
-.rq-ghint{ text-align:center;font-size:11px;font-weight:800;color:var(--text2);margin:6px 0 2px; }
+.rq-ghint{ position:sticky;top:-14px;z-index:1;background:#fff;text-align:center;font-size:11px;font-weight:800;color:var(--text2);padding:4px 0 6px;margin:-8px 0 2px; }
 .rq-t{ font-size:20px;font-weight:900;line-height:1.3;margin-bottom:10px; }
 .rq-t em{ font-style:normal;color:var(--red); }
 .rq-p{ font-size:13.5px;font-weight:700;line-height:1.7;color:var(--text2);margin:8px 0 0; }
@@ -2008,7 +2008,7 @@ budoux/module/parser.js:
       <a class="ss-guide" href="guide/billion_battle_rule_guide.pdf" target="_blank" rel="noopener">🖨️ 印刷用PDF</a>
       <a class="ss-guide" href="rules.html" target="_blank" rel="noopener">📚 くわしいルール・マス一覧</a>
     </div>
-    <a class="ss-junior" href="junior.html">中学生向け「かんたん版」はこちら（10分・ルール少なめ）</a>
+    <a class="ss-junior" href="junior.html">中学生向け「かんたん版」はこちら（ルール少なめ）</a>
     <button class="ss-install" id="ss-install" onclick="installApp()" style="display:none">📲 ホーム画面に追加してアプリにする</button>
     <div class="ss-ver" id="ss-ver"></div>
   </div>
@@ -2498,7 +2498,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v79（2026.12.20）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v80（2026.12.21）</div>
   </div>
 </div>
 
@@ -2688,7 +2688,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v79'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v80'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3378,8 +3378,16 @@ const RQ_HIDE_KEY = 'biribato_rq_hide';
 function rqHidden(){ try { return localStorage.getItem(RQ_HIDE_KEY) === '1'; } catch(e){ return false; } }
 let _rqIdx = 0, _rqResolve = null, _rqOpt = {};
 function rqGuidePage(n){ // あそびかたガイド（PDFを画像にしたもの）。タップで拡大
-  return `<div class="rq-gimg" onclick="this.classList.toggle('zoom')"><img src="guide/guide-${n}.jpg" alt="あそびかたガイド ${n}ページ目" loading="${n===1?'eager':'lazy'}" decoding="async"></div>`
-    + `<div class="rq-ghint">タップで拡大／もう一度タップで戻る</div>`;
+  return `<div class="rq-ghint">タップで拡大／もう一度タップで戻る</div>`
+    + `<div class="rq-gimg" onpointerdown="rqZoomDown(this)" onclick="rqZoomTap(this)"><img src="guide/guide-${n}.jpg" alt="あそびかたガイド ${n}ページ目" loading="${n===1?'eager':'lazy'}" decoding="async"></div>`;
+}
+function rqZoomDown(el){ const b = document.getElementById('rq-body'); el._st = [el.scrollLeft, el.scrollTop, b ? b.scrollTop : 0]; }
+function rqZoomTap(el){
+  const b = document.getElementById('rq-body'), st = el._st || [0,0,0];
+  // 指でスクロールしただけなら、拡大はそのまま
+  if(Math.abs(el.scrollLeft - st[0]) + Math.abs(el.scrollTop - st[1]) + Math.abs((b ? b.scrollTop : 0) - st[2]) > 6) return;
+  const z = el.classList.toggle('zoom');
+  if(!z){ el.scrollLeft = 0; el.scrollTop = 0; if(b) b.scrollTop = 0; } // 戻したらページの先頭から
 }
 function rqPages(o){
   return [1, 2, 3].map(rqGuidePage); // 旧「ルール早わかり」はこの3ページに統一（下の古い中身は使わない）
@@ -3552,7 +3560,8 @@ function startTutorialPractice(){
   // 職業ルーレット・「ゲームスタート！」が終わってから案内を出す（ルーレット中に重ならないように）
   (function waitStart(n){
     const md = document.getElementById('modal');
-    const ready = G && G.players && G.players.length && !(md && md.classList.contains('show'));
+    const cur = G && G.players && G.players[G.ci];
+    const ready = cur && !cur.isBot && !(md && md.classList.contains('show')) && !document.getElementById('turn-announce-overlay');
     if(ready || n > 150) showCoach('🎲 まずは画面下の<strong>サイコロ</strong>をタップして進もう！ 出た目だけコマが進みます。', 9000);
     else setTimeout(() => waitStart(n + 1), 400);
   })(0);
@@ -5285,6 +5294,7 @@ async function onRoll(){
   G_tradeFollowQueue = []; // ターン開始時に前回の便乗キューをリセット
   window._quickTradeNow = false;
   const p=G.players[G.ci];
+  if(p && (p.isGoal || p.pos >= CELLS.length - 1)){ p.isGoal = true; isMoving = false; nextTurn(); return; } // ゴール済みは振れない（同期ずれ対策）
   document.getElementById('dice-area')?.classList.add('disabled');
   const mobDiceArea = document.getElementById('mob-dice-area');
   if(mobDiceArea) { mobDiceArea.style.opacity='0.4'; mobDiceArea.style.pointerEvents='none'; }
@@ -5406,6 +5416,9 @@ async function onRoll(){
 
 async function nextTurn(){
   let next = (G.ci + 1) % G.pc;
+  // ゴールマスにいるのに isGoal が消えた人（オンラインの同期ずれ）もゴール済みとして扱う
+  const _lastCell = CELLS.length - 1;
+  G.players.forEach(q => { if(q && !q.isGoal && q.pos >= _lastCell){ q.isGoal = true; if(!(G.goalOrder||[]).includes(q.id)) (G.goalOrder = G.goalOrder || []).push(q.id); } });
   let allGoal = G.players.every(p => p.isGoal);
   
   if(allGoal) { showFinalSettlement(); return; }
@@ -7614,11 +7627,17 @@ async function processCell(p, cell){
       break;
     }
     case 42:
+      const _goalOthers = G.players.filter(x => x.id !== p.id && x.isGoal && !x.isBankrupt).length;
       p.isGoal = true;
-      p.fixedGoal = fixedTotal(p, 3); // 最終決算の画面で「ゴールで払い済み」と見せる
-      const fx42 = fixedBlockHtml(p, 0, 3); renderAll(); if(!LOCAL_MODE) pushState();
+      let fx42 = '';
+      if(!p.fixedGoalPaid){ // 2回引かない
+        p.fixedGoalPaid = true;
+        p.fixedGoal = fixedTotal(p, 3); // 最終決算の画面で「ゴールで払い済み」と見せる
+        fx42 = fixedBlockHtml(p, 0, 3);
+      }
+      renderAll(); if(!LOCAL_MODE) pushState();
       if(!G.goalOrder.includes(p.id)) G.goalOrder.push(p.id);
-      const goalRank = G.goalOrder.indexOf(p.id) + 1;
+      const goalRank = Math.max(G.goalOrder.indexOf(p.id) + 1, _goalOthers + 1);
       const rankLabel = ['🥇 1番乗り！','🥈 2着！','🥉 3着！','4着','5着','6着'][goalRank-1] || `${goalRank}着`;
       showModal({type:'t-event', tag:`🎊 GOAL ${rankLabel}`, title:`${p.name} ゴール！`,
         desc:buildDesc(cell, (G.players.every(x=>x.isGoal||x.isBankrupt) ? '全員ゴールしました！<br>このあと最終清算です。' : '全員がゴールしたら最終清算が始まります。<br>まだのプレイヤーを待ちましょう。') + '<div style="margin-top:8px;font-size:12px;font-weight:800">3年目の固定費をここで払います</div>' + fx42),
@@ -8135,6 +8154,7 @@ function revealRankings(list) {
       <span style="color:var(--gold)">${fmtM(p.cash)}</span>
     </div>`).join('');
   document.getElementById('wov').classList.add('show');
+  try { hideCoach(); } catch(e){}
   const n = list.length;
   for(let k = 0; k < n; k++) {
     const idx = n - 1 - k;
@@ -8570,8 +8590,16 @@ function _merge3(base, mine, remote){
     const id = m && m.id; const b = bP.find(x => x && x.id === id), r = rP.find(x => x && x.id === id);
     if(!r) return m;
     if(_same(m, b)) return r;      // 自分は変えていない → サーバーの変更（便乗の売買など）を採用
-    return m;                       // 自分が変えた（手番の人の操作）→ 自分を採用
+    // 自分が変えた（手番の人の操作）→ 自分を採用。ただし「ゴールした」「破産した」はサーバー側が先なら消さない
+    let x = m;
+    if(r.isGoal && !m.isGoal) x = { ...x, isGoal:true, pos:Math.max(m.pos||0, r.pos||0), fixedGoalPaid: r.fixedGoalPaid || m.fixedGoalPaid, fixedGoal: r.fixedGoal != null ? r.fixedGoal : m.fixedGoal, cash: r.fixedGoalPaid && !m.fixedGoalPaid ? r.cash : m.cash };
+    if(r.isBankrupt && !m.isBankrupt) x = { ...x, isBankrupt:true };
+    return x;
   });
+  // ゴール順はどちらの記録も残す（サーバー側を先に）
+  const _go = v => Array.isArray(v) ? v : (v ? Object.values(v) : []);
+  const go = [..._go(remote.goalOrder)]; _go(mine.goalOrder).forEach(id => { if(!go.includes(id)) go.push(id); });
+  if(go.length) out.goalOrder = go;
   return out;
 }
 async function fbGetTagged(path){
@@ -10120,7 +10148,7 @@ async function showTurnAnnounce(player) {
       <div class="ta-name" style="--av-color:${col}">${player.name}</div>
       <div class="ta-label" style="color:${col}">のターン</div>
       ${isMe ? '<div class="ta-you-badge"><svg class="ic"><use href="#ic-dice"></use></svg> あなたのターンです！</div>' : (isBot ? '<div style="color:#fff;font-size:14px;font-weight:900;background:rgba(0,0,0,.25);padding:4px 12px;border-radius:8px">CPU が考え中…</div>' : '<div style="color:rgba(255,255,255,.45);font-size:13px;font-weight:900">操作を待っています...</div>')}
-      ${isMe ? '<div style="color:rgba(255,255,255,.85);font-size:13px;font-weight:900;margin-top:14px">画面をタップしてはじめる</div>' : ''}
+      ${isMe && _taNeedTap() ? '<div style="color:rgba(255,255,255,.85);font-size:13px;font-weight:900;margin-top:14px">画面をタップしてはじめる</div>' : ''}
     </div>`;
   document.body.appendChild(overlay);
 
@@ -10131,17 +10159,18 @@ async function showTurnAnnounce(player) {
       overlay.classList.add('out');
       setTimeout(() => { overlay.remove(); resolve(); }, 300);
     };
-    if(isMe) {
-      // 自分の番は時間制限なし：画面を受け取って準備ができたらタップ
+    if(isMe && _taNeedTap()) {
+      // 同じ画面で人が2人以上（手渡し）：画面を受け取って準備ができたらタップ
       overlay.style.cursor = 'pointer';
       overlay.addEventListener('click', close, {once:true});
     } else {
       // Bot・他の人の番は自動で閉じる（タップで早送りも可）
       overlay.addEventListener('click', close, {once:true});
-      setTimeout(close, isBot ? 2200 : 3200);
+      setTimeout(close, isMe ? 1400 : isBot ? 2200 : 3200); // 自分の番（オンライン・CPU戦）は自動で閉じる
     }
   });
 }
+function _taNeedTap(){ return LOCAL_MODE && G && G.players && G.players.filter(q => q && !q.isBot).length > 1; }
 
 // ═══════════════════════════════════════════
 //  スペクテーターカード（他プレイヤー行動表示）

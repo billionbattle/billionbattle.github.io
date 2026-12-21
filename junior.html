@@ -1036,13 +1036,14 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 #live-overlay > * { pointer-events:auto; }
 #live-overlay .lo-header { background:var(--border); border-radius:12px; padding:6px 10px; }
 #live-overlay .lo-who { color:#fff; }
-#live-overlay .lo-body { max-height:min(36vh, 36dvh); padding:12px 14px; box-shadow:0 -4px 0 rgba(0,0,0,.08), 6px 6px 0 var(--border); }
-#live-overlay .lo-acts { gap:6px; margin-top:10px; }
-#live-overlay .lo-acts .mbtn { padding:8px 10px; font-size:13px; }
+#live-overlay .lo-body { max-height:min(48vh, 48dvh); padding:12px 14px 0; overflow-x:hidden; box-shadow:0 -4px 0 rgba(0,0,0,.08), 6px 6px 0 var(--border); }
+#live-overlay .lo-acts { flex-direction:row; flex-wrap:wrap; justify-content:center; gap:6px; position:sticky; bottom:0; z-index:4; background:#fff; margin:10px -14px 0; padding:8px 14px 12px; border-top:2px solid #f1f5f9; box-shadow:0 -6px 10px -8px rgba(15,23,42,.22); }
+#live-overlay .lo-acts:empty { position:static; display:block; box-shadow:none; border-top:none; padding:0; margin:0; height:12px; }
+#live-overlay .lo-acts .mbtn { padding:8px 10px; font-size:13px; flex:1 1 110px; }
 /* PC・タブレット横（右に欄がある画面）：盤面に重ねず、右の欄の位置に出す */
 #live-overlay.side { right:auto; bottom:auto; padding:0; justify-content:flex-start; gap:8px; }
 #live-overlay.side .lo-header, #live-overlay.side .lo-body { max-width:none; width:100%; }
-#live-overlay.side .lo-body { max-height:none; flex:1; min-height:0; overflow-y:auto; box-shadow:6px 6px 0 var(--border); }
+#live-overlay.side .lo-body { max-height:none; flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; padding-bottom:0; box-shadow:6px 6px 0 var(--border); }
 #live-overlay.side.mini { bottom:auto; height:auto !important; }
 #live-overlay .lo-title { font-size:19px; margin-bottom:6px; }
 #live-overlay .lo-desc { font-size:13px; padding:9px 11px; }
@@ -1506,7 +1507,7 @@ body.peeking .mob-bottom { opacity:.22; pointer-events:none; }
 #cell-info-ov .ci-btn { margin-top:12px; width:100%; padding:10px; font-family:inherit; font-size:15px; font-weight:900; background:var(--gold); border:3px solid var(--border); border-radius:14px; box-shadow:0 3px 0 var(--border); cursor:pointer; }
 /* 最終清算は観戦者にも画面いっぱいで見せる */
 #live-overlay.final { inset:0; top:0; bottom:0 !important; left:0 !important; width:auto !important; height:auto !important; background:rgba(15,23,42,.72); justify-content:center; padding:16px; pointer-events:auto; }
-#live-overlay.final .lo-body { max-height:72vh; }
+#live-overlay.final .lo-body { max-height:min(76vh, 76dvh); padding-bottom:0; overflow-x:hidden; }
 /* ─── 通過ボーナス ─── */
 #pass-pop-bg{ position:fixed;inset:0;z-index:9994;background:rgba(45,52,54,.35);pointer-events:auto; }
 #pass-pop{ position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:9995;pointer-events:auto;background:#fff;border:4px solid var(--border);
@@ -2535,7 +2536,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="closeSettings();openRuleQuick({})" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button></div><div class="set-row" style="margin-top:8px"><div><div class="set-lbl">🏠 タイトルに戻る</div><div class="set-sub">ゲームをおわって最初の画面に戻ります</div></div><button onclick="closeSettings();goTitle()" style="background:#fee2e2;color:#b91c1c;border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">タイトルへ</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v81（かんたん版）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v82（かんたん版）</div>
   </div>
 </div>
 
@@ -2716,7 +2717,7 @@ function miniMapGo(i){
 }
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
-const APP_VERSION = 'v81';
+const APP_VERSION = 'v82';
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3111,8 +3112,10 @@ function log(html){
 // ─── 全員影響カット表示 ──────────────────────────────
 // changes = [{player, before, delta}]
 function showAllPlayerCut(title, changes, nextFn) {
-  const rows = changes.map(({player: op, before, delta}) => {
-    const after  = op.cash;
+  const _afterMap = changes.map(c => ({ op: c.player, after: c.player.cash }));
+  changes.forEach(c => { c.player.cash = c.before; }); // ボタンを押すまで現金表示を増やさない
+  const rows = changes.map(({player: op, before, delta}, _idx) => {
+    const after  = _afterMap[_idx].after;
     const sign   = delta >= 0 ? '+' : '';
     const deltaColor = delta >= 0 ? 'var(--green)' : 'var(--red)';
     const afterColor = after  >= 0 ? 'var(--green)' : 'var(--red)';
@@ -3155,7 +3158,7 @@ function showAllPlayerCut(title, changes, nextFn) {
     title,
     desc: `<div style="margin:-4px 0">${rows}</div>`,
     eff: '', effc: 'gold',
-    acts: [{lbl:'確認！', p:true, fn:()=>{ closeModal(); nextFn(); }}]
+    acts: [{lbl:'受け取る / 確認！', p:true, fn:()=>{ _afterMap.forEach(x => { x.op.cash = x.after; }); renderAll(); closeModal(); nextFn(); }}]
   });
 }
 
@@ -3285,7 +3288,7 @@ function modeExplainHtml(short){
         🚦 給料・決算・保険・最終清算はふつうと同じ</div>`
     : `<div style="background:#f0f9ff;border:3px solid var(--blue);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.7;text-align:left;margin-top:8px">
         <strong>🐢 ふつうモード</strong>（じっくり）<br>
-        🎲 サイコロ<strong>1個</strong>で進む<br>
+        🎲 サイコロ<strong>1個（1〜6の目）</strong>で進む<br>
         💹 <strong>売買タイムは📈市場マスと🚦強制ストップだけ</strong><br>
         📈 市場マスに止まると、先に相場が変わる</div>`;
 }
@@ -3439,7 +3442,7 @@ function rqPages(o){
        ${MC(3,'いいことカード')}${MC(21,'ピンチカード')}${MC(6,'NISAつみたて')}
        ${MC(5,'固定費を払う')}${MC(9,'安全資産を買う')}${MC(15,'分けて持つボーナス')}
      </div>
-     <div class="rq-mstop"><i>11</i><b>🚦 1年目終わり（決算）</b><span>強制ストップ：出た目の余りは消えて全員ここで止まり、給料・配当・国債のお金をもらう（ショートのサイコロは0〜6の目が出ます）</span></div>
+     <div class="rq-mstop"><i>11</i><b>🚦 1年目終わり（決算）</b><span>強制ストップ：出た目の余りは消えて全員ここで止まり、給料・配当・国債のお金をもらう（ふつうは1〜6の目×1個、ショートは0〜6の目×2個）</span></div>
      <p class="rq-p">むずかしい言葉は、出てくるたびに下にひとこと説明が出ます。</p>`,
 
     `<div class="rq-t">株は<em>安く買って、高く売る</em></div>
@@ -4249,7 +4252,7 @@ function showCellInfo(idx){
     const bodyHtml = cellArtHtml(def.i===6?'nisa':def.type)
       + `<div style="font-size:15px;font-weight:900;margin-bottom:6px">${def.sub}</div>`
       + (def.isMarket ? '<div style="font-size:12px;font-weight:800;margin-bottom:6px">市場マス：止まると相場が変わり、そのあと売買タイム</div>' : '')
-      + buildDesc(def, '');
+      + (def.info ? `<div style="text-align:left; font-size:11px; color:var(--text2); background:#f1f5f9; padding:8px; border-radius:8px; border:1px dashed #cbd5e1; margin-top:8px">💡 <strong>金融ワンポイント解説</strong><br>${def.info}</div>` : '');
     ov.innerHTML = `<div class="ci-card"><div class="ci-tag">マス${def.i}の説明</div><div class="ci-ttl">${escHtml(String(def.name).replace(/<[^>]+>/g,''))}</div><div>${bodyHtml}</div><button class="ci-btn" onclick="document.getElementById('cell-info-ov')?.remove()">閉じる</button></div>`;
     document.body.appendChild(ov);
 }
@@ -4350,7 +4353,7 @@ function renderAll(){
       mobDiceArea.style.opacity = mobActive ? '1' : '0.45';
       mobDiceArea.style.pointerEvents = mobActive ? 'auto' : 'none';
       const mh = document.getElementById('mob-roll-hint');
-      if(mh && !isMoving) mh.textContent = curP.isBot ? 'CPU' : (mobActive ? '振る！' : '相手の番');
+      if(mh && !isMoving) mh.textContent = curP.isBot ? 'CPU' : (mobActive ? (isShortMode() ? '0〜6×2' : '振る！') : '相手の番');
     }
   }
 }
@@ -5191,7 +5194,7 @@ function jrFixedIntroSvg(){
     + `<text x="0" y="81" font-size="11" font-weight="900" fill="#2d3436">まとめ払い</text><rect x="74" y="70" width="64" height="14" rx="4" fill="#c4b5fd" stroke="#2d3436" stroke-width="1.8"/><text x="144" y="81" font-size="11" font-weight="900" fill="#6d28d9">-4万円</text>`
     + `</svg>`;
 }
-function passPop(p, name, amt, note){
+function passPop(p, name, amt, note, onCommit){
   if(amt > 0) p.earned = (p.earned||0) + amt;
   document.getElementById('move-banner')?.remove();
   document.getElementById('pass-pop')?.remove();
@@ -5205,17 +5208,19 @@ function passPop(p, name, amt, note){
   }
   const el = document.createElement('div');
   el.id = 'pass-pop';
-  el.innerHTML = `<div class="pp-tag">${amt > 0 ? '🎉 通過ボーナスをもらった！' : '通過！'}</div><div class="pp-name">${escHtml(name)}</div>`
-    + (amt > 0 ? `<div class="pp-amt">+${fmtM(amt)}</div><div class="pp-who">${escHtml(p.name)}　現金 ${fmtM(p.cash)}</div>`
+  const afterCashPP = (typeof onCommit === 'function') ? (p.cash + amt) : p.cash;
+  el.innerHTML = `<div class="pp-tag">${amt > 0 ? '🎉 通過ボーナス！' : '通過！'}</div><div class="pp-name">${escHtml(name)}</div>`
+    + (amt > 0 ? `<div class="pp-amt">+${fmtM(amt)}</div><div class="pp-who">${escHtml(p.name)}　現金 ${fmtM(p.cash)} → ${fmtM(afterCashPP)}</div>`
                : `<div class="pp-no">${escHtml(note||'対象外')}</div>`)
     + (isHuman ? `<button id="pp-ok-btn" type="button" style="margin-top:10px;padding:10px 26px;font-family:inherit;font-size:15px;font-weight:900;background:var(--gold);border:3px solid var(--border);border-radius:14px;box-shadow:0 3px 0 var(--border);cursor:pointer;pointer-events:auto;position:relative;z-index:2">${amt > 0 ? '受け取る' : 'OK'}</button>` : '');
   document.body.appendChild(el);
-  broadcastLive({ type: amt>0?'t-event':'t-info', tag:'通過ボーナス', title:`${name}${amt>0?'をもらった！':'（対象外）'}`, desc: amt>0 ? `${p.name} 現金 ${fmtM(p.cash)}` : (note||''), eff: amt>0 ? `+${fmtM(amt)}` : '', effc:'plus' }, false).catch(()=>{});
+  broadcastLive({ type: amt>0?'t-event':'t-info', tag:'通過ボーナス', title:`${name}${amt>0?'をもらった！':'（対象外）'}`, desc: amt>0 ? `${p.name} 現金 ${fmtM(afterCashPP)}` : (note||''), eff: amt>0 ? `+${fmtM(amt)}` : '', effc:'plus' }, false).catch(()=>{});
   return new Promise(r => {
     const onKey = (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closePop(); } };
     const closePop = () => {
       if(el._closed) return; el._closed = true;
       document.removeEventListener('keydown', onKey);
+      if(typeof onCommit === 'function') onCommit();
       if(bg) bg.remove();
       el.classList.add('out'); setTimeout(() => { el.remove(); r(); }, 220);
     };
@@ -5296,6 +5301,10 @@ async function onRoll(){
   for(let s=0;s<roll;s++){ _dest = Math.min(_dest+1, 43); if(_dest===11 || _dest===25 || _dest===43) break; }
   showMoveBanner(p, roll, _dest, _two ? `${r1}＋${r2}＝` : '');
   await sleep(fx(600));
+  // ショートモードで0が出たときの案内（0＋0以外の片方0でもわかりやすく）
+  if(_two && (r1 === 0 || r2 === 0) && roll > 0) {
+    toast(`0の目が出た！（ショートは0〜6の目×2個：${r1}＋${r2}＝${roll}マス進む）`);
+  }
   // 0＋0：その場から動かない。ふつうのマスならもう一度その効果、決算・通過マスなどは何もしない
   if(roll === 0){
     const c0 = CELLS[p.pos];
@@ -5326,7 +5335,7 @@ async function onRoll(){
     
     // 通過ボーナス
     if(p.pos===20 && s < roll - 1) {
-        if(p.job==='emp') { p.cash += 500000; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過ボーナス <span class="lp">+¥500,000</span>`); renderAll(); await passPop(p, '中間ボーナス', 500000); }
+        if(p.job==='emp') { await passPop(p, '中間ボーナス', 500000, '', () => { p.cash += 500000; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過ボーナス <span class="lp">+¥500,000</span>`); renderAll(); }); }
         else await passPop(p, '中間ボーナス', 0, p.job==='inv' ? '投資家はもらえません（会社員だけ）' : 'フリーターはもらえません（会社員だけ）');
     }
     if(p.pos===17 && s < roll - 1) {
@@ -5346,7 +5355,7 @@ async function onRoll(){
         renderAll();
     }
     if(p.pos===35 && s < roll - 1) {
-        if(p.job==='emp') { p.cash += 1000000; p.gotRetire = true; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過退職金 <span class="lp">+¥1,000,000</span>`); renderAll(); await passPop(p, '退職金', 1000000); }
+        if(p.job==='emp') { await passPop(p, '退職金', 1000000, '', () => { p.cash += 1000000; p.gotRetire = true; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過退職金 <span class="lp">+¥1,000,000</span>`); renderAll(); }); }
         else await passPop(p, '退職金', 0, p.job==='inv' ? '投資家はもらえません（会社員だけ）' : 'フリーターはもらえません（会社員だけ）');
     }
     if(p.pos===43) break;
@@ -6871,15 +6880,14 @@ async function drawEventCard(p, cell, nextFn) {
 
     } else if(ec.type === 'promo') {
       if(p.job==='emp') {
-        p.cash+=400000; ec.val=400000;
-        showModal({type:'t-event', tag:'出世！', title:'課長に昇進！🎉', desc:buildDesc(cell, ec.desc), eff:'+400,000円', effc:'plus', acts:[{lbl:'やった！',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
+        ec.val=400000;
+        showModal({type:'t-event', tag:'出世！', title:'課長に昇進！🎉', desc:buildDesc(cell, ec.desc), eff:'+400,000円', effc:'plus', acts:[{lbl:'受け取る（+40万円）',p:true,fn:()=>{p.cash+=400000; renderAll(); closeModal();nextFn();}}]}); return;
       } else if(p.job==='fre') {
         p.job='emp';
-        // 退職金マス(34)を既に通過済みで復帰した場合は、退職金200万を一時金として支給（遅い復帰でも価値が出る）
-        let _retireNote = '';
-        if(p.pos > 35 && !p.gotRetire){ p.cash += 1000000; p.gotRetire = true; _retireNote = '<br><strong style="color:var(--green)">退職金マスを過ぎての復職のため、再就職一時金200万円を支給！</strong>'; }
+        const _grantRetire = (p.pos > 35 && !p.gotRetire);
+        const _retireNote = _grantRetire ? '<br><strong style="color:var(--green)">退職金マスを過ぎての復職のため、再就職一時金100万円を支給！</strong>' : '';
         renderAll(); if(!LOCAL_MODE) pushState();
-        showModal({type:'t-event', tag:'出世！', title:'会社員に復帰！', desc:buildDesc(cell, 'フリーターから会社員に昇格！今後は会社員として給料・ボーナスを受け取れます。'+_retireNote), eff: _retireNote? '再就職一時金 +2,000,000円':'会社員に復帰！', effc:'plus', acts:[{lbl:'やった！',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
+        showModal({type:'t-event', tag:'出世！', title:'会社員に復帰！', desc:buildDesc(cell, 'フリーターから会社員に昇格！今後は会社員として給料・ボーナスを受け取れます。'+_retireNote), eff: _grantRetire ? '再就職一時金 +1,000,000円':'会社員に復帰！', effc:'plus', acts:[{lbl:_grantRetire ? '受け取る' : 'やった！',p:true,fn:()=>{ if(_grantRetire){ p.cash += 1000000; p.gotRetire = true; renderAll(); if(!LOCAL_MODE) pushState(); } closeModal();nextFn();}}]}); return;
       } else {
         showModal({type:'t-info', tag:'出世', title:'投資家は効果なし', desc:buildDesc(cell, ec.desc), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
       }
@@ -6913,8 +6921,7 @@ async function drawEventCard(p, cell, nextFn) {
       showModal({type:'t-event', tag:'相場チェンジ', title:'だれの相場を決める？', desc:buildDesc(cell,ec.desc), acts:tActs}); return;
 
     } else if(ec.type === 'cashSelf') {
-      p.cash += ec.val; renderAll();
-      showModal({type:'t-event', tag:'固定費見直し', title:ec.name, desc:buildDesc(cell, ec.desc), eff:`+${fmtM(ec.val)}`, effc:'plus', acts:[{lbl:'やった！',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
+      showModal({type:'t-event', tag:'固定費見直し', title:ec.name, desc:buildDesc(cell, ec.desc), eff:`+${fmtM(ec.val)}`, effc:'plus', acts:[{lbl:`受け取る（+${fmtM(ec.val)}）`,p:true,fn:()=>{p.cash += ec.val; renderAll(); closeModal();nextFn();}}]}); return;
     } else if(ec.type === 'dbldiv') { p.divMod=2;
     } else if(ec.type === 'nodiv')  { p.divMod=0;
     } else if(ec.type === 'estDisc'){ p.estDisc=true;
@@ -7065,7 +7072,8 @@ async function processCell(p, cell){
         }
         renderAll(); if(!LOCAL_MODE) pushState();
       };
-      showModal({type: r14<=2 ? 't-happen' : 't-event', tag:cell.name, title:t14, desc: flow14 + val14Html + `<div style="font-size:12px;color:var(--text2);line-height:1.6">${note14}</div>` + buildDesc(cell, ''), eff:e14, effc:c14, acts:[{lbl: (isCashMode14 && applyCash14 > 0) ? '受け取る' : 'OK', p:true, fn:()=>{ commit14(); closeModal(); nextFn(); }}]});
+      const info14Html = cell.info ? `<div style="text-align:left; font-size:11px; color:var(--text2); background:#f1f5f9; padding:8px; border-radius:8px; border:1px dashed #cbd5e1; margin-top:10px">💡 <strong>金融ワンポイント解説</strong><br>${cell.info}</div>` : '';
+      showModal({type: r14<=2 ? 't-happen' : 't-event', tag:cell.name, title:t14, desc: flow14 + val14Html + `<div style="font-size:12px;color:var(--text2);line-height:1.6">${note14}</div>` + info14Html, eff:e14, effc:c14, acts:[{lbl: (isCashMode14 && applyCash14 > 0) ? '受け取る' : 'OK', p:true, fn:()=>{ commit14(); closeModal(); nextFn(); }}]});
       break;
     }
     case 15: {
@@ -7158,15 +7166,17 @@ async function processCell(p, cell){
       const gain28 = bu28 * 10000;
       const debt28 = Math.max(0, -p.cash);
       const pay28 = debt28 > 0 ? Math.max(10000, Math.round((debt28 * 0.1) / 10000) * 10000) : 0;
-      const before28 = p.cash;
-      p.cash += gain28 - pay28; if(pay28 > 0) p.paidInterest = (p.paidInterest || 0) + pay28;
-      renderAll(); if(!LOCAL_MODE) pushState();
+      const delta28 = gain28 - pay28;
       const lines28 = [];
       lines28.push(bu28 > 0 ? `国債 ${bu28}口 × 1万円 ＝ <strong style="color:var(--green)">+${fmtM(gain28)}</strong>（利子が増えた）` : '国債なし：ボーナスなし');
       lines28.push(debt28 > 0 ? `借金 ${fmtM(debt28)} × 10% ＝ <strong style="color:var(--red)">-${fmtM(pay28)}</strong>（かえす利子が増えた）` : '借金なし：支払いなし');
       showModal({type: pay28 > gain28 ? 't-happen' : 't-event', tag:cell.name, title: pay28 > gain28 ? '金利上昇…借金の利子が重い' : '金利上昇！', desc:buildDesc(cell, lines28.map(x=>`<div style="text-align:left;font-size:13px;font-weight:800;line-height:1.7">・${x}</div>`).join('') + `<div style="margin-top:6px;font-size:12px;color:var(--text2)">金利が上がると、貸している人は得、借りている人は損。</div>`),
-        eff: `${p.cash - before28 >= 0 ? '+' : '-'}${fmtM(Math.abs(p.cash - before28))}`, effc: p.cash >= before28 ? 'plus' : 'minus',
-        acts:[{lbl:'OK',p:true,fn:()=>{closeModal(); afterForcedPayment(p, nextFn);}}]});
+        eff: `${delta28 >= 0 ? '+' : '-'}${fmtM(Math.abs(delta28))}`, effc: delta28 >= 0 ? 'plus' : 'minus',
+        acts:[{lbl: delta28 > 0 ? '受け取る' : 'OK',p:true,fn:()=>{
+          p.cash += delta28; if(pay28 > 0) p.paidInterest = (p.paidInterest || 0) + pay28;
+          renderAll(); if(!LOCAL_MODE) pushState();
+          closeModal(); afterForcedPayment(p, nextFn);
+        }}]});
       break;
     }
     // case 29（不動産売却5倍）はイベントカード併設マスへ（上の event ブロック＋ comboOriginalThenMarket で処理）
@@ -7325,16 +7335,23 @@ async function processCell(p, cell){
       break;
     }
     case 33: {
-      // 遺産相続：サイコロ×30万円（30万〜180万円）
       const r33 = await rollDiceExcitement('ボーナス＆NISA', buildDesc(cell, 'サイコロの目×10万円をもらえます！'));
-      const amt33 = r33 * 100000; p.cash += amt33; p.earned = (p.earned||0) + amt33;
-      log(`<span style="color:${p.color.bg}">${p.name}</span> ボーナス +${fmtM(amt33)}`);
-      renderAll(); if(!LOCAL_MODE) pushState();
-      showModal({type:'t-event', tag:cell.name, title:`🎲${r33}　ボーナス ${fmtM(amt33)}！`, desc:buildDesc(cell), eff:`+${amt33.toLocaleString()}円`, effc:'plus', acts:[{lbl:'ありがとう',p:true,fn:()=>{closeModal(); promptNisa(p, cell, nextFn);}}]});
+      const amt33 = r33 * 100000;
+      showModal({type:'t-event', tag:cell.name, title:`🎲${r33}　ボーナス ${fmtM(amt33)}！`, desc:buildDesc(cell), eff:`+${amt33.toLocaleString()}円`, effc:'plus', acts:[{lbl:`受け取る（+${fmtM(amt33)}）`,p:true,fn:()=>{
+        p.cash += amt33; p.earned = (p.earned||0) + amt33;
+        log(`<span style="color:${p.color.bg}">${p.name}</span> ボーナス +${fmtM(amt33)}`);
+        renderAll(); if(!LOCAL_MODE) pushState();
+        closeModal(); promptNisa(p, cell, nextFn);
+      }}]});
       break;
     }
     case 34: 
-      if(p.job==='emp') { p.cash+=1000000; p.earned=(p.earned||0)+1000000; p.gotRetire = true; showModal({type:'t-event', tag:cell.name, title:'退職金支給！', desc:buildDesc(cell), eff:'+1,000,000円', effc:'plus', acts:[{lbl:'最高！',p:true,fn:()=>{closeModal();nextFn();}}]}); }
+      if(p.job==='emp') { showModal({type:'t-event', tag:cell.name, title:'退職金支給！', desc:buildDesc(cell), eff:'+1,000,000円', effc:'plus', acts:[{lbl:'受け取る（+100万円）',p:true,fn:()=>{
+        p.cash+=1000000; p.earned=(p.earned||0)+1000000; p.gotRetire = true;
+        log(`<span style="color:${p.color.bg}">${p.name}</span> 退職金 <span class="lp">+¥1,000,000</span>`);
+        renderAll(); if(!LOCAL_MODE) pushState();
+        closeModal();nextFn();
+      }}]}); }
       else { showModal({type:'t-info', tag:cell.name, title: p.job==='fre' ? 'フリーターは対象外' : '投資家は対象外', desc:buildDesc(cell, '退職金は<strong>会社員だけ</strong>がもらえます。'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); } break;
     // case 35（旧:国債売却2倍）・case 38（旧:ふるさと納税）はイベントカードマスへ転用（上の case 3/11/16/31/35/38 で処理）
     case 36: promptBuyGold(p, cell, nextFn); break;

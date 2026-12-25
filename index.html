@@ -2498,7 +2498,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v83（2026.12.26）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v84（2026.12.26）</div>
   </div>
 </div>
 
@@ -2607,6 +2607,7 @@ const REAL_MARKET_POOL = [
 // ★ ゲーム進行中は G.realMode を最優先（オンラインでも全端末で同じ相場になる）。
 //    ゲーム開始前（設定中）は端末ローカルの window._realMode を参照。
 function activeMarketPool(){
+  if(isShortMode()) return REAL_MARKET_POOL; // ショートは毎ターン相場が動くので、いつも安定寄り（2026-12-26決定）
   const r = (typeof G!=='undefined' && G && G.realMode!=null) ? G.realMode : window._realMode;
   return r ? REAL_MARKET_POOL : MARKET_POOL;
 }
@@ -2688,7 +2689,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v83'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v84'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3180,8 +3181,17 @@ function closeSettings() {
 }
 function toggleBeginner() { toggleBeginnerBar(); }
 
+// ショート：市場マス以外でも、毎ターン相場が最大1段階だけ動く（安定に戻りやすい。長い目で見ると 安定55%・インフレ/デフレ各18%・ハイパー/深刻なデフレ各4%）
+function shortMarketStep(){
+  const i = Math.max(0, MARKETS.findIndex(m => m.id === G.market.id)), r = Math.random();
+  if(i === 2) return MARKETS[r < 0.2 ? 1 : r < 0.4 ? 3 : 2];
+  if(i === 1) return MARKETS[r < 0.6 ? 2 : r < 0.85 ? 1 : 0];
+  if(i === 3) return MARKETS[r < 0.6 ? 2 : r < 0.85 ? 3 : 4];
+  return MARKETS[r < 0.7 ? (i === 0 ? 1 : 3) : i];
+}
 // ─── リアル志向モード（ローカル設定画面）──────────────
 function toggleRealMode() {
+  if(isShortMode()) { toast('📊 ショートモードは、いつもリアル志向（安定寄り）の相場です'); return; }
   window._realMode = !window._realMode;
   _syncRealModeUI();
   toast(window._realMode ? '📊 リアル志向モード ON（相場が安定寄り）' : '📊 リアル志向モード OFF（通常の相場）');
@@ -3189,8 +3199,9 @@ function toggleRealMode() {
 function _syncRealModeUI() {
   const bar = document.getElementById('real-bar-title');
   const st  = document.getElementById('real-bar-title-state');
-  if(bar) { bar.classList.toggle('on', !!window._realMode); bar.classList.toggle('off', !window._realMode); }
-  if(st)  st.textContent = window._realMode ? 'ON' : 'OFF';
+  const on = !!window._realMode || !!window._shortMode;
+  if(bar) { bar.classList.toggle('on', on); bar.classList.toggle('off', !on); }
+  if(st)  st.textContent = on ? 'ON' : 'OFF';
 }
 
 // ─── ショートモード（約15〜20分）─────────────────────
@@ -3201,12 +3212,13 @@ function isShortMode(){ return (typeof G!=='undefined' && G && G.players && G.pl
 function toggleShortMode(){
   window._shortMode = !window._shortMode;
   _syncShortModeUI();
-  toast(window._shortMode ? '⏱️ ショートモード ON（サイコロ2個・どのマスでも売買OK）' : '⏱️ ショートモード OFF（通常の長さ）');
+  toast(window._shortMode ? '⏱️ ショートモード ON（サイコロ2個・毎ターン相場が動いて売買OK）' : '⏱️ ショートモード OFF（通常の長さ）');
 }
 function _syncShortModeUI(){
   const bar = document.getElementById('short-bar-title'), st = document.getElementById('short-bar-title-state');
   if(bar) { bar.classList.toggle('on', !!window._shortMode); bar.classList.toggle('off', !window._shortMode); }
   if(st)  st.textContent = window._shortMode ? 'ON' : 'OFF';
+  _syncRealModeUI();
 }
 let _shortModeWait = false;
 async function toggleShortModeWait(){
@@ -3220,8 +3232,9 @@ function _syncShortModeWaitUI(){
   const bar = document.getElementById('short-bar-wait'), st = document.getElementById('short-bar-wait-state'), desc = document.getElementById('short-bar-wait-desc');
   if(bar) { bar.classList.toggle('on', !!_shortModeWait); bar.classList.toggle('off', !_shortModeWait); }
   if(st)  st.textContent = _shortModeWait ? 'ON' : 'OFF';
-  if(desc) desc.textContent = isHost ? 'サイコロ2個・どのマスでも株の売買OK。タップで切り替え（ホスト）'
-    : (_shortModeWait ? 'ON：サイコロ2個・どのマスでも売買OK（ホスト設定）' : 'OFF：通常の長さ（ホスト設定）');
+  _syncRealModeWaitUI();
+  if(desc) desc.textContent = isHost ? 'サイコロ2個・毎ターン相場が動いて売買OK。タップで切り替え（ホスト）'
+    : (_shortModeWait ? 'ON：サイコロ2個・毎ターン相場が動いて売買OK（ホスト設定）' : 'OFF：通常の長さ（ホスト設定）');
 }
 // モードの違いの説明（開始時のカード・遊び方スライドで共通）
 // 手持ち資産のミニ表示（カードを引く前・結果の画面で、何を持っていて何が変わるかを見せる）
@@ -3251,7 +3264,7 @@ function modeExplainHtml(short){
         💹 <strong>売買タイムは📈市場マスと🚦強制ストップだけ</strong><br>
         📈 市場マスに止まると、先に相場が変わる</div>`;
 }
-// ショートモード：市場マス以外に止まったときの「取引チャンス」（相場はそのまま・ルーレットなし）
+// ショートモード：市場マス以外に止まったときの「取引チャンス」（相場は最大1段階だけ動く・ルーレットなし）
 // ショートモード：株の売買タイムから、そのマスの買い物（金・不動産・NISA・未上場株）に戻れるようにする
 // 上限：NISAは1年ごとに上限（1年目20万・2年目40万・3年目60万。その年のマスに何回止まっても合計で）／未上場株は1人3口まで（フリーターは5口）
 // 金・不動産は何度でも買える（売買タイムから戻って買い足しOK）
@@ -3278,9 +3291,14 @@ function cellBuyBack(p, cell){
 }
 function quickTradeChance(p, cell){
   const m = G.market;
+  const mv = window._mktMove && window._mktMove.to.id === m.id ? window._mktMove : null;
+  const mvUp = mv && mv.to.stockPrice > mv.from.stockPrice;
+  const mvTxt = mv && mv.to.id !== mv.from.id
+    ? `<strong style="color:${mvUp ? '#dc2626' : '#2563eb'}">相場が${mvUp ? '上がった' : '下がった'}！ ${fmtM(mv.from.stockPrice)} → ${fmtM(mv.to.stockPrice)}</strong>`
+    : '相場は<strong>そのまま</strong>';
   showModal({
     type:'t-info', tag:'💹 売買タイム', title:'株を売り買いする？',
-    desc:`⏱️ ショートモードは<strong>毎ターン売買タイム</strong>。ここは📈市場マスではないので<strong>相場はそのまま</strong>です。<br>
+    desc:`${mvTxt}<br>
       今の相場: <strong>${m.emoji} ${m.name}</strong>（${fmtM(m.stockPrice)}/10株）<br>
       現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span>　保有株: ${p.stocks}株<br>
       <small style="color:var(--text2)">安い相場で買って、高い相場で売るのが基本</small>`,
@@ -3309,6 +3327,7 @@ function quickTradeChance(p, cell){
 let _realModeWait = false;
 async function toggleRealModeWait() {
   if(!isHost) { toast('📊 リアル志向モードはホストが設定します'); return; }
+  if(_shortModeWait) { toast('📊 ショートモードは、いつもリアル志向（安定寄り）の相場です'); return; }
   _realModeWait = !_realModeWait;
   _syncRealModeWaitUI();
   toast(_realModeWait ? '📊 リアル志向モード ON' : '📊 リアル志向モード OFF');
@@ -3318,9 +3337,10 @@ function _syncRealModeWaitUI() {
   const bar  = document.getElementById('real-bar-wait');
   const st   = document.getElementById('real-bar-wait-state');
   const desc = document.getElementById('real-bar-wait-desc');
-  if(bar) { bar.classList.toggle('on', !!_realModeWait); bar.classList.toggle('off', !_realModeWait); }
-  if(st)  st.textContent = _realModeWait ? 'ON' : 'OFF';
-  if(desc) desc.textContent = isHost
+  const on = !!_realModeWait || !!_shortModeWait;
+  if(bar) { bar.classList.toggle('on', on); bar.classList.toggle('off', !on); }
+  if(st)  st.textContent = on ? 'ON' : 'OFF';
+  if(desc) desc.textContent = _shortModeWait ? 'ショートモードは、いつも安定寄りの相場です' : isHost
     ? '市場が安定寄りに。タップで切り替え（ホスト）'
     : (_realModeWait ? 'ON：相場が安定寄りです（ホスト設定）' : 'OFF：通常の相場です（ホスト設定）');
 }
@@ -5929,6 +5949,9 @@ async function checkMarket(p, cell){
           openTrade(p, cell, 'buy');
       }
   } else if(isShortMode() && cell && !p.isGoal && !p.isBankrupt) {
+      const from = G.market, to = shortMarketStep();
+      window._mktMove = { from, to };
+      if(to.id !== from.id){ G.market = to; updateMktDisplay(); log(`相場が動いた ${from.emoji} ${from.name} → ${to.emoji} ${to.name}（${fmtM(to.stockPrice)}/10株）`); }
       quickTradeChance(p, cell);
   } else { nextTurn(); }
 }

@@ -257,6 +257,27 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .wname { font-size: clamp(16px, 4vw, 24px); font-weight: 900; color: var(--text); background: var(--gold); padding: 10px 24px; border-radius: 30px; border: 4px solid var(--border); box-shadow: 4px 4px 0 var(--border); text-align:center;}
 .rank-list { display:flex; flex-direction:column; gap:10px; width:100%; max-width:400px; }
 .rank-item { background:#fff; border:3px solid var(--border); border-radius:12px; padding:12px; display:flex; justify-content:space-between; font-weight:900; box-shadow:4px 4px 0 var(--border);}
+/* ここぞの演出 */
+.bm{position:fixed;inset:0;z-index:9995;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(30,41,59,.78);animation:fadeIn .18s ease;cursor:pointer}
+.bm.out{opacity:0;transition:opacity .2s}
+.bm-rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,225,77,.55) 0 9deg,transparent 9deg 20deg);animation:bmSpin 18s linear infinite}
+.bm.t1 .bm-rays{display:none}.bm.t3 .bm-rays,.bm.t4 .bm-rays{background:repeating-conic-gradient(rgba(255,225,77,.95) 0 9deg,rgba(255,138,76,.75) 9deg 20deg)}
+.bm-card{position:relative;max-width:min(88vw,460px);background:var(--gold);border:5px solid var(--border);border-radius:24px;box-shadow:8px 8px 0 var(--border);padding:22px 24px;text-align:center;animation:bmPop .45s cubic-bezier(.2,1.6,.4,1)}
+.bm.t1 .bm-card{background:#fff}
+.bm-who{font-size:14px;font-weight:900;color:#475569}.bm-ttl{font-size:clamp(20px,6vw,32px);font-weight:900;color:#2d3436;line-height:1.3}
+.bm-amt{font-size:clamp(28px,9.5vw,52px);font-weight:900;color:#dc2626;white-space:nowrap;font-variant-numeric:tabular-nums}.bm-sub{font-size:12px;font-weight:800;color:#475569}
+.bm-conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9996}.bm-conf i{position:absolute;top:-20px;width:10px;height:14px;border:1.5px solid #2d3436;animation:bmFall 2.4s ease-in forwards}
+@keyframes bmSpin{to{transform:rotate(360deg)}}@keyframes bmPop{from{transform:scale(.4) rotate(-6deg);opacity:0}}@keyframes bmFall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.sb{margin-top:12px;background:#fff;border:3px solid #2d3436;border-radius:14px;padding:10px 12px;text-align:left}
+.sb-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;font-weight:900}.sb-h b{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sb-bar{position:relative;display:flex;height:26px;margin:6px 0;background:#f1f5f9;border:2.5px solid #2d3436;border-radius:8px;overflow:hidden}.sb-bar i{display:block;height:100%;border-right:1.5px solid #2d3436;box-sizing:border-box}
+.sb-bar i.new{animation:sbGrow .9s cubic-bezier(.2,.9,.3,1),sbFlash .5s .9s 2}.sb-bar u{position:absolute;top:0;bottom:0;border-left:3px dashed #2d3436}
+.sb-l{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;font-weight:800}.sb-l em{font-style:normal;color:#64748b;width:100%}.sb-l span>i{display:inline-block;width:9px;height:9px;border:1.5px solid #2d3436;margin-right:3px}
+@keyframes sbGrow{from{width:0}}@keyframes sbFlash{50%{filter:brightness(1.5)}}
+.rank-item{position:relative;overflow:hidden}.rank-item>span{position:relative;z-index:1}.rk-bar{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff1a8;transition:width 1.1s cubic-bezier(.2,.9,.3,1)}
+.rank-item.top{border-width:4px;background:#fffbe0}.rank-item.top.on{animation:bmPop .5s cubic-bezier(.2,1.6,.4,1)}.rank-item.top .rk-bar{background:var(--gold)}
+.rk-amt{color:#2d3436;font-variant-numeric:tabular-nums}.rk-amt{text-align:right}.rk-10{display:table;margin:2px 0 0 auto;font-size:10px;background:#dc2626;color:#fff;border-radius:8px;padding:1px 6px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){.bm-rays,.bm-card,.sb-bar i.new,.rank-item.top.on{animation:none}}
 .wagain-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
 .wagain { padding: 14px 36px; background: #fff; border: 4px solid var(--border); color: var(--text); font-size: 18px; font-weight: 900; cursor: pointer; border-radius: 24px; box-shadow: 0 6px 0 var(--border); font-family: 'M PLUS Rounded 1c', sans-serif; margin-top: 10px; }
 
@@ -2498,7 +2519,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v84（2026.12.26）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v85（2026.12.26）</div>
   </div>
 </div>
 
@@ -2607,7 +2628,7 @@ const REAL_MARKET_POOL = [
 // ★ ゲーム進行中は G.realMode を最優先（オンラインでも全端末で同じ相場になる）。
 //    ゲーム開始前（設定中）は端末ローカルの window._realMode を参照。
 function activeMarketPool(){
-  if(isShortMode()) return REAL_MARKET_POOL; // ショートは毎ターン相場が動くので、いつも安定寄り（2026-12-26決定）
+  if(isShortMode()) return REAL_MARKET_POOL; // ショートはいつもリアル志向（2026-12-26決定）
   const r = (typeof G!=='undefined' && G && G.realMode!=null) ? G.realMode : window._realMode;
   return r ? REAL_MARKET_POOL : MARKET_POOL;
 }
@@ -2689,7 +2710,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v84'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v85'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3181,14 +3202,6 @@ function closeSettings() {
 }
 function toggleBeginner() { toggleBeginnerBar(); }
 
-// ショート：市場マス以外でも、毎ターン相場が最大1段階だけ動く（安定に戻りやすい。長い目で見ると 安定55%・インフレ/デフレ各18%・ハイパー/深刻なデフレ各4%）
-function shortMarketStep(){
-  const i = Math.max(0, MARKETS.findIndex(m => m.id === G.market.id)), r = Math.random();
-  if(i === 2) return MARKETS[r < 0.2 ? 1 : r < 0.4 ? 3 : 2];
-  if(i === 1) return MARKETS[r < 0.6 ? 2 : r < 0.85 ? 1 : 0];
-  if(i === 3) return MARKETS[r < 0.6 ? 2 : r < 0.85 ? 3 : 4];
-  return MARKETS[r < 0.7 ? (i === 0 ? 1 : 3) : i];
-}
 // ─── リアル志向モード（ローカル設定画面）──────────────
 function toggleRealMode() {
   if(isShortMode()) { toast('📊 ショートモードは、いつもリアル志向（安定寄り）の相場です'); return; }
@@ -3212,7 +3225,7 @@ function isShortMode(){ return (typeof G!=='undefined' && G && G.players && G.pl
 function toggleShortMode(){
   window._shortMode = !window._shortMode;
   _syncShortModeUI();
-  toast(window._shortMode ? '⏱️ ショートモード ON（サイコロ2個・毎ターン相場が動いて売買OK）' : '⏱️ ショートモード OFF（通常の長さ）');
+  toast(window._shortMode ? '⏱️ ショートモード ON（サイコロ2個・どのマスでも売買OK）' : '⏱️ ショートモード OFF（通常の長さ）');
 }
 function _syncShortModeUI(){
   const bar = document.getElementById('short-bar-title'), st = document.getElementById('short-bar-title-state');
@@ -3233,8 +3246,8 @@ function _syncShortModeWaitUI(){
   if(bar) { bar.classList.toggle('on', !!_shortModeWait); bar.classList.toggle('off', !_shortModeWait); }
   if(st)  st.textContent = _shortModeWait ? 'ON' : 'OFF';
   _syncRealModeWaitUI();
-  if(desc) desc.textContent = isHost ? 'サイコロ2個・毎ターン相場が動いて売買OK。タップで切り替え（ホスト）'
-    : (_shortModeWait ? 'ON：サイコロ2個・毎ターン相場が動いて売買OK（ホスト設定）' : 'OFF：通常の長さ（ホスト設定）');
+  if(desc) desc.textContent = isHost ? 'サイコロ2個・どのマスでも売買OK。タップで切り替え（ホスト）'
+    : (_shortModeWait ? 'ON：サイコロ2個・どのマスでも売買OK（ホスト設定）' : 'OFF：通常の長さ（ホスト設定）');
 }
 // モードの違いの説明（開始時のカード・遊び方スライドで共通）
 // 手持ち資産のミニ表示（カードを引く前・結果の画面で、何を持っていて何が変わるかを見せる）
@@ -3264,7 +3277,7 @@ function modeExplainHtml(short){
         💹 <strong>売買タイムは📈市場マスと🚦強制ストップだけ</strong><br>
         📈 市場マスに止まると、先に相場が変わる</div>`;
 }
-// ショートモード：市場マス以外に止まったときの「取引チャンス」（相場は最大1段階だけ動く・ルーレットなし）
+// ショートモード：市場マス以外に止まったときの「取引チャンス」（相場はそのまま・ルーレットなし）
 // ショートモード：株の売買タイムから、そのマスの買い物（金・不動産・NISA・未上場株）に戻れるようにする
 // 上限：NISAは1年ごとに上限（1年目20万・2年目40万・3年目60万。その年のマスに何回止まっても合計で）／未上場株は1人3口まで（フリーターは5口）
 // 金・不動産は何度でも買える（売買タイムから戻って買い足しOK）
@@ -3291,14 +3304,9 @@ function cellBuyBack(p, cell){
 }
 function quickTradeChance(p, cell){
   const m = G.market;
-  const mv = window._mktMove && window._mktMove.to.id === m.id ? window._mktMove : null;
-  const mvUp = mv && mv.to.stockPrice > mv.from.stockPrice;
-  const mvTxt = mv && mv.to.id !== mv.from.id
-    ? `<strong style="color:${mvUp ? '#dc2626' : '#2563eb'}">相場が${mvUp ? '上がった' : '下がった'}！ ${fmtM(mv.from.stockPrice)} → ${fmtM(mv.to.stockPrice)}</strong>`
-    : '相場は<strong>そのまま</strong>';
   showModal({
     type:'t-info', tag:'💹 売買タイム', title:'株を売り買いする？',
-    desc:`${mvTxt}<br>
+    desc:`ここは📈市場マスではないので<strong>相場はそのまま</strong>です。<br>
       今の相場: <strong>${m.emoji} ${m.name}</strong>（${fmtM(m.stockPrice)}/10株）<br>
       現金: <span class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</span>　保有株: ${p.stocks}株<br>
       <small style="color:var(--text2)">安い相場で買って、高い相場で売るのが基本</small>`,
@@ -5754,6 +5762,7 @@ function cardTipHtml(name){
   return t ? `<div style="margin-top:8px;text-align:left;background:#ecfeff;border:2px solid #67e8f9;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;line-height:1.65"><strong style="display:inline-block;background:#0e7490;color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;font-size:11px">豆知識</strong>${t}</div>` : '';
 }
 function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', acts, fullScreen=false, isFinal=false, suppressBroadcast=false, human=false}){
+  try { checkTenMil(); } catch(e){}
   if(title && CARD_TIPS[title] && !String(desc).includes('>豆知識</strong>')) desc = String(desc) + cardTipHtml(title); // カードの結果に豆知識を添える
   if(title && CARD_ART[title] && !String(desc).includes('class="card-art"')) desc = cardArtHtml(title) + String(desc);
   { const JT = {'会社員→フリーターに…':'free','会社員に復帰！':'emp'}; if(title && JT[title] && !String(desc).includes('job-art')) desc = `<div class="card-art job">${JOB_ART[JT[title]]}</div>` + String(desc); } // カードの絵
@@ -5949,9 +5958,6 @@ async function checkMarket(p, cell){
           openTrade(p, cell, 'buy');
       }
   } else if(isShortMode() && cell && !p.isGoal && !p.isBankrupt) {
-      const from = G.market, to = shortMarketStep();
-      window._mktMove = { from, to };
-      if(to.id !== from.id){ G.market = to; updateMktDisplay(); log(`相場が動いた ${from.emoji} ${from.name} → ${to.emoji} ${to.name}（${fmtM(to.stockPrice)}/10株）`); }
       quickTradeChance(p, cell);
   } else { nextTurn(); }
 }
@@ -7683,6 +7689,73 @@ function applyDebtInterest(p) {
   }
 }
 
+// ═══ ここぞの演出（1,000万円突破・株で大もうけ・ユニコーン・優勝）═══
+// ふだんの画面は変えず、節目のときだけ全画面で見せる。タップで閉じる・自動でも閉じる。進行は止めない
+const _noMotion = () => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch(e){ return false; } };
+function confettiBurst(host, n){
+  if(_noMotion()) return;
+  const cols = ['#ffe14d','#ff6b6b','#4ade80','#60a5fa','#c084fc','#fff'];
+  const box = document.createElement('div'); box.className = 'bm-conf';
+  let h = '';
+  for(let i=0;i<n;i++){ h += `<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()*160-80)|0}px;--r:${(Math.random()*900+360)|0}deg;animation-delay:${(Math.random()*.7).toFixed(2)}s;animation-duration:${(1.8+Math.random()*1.4).toFixed(2)}s;${i%3?'':'border-radius:50%;'}"></i>`; }
+  box.innerHTML = h; host.appendChild(box); setTimeout(() => box.remove(), 4500);
+}
+let _bmQ = [], _bmOn = false;
+function bigMoment(b){ _bmQ.push(b); if(!_bmOn) _bmNext(); }
+function _bmNext(){
+  const b = _bmQ.shift(); if(!b){ _bmOn = false; return; }
+  _bmOn = true;
+  const t = Math.max(1, Math.min(4, b.tier|0));
+  const el = document.createElement('div'); el.id = 'big-moment'; el.className = 'bm t' + t;
+  el.innerHTML = `<div class="bm-rays"></div><div class="bm-card"><div class="bm-who">${escHtml(b.who||'')}</div><div class="bm-ttl">${escHtml(b.title||'')}</div><div class="bm-amt" data-cu="${+b.amt||0}" data-pre="${b.plus?'+':''}">${b.plus?'+':''}${fmtM(+b.amt||0)}</div><div class="bm-sub">${escHtml(b.sub||'')}</div></div>`;
+  document.body.appendChild(el); confettiBurst(el, [0,24,45,80,110][t]); runCountUps(el);
+  let done = false; const end = () => { if(done) return; done = true; el.classList.add('out'); setTimeout(() => { el.remove(); _bmNext(); }, 220); };
+  el.onclick = end; setTimeout(end, fx([0,1900,2300,2900,3200][t]));
+}
+// 演出を出して、オンラインの観戦者にも次の画面といっしょに送る
+function bigMomentAll(b){ bigMoment(b); if(!LOCAL_MODE) (window._bigPend = window._bigPend || []).push(b); }
+// 数字を0（またはdata-from）から数え上げる。最初から最終の数字を入れておくので、動かなくても正しく見える
+function runCountUps(root){
+  if(_noMotion()) return;
+  (root||document).querySelectorAll('[data-cu]').forEach(e => {
+    if(e._cu) return; e._cu = 1;
+    const to = +e.dataset.cu, from = +(e.dataset.from||0), pre = e.dataset.pre||'', D = fx(+(e.dataset.ms||1000)), t0 = performance.now();
+    const f = () => { const k = Math.min(1, (performance.now()-t0)/D), q = 1-Math.pow(1-k,3); const v = k>=1 ? to : Math.round((from+(to-from)*q)/1000)*1000;
+      e.textContent = pre + fmtM(v); if(k < 1 && e.isConnected) requestAnimationFrame(f); };
+    f();
+  });
+}
+// 株の売却もうけ：100万・200万・500万以上で段階的に
+function stockWin(p, profit){
+  profit = Math.round(profit); if(profit < 1000000) return;
+  const t = profit >= 5000000 ? 3 : profit >= 2000000 ? 2 : 1;
+  bigMomentAll({ who:p.name, title:['','株で大もうけ！','株で200万円超え！','株で500万円超え！！'][t], amt:profit, plus:true, tier:t, sub:'買った値段との差（もうけ）' });
+}
+// いまの資産の目安（株は今の相場、ほかは買った値段。未上場株は入れない）
+function netNow(p){
+  return (p.cash||0) + (p.stocks||0)/10*((G.market&&G.market.stockPrice)||0) + pEstates(p).reduce((a,e)=>a+(e.price||0),0)
+    + pBonds(p).reduce((a,b)=>a+(b.units||b.qty||0)*BOND_UNIT,0) + (p.gold||0)*GOLD_UNIT + (p.nisaAmt||0);
+}
+function checkTenMil(){
+  if(!G || !G.players || !G.players.length || G.gameOver || !(LOCAL_MODE || window._mySettlementActive || isMyTurn())) return;
+  const p = window._settleP || G.players[G.ci]; if(!p || p.isBankrupt) return;
+  if((G.turn||0) <= 1) window._ms10 = {};
+  const seen = window._ms10 = window._ms10 || {};
+  if(p.ms10 || seen[p.id]) return;
+  const v = netNow(p); if(v < 10000000) return;
+  p.ms10 = true; seen[p.id] = 1;
+  bigMomentAll({ who:p.name, title:'資産1,000万円 突破！', amt:v, tier:3, sub:p.isBot ? 'ライバルが大台に乗った' : '大台に乗った！' });
+}
+// 最終清算：資産が積み上がっていく棒（点線＝1,000万円）
+const SETTLE_SEG = [['start','現金','#fde047'],['stocks','株','#f87171'],['bonds','国債','#60a5fa'],['estates','不動産','#4ade80'],['ipo','未上場株','#c084fc'],['gold','金','#fbbf24'],['nisa','NISA','#2dd4bf']];
+function settleBarHtml(p, key){
+  const k = p.brk || {}, seg = SETTLE_SEG.filter(x => (k[x[0]]||0) > 0), sum = seg.reduce((a,x)=>a+k[x[0]],0), max = Math.max(sum, 10000000)*1.04;
+  const now = p.cash, from = key ? now - (k[key]||0) : 0;
+  return `<div class="sb"><div class="sb-h"><span>${key ? 'ここまでの合計' : '最終の資産'}</span><b data-cu="${now}" data-from="${from}">${fmtM(now)}</b></div>
+    <div class="sb-bar">${seg.map(x => `<i class="${x[0]===key?'new':''}" style="width:${(k[x[0]]/max*100).toFixed(2)}%;background:${x[2]}"></i>`).join('')}<u style="left:${(10000000/max*100).toFixed(2)}%"></u></div>
+    <div class="sb-l"><em>点線＝1,000万円</em>${seg.map(x => `<span><i style="background:${x[2]}"></i>${x[1]} ${fmtM(k[x[0]])}</span>`).join('')}${(k.start||0) < 0 ? `<span class="lm">はじめの借金 -${fmtM(-k.start)}</span>` : ''}</div></div>`;
+}
+
 // ─── プレイヤー個別清算 ───
 // ふりかえり用：株の「買った値段の合計（取得原価）」と「売って確定したもうけ」を記録
 function stkBuy(p, q, cost){ p.stkCost = (p.stkCost || 0) + cost; }
@@ -7690,10 +7763,11 @@ function stkSell(p, q, proceeds){
   const have = (p.stocks || 0) + q; // 売る前の株数
   const avg = have > 0 ? (p.stkCost || 0) / have : 0;
   p.stkPL = (p.stkPL || 0) + (proceeds - avg * q);
+  try { stockWin(p, proceeds - avg * q); } catch(e){}
   p.stkCost = Math.max(0, (p.stkCost || 0) - avg * q);
 }
 async function settlePlayer(p) {
-  const c = p.color;
+  const c = p.color; window._settleP = p;
   const plan = (G.settlementPlan || {})[p.id] || {};
   // ふりかえり用の内訳（清算前の現金と、資産ごとの換金額）
   p.brk = { start: p.cash, stocks: 0, bonds: 0, estates: 0, ipo: 0, ipoHad: p.ipo || 0, gold: 0, nisa: 0, interest: 0,
@@ -7738,6 +7812,7 @@ async function settlePlayer(p) {
     const stocks = p.stocks;
     const div = Math.floor(stocks/10) * DIV_PER_10 * (p.divMod || 1);
     const sv  = (stocks/10) * market.stockPrice;
+    try { stockWin(p, div + sv - (p.stkCost || 0)); } catch(e){}
     p.cash += div + sv; p.stocks = 0; p.divMod = 1; p.brk.stocks = div + sv;
     log(`<span style="color:${c.bg}">${p.name}</span> 株清算 <span class="lp">+${fmtM(div+sv)}</span>`);
     await waitForSettleAction({
@@ -7753,7 +7828,7 @@ async function settlePlayer(p) {
         株売却: <span class="lp">+${fmtM(sv)}</span>`,
       eff:`+${fmtM(div+sv)}`, effc:'plus',
       acts:[{lbl:'受け取る ✓', p:true, fn:()=>renderAll()}]
-    }, p.id);
+    }, p.id, 'stocks');
   }
 
   // ④ 国債清算
@@ -7768,7 +7843,7 @@ async function settlePlayer(p) {
       desc: bondMsgs.map(m=>`・${m}`).join('<br>'),
       eff: bondGain>0 ? `+${fmtM(bondGain)}` : '', effc:'plus',
       acts:[{lbl:'受け取る ✓', p:true, fn:()=>renderAll()}]
-    }, p.id);
+    }, p.id, 'bonds');
   }
 
   // ⑤ 不動産清算
@@ -7787,7 +7862,7 @@ async function settlePlayer(p) {
       desc: estLines.join('<br>'),
       eff:`+${fmtM(estTotal)}`, effc:'plus',
       acts:[{lbl:'売却完了 ✓', p:true, fn:()=>renderAll()}]
-    }, p.id);
+    }, p.id, 'estates');
   }
 
   // ⑥ 未上場株（IPO）判定
@@ -7799,6 +7874,7 @@ async function settlePlayer(p) {
     // 判定はみんな同じ：🎲5で上場(200万/口)、🎲6でユニコーン(2000万/口)
     const isFre = p.job === 'fre';
     const uni = roll === 6;   // ユニコーン（フリーターも同じ判定）
+    if(uni) bigMomentAll({ who:p.name, title:'ユニコーン企業！！', amt:ipoCount*20000000, plus:true, tier:4, sub:`未上場株${ipoCount}口が100倍に` });
     if(uni) window._achUnicorn = true; // やりこみ実績「ユニコーンハンター」用
     const ipoOK = roll >= 5;  // 上場以上
     const iv = uni ? ipoCount*20000000 : (ipoOK ? ipoCount*2000000 : 0);
@@ -7813,7 +7889,7 @@ async function settlePlayer(p) {
             : `${ipoCount}口の投資が全て水の泡...`,
       eff: iv>0 ? `+${fmtM(iv)}` : '0円（倒産）', effc: iv>0?'plus':'minus',
       acts:[{lbl:'OK', p:true, fn:()=>renderAll()}]
-    }, p.id);
+    }, p.id, 'ipo');
   }
 
   // ⑦ 金（ゴールド）清算
@@ -7828,7 +7904,7 @@ async function settlePlayer(p) {
       desc:`${goldCount}口 × ${fmtM(gp)}/口`,
       eff:`+${fmtM(gv)}`, effc:'plus',
       acts:[{lbl:'売却完了 ✓', p:true, fn:()=>renderAll()}]
-    }, p.id);
+    }, p.id, 'gold');
   }
 
   // ⑧ 積立NISA満期
@@ -7842,7 +7918,7 @@ async function settlePlayer(p) {
       desc:`積立額 ${fmtM(nisaAmt)} → ${fmtM(nv)} で受け取り（早く積み立てた分ほど大きく増えた）`,
       eff:`+${fmtM(nv)}`, effc:'plus',
       acts:[{lbl:'受け取る ✓', p:true, fn:()=>renderAll()}]
-    }, p.id);
+    }, p.id, 'nisa');
   }
 
   // ⑨ 借金利子
@@ -7857,15 +7933,16 @@ async function settlePlayer(p) {
     type:'t-event', tag:`✅ ${p.name} 清算完了`, fullScreen:true, isFinal:true,
     title:`✅ ${p.name} の決算完了！`,
     desc:`<div style="text-align:center;margin:8px 0">
-        <div style="font-size:32px;font-weight:900;color:${c.bg};margin-bottom:6px">${fmtM(p.cash)}</div>
+        <div class="ta-koma" style="margin-bottom:4px">${komaSvg(c.bg, 54)}</div>${settleBarHtml(p, '')}
         ${interestPaid>0?`<div style="font-size:13px;color:var(--red);margin-top:4px">（借金利子 -${fmtM(interestPaid)} 引き後）</div>`:''}
         <div style="margin-top:14px;background:#f0fdf4;border:2px solid #4ade80;border-radius:12px;padding:10px;font-size:13px;font-weight:900;color:#166534">
-          ✓ ${p.name} の清算が完了しました！<br>次のプレイヤーへ画面を渡してください
+          ✓ ${p.name} の清算が完了しました！${LOCAL_MODE && G.players.filter(x=>!x.isBot).length > 1 ? '<br>次のプレイヤーへ画面を渡してください' : ''}
         </div>
       </div>`,
     eff:'', effc:'gold',
-    acts:[{lbl:'次のプレイヤーへ →', p:true}]
+    acts:[{lbl:'次へ →', p:true}]
   }, p.id);
+  window._settleP = null;
 }
 
 // ─── 最終清算メイン ───
@@ -7985,7 +8062,8 @@ function waitForPlayerSettlement(playerId) {
 }
 
 // ── 清算アクションを対象プレイヤーが操作（他デバイスは waitForPlayerSettlement で待機）──
-function waitForSettleAction(modalOpts, settlePlayerId) {
+function waitForSettleAction(modalOpts, settlePlayerId, barKey) {
+  if(barKey){ const _p = G.players.find(x => x.id === settlePlayerId); if(_p) modalOpts = { ...modalOpts, desc: (modalOpts.desc||'') + settleBarHtml(_p, barKey) }; }
   return new Promise(resolve => {
     const isMyAction = LOCAL_MODE || settlePlayerId === null || settlePlayerId === myId || (isHost && !!G.players.find(pl => pl.id === settlePlayerId)?.isBot); // オンラインのCPUはホストが代行して演出・共有する
     if(!isMyAction) { resolve(); return; }
@@ -7998,6 +8076,7 @@ function waitForSettleAction(modalOpts, settlePlayerId) {
       }
     }));
     showModal({...modalOpts, acts});
+    setTimeout(() => runCountUps(document.getElementById('modal')), 60);
   });
 }
 
@@ -8174,10 +8253,11 @@ function revealRankings(list) {
   const rk = document.getElementById('rankings');
   wname.textContent = '🥁 1位は…？';
   rk.innerHTML = list.map((p,i) => `
-    <div class="rank-item" data-i="${i}" style="opacity:0;transform:translateY(18px) scale(.96);transition:opacity .6s, transform .6s">
-      <span>${medals[i]||`${i+1}位`} ${sanitizeName(p.name)}${p.forfeited?' 🔌':p.isBankrupt?' 💥':''} <small style="opacity:.7">${jobName(p.job)}</small></span>
-      <span style="color:var(--gold)">${fmtM(p.cash)}</span>
+    <div class="rank-item${i===0?' top':''}" data-i="${i}" style="opacity:0;transform:translateY(18px) scale(.96);transition:opacity .6s, transform .6s">
+      <div class="rk-bar"></div><span>${medals[i]||`${i+1}位`} ${sanitizeName(p.name)}${p.forfeited?' 🔌':p.isBankrupt?' 💥':''} <small style="opacity:.7">${jobName(p.job)}</small></span>
+      <span class="rk-amt"><b>${fmtM(p.cash)}</b>${p.cash >= 10000000 ? '<small class="rk-10">1,000万超え</small>' : ''}</span>
     </div>`).join('');
+  const rkMax = Math.max(1, ...list.map(p => p.cash || 0));
   document.getElementById('wov').classList.add('show');
   try { hideCoach(); } catch(e){}
   const n = list.length;
@@ -8185,8 +8265,13 @@ function revealRankings(list) {
     const idx = n - 1 - k;
     setTimeout(() => {
       const el = rk.querySelector(`[data-i="${idx}"]`);
-      if(el) { el.style.opacity = '1'; el.style.transform = 'none'; }
+      if(el) {
+        el.style.opacity = '1'; el.style.transform = 'none'; el.classList.add('on');
+        const bar = el.querySelector('.rk-bar'); if(bar) bar.style.width = Math.max(0, (list[idx].cash||0) / rkMax * 100) + '%';
+        const b = el.querySelector('.rk-amt b'); if(b){ b.dataset.cu = list[idx].cash || 0; b.dataset.ms = idx === 0 ? 1600 : 900; runCountUps(el); }
+      }
       if(idx === 0) {
+        confettiBurst(document.body, 110);
         wname.textContent = `🏆 ${sanitizeName(list[0].name)}（${list[0].job==='emp'?'会社員':list[0].job==='fre'?'フリーター':'投資家'}）`;
         try { if(typeof showReflection === 'function') setTimeout(showReflection, 1200); } catch(e) {}
       }
@@ -8760,7 +8845,7 @@ async function broadcastLive(data, fullScreen=false) {
   const src = (window._mySettlementActive && window._botActorOverride) ? window._botActorOverride : G.players[G.ci];
   try {
     await fbSet(`rooms/${roomCode}/live`, {
-      ...data, fullScreen, ts: Date.now(),
+      ...data, ...(window._bigPend && window._bigPend.length ? { _big: window._bigPend.splice(0) } : {}), fullScreen, ts: Date.now(),
       liveId: `${myId}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`, // 端末の時計がずれても新着を取りこぼさないためのID
       playerName: src?.name,
       playerColor: src?.color?.bg || '#888'
@@ -10253,6 +10338,7 @@ function showSpectatorCard(live) {
       la.innerHTML = acts.map((l,i)=>`<span class="mbtn ${i===0?'mbtn-p':'mbtn-s'}">${escHtml(String(l))}</span>`).join('');
     }
     const lf = document.getElementById('lo-footer');
+    try { _toArray(live._big).forEach(bigMoment); } catch(e){}
     if(lf) lf.textContent = live._modal ? `👀 ${sanitizeName(live.playerName||'?')} さんが選んでいます` : '👀 観戦中';
     ov.classList.add('show'); ov.classList.toggle('final', !!(live._final || window._settlementStarted)); _applyLiveMini();
     ov.onclick = null;

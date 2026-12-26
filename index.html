@@ -839,7 +839,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .room-info-pill:hover { background:#f8fafc; }
 
 .toast {
-  position:fixed;top:max(70px, var(--coach-b,0px));left:50%;transform:translateX(-50%);
+  position:fixed;top:max(70px, calc(max(64px, var(--coach-b,0px)) + var(--cr-h,0px)));left:50%;transform:translateX(-50%);
   background:var(--text);color:#fff;padding:10px 24px;border-radius:30px;
   font-size:14px;font-weight:900;z-index:1000;
   animation:toastIn .3s ease both, toastOut .3s ease 2.7s both;
@@ -1369,6 +1369,7 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .mbtn.mbtn-dis::after{content:attr(data-why);position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:9.5px;font-weight:800;color:var(--text2);white-space:nowrap}
 #mbox.bot-turn .macts .mbtn{pointer-events:none}
 #mbox.bot-turn .macts::before{content:'CPUが考え中…';display:block;width:100%;text-align:center;font-size:12px;font-weight:900;color:var(--text2);margin-bottom:4px}
+body:has(.toast) #move-banner{margin-top:56px} /* 短いお知らせが出ている間は、その下に */
 #choice-res{position:fixed;left:0;right:0;top:max(calc(env(safe-area-inset-top,0px) + 64px), var(--coach-b,0px));transition:top .25s;z-index:9800;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 #choice-res .cr-item{display:flex;align-items:center;gap:8px;max-width:min(92vw,460px);background:#fff;border:3px solid var(--border);border-radius:16px;box-shadow:4px 4px 0 var(--border);padding:7px 14px;opacity:0;transform:translateY(-16px);transition:opacity .25s,transform .25s}
 #choice-res .cr-item.show{opacity:1;transform:none}
@@ -2209,7 +2210,7 @@ budoux/module/parser.js:
         <button class="cnt-btn active" onclick="setBotLevelWait('normal')">ふつう</button>
         <button class="cnt-btn" onclick="setBotLevelWait('hard')">つよい</button>
       </div>
-      <div style="font-size:10px;font-weight:700;color:var(--text2);margin-bottom:10px;text-align:center;line-height:1.5">かんたん=現金の範囲／ふつう=ほどほど借金／<strong style="color:var(--red)">つよい=限界まで借金して投資</strong></div>
+      <div style="font-size:10px;font-weight:700;color:var(--text2);margin-bottom:10px;text-align:center;line-height:1.5">かんたん=現金の範囲／ふつう=ほどほど借金／<strong style="color:var(--red)">つよい=株が安いときだけ借りて攻める</strong></div>
       <button class="ob-btn ob-btn-gold" id="start-btn" onclick="hostStartGame()" disabled>
         ゲームを開始する
       </button>
@@ -2519,7 +2520,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v91（2026.12.26）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v92（2026.12.26）</div>
   </div>
 </div>
 
@@ -2710,7 +2711,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v91'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v92'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -5080,6 +5081,14 @@ function botCanAfford(p, cost){
   const interest = Math.floor(debtAmt * intRate);
   return (p.cash - cost - interest) >= botDebtFloor(p);
 }
+// つよいCPUが株のために借りる下限。上限まで借りるのは損なので、株が安いときだけ・利子に見合う分だけ借りる（2026-12-26決定）
+//   投資家（利子20%）：3万円以下のときだけ上限の3割まで／会社員・フリーター（利子が低い）：3万円以下は5割、5万円は2割まで
+//   金利上昇マス（24・29）の手前と、金利上昇カードの間は、その半分。7万円以上では借りない
+function botSmartFloor(p, price){
+  let r = hasCredit(p) ? (price <= 30000 ? 0.5 : price <= 50000 ? 0.2 : 0) : (price <= 30000 ? 0.3 : 0);
+  if(G.highInt || (p.pos >= 16 && p.pos < 29)) r /= 2;
+  return Math.round(botDebtFloor(p) * r);
+}
 // その株価で、現金が floor を下回らない範囲で買える最大ロット数（1ロット=10株=price円・利子も考慮）
 function botAffordableLots(p, price, floor){
   const intRate = botIntRate(p);
@@ -5161,7 +5170,7 @@ function botPickButton(btns){
   // ── 難易度は「借金してでも積極投資するか」で差別化 ──
   //   easy   = 現金の範囲で少しだけ（借金しない・弱い）
   //   normal = ほどほどに借金して投資（中程度）
-  //   hard   = 借金上限ギリギリまで投資（ガンガン借金スタイル＝強い）
+  //   hard   = 相場を見て、得になる分だけ借りる（botSmartFloor）
   const tq = document.getElementById('tq');
   if(tq){
     const buy = find(['株を買う']), sell = find(['株を売る']), end = find(['終了']);
@@ -5169,7 +5178,7 @@ function botPickButton(btns){
     const floorMax = botDebtFloor(p); // 借金できる下限（負の値）
     let floor, prob, maxLots;
     if(lv==='easy'){       floor = 0;                     prob = p.job==='inv'?0.4:0.2;  maxLots = 2;  }   // 借金なし
-    else if(lv==='hard'){  floor = floorMax;              prob = p.job==='inv'?0.97:0.85; maxLots = 99; }  // 限界まで借金
+    else if(lv==='hard'){  floor = botSmartFloor(p, price); prob = p.job==='inv'?0.97:0.85; maxLots = 99; }  // 安いときだけ、ほどほどに借金
     else {                 floor = Math.floor(floorMax/2); prob = p.job==='inv'?0.8:0.55; maxLots = 5;  }   // ほどほど借金
     // 相場で意欲を補正：安い相場は買い増し、高い相場は買い控え
     if(price <= 30000) prob = Math.min(1, prob + 0.1);
@@ -5201,7 +5210,7 @@ function botPickButton(btns){
   const passInv = find(['投資を終了','終了して次へ']);
   if(passInv){
     const fbuy = find(['株を買う']);
-    if(lv==='hard' && fbuy && botCanAfford(p, (G.market?.stockPrice||50000)*2) && Math.random()<0.6) return fbuy;
+    if(lv==='hard' && fbuy && botAffordableLots(p, G.market?.stockPrice||50000, botSmartFloor(p, G.market?.stockPrice||50000)) >= 2 && Math.random()<0.6) return fbuy;
     return passInv;
   }
   // 保険：現金に余裕があれば加入（hard/normalは積極、easyは半々）
@@ -5217,7 +5226,7 @@ function botPickButton(btns){
   if(iqIn && find(['買う'])){
     const isFre = p.job === 'fre', unit = isFre ? 100000 : 200000, room = (isFre ? 5 : 3) - (p.ipo || 0);
     let want = lv==='hard' ? room : lv==='normal' ? Math.min(2, room) : (Math.random() < 0.4 ? Math.min(1, room) : 0);
-    while(want > 0 && !(lv==='hard' ? botCanAfford(p, want*unit) : (p.cash - want*unit >= 50000))) want--;
+    while(want > 0 && !(lv==='hard' ? (botCanAfford(p, want*unit) && p.cash - want*unit >= botDebtFloor(p) * 0.6) : (p.cash - want*unit >= 50000))) want--;
     if(want > 0){ iqIn.value = want; return find(['買う']); }
     return find(['買わない']) || btns[btns.length-1];
   }

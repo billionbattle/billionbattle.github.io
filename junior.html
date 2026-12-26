@@ -872,7 +872,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .room-info-pill:hover { background:#f8fafc; }
 
 .toast {
-  position:fixed;top:70px;left:50%;transform:translateX(-50%);
+  position:fixed;top:max(70px, calc(max(64px, var(--coach-b,0px)) + var(--cr-h,0px)));left:50%;transform:translateX(-50%);
   background:var(--text);color:#fff;padding:10px 24px;border-radius:30px;
   font-size:14px;font-weight:900;z-index:1000;
   animation:toastIn .3s ease both, toastOut .3s ease 2.7s both;
@@ -1384,7 +1384,8 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .mbtn.mbtn-dis::after{content:attr(data-why);position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:9.5px;font-weight:800;color:var(--text2);white-space:nowrap}
 #mbox.bot-turn .macts .mbtn{pointer-events:none}
 #mbox.bot-turn .macts::before{content:'CPUが考え中…';display:block;width:100%;text-align:center;font-size:12px;font-weight:900;color:var(--text2);margin-bottom:4px}
-#choice-res{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:9800;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+body:has(.toast) #move-banner{margin-top:56px} /* 短いお知らせが出ている間は、その下に */
+#choice-res{position:fixed;left:0;right:0;top:max(calc(env(safe-area-inset-top,0px) + 64px), var(--coach-b,0px));transition:top .25s;z-index:9800;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 #choice-res .cr-item{display:flex;align-items:center;gap:8px;max-width:min(92vw,460px);background:#fff;border:3px solid var(--border);border-radius:16px;box-shadow:4px 4px 0 var(--border);padding:7px 14px;opacity:0;transform:translateY(-16px);transition:opacity .25s,transform .25s}
 #choice-res .cr-item.show{opacity:1;transform:none}
 #choice-res .cr-koma{flex:none;line-height:0}
@@ -1606,8 +1607,8 @@ body.peeking .mob-bottom { opacity:.22; pointer-events:none; }
 @media (max-height:620px){ .rq-t{ font-size:17px;margin-bottom:6px; } .rq-body{ padding-top:10px; } .rq-p{ font-size:12.5px;line-height:1.55; } }
 @media (min-width:700px) and (max-width:1024px) and (orientation:portrait){ #board-mobile .tok.koma, #board-mobile.fit .mob-cell .tw .tok.koma { width:40px !important; height:52px !important; font-size:16px; margin-left:-14px; } }
 /* コーチ吹き出し */
-#coach-bubble{ position:fixed;left:50%;top:12px;transform:translateX(-50%) translateY(-160%);
-  z-index:9400;max-width:92%;
+#coach-bubble{ position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%) translateY(-160%);
+  z-index:9400;width:max-content;max-width:min(94vw,520px);box-sizing:border-box;
   background:#fffbeb;border:3px solid var(--border);border-radius:16px;
   box-shadow:4px 4px 0 var(--border);padding:10px 14px;
   display:flex;align-items:center;gap:10px;cursor:pointer;
@@ -2536,7 +2537,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="closeSettings();openRuleQuick({})" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button></div><div class="set-row" style="margin-top:8px"><div><div class="set-lbl">🏠 タイトルに戻る</div><div class="set-sub">ゲームをおわって最初の画面に戻ります</div></div><button onclick="closeSettings();goTitle()" style="background:#fee2e2;color:#b91c1c;border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">タイトルへ</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v91（かんたん版）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v92（かんたん版）</div>
   </div>
 </div>
 
@@ -2717,7 +2718,7 @@ function miniMapGo(i){
 }
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
-const APP_VERSION = 'v91';
+const APP_VERSION = 'v92';
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3605,12 +3606,14 @@ function showCoach(html, ms){
   el.classList.remove('show');
   void el.offsetWidth;
   el.classList.add('show');
+  document.documentElement.style.setProperty('--coach-b', (el.offsetTop + el.offsetHeight + 12) + 'px'); // ほかの表示はこの下に出す
   if(_coachTimer) clearTimeout(_coachTimer);
   if(ms) _coachTimer = setTimeout(hideCoach, ms);
 }
 function hideCoach(){
   const el = document.getElementById('coach-bubble');
   if(el) el.classList.remove('show');
+  document.documentElement.style.removeProperty('--coach-b');
   if(_coachTimer){ clearTimeout(_coachTimer); _coachTimer = null; }
 }
 
@@ -5241,7 +5244,7 @@ function showMoveBanner(p, roll, dest, dicePrefix='') {
   const _dstTxt = (dest===11 || dest===25 || dest===43) ? stopTxt : `${stopTxt}「${escHtml(_nm)}」`;
   const b = document.createElement('div');
   b.id = 'move-banner';
-  b.style.cssText = 'position:fixed;left:0;right:0;top:12%;z-index:950;pointer-events:none;display:flex;justify-content:center';
+  b.style.cssText = 'position:fixed;left:0;right:0;top:max(12%, calc(max(64px, var(--coach-b,0px)) + var(--cr-h,0px)));z-index:950;pointer-events:none;display:flex;justify-content:center';
   b.innerHTML = `<div style="background:#fff;border:4px solid var(--border);border-radius:20px;box-shadow:6px 6px 0 var(--border);
       padding:10px 22px;text-align:center;font-weight:900;min-width:220px;max-width:88vw;animation:bounceIn .35s ease both">
     <div style="font-size:13px;color:${p.color?.bg||'#333'}">${escHtml(p.name)}</div>
@@ -5794,9 +5797,12 @@ function showChoiceResult(name, color, label){
   el.querySelector('strong').textContent = `「${String(label).slice(0, 40)}」を選んだ`;
   box.appendChild(el);
   while(box.children.length > 3) box.firstChild.remove();
+  // 「○マス進む」の表示が、この表示の下に出るように高さを伝える
+  const syncH = () => document.documentElement.style.setProperty('--cr-h', box.children.length ? (box.offsetHeight + 10) + 'px' : '0px');
+  syncH();
   requestAnimationFrame(() => el.classList.add('show'));
   const ms = document.body.classList.contains('peeking') ? 7000 : 4500;
-  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, ms);
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => { el.remove(); syncH(); }, 300); }, ms);
 }
 const _CHOICE_SKIP = /^(OK|次へ|閉じる|わかった|はじめる|受け取る|払う)/;
 document.addEventListener('click', e => {

@@ -2519,7 +2519,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v87（2026.12.26）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v88（2026.12.26）</div>
   </div>
 </div>
 
@@ -2563,12 +2563,12 @@ const CELLS = [
   {i:21, type:'happen', name:'市場が荒れている', sub:'ハプニングカード', forced:false, info:'金融ショックが来た！ハプニングカードを引きます。保険加入状況で被害が変わります。'},
   {i:22, type:'tax',    name:'確定申告忘れる', sub:'会社員-5万/他-20万', forced:false, info:'【金融知識】会社員は会社が「年末調整」で税金を計算してくれますが、副業や投資のもうけ・自営業の収入は自分で「確定申告」が必要。申告を忘れると、本来の税金に加えて無申告加算税（15〜30%）や延滞税がかかります。'},
   {i:23, type:'event',  name:'宝くじ', sub:'1口1万円・1等5000万', forced:false, info:'【金融知識】宝くじは法律で、当せん金の合計が売上の半分以下と決まっています。たくさん買うほど、平均すると損をします。'},
-  {i:24, type:'rate', name:'【通過】金利上昇', sub:'国債+／借金の20%を払う', forced:false, info:'通り過ぎるだけでも効きます。【金融知識】金利が上がると、お金を貸している人（国債・預金）は利子が増えて得をし、お金を借りている人（ローン・借金）は返す利子が増えて損をします。'},
+  {i:24, type:'rate', name:'【通過】金利上昇', sub:'借金の20%を払う', forced:false, info:'通り過ぎるだけでも効きます。借金がなければ影響なし。【金融知識】金利が上がると、お金を借りている人（ローン・借金）は返す利子が増えて損をします。'},
   {i:25, type:'forced', name:'強制ストップ', sub:'2年目終わり', forced:true, info:'2年目の決算。ハプニング発生後、給料を受け取ります。その後投資メニューが開きます。'},
   {i:26, type:'tax',    name:'連帯保証人', sub:'友達破産-30万/市場', isMarket:true, forced:false, info:'他人の借金を肩代わりするリスク。保証人には要注意！'},
   {i:27, type:'event',  name:'女性首相誕生', sub:'全員ボーナス', forced:false, info:'歴史的快挙で市場がご祝儀相場に！全員にボーナスが配られます。'},
   {i:28, type:'ipo',    name:'未上場株', sub:'ゴールで判定', forced:false, info:'【金融知識】IPO株（未上場株）は、上場すれば何倍にも跳ね上がりますが、上場できず紙切れになるリスクもあります。'},
-  {i:29, type:'market', name:'金利上昇', sub:'国債+／借金の20%を払う', forced:false, info:'【金融知識】金利が上がると、お金を貸している人（国債・預金）は利子が増えて得をし、お金を借りている人（ローン・借金）は返す利子が増えて損をします。'},
+  {i:29, type:'rate', name:'【通過】金利上昇', sub:'借金の20%を払う', forced:false, info:'通り過ぎるだけでも効きます。借金がなければ影響なし。【金融知識】金利が上がると、お金を借りている人（ローン・借金）は返す利子が増えて損をします。'},
   {i:30, type:'event',  name:'不動産売却＋イベント', sub:'5倍売却＋カード', forced:false, info:'イベントカードを引き、所有不動産を5倍で売却できる。'},
   {i:31, type:'happen', name:'ハプニング', sub:'カードを引く', forced:false, info:'予期せぬトラブルが発生します。'},
   {i:32, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
@@ -2643,7 +2643,7 @@ const EVTS = [
   {name:'株主優待②', desc:'不動産を買うとき10万円引きで購入可能。（条件：株10株以上）', type:'estDisc', cond:'stocks10'},
   {name:'不動産価格上昇', desc:'保有カード。カード入手時または強制ストップ到達時に、不動産1軒を購入金額の４倍で売ることができる（1回のみ）。', type:'estBonus'},
   {name:'相場チェンジ', desc:'プレイヤーを一人指定し、そのプレイヤーの次の市場取引の市場状態を指定できる。', type:'mktControl'},
-  {name:'金利上昇', desc:'借金がある人は全員、借金が10%増える。次からの借金の利子も上がる（投資家30%・会社員10%）。', type:'intUp'},
+  {name:'金利上昇', desc:'国債を持っている人は全員、1口につき6万円もらう。借金がある人は全員、借金が10%増え、次からの借金の利子も上がる（投資家30%・会社員10%）。', type:'intUp'},
   {name:'マイナス金利政策', desc:'金利上昇状態であれば、金利上昇の効果が終了する。', type:'intDown'},
   {name:'クラウドファンディング', desc:'他全員から15万円ずつ集められる。', type:'collect', val:150000},
   {name:'利回り上昇', desc:'持っている国債の利子が10%上昇する。（条件：国債1口以上）', type:'bondUp', cond:'bonds10'},
@@ -2710,7 +2710,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v87'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v88'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -4187,7 +4187,7 @@ function fitPcBoard(){
 // ─── マスの名前：文節の区切り（|）でだけ改行する。「会社の飲/み会」のような変な改行をなくす ───
 const CELL_LBL = {1:'就職・|独立祝い',2:'会社の|飲み会',3:'イベント|カード',4:'競馬に|行った',5:'スマホ代の|見直し',6:'積立NISA|開始',7:'単発の|副業',8:'社内コンペ|入賞',9:'不動産を|買える',
   10:'イベント|カード',12:'サブスク|の見直し',13:'サウナで|整う',14:'決算|発表',15:'奪い取り|チャンス',16:'イベント|カード',17:'【通過】|2年目給料',18:'ビット|コイン',19:'AIに職を|奪われる',20:'【通過】|中間ボーナス',
-  21:'市場が|荒れている',22:'確定申告|忘れる',23:'宝くじ',24:'【通過】|金利上昇',26:'連帯|保証人',27:'女性首相|誕生',28:'未上場株',29:'金利|上昇',30:'不動産売却|＋イベント',31:'ハプニング',32:'イベント|カード',33:'火災|発生',34:'遺産|相続',
+  21:'市場が|荒れている',22:'確定申告|忘れる',23:'宝くじ',24:'【通過】|金利上昇',26:'連帯|保証人',27:'女性首相|誕生',28:'未上場株',29:'【通過】|金利上昇',30:'不動産売却|＋イベント',31:'ハプニング',32:'イベント|カード',33:'火災|発生',34:'遺産|相続',
   35:'【通過】|退職金',36:'保険の|見直し',37:'金を|買える',38:'市場が|荒れている',39:'ふるさと|納税',40:'財政|悪化',41:'株価|大暴落',42:'インフレで|目減り'};
 function cellLbl(d){
   const raw = CELL_LBL[d.i] || String(d.name || '').replace(/<[^>]+>/g, '');
@@ -5422,9 +5422,9 @@ async function onRoll(){
         }
         renderAll();
     }
-    if(p.pos===24 && s < roll - 1) { // 通過でも金利上昇（2026-12-26決定）
-        if(p.cash < 0 || pBonds(p).some(b => (b.units||0) > 0)) await new Promise(r => rateUpCell(p, CELLS[24], r));
-        else await passPop(p, '金利上昇', 0, '借金も国債もないので影響なし');
+    if((p.pos===24 || p.pos===29) && s < roll - 1) { // 通過でも金利上昇（2026-12-26決定）
+        if(p.cash < 0) await new Promise(r => rateUpCell(p, CELLS[p.pos], r));
+        else await passPop(p, '金利上昇', 0, '借金がないので影響なし');
     }
     if(p.pos===35 && s < roll - 1) {
         if(p.job==='emp') { p.cash += 2000000; p.gotRetire = true; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過退職金 <span class="lp">+¥2,000,000</span>`); renderAll(); await passPop(p, '退職金', 2000000); }
@@ -5634,8 +5634,8 @@ function resolveBondsAndGetLines(p, isGoal=false) {
     // b.int は購入時 1年債0.1・2年債0.2。イベント「利回り上昇/下落」で±0.1 される → その差分を利率に上乗せ
     const bump = (typeof b.int === 'number') ? (b.int - (b.type==='1yr' ? 0.1 : 0.2)) : 0;
     if(isGoal) {
-      // ゴール精算：1年債は短期扱い×1.1、2年債は満期×1.3（＋利回りカードの増減）
-      let amt = Math.round(b.units * BOND_UNIT * ((b.type==='1yr' ? 1.1 : 1.3) + bump));
+      // ゴール精算：1年債は満期×1.25、2年債は満期×1.3（＋利回りカードの増減）
+      let amt = Math.round(b.units * BOND_UNIT * ((b.type==='1yr' ? 1.25 : 1.3) + bump));
       p.cash += amt; lines.push({label:`${b.type==='1yr'?'1年':'2年'}国債満期`, amount:amt});
       p.bonds[bi] = null;
     } else {
@@ -7223,6 +7223,9 @@ async function drawEventCard(p, cell, nextFn) {
     } else if(ec.type === 'estDisc'){ p.estDisc=true;
     } else if(ec.type === 'insDisc'){ p.insCost=10000;
     } else if(ec.type === 'intUp')  { G.highInt=true;
+      const bondUpLines = G.players.filter(op => !op.isGoal && !op.isBankrupt).map(op => { const u = pBonds(op).reduce((a,b)=>a+(b.units||0),0); if(!u) return ''; op.cash += u * RATE_UP_PER_BOND; op.earned = (op.earned||0) + u * RATE_UP_PER_BOND; return `${escHtml(op.name)}：国債 ${u}口 × 6万円 ＝ <strong style="color:var(--green)">+${fmtM(u * RATE_UP_PER_BOND)}</strong>`; }).filter(Boolean);
+      window._intUpBond = bondUpLines.join('<br>');
+      if(bondUpLines.length) log('📢 金利上昇カード：' + bondUpLines.join('／').replace(/<[^>]+>/g,''));
       window._intUpLines = G.players.filter(op => !op.isGoal && !op.isBankrupt && op.cash < 0).map(op => { const add = Math.floor(-op.cash * 0.1); op.cash -= add; op.paidInterest = (op.paidInterest || 0) + add; return `${escHtml(op.name)}：借金 ${fmtM(-op.cash - add)} → <strong style="color:var(--red)">${fmtM(-op.cash)}</strong>（+${fmtM(add)}）`; });
       try { if(window._intUpLines && window._intUpLines.length) log('📢 金利上昇カード：借金のある人の借金が10%増えた（' + window._intUpLines.join('／').replace(/<[^>]+>/g,'') + '）'); } catch(e){}
     } else if(ec.type === 'intDown'){ G.highInt=false;
@@ -7237,7 +7240,7 @@ async function drawEventCard(p, cell, nextFn) {
       nodiv:   `次の決算の配当が<strong>0円</strong>に（本来は ${fmtM(_div)}）`,
       estDisc: `<strong>株主優待②</strong>を手に入れた：次に不動産を買うとき10万円引き（使うタイミングは選べる）`,
       insDisc: `<strong>株主優待①</strong>を手に入れた：次の保険に1万円で入れる`,
-      intUp:   `${(window._intUpLines||[]).length ? window._intUpLines.join('<br>') + '<br>' : '借金がある人はいなかった<br>'}これからの借金の利子：投資家30%・会社員とフリーター10%（あなたは<strong>${Math.round(debtRate(p)*100)}%</strong>）`,
+      intUp:   `${window._intUpBond ? window._intUpBond + '<br>' : '国債を持っている人はいなかった<br>'}${(window._intUpLines||[]).length ? window._intUpLines.join('<br>') + '<br>' : '借金がある人はいなかった<br>'}これからの借金の利子：投資家30%・会社員とフリーター10%（あなたは<strong>${Math.round(debtRate(p)*100)}%</strong>）`,
       intDown: `借金の利子が元に戻った：投資家20%・会社員とフリーター5%（あなたは<strong>${Math.round(debtRate(p)*100)}%</strong>）`,
       bondUp:  _bu ? `持っている国債 ${_bu}口の利率が<strong>+10%</strong>（受け取りが増える）` : '国債を持っていないので<strong>影響なし</strong>',
       bondDown:_bu ? `持っている国債 ${_bu}口の利率が<strong>-10%</strong>（受け取りが減る）` : '国債を持っていないので<strong>影響なし</strong>',
@@ -7247,23 +7250,19 @@ async function drawEventCard(p, cell, nextFn) {
     showModal({type:'t-event', tag:'決定！', title:ec.name, fullScreen:true, desc:buildDesc(cell, ec.desc) + _resHtml + assetStripHtml(p), eff:ec.val&&ec.val>0?`+${ec.val}円`:'', effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
 }
 
-// 金利上昇（マス24は通過でも効く・マス29は止まったとき）
+// 金利上昇マス（24・29、どちらも通過で効く）：借金の20%を払うだけ。国債のもうけはイベントカード「金利上昇」だけ（2026-12-26決定）
+const RATE_UP_PER_BOND = 60000; // カード「金利上昇」：国債1口（10万円）につき6万円
 function rateUpCell(p, cell, nextFn){
-      // 金利上昇：お金を貸す側（国債）は得、借りる側（借金）は損
-      const bu28 = (p.bonds||[]).reduce((s,b)=>s+(b.units||0),0);
-      const gain28 = bu28 * 60000; // 国債1口（10万円）につき6万円
-      const debt28 = Math.max(0, -p.cash);
-      const pay28 = Math.floor(debt28 * 0.2);
-      const before28 = p.cash;
-      p.cash += gain28 - pay28; if(pay28 > 0) p.paidInterest = (p.paidInterest || 0) + pay28;
-      if(gain28 || pay28) log(`<span style="color:${p.color.bg}">${p.name}</span> 金利上昇：国債 <span class="lp">+${fmtM(gain28)}</span>／借金の利子 <span class="lm">-${fmtM(pay28)}</span>`);
-      renderAll(); if(!LOCAL_MODE) pushState();
-      const lines28 = [];
-      lines28.push(bu28 > 0 ? `国債 ${bu28}口 × 6万円 ＝ <strong style="color:var(--green)">+${fmtM(gain28)}</strong>（利子が増えた）` : '国債なし：ボーナスなし');
-      lines28.push(debt28 > 0 ? `借金 ${fmtM(debt28)} × 20% ＝ <strong style="color:var(--red)">-${fmtM(pay28)}</strong>（返す利子が増えた）` : '借金なし：支払いなし');
-      showModal({type: pay28 > gain28 ? 't-happen' : 't-event', tag:cell.name, title: pay28 > gain28 ? '金利上昇…借金の利子が重い' : '金利上昇！', desc:buildDesc(cell, lines28.map(x=>`<div style="text-align:left;font-size:13px;font-weight:800;line-height:1.7">・${x}</div>`).join('') + `<div style="margin-top:6px;font-size:12px;color:var(--text2)">金利が上がると、貸している人は得、借りている人は損。</div>`),
-        eff: `${p.cash - before28 >= 0 ? '+' : '-'}${fmtM(Math.abs(p.cash - before28))}`, effc: p.cash >= before28 ? 'plus' : 'minus',
-        acts:[{lbl:'OK',p:true,fn:()=>{closeModal(); afterForcedPayment(p, nextFn);}}]});
+  const debt = Math.max(0, -p.cash), pay = Math.floor(debt * 0.2);
+  if(pay > 0){
+    p.cash -= pay; p.paidInterest = (p.paidInterest || 0) + pay;
+    log(`<span style="color:${p.color.bg}">${p.name}</span> 金利上昇マス：借金の利子 <span class="lm">-${fmtM(pay)}</span>`);
+  }
+  renderAll(); if(!LOCAL_MODE) pushState();
+  showModal({type: pay > 0 ? 't-happen' : 't-info', tag:cell.name, title: pay > 0 ? '金利上昇…借金の利子が重い' : '借金なし！影響なし',
+    desc:buildDesc(cell, pay > 0 ? `<div style="font-size:14px;font-weight:800">借金 ${fmtM(debt)} × 20% ＝ <strong style="color:var(--red)">-${fmtM(pay)}</strong></div>` : '借金がないので、払うものはありません。'),
+    eff: pay > 0 ? `-${fmtM(pay)}` : '±0円', effc: pay > 0 ? 'minus' : 'gold',
+    acts:[{lbl:'OK',p:true,fn:()=>{closeModal(); afterForcedPayment(p, nextFn);}}]});
 }
 // ─── 全マスの効果処理 ───
 // マスを1つ足したので、処理の中身は「元の番号」で引く（新24＝金利上昇は元28と同じ、新25＝2年目おわり、それ以降は1つ前の番号）

@@ -2539,7 +2539,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v99（2026.12.27）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v100（2026.12.27）</div>
   </div>
 </div>
 
@@ -2730,7 +2730,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v99'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v100'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -4541,12 +4541,14 @@ function lottoDraw(){
 }
 function playLottery(p, cell, nextFn){
   return new Promise(done => {
-    const opts = [1, 5, 10].filter(n => n === 1 || p.cash >= n * 10000);
-    const acts = opts.map(n => ({ lbl:`${n}口買う（${n}万円）`, p: n === 5, fn:()=>{ closeModal(); lottoRun(p, n, nextFn).then(done); } }));
+    // 現金が足りない口数も、押せない形で見せる（1口しか選べない理由が分かるように）。1口だけは借りてでも買える
+    const ok = n => n === 1 || p.cash >= n * 10000;
+    const acts = [1, 5, 10].map(n => ({ lbl:`${n}口買う（${n}万円）`, p: n === 5 && ok(n), dis: ok(n) ? '' : ' ', fn:()=>{ closeModal(); lottoRun(p, n, nextFn).then(done); } }));
     acts.push({ lbl:'買わない', p:false, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじは買わなかった`); nextFn(); done(); } });
+    const short = p.cash < 100000 ? `<div style="margin:0 0 8px;padding:5px 8px;background:#fff7ed;border:2px solid #fb923c;border-radius:10px;font-size:12.5px;font-weight:900">${p.cash < 50000 ? '5口は現金5万円、10口は現金10万円' : '10口は現金10万円'}から買えます（今 ${fmtM(p.cash)}）</div>` : '';
     const tbl = LOTTO_PRIZES.map(z => `<span style="display:inline-block;margin:2px;padding:2px 8px;border:2px solid var(--border);border-radius:8px;background:#fff;font-size:11.5px;font-weight:900">${z.lbl} ${z.amt>=10000?(z.amt/10000)+'万円':z.amt+'円'}</span>`).join('');
     showModal({ type:'t-event', tag:'宝くじ', title:'何口買う？', fullScreen:true,
-      desc: buildDesc(cell, `1口 <strong>1万円</strong>。1枚ずつめくって当たりを探そう！<div style="margin-top:6px;text-align:center">${tbl}</div><div style="margin-top:4px;font-size:12px">1等（5,000万円）は<strong>5万枚に1枚</strong>。平均すると1口で約5,000円しか戻りません。現金: <strong>${fmtM(p.cash)}</strong></div>`),
+      desc: short + buildDesc(cell, `1口 <strong>1万円</strong>。1枚ずつめくって当たりを探そう！<div style="margin-top:6px;text-align:center">${tbl}</div><div style="margin-top:4px;font-size:12px">1等（5,000万円）は<strong>5万枚に1枚</strong>。平均すると1口で約5,000円しか戻りません。現金: <strong>${fmtM(p.cash)}</strong></div>`),
       acts });
   });
 }

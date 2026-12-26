@@ -2519,7 +2519,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v88（2026.12.26）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v89（2026.12.26）</div>
   </div>
 </div>
 
@@ -2710,7 +2710,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v88'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v89'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -6431,8 +6431,10 @@ function promptFixedReview(p, key, cell, nextFn){
     ]});
 }
 function promptInsurance(p, year, cell, descText) {
-    const baseCost   = (p.job==='fre') ? 10000 : 30000; // フリーターは保険料半額以下（1万円）
-    const hasInsDisc = p.insCost !== undefined && p.insCost < baseCost;
+    // 一度でも保険に守ってもらうと、次の保険料が上がる（自動車保険と同じ。2026-12-26決定）
+    const insUsed    = (p.hapSaved||0) > 0;
+    const baseCost   = p.job==='fre' ? (insUsed ? 30000 : 10000) : (insUsed ? 100000 : 30000); // フリーターは安い
+    const hasInsDisc = p.insCost === 10000 && p.insCost < baseCost; // 株主優待①（1万円）を持っている
     const discCost   = hasInsDisc ? (p.insCost || baseCost) : baseCost;
     const normalCost = baseCost;
 
@@ -6463,12 +6465,15 @@ function promptInsurance(p, year, cell, descText) {
     }
     acts.push({lbl:'入らない', p:false, fn:()=> { promptYearlyNisa(p, year, cell); }});
 
-    const discHint = hasInsDisc
+    const upHint = insUsed
+        ? `<div style="color:var(--red);font-weight:900;font-size:13px;margin-bottom:8px">⬆️ 保険に${p.hapSaved}回守ってもらったので、保険料が ${fmtM(p.job==='fre'?10000:30000)} → ${fmtM(baseCost)} に上がりました</div>`
+        : (year === 2 ? `<div style="font-weight:800;font-size:13px;margin-bottom:8px">保険に守ってもらうと、次の保険料は ${fmtM(p.job==='fre'?30000:100000)} に上がります</div>` : '');
+    const discHint = (hasInsDisc
         ? `<br><span style="color:var(--orange);font-weight:900">🎫 株主優待①あり：1万円で加入できます（温存も可）</span>`
-        : '';
+        : '');
     showModal({
         type:'t-forced', tag:'強制ストップ', title:`${year-1}年目終わり`,
-        desc: buildHint('insurance') + insCoverHtml(normalCost) + buildDesc(cell, descText + discHint),
+        desc: upHint + buildHint('insurance') + insCoverHtml(normalCost) + buildDesc(cell, descText + discHint),
         acts
     });
 }

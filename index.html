@@ -1345,7 +1345,26 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .ins-cover>div{border:2px solid var(--border);border-radius:10px;padding:5px 7px;font-size:11px;font-weight:800;line-height:1.5}
 .ins-cover .ok{background:#ecfdf5}.ins-cover .ng{background:#fef2f2}
 .ins-cover b{display:block;font-size:12px;margin-bottom:2px}.ins-cover .ok b{color:#047857}.ins-cover .ng b{color:#b91c1c}
-.ins-cover span{display:inline-block;margin-right:6px;white-space:nowrap}
+.ins-cover span{display:inline-block;margin-right:6px}
+.iv{text-align:center;font-weight:800;color:var(--text)}
+.iv-price{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px}
+.iv-price>div{flex:1;max-width:124px;border:2px solid #cbd5e1;border-radius:12px;padding:4px 6px;color:var(--text2);background:#fff}
+.iv-price>div.on{border:3px solid var(--border);background:#fde047;color:var(--text)}
+.iv-price small{display:block;font-size:11px;font-weight:800}
+.iv-price b{font-size:22px;line-height:1.15}.iv-price b i{font-style:normal;font-size:12px;margin-left:1px}
+.iv-ar{font-size:10.5px;line-height:1.3;color:var(--text2);white-space:nowrap}
+.iv-disc{font-size:12px;background:#ffedd5;border:2px solid #fb923c;border-radius:10px;padding:4px 8px;margin-bottom:8px;line-height:1.45}
+.iv-disc b{color:#c2410c}
+.iv-h{font-size:13px;font-weight:900;color:#047857;margin-bottom:5px}
+.iv-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.iv-tiles>div{background:#ecfdf5;border:2px solid #34d399;border-radius:12px;padding:6px 3px 5px}
+.iv-tiles svg{width:46px;height:34px;display:block;margin:0 auto 2px}
+.iv-tiles b{display:block;font-size:11px;line-height:1.3}.iv-tiles small{display:block;font-size:11.5px;font-weight:900;color:#b91c1c}
+.iv-ng{margin-top:7px;font-size:12px;background:#fef2f2;border:2px solid #fca5a5;border-radius:10px;padding:4px 8px;line-height:1.45}
+.iv-ng b{color:#b91c1c;margin-right:7px}
+.iv-more{margin-top:6px;text-align:left}.iv-more summary{font-size:12px;font-weight:900;color:var(--text2);text-align:center;cursor:pointer;padding:5px;text-decoration:underline;list-style:none}
+.iv-more summary::-webkit-details-marker{display:none}
+.iv-note{font-size:11.5px;line-height:1.55;color:var(--text2)}
 .ins-cover .ok span::before{content:'○ ';color:#047857}.ins-cover .ng span::before{content:'× ';color:#b91c1c}
 .mg-anm small{display:block}
 .mg-anm small b{white-space:nowrap}
@@ -2520,7 +2539,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v97（2026.12.27）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v98（2026.12.27）</div>
   </div>
 </div>
 
@@ -2711,7 +2730,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v97'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v98'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -6329,12 +6348,29 @@ function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
 }
 
 // 保険で防げるもの・防げないものの一覧（入る前に見せる）。カードの定義から作るので、数字やカードを変えても自動でそろう
-function insCoverHtml(cost){
-  cost = cost || 30000;
+function insCoverHtml(p, year, hasDisc){
+  // 1画面で分かるように：①今の保険料と値上がり ②守れるもの（絵）③守れないもの（1行）。くわしい一覧は折りたたむ（2026-12-27）
+  const fre = p.job === 'fre', lo = fre ? 1 : 3, hi = fre ? 3 : 10, used = (p.hapSaved||0) > 0;
+  const step = (v, lbl, on) => `<div class="${on ? 'on' : ''}"><small>${lbl}</small><b>${v}<i>万円</i></b></div>`;
+  const S = 'stroke="#2d3436" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+  const svg = b => `<svg viewBox="0 0 48 36" aria-hidden="true">${b}</svg>`;
+  const tiles = [
+    [svg(`<path d="M4 27 V11 H29 V27 Z" fill="#fff" ${S}/><path d="M29 16 H37 L44 22 V27 H29 Z" fill="#bae6fd" ${S}/><path d="M16.5 14 V23 M12 18.5 H21" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><circle cx="13" cy="28" r="4" fill="#fff" ${S}/><circle cx="36" cy="28" r="4" fill="#fff" ${S}/>`), '事故・入院', '15〜30万円'],
+    [svg(`<rect x="3" y="7" width="27" height="19" rx="3" fill="#fde68a" ${S}/><path d="M3 13 H30" stroke="#2d3436" stroke-width="4"/><rect x="25" y="16" width="19" height="15" rx="3" fill="#fdba74" ${S}/><path d="M31 16 V12 H38 V16" fill="none" ${S}/>`), 'カード不正・荷物', '10〜20万円'],
+    [svg(`<path d="M8 17 L23 5 L38 17 V32 H8 Z" fill="#fecaca" ${S}/><path d="M23 5 L20 14 L26 20 L21 32" fill="none" ${S}/><path d="M42 32 C37 28 41 23 41 19 C46 23 47 29 42 32 Z" fill="#fb923c" ${S}/>`), '地震・火災', '不動産1軒'],
+  ];
   const dmg = h => h.type==='cash' ? `（-${Math.abs(h.val)/10000}万）` : h.type==='estLoss' ? '（不動産1軒）' : '';
-  const ok = HAPPS.filter(h => h.ins).map(h => h.name + dmg(h)).concat(['火災発生（マス33・不動産1軒）']);
+  const ok = HAPPS.filter(h => h.ins).map(h => h.name + dmg(h)).concat(['火災発生（マス33）']);
   const ng = HAPPS.filter(h => !h.ins).map(h => h.name).concat(['株価大暴落（マス41）','財政悪化（マス40）']);
-  return `<div class="ins-sum">ハプニング保険は<b>1年 ${fmtM(cost)}</b>（入った年だけ有効。次の年の終わりにまた選ぶ。固定費の生命保険料とは別もの）。防げるハプニングは<b>1回 10〜30万円</b>か<b>不動産1軒</b>の損。<br>1回でも当たれば元がとれる。何も起きなければ保険料は「安心料」。</div><div class="ins-cover"><div class="ok"><b>防げる</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない</b>${ng.map(n=>`<span>${n}</span>`).join('')}<small class="ins-why">税金・給料・銀行・景気など「お金のしくみ」で起きる損は、保険では守れない。保険が守るのは事故・病気・災害などの損</small></div></div>`;
+  return `<div class="iv">
+    <div class="iv-price">${step(lo, used ? 'はじめ' : '今の保険料', !used)}${used || year < 3 ? `<span class="iv-ar">守ってもらうと<br>➜</span>${step(hi, used ? '今の保険料' : '次から', used)}` : ''}</div>
+    ${hasDisc ? `<div class="iv-disc">🎫 優待①を使うと<b>1万円</b>（取っておいてもOK）</div>` : ''}
+    <div class="iv-h ok">${year}年目のあいだ、この損が0円に</div>
+    <div class="iv-tiles">${tiles.map(t => `<div>${t[0]}<b>${t[1]}</b><small>${t[2]}</small></div>`).join('')}</div>
+    <div class="iv-ng"><b>守れない</b>税金・給料・銀行・国債・株の損</div>
+    <details class="iv-more"><summary>くわしく見る</summary><div class="ins-cover"><div class="ok"><b>防げる</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>
+      <div class="iv-note">入った年だけ有効で、毎年えらび直します。何も起きなければ保険料は戻りません。固定費の生命保険料とは別です。</div></details>
+  </div>`;
 }
 // ─── 固定費（毎年の決算で全員が払う）。1年目は軽く、見直さないと年々重くなる（値上げ・サブスクが増える）。
 //     見直しマス（5・12・36）に止まって見直すと、次の年から毎年安い額で固定 ───
@@ -6480,15 +6516,9 @@ function promptInsurance(p, year, cell, descText) {
     }
     acts.push({lbl:'入らない', p:false, fn:()=> { promptYearlyNisa(p, year, cell); }});
 
-    const upHint = insUsed
-        ? `<div style="color:var(--red);font-weight:900;font-size:13px;margin-bottom:8px">⬆️ 保険に${p.hapSaved}回守ってもらったので、保険料が ${fmtM(p.job==='fre'?10000:30000)} → ${fmtM(baseCost)} に上がりました</div>`
-        : (year === 2 ? `<div style="font-weight:800;font-size:13px;margin-bottom:8px">保険に守ってもらうと、次の保険料は ${fmtM(p.job==='fre'?30000:100000)} に上がります</div>` : '');
-    const discHint = (hasInsDisc
-        ? `<br><span style="color:var(--orange);font-weight:900">🎫 株主優待①あり：1万円で加入できます（温存も可）</span>`
-        : '');
     showModal({
-        type:'t-forced', tag:'強制ストップ', title:`${year-1}年目終わり`,
-        desc: upHint + buildHint('insurance') + insCoverHtml(normalCost) + buildDesc(cell, descText + discHint),
+        type:'t-forced', tag:`${year-1}年目おわり`, title:`${year}年目の保険に入る？`,
+        desc: insCoverHtml(p, year, hasInsDisc),
         acts
     });
 }

@@ -818,7 +818,7 @@ budoux/module/parser.js:
 <div class="bm-c" style="grid-area:8/8/span 1/span 1;background:#fecdd3"><i>21</i><b><span class="sg">市場が</span><wbr><span class="sg">荒れている</span></b><small><span class="sg">ハプニングカード</span></small></div>
 <div class="bm-c" style="grid-area:8/7/span 1/span 1;background:#ffedd5"><i>22</i><b><span class="sg">確定申告</span><wbr><span class="sg">忘れる</span></b><small><span class="sg">会社員-5万/</span><wbr><span class="sg">他-20万</span></small></div>
 <div class="bm-c" style="grid-area:8/6/span 1/span 1;background:#fef08a"><i>23</i><b><span class="sg">宝くじ</span></b><small><span class="sg">1口1万円・</span><wbr><span class="sg">1等5000万</span></small></div>
-<div class="bm-c" style="grid-area:8/5/span 1/span 1;background:#c7d2fe"><i>24</i><b><span class="sg">金利</span><wbr><span class="sg">上昇</span></b><small><span class="sg">国債+／</span><wbr><span class="sg">借金の20%を払う</span></small></div>
+<div class="bm-c bm-pass" style="grid-area:8/5/span 1/span 1;background:#c7d2fe"><i>24</i><b><span class="sg">【通過】</span><wbr><span class="sg">金利上昇</span></b><small><span class="sg">国債+／</span><wbr><span class="sg">借金の20%を払う</span></small></div>
 <div class="bm-c bm-stop" style="grid-area:8/4/span 1/span 1;background:#fecaca"><i>25</i><b><span class="sg">🚦2年目</span><wbr><span class="sg">おわり</span></b><small><span class="sg">決算・</span><wbr><span class="sg">全員止まる</span></small></div>
 <div class="bm-c" style="grid-area:8/3/span 1/span 1;background:#ffedd5"><i>26</i><b><span class="sg">連帯</span><wbr><span class="sg">保証人</span></b><small><span class="sg">友達破産-30万/</span><wbr><span class="sg">市場</span></small><em>📈</em></div>
 <div class="bm-c" style="grid-area:8/2/span 1/span 1;background:#fef08a"><i>27</i><b><span class="sg">女性首相</span><wbr><span class="sg">誕生</span></b><small><span class="sg">全員ボーナス</span></small></div>
@@ -839,7 +839,7 @@ budoux/module/parser.js:
 <div class="bm-c" style="grid-area:3/10/span 1/span 1;background:#fecdd3"><i>42</i><b><span class="sg">インフレで</span><wbr><span class="sg">目減り</span></b><small><span class="sg">現金の15%が減る</span></small></div>
 <div class="bm-c bm-big" style="grid-area:4/8/span 3/span 3;background:#fef08a"><i>43</i><b><span class="sg">GOAL</span></b><small><span class="sg">待機</span></small></div>
   </div></div>
-  <div class="info-box" style="margin-top:10px;font-size:13px">📱 スマホでは盤面を横にスクロールして見られます。<strong>【通過】</strong>と書いたマスは、止まらずに通り過ぎるだけでも効果があります（中間ボーナス・2年目給料・退職金）。</div>
+  <div class="info-box" style="margin-top:10px;font-size:13px">📱 スマホでは盤面を横にスクロールして見られます。<strong>【通過】</strong>と書いたマスは、止まらずに通り過ぎるだけでも効果があります（2年目給料・中間ボーナス・金利上昇・退職金）。</div>
 </div>
 
 <details class="vr-detail" id="detail"><summary>📖 くわしいルール（数字・例外まですべて）をひらく</summary>
@@ -1138,7 +1138,7 @@ budoux/module/parser.js:
         <strong>1口：</strong>10万円<br><br>
         <strong>1年債：</strong>次の強制ストップで満期。<strong>利子25%</strong>。毎決算で現金化でき流動的（途中解約不可）<br><br>
         <strong>2年債：</strong>1年目のみ購入可。次の強制ストップで利子30%、その次で満期＋利子30%（<strong>合計+60%</strong>）。2決算ロックの代わり高利回り<br><br>
-        <strong>金利上昇マス(24・29)：</strong>国債1口につき<strong>+6万円</strong>。借金がある人は<strong>借金の20%</strong>を払う（金利が上がると、貸す人は得・借りる人は損）
+        <strong>金利上昇マス(24・29)：</strong>24は通り過ぎるだけでも効く。国債1口につき<strong>+6万円</strong>。借金がある人は<strong>借金の20%</strong>を払う（金利が上がると、貸す人は得・借りる人は損）
       </div>
     </div>
     <div class="asset-card" style="border-color:var(--orange);background:#fff7ed">
@@ -1274,7 +1274,7 @@ budoux/module/parser.js:
   <div class="info-box" style="margin-top:14px">
     💴 <strong>利子：</strong>買い物で現金が足りずに借りると、借りた分にその場で利子がかかる（投資家<strong>20%</strong>、会社員・フリーター<strong>5%</strong>）。ゴールの清算では利子はかからない。返済の操作はなく、ゴールで全部をお金にするときに差し引かれる。<br>
     📈 <strong>金利上昇カード</strong>：借金がある人は全員、借金が10%増える。そのあとの利子は投資家30%・会社員とフリーター10%。<br>
-    🏦 <strong>金利上昇マス（24・29）</strong>：借金がある人は借金の20%を払う。国債を持っている人は1口6万円もらえる。<br>
+    🏦 <strong>金利上昇マス（24・29）</strong>：24は【通過】なので、通り過ぎるだけでも効く。借金がある人は借金の20%を払う。国債を持っている人は1口6万円もらえる。<br>
     📌 <strong>借りられるとき：</strong>買い物で現金が足りないとき（上限まで）。ハプニングの支払いで上限をこえたら、資産を売って戻す（強制売却）。
   </div>
 

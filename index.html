@@ -2519,7 +2519,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v86（2026.12.26）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v87（2026.12.26）</div>
   </div>
 </div>
 
@@ -2563,7 +2563,7 @@ const CELLS = [
   {i:21, type:'happen', name:'市場が荒れている', sub:'ハプニングカード', forced:false, info:'金融ショックが来た！ハプニングカードを引きます。保険加入状況で被害が変わります。'},
   {i:22, type:'tax',    name:'確定申告忘れる', sub:'会社員-5万/他-20万', forced:false, info:'【金融知識】会社員は会社が「年末調整」で税金を計算してくれますが、副業や投資のもうけ・自営業の収入は自分で「確定申告」が必要。申告を忘れると、本来の税金に加えて無申告加算税（15〜30%）や延滞税がかかります。'},
   {i:23, type:'event',  name:'宝くじ', sub:'1口1万円・1等5000万', forced:false, info:'【金融知識】宝くじは法律で、当せん金の合計が売上の半分以下と決まっています。たくさん買うほど、平均すると損をします。'},
-  {i:24, type:'rate', name:'金利上昇', sub:'国債+／借金の20%を払う', forced:false, info:'【金融知識】金利が上がると、お金を貸している人（国債・預金）は利子が増えて得をし、お金を借りている人（ローン・借金）は返す利子が増えて損をします。'},
+  {i:24, type:'rate', name:'【通過】金利上昇', sub:'国債+／借金の20%を払う', forced:false, info:'通り過ぎるだけでも効きます。【金融知識】金利が上がると、お金を貸している人（国債・預金）は利子が増えて得をし、お金を借りている人（ローン・借金）は返す利子が増えて損をします。'},
   {i:25, type:'forced', name:'強制ストップ', sub:'2年目終わり', forced:true, info:'2年目の決算。ハプニング発生後、給料を受け取ります。その後投資メニューが開きます。'},
   {i:26, type:'tax',    name:'連帯保証人', sub:'友達破産-30万/市場', isMarket:true, forced:false, info:'他人の借金を肩代わりするリスク。保証人には要注意！'},
   {i:27, type:'event',  name:'女性首相誕生', sub:'全員ボーナス', forced:false, info:'歴史的快挙で市場がご祝儀相場に！全員にボーナスが配られます。'},
@@ -2710,7 +2710,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v86'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v87'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -4187,7 +4187,7 @@ function fitPcBoard(){
 // ─── マスの名前：文節の区切り（|）でだけ改行する。「会社の飲/み会」のような変な改行をなくす ───
 const CELL_LBL = {1:'就職・|独立祝い',2:'会社の|飲み会',3:'イベント|カード',4:'競馬に|行った',5:'スマホ代の|見直し',6:'積立NISA|開始',7:'単発の|副業',8:'社内コンペ|入賞',9:'不動産を|買える',
   10:'イベント|カード',12:'サブスク|の見直し',13:'サウナで|整う',14:'決算|発表',15:'奪い取り|チャンス',16:'イベント|カード',17:'【通過】|2年目給料',18:'ビット|コイン',19:'AIに職を|奪われる',20:'【通過】|中間ボーナス',
-  21:'市場が|荒れている',22:'確定申告|忘れる',23:'宝くじ',24:'金利|上昇',26:'連帯|保証人',27:'女性首相|誕生',28:'未上場株',29:'金利|上昇',30:'不動産売却|＋イベント',31:'ハプニング',32:'イベント|カード',33:'火災|発生',34:'遺産|相続',
+  21:'市場が|荒れている',22:'確定申告|忘れる',23:'宝くじ',24:'【通過】|金利上昇',26:'連帯|保証人',27:'女性首相|誕生',28:'未上場株',29:'金利|上昇',30:'不動産売却|＋イベント',31:'ハプニング',32:'イベント|カード',33:'火災|発生',34:'遺産|相続',
   35:'【通過】|退職金',36:'保険の|見直し',37:'金を|買える',38:'市場が|荒れている',39:'ふるさと|納税',40:'財政|悪化',41:'株価|大暴落',42:'インフレで|目減り'};
 function cellLbl(d){
   const raw = CELL_LBL[d.i] || String(d.name || '').replace(/<[^>]+>/g, '');
@@ -5367,7 +5367,7 @@ async function onRoll(){
   // 0＋0：その場から動かない。ふつうのマスならもう一度その効果、決算・通過マスなどは何もしない
   if(roll === 0){
     const c0 = CELLS[p.pos];
-    const again = c0 && !['forced','start','goal','pass'].includes(c0.type) && !c0.forced;
+    const again = c0 && !['forced','start','goal','pass','rate'].includes(c0.type) && !c0.forced;
     toast(again ? '0＋0：その場のマスをもう一度！' : '0＋0：動けなかった…');
     if(!again){ await sleep(fx(700)); nextTurn(); return; }
   }
@@ -5421,6 +5421,10 @@ async function onRoll(){
           await doContinue22();
         }
         renderAll();
+    }
+    if(p.pos===24 && s < roll - 1) { // 通過でも金利上昇（2026-12-26決定）
+        if(p.cash < 0 || pBonds(p).some(b => (b.units||0) > 0)) await new Promise(r => rateUpCell(p, CELLS[24], r));
+        else await passPop(p, '金利上昇', 0, '借金も国債もないので影響なし');
     }
     if(p.pos===35 && s < roll - 1) {
         if(p.job==='emp') { p.cash += 2000000; p.gotRetire = true; log(`<span style="color:${p.color.bg}">${p.name}</span> 通過退職金 <span class="lp">+¥2,000,000</span>`); renderAll(); await passPop(p, '退職金', 2000000); }
@@ -7243,6 +7247,24 @@ async function drawEventCard(p, cell, nextFn) {
     showModal({type:'t-event', tag:'決定！', title:ec.name, fullScreen:true, desc:buildDesc(cell, ec.desc) + _resHtml + assetStripHtml(p), eff:ec.val&&ec.val>0?`+${ec.val}円`:'', effc:'plus', acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]}); return;
 }
 
+// 金利上昇（マス24は通過でも効く・マス29は止まったとき）
+function rateUpCell(p, cell, nextFn){
+      // 金利上昇：お金を貸す側（国債）は得、借りる側（借金）は損
+      const bu28 = (p.bonds||[]).reduce((s,b)=>s+(b.units||0),0);
+      const gain28 = bu28 * 60000; // 国債1口（10万円）につき6万円
+      const debt28 = Math.max(0, -p.cash);
+      const pay28 = Math.floor(debt28 * 0.2);
+      const before28 = p.cash;
+      p.cash += gain28 - pay28; if(pay28 > 0) p.paidInterest = (p.paidInterest || 0) + pay28;
+      if(gain28 || pay28) log(`<span style="color:${p.color.bg}">${p.name}</span> 金利上昇：国債 <span class="lp">+${fmtM(gain28)}</span>／借金の利子 <span class="lm">-${fmtM(pay28)}</span>`);
+      renderAll(); if(!LOCAL_MODE) pushState();
+      const lines28 = [];
+      lines28.push(bu28 > 0 ? `国債 ${bu28}口 × 6万円 ＝ <strong style="color:var(--green)">+${fmtM(gain28)}</strong>（利子が増えた）` : '国債なし：ボーナスなし');
+      lines28.push(debt28 > 0 ? `借金 ${fmtM(debt28)} × 20% ＝ <strong style="color:var(--red)">-${fmtM(pay28)}</strong>（返す利子が増えた）` : '借金なし：支払いなし');
+      showModal({type: pay28 > gain28 ? 't-happen' : 't-event', tag:cell.name, title: pay28 > gain28 ? '金利上昇…借金の利子が重い' : '金利上昇！', desc:buildDesc(cell, lines28.map(x=>`<div style="text-align:left;font-size:13px;font-weight:800;line-height:1.7">・${x}</div>`).join('') + `<div style="margin-top:6px;font-size:12px;color:var(--text2)">金利が上がると、貸している人は得、借りている人は損。</div>`),
+        eff: `${p.cash - before28 >= 0 ? '+' : '-'}${fmtM(Math.abs(p.cash - before28))}`, effc: p.cash >= before28 ? 'plus' : 'minus',
+        acts:[{lbl:'OK',p:true,fn:()=>{closeModal(); afterForcedPayment(p, nextFn);}}]});
+}
 // ─── 全マスの効果処理 ───
 // マスを1つ足したので、処理の中身は「元の番号」で引く（新24＝金利上昇は元28と同じ、新25＝2年目おわり、それ以降は1つ前の番号）
 function cellKey(i){ return i <= 23 ? i : i === 24 ? 28 : i - 1; }
@@ -7440,24 +7462,7 @@ async function processCell(p, cell){
     case 25: p.cash-=300000; log(`<span style="color:${p.color.bg}">${p.name}</span> 友達が破産（連帯保証人） <span class="lm">-¥300,000</span>`); showModal({type:'t-happen', tag:cell.name, title:'友達が破産...', desc:buildDesc(cell), eff:'-300,000円', effc:'minus', acts:[{lbl:'払う',p:true,fn:()=>{closeModal();afterForcedPayment(p,nextFn);}}]}); break;
     case 23: await playLottery(p, cell, nextFn); break;
     case 27: promptBuyIPO(p, cell, nextFn); break;
-    case 28: {
-      // 金利上昇：お金を貸す側（国債）は得、借りる側（借金）は損
-      const bu28 = (p.bonds||[]).reduce((s,b)=>s+(b.units||0),0);
-      const gain28 = bu28 * 60000; // 国債1口（10万円）につき6万円
-      const debt28 = Math.max(0, -p.cash);
-      const pay28 = Math.floor(debt28 * 0.2);
-      const before28 = p.cash;
-      p.cash += gain28 - pay28; if(pay28 > 0) p.paidInterest = (p.paidInterest || 0) + pay28;
-      if(gain28 || pay28) log(`<span style="color:${p.color.bg}">${p.name}</span> 金利上昇：国債 <span class="lp">+${fmtM(gain28)}</span>／借金の利子 <span class="lm">-${fmtM(pay28)}</span>`);
-      renderAll(); if(!LOCAL_MODE) pushState();
-      const lines28 = [];
-      lines28.push(bu28 > 0 ? `国債 ${bu28}口 × 6万円 ＝ <strong style="color:var(--green)">+${fmtM(gain28)}</strong>（利子が増えた）` : '国債なし：ボーナスなし');
-      lines28.push(debt28 > 0 ? `借金 ${fmtM(debt28)} × 20% ＝ <strong style="color:var(--red)">-${fmtM(pay28)}</strong>（返す利子が増えた）` : '借金なし：支払いなし');
-      showModal({type: pay28 > gain28 ? 't-happen' : 't-event', tag:cell.name, title: pay28 > gain28 ? '金利上昇…借金の利子が重い' : '金利上昇！', desc:buildDesc(cell, lines28.map(x=>`<div style="text-align:left;font-size:13px;font-weight:800;line-height:1.7">・${x}</div>`).join('') + `<div style="margin-top:6px;font-size:12px;color:var(--text2)">金利が上がると、貸している人は得、借りている人は損。</div>`),
-        eff: `${p.cash - before28 >= 0 ? '+' : '-'}${fmtM(Math.abs(p.cash - before28))}`, effc: p.cash >= before28 ? 'plus' : 'minus',
-        acts:[{lbl:'OK',p:true,fn:()=>{closeModal(); afterForcedPayment(p, nextFn);}}]});
-      break;
-    }
+    case 28: rateUpCell(p, cell, nextFn); break;
     // case 29（不動産売却5倍）はイベントカード併設マスへ（上の event ブロック＋ comboOriginalThenMarket で処理）
     case 32: {
       // 火災発生：保険で無効、なければ最高額不動産を失う（固有効果）

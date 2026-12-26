@@ -2539,7 +2539,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v98（2026.12.27）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v99（2026.12.27）</div>
   </div>
 </div>
 
@@ -2590,7 +2590,7 @@ const CELLS = [
   {i:28, type:'ipo',    name:'未上場株', sub:'ゴールで判定', forced:false, info:'【金融知識】IPO株（未上場株）は、上場すれば何倍にも跳ね上がりますが、上場できず紙切れになるリスクもあります。'},
   {i:29, type:'rate', name:'【通過】借金の利払い', sub:'借金の20%を払う', forced:false, info:'通り過ぎるだけでも効きます。借金がなければ影響なし。【金融知識】お金を借りている間は、利子を払い続けます。借金が大きいほど、利子も大きくなります。'},
   {i:30, type:'event',  name:'不動産売却＋イベント', sub:'5倍売却＋カード', forced:false, info:'イベントカードを引き、所有不動産を5倍で売却できる。'},
-  {i:31, type:'happen', name:'ハプニング', sub:'カードを引く', forced:false, info:'予期せぬトラブルが発生します。'},
+  {i:31, type:'happen', name:'ハプニング', sub:'カードを引く / 市場', isMarket:true, forced:false, info:'予期せぬトラブルが発生します。その後、市場取引。'},
   {i:32, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
   {i:33, type:'happen', name:'火災発生', sub:'最高額の不動産失う', forced:false, info:'災害リスク。保険に入っていればこの被害を防ぐことができます。'},
   {i:34, type:'event',  name:'遺産相続', sub:'サイコロ×30万・NISA（2倍）', isMarket:true, forced:false, info:'【金融知識】相続した財産には相続税がかかることがありますが、「3,000万円＋600万円×相続人の数」までは非課税。実際に相続税を払うのは亡くなった人の1割ほどです。'},
@@ -2599,7 +2599,7 @@ const CELLS = [
   {i:37, type:'goldbuy',name:'金を買える', sub:'ゴールで換金', forced:false, info:'【金融知識】金（ゴールド）は「有事の金」と呼ばれ、株価暴落時やデフレなど、お金の価値が不安定な時に価値が上がりやすい安全資産です。'},
   {i:38, type:'happen', name:'市場が荒れている', sub:'ハプニングを引く', forced:false, info:'金融ショックの予兆。ハプニングカードを引きます。'},
   {i:39, type:'event',  name:'ふるさと納税＋イベント', sub:'寄付と返礼品＋カード', forced:false, info:'【金融知識】ふるさと納税は、上限までなら実質2,000円の負担で返礼品がもらえる制度。上限は収入や家族構成で決まり、こえた分は税金が戻りません（会社員はワンストップ特例で確定申告なしでもできる）。'},
-  {i:40, type:'happen', name:'財政悪化', sub:'国債を半分失う', forced:false, info:'国の信用が低下し、保有している国債（国の借金）の価値が下がります。'},
+  {i:40, type:'happen', name:'財政悪化', sub:'国債を半分失う / 市場', isMarket:true, forced:false, info:'国の信用が低下し、保有している国債（国の借金）の価値が下がります。'},
   {i:41, type:'happen', name:'株価大暴落', sub:'持ち株半分失う', forced:false, info:'金融危機！保有している株の半分が紙切れになります。分散投資が重要です。'},
   {i:42, type:'happen', name:'インフレで目減り', sub:'相場しだいで現金が減る', forced:false, info:'止まった人の現金が、今の相場に合わせて減ります（ハイパーインフレ30%・インフレ20%・安定10%・デフレ0%）。【金融知識】物価が上がると、同じお金で買えるものが減ります。現金だけで持っていると、実質的な価値が少しずつ下がっていきます。'},
   {i:43, type:'goal',   name:'GOAL', sub:'待機', forced:false, info:'ゲーム終了！全員がゴールすると、すべての資産を現金化して最終順位を競います。'},
@@ -2662,7 +2662,7 @@ const EVTS = [
   {name:'株主優待①', desc:'次年度の保険に1万円で加入できる。（条件：株10株以上）', type:'insDisc', cond:'stocks10'},
   {name:'株主優待②', desc:'不動産を買うとき10万円引きで購入可能。（条件：株10株以上）', type:'estDisc', cond:'stocks10'},
   {name:'不動産価格上昇', desc:'保有カード。カード入手時または強制ストップ到達時に、不動産1軒を購入金額の４倍で売ることができる（1回のみ）。', type:'estBonus'},
-  {name:'相場チェンジ', desc:'プレイヤーを一人指定し、そのプレイヤーの次の市場取引の市場状態を指定できる。', type:'mktControl'},
+  {name:'相場チェンジ', desc:'プレイヤーを一人えらび、その人の次の売買タイムの相場を決められる。', type:'mktControl'},
   {name:'金利上昇', desc:'国債を持っている人は全員、1口につき6万円もらう。借金がある人は全員、借金が20%増え、次からの借金の利子も上がる（投資家30%・会社員10%）。', type:'intUp'},
   {name:'マイナス金利政策', desc:'金利が下がり、これから借りるときの利子が安くなる（投資家10%・会社員とフリーター0%）。次に「金利上昇」のカードが出るまで続く。', type:'intDown'},
   {name:'クラウドファンディング', desc:'他全員から15万円ずつ集められる。', type:'collect', val:150000},
@@ -2730,7 +2730,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v98'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v99'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -5041,6 +5041,34 @@ function maybeBotTurn(){
   window._botRollTimer = setTimeout(_tryRoll, _botDelayNow().roll);
 }
 
+// ─── CPUの番が止まったときの見張り（1台で遊ぶとき。2026-12-27）───
+// 別タブやほかのアプリに行くと、スマホがタイマーを止めることがある。CPUの番で画面が15秒まったく変わらなければ、続きから動かす
+const _botWatch = { key:'', ts:Date.now(), n:0 };
+function _botWatchTick(){
+  try {
+    const now = Date.now();
+    const playing = LOCAL_MODE && G.players && G.players.length && document.getElementById('game-screen')?.style.display === 'block';
+    if(!playing || document.hidden || G.gameOver || _winnerShown || !isBotActing() || _userViewingBoard()
+       || document.getElementById('cell-pop') || document.getElementById('pass-pop')){ _botWatch.ts = now; return; }
+    const m = document.getElementById('modal'), open = m.classList.contains('show');
+    const key = [G.turn, G.ci, isMoving, G.players.map(p => p.pos + ':' + p.cash + ':' + p.stocks).join(), open, open ? m.textContent : '', document.getElementById('mob-die')?.innerHTML, document.getElementById('die')?.innerHTML].join('|');
+    if(key !== _botWatch.key){ _botWatch.key = key; _botWatch.ts = now; return; }
+    if(now - _botWatch.ts < 15000) return;
+    _botWatch.ts = now; _botWatch.n++;
+    console.warn('[botWatch] CPUの番を再開', G.turn, open, isMoving);
+    if(open && document.querySelector('#macts .mbtn:not([disabled])')){ botRespond(); return; }
+    if(window._settlementStarted) return; // 最終清算はボタンを押すだけ（手番は進めない）
+    if(open) closeModal();
+    if(isMoving || open){ isMoving = false; nextTurn(); return; }
+    clearTimeout(window._botRollTimer); window._botRollTimer = null; window._botRollKey = null; maybeBotTurn();
+  } catch(e){ console.warn('[botWatch]', e); }
+}
+function _botWatchStart(){ clearInterval(window._botWatchTimer); window._botWatchTimer = setInterval(_botWatchTick, 2000); }
+_botWatchStart();
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ _botWatch.ts = Date.now(); _botWatchStart(); } });
+window.addEventListener('pageshow', () => { _botWatch.ts = Date.now(); _botWatchStart(); });
+document.addEventListener('pointerdown', _botWatchTick, true);
+
 // モーダル表示時にBotの自動応答を予約（モーダルを読む時間を確保）
 function scheduleBotResponse(){
   if(!isBotActing()) return;
@@ -5108,6 +5136,12 @@ function botSmartFloor(p, price){
   if(G.highInt || (p.pos >= 16 && p.pos < 29)) r /= 2;
   return Math.round(botDebtFloor(p) * r);
 }
+// CPUが国債を買う口数（借金はしない）。つよい＝残す現金をこえた分の6割（最大10口）、ふつう＝3割（最大3口）、かんたん＝買わない
+function botBondUnits(p, lv){
+  if(lv === 'easy') return 0;
+  const keep = p.forcedN === 1 ? 200000 : 300000, hard = lv === 'hard';
+  return Math.max(0, Math.min(hard ? 10 : 3, Math.floor((p.cash - keep) * (hard ? 0.6 : 0.3) / BOND_UNIT)));
+}
 // その株価で、現金が floor を下回らない範囲で買える最大ロット数（1ロット=10株=price円・利子も考慮）
 function botAffordableLots(p, price, floor){
   const intRate = botIntRate(p);
@@ -5138,6 +5172,13 @@ function botPickButton(btns){
     const hi = pa >= pc ? a : c, lo = pa >= pc ? c : a;
     const wantSell = (p.stocks||0) >= 30 && Math.max(pa, pc) >= 70000 && lv !== 'easy';
     return wantSell ? hi : lo;
+  }
+
+  // 相場チェンジ：株を多く持つ相手は安い相場、そうでなければ高い相場にして、じゃまをする
+  if(btns.length === MARKETS.length && btns.every(b => mktOf(b))){
+    const t = G.players.find(x => x.id === window._manipTarget), low = t && (t.stocks||0) >= 20;
+    const sorted = [...btns].sort((a,b) => mktOf(a).stockPrice - mktOf(b).stockPrice);
+    return low ? sorted[0] : sorted[sorted.length-1];
   }
 
   // ふるさと納税：会社員は上限の30万、ほかは10万（かんたんはたまに「しない」）
@@ -5215,9 +5256,12 @@ function botPickButton(btns){
   }
   // 取引結果：終了する
   const endTrade = find(['終了する']); if(endTrade) return endTrade;
-  // 国債購入欄：hardは余裕があれば購入（分散投資）、他はパス
-  if(document.getElementById('bq-1yr') || document.getElementById('bq-2yr')){
-    if(lv==='hard' && p.cash>250000){ const b1=document.getElementById('bq-1yr'); const bb=find(['1年債','国債を購入','購入する','買う']); if(bb){ if(b1) b1.value=1; return bb; } }
+  // 国債の画面：決めた口数を入れて買う（買うボタンは選択肢とは別の .tbbuy にある）
+  if(document.getElementById('bq-1yr')){
+    const n = botBondUnits(p, lv), two = document.getElementById('bq-2yr'); // 2年債（計+60%）は1年目おわりだけ
+    const el = two || document.getElementById('bq-1yr'), buy = el.closest('.tpanel')?.querySelector('.tbbuy');
+    if(n > 0 && buy){ el.value = n; p._botBondAt = p.forcedN; try { bqCalc(two ? '2yr' : '1yr'); } catch(e){} return buy; }
+    p._botBondAt = p.forcedN;
     return find(['終了','次へ','やめ','戻']) || btns[btns.length-1];
   }
   // 借金確認：normal/hardは借金してでも購入（leverage）、easyは見送り
@@ -5230,13 +5274,17 @@ function botPickButton(btns){
   if(passInv){
     const fbuy = find(['株を買う']);
     if(lv==='hard' && fbuy && botAffordableLots(p, G.market?.stockPrice||50000, botSmartFloor(p, G.market?.stockPrice||50000)) >= 2 && Math.random()<0.6) return fbuy;
+    const bond = find(['国債を買う']);
+    if(bond && p._botBondAt !== p.forcedN && botBondUnits(p, lv) > 0) return bond; // 年の終わりに1回だけ
     return passInv;
   }
   // 保険：現金に余裕があれば加入（hard/normalは積極、easyは半々）
-  const insBuy = find(['加入']), insNo = find(['入らない','加入しない']);
+  const insBuy = find(['加入','保険に入る']), insNo = find(['入らない','加入しない']);
   if(insBuy || insNo){
     if(lv==='easy') return (p.cash>300000 && insBuy && Math.random()<0.5) ? insBuy : (insNo||insBuy);
-    return (p.cash>120000 && insBuy) ? insBuy : (insNo||insBuy);
+    // 保険料の4倍以上の現金があるときに入る（3万なら12万円、値上がり後の10万なら40万円）。不動産があるときは2倍でよい
+    const prem = (insBuy && (L(insBuy).match(/¥([\d,]+)/)||[])[1] || '30000').replace(/,/g,'') * 1;
+    return (insBuy && p.cash >= prem * (pEstates(p).length ? 2 : 4)) ? insBuy : (insNo||insBuy);
   }
   // 保有カード：hardは状況次第で温存も使用もするが、phase簡略化のためカードは温存
   const keepCard = find(['温存','後で使う']); if(keepCard) return keepCard;
@@ -5950,24 +5998,31 @@ function closeModal(){
   if(window._twTimer) { clearTimeout(window._twTimer); window._twTimer = null; }
 }
 
+// カード「相場チェンジ」：指定された人の「次の売買タイム」で必ず発動する。
+// 市場マスだけでなく、ショートのふつうのマスと、強制ストップの売買でも効く（2026-12-27修正。以前は市場マスに止まるまで発動しなかった）
+function marketManips(){ return [].concat(G.marketManip || []).filter(Boolean); }
+function applyMarketManip(p, go){
+  const manip = marketManips().find(x => x.targetId === p.id);
+  if(!manip) return false;
+  const rest = marketManips().filter(x => x.targetId !== p.id);
+  G.marketManip = rest.length ? rest : null;
+  const prevMarket = window._revertMarketAfter || G.market; // この売買だけ。手番が終わったら元の相場へ戻す
+  const m = MARKETS.find(x => x.id === manip.marketId) || G.market;
+  G.market = m; updateMktDisplay();
+  window._revertMarketAfter = prevMarket;
+  log(`📢 相場チェンジ発動：<span style="color:${p.color.bg}">${p.name}</span>の相場が「${m.name}」に（${escHtml(manip.controllerName)}が指定）`);
+  if(!LOCAL_MODE) pushState();
+  showModal({
+    type:'t-happen', tag:'⚡ 相場チェンジ発動！', title:`${manip.controllerName}の相場チェンジ！`,
+    desc:`${p.name}の今回の売買は <strong>${m.emoji}${m.name}</strong>（${fmtM(m.stockPrice)}/10株）で行います（${manip.controllerName}が指定）。<br><small>この手番だけです。終わると元の相場（${prevMarket.emoji}${prevMarket.name}）に戻ります。</small>`,
+    acts:[{lbl:'取引する', p:true, fn:()=>{ closeModal(); go(); }}]
+  });
+  return true;
+}
 async function checkMarket(p, cell){
   if(cell.isMarket){
       tutorMarketCoach(p); // チュートリアル: 市場マスでの取引を解説（初回詳しく/以降は相場助言）
-      // 相場チェンジカードによる介入チェック
-      if(G.marketManip && G.marketManip.targetId === p.id) {
-        const manip = G.marketManip;
-        G.marketManip = null;
-        const prevMarket = G.market; // 操作はこの取引限り → 取引後に元の市場へ戻す
-        const m = MARKETS.find(x => x.id === manip.marketId) || G.market; // 引いた人が指定済みの市場
-        G.market = m; updateMktDisplay();
-        window._revertMarketAfter = prevMarket; // この取引後に元の市場へ戻す
-        showModal({
-          type:'t-happen', tag:'⚡ 相場チェンジ発動！', title:`${manip.controllerName}の相場チェンジ！`,
-          desc:`${p.name}の市場が <strong>${m.emoji}${m.name}</strong> に固定されました（${manip.controllerName}が指定）。<br><small>※この取引のみ。終わると元の市場(${prevMarket.emoji}${prevMarket.name})に戻ります。</small>`,
-          acts:[{lbl:'取引する', p:true, fn:()=>{ closeModal(); openTrade(p, cell, 'buy'); }}]
-        });
-        return;
-      }
+      if(applyMarketManip(p, () => openTrade(p, cell, 'buy'))) return; // 相場チェンジ
       if(p.job === 'inv') {
           showModal({
               type:'t-info', tag:'投資家スキル：相場の先読み', title:'次の相場を先読みしますか？', fullScreen:true,
@@ -5995,6 +6050,7 @@ async function checkMarket(p, cell){
           openTrade(p, cell, 'buy');
       }
   } else if(isShortMode() && cell && !p.isGoal && !p.isBankrupt) {
+      if(applyMarketManip(p, () => { window._quickTradeNow = true; openTrade(p, cell, 'buy'); })) return;
       quickTradeChance(p, cell);
   } else { nextTurn(); }
 }
@@ -6534,6 +6590,7 @@ function nisaYearOfCell(i){ return NISA_CELLS[i] || (i <= 11 ? 1 : i <= 25 ? 2 :
 function enterForcedInvestment(p, cell) {
     closeModal();
     isMoving = true; // 投資フェーズ中はsyncGameStateの割り込みをブロック
+    if(applyMarketManip(p, () => doForcedInvestmentMenu(p, cell))) return; // 相場チェンジ（この売買はルーレットなし）
     const oldMkt = G.market;
     spinRoulette('強制ストップの市場変動...', activeMarketPool(), 't-info').then(newMkt => {
         if(p.job === 'inv' && oldMkt && newMkt && oldMkt.id !== newMkt.id) {
@@ -7254,13 +7311,14 @@ async function drawEventCard(p, cell, nextFn) {
       const targets = G.players.filter(op=>op.id!==p.id);
       if(targets.length===0){showModal({type:'t-info',tag:'相場チェンジ',title:'対象なし',desc:'他のプレイヤーがいません。',acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});return;}
       const pickMarket = (op) => {
+        window._manipTarget = op.id;
         showModal({type:'t-event', tag:'相場チェンジ', title:`${op.name}の市場をどれにする？`,
           desc:`${op.name}の次の売買は、ここで選んだ相場（株の値段）で行われます。<div style="margin-top:8px;padding:8px 10px;background:#fff;border:2px solid var(--border);border-radius:10px;font-size:12.5px;font-weight:800;line-height:1.7;text-align:left">${escHtml(op.name)}：株 <b>${op.stocks||0}株</b>・現金 <b>${fmtM(op.cash)}</b><br>・株を多く持っている相手 → <b>安い相場</b>にすると、売っても高く売れない<br>・現金が多い相手 → <b>高い相場</b>にすると、株を安く買えない</div>`,
           acts: MARKETS.map(m=>({lbl:`${m.emoji}${m.name}（株${fmtM(m.stockPrice)}/10株）`, p:false, fn:()=>{
-            G.marketManip={targetId:op.id, controllerId:p.id, marketId:m.id, controllerName:p.name};
+            G.marketManip = marketManips().filter(x => x.targetId !== op.id).concat([{targetId:op.id, controllerId:p.id, marketId:m.id, controllerName:p.name}]); // 別の人への指定は残す
             if(!LOCAL_MODE) pushState();
             showModal({type:'t-event', tag:'相場チェンジ セット完了', title:'相場チェンジ セット！',
-              desc:`${op.name}の次の市場取引は <strong>${m.emoji}${m.name}</strong> に固定されます（${p.name}が指定）。`,
+              desc:`${op.name}の次の売買タイムは <strong>${m.emoji}${m.name}</strong> になります（${p.name}が指定）。`,
               acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
           }}))
         });

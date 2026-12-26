@@ -2519,7 +2519,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v89（2026.12.26）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v90（2026.12.26）</div>
   </div>
 </div>
 
@@ -2581,7 +2581,7 @@ const CELLS = [
   {i:39, type:'event',  name:'ふるさと納税＋イベント', sub:'寄付と返礼品＋カード', forced:false, info:'【金融知識】ふるさと納税は、上限までなら実質2,000円の負担で返礼品がもらえる制度。上限は収入や家族構成で決まり、こえた分は税金が戻りません（会社員はワンストップ特例で確定申告なしでもできる）。'},
   {i:40, type:'happen', name:'財政悪化', sub:'国債を半分失う', forced:false, info:'国の信用が低下し、保有している国債（国の借金）の価値が下がります。'},
   {i:41, type:'happen', name:'株価大暴落', sub:'持ち株半分失う', forced:false, info:'金融危機！保有している株の半分が紙切れになります。分散投資が重要です。'},
-  {i:42, type:'happen', name:'インフレで目減り', sub:'現金の15%が減る', forced:false, info:'【金融知識】物価が上がると、同じお金で買えるものが減ります。現金だけで持っていると、実質的な価値が少しずつ下がっていきます。'},
+  {i:42, type:'happen', name:'インフレで目減り', sub:'相場しだいで現金が減る', forced:false, info:'止まった人の現金が、今の相場に合わせて減ります（ハイパーインフレ30%・インフレ20%・安定10%・デフレ0%）。【金融知識】物価が上がると、同じお金で買えるものが減ります。現金だけで持っていると、実質的な価値が少しずつ下がっていきます。'},
   {i:43, type:'goal',   name:'GOAL', sub:'待機', forced:false, info:'ゲーム終了！全員がゴールすると、すべての資産を現金化して最終順位を競います。'},
   {i:44, type:'goal',   name:'GOAL', sub:'待機', forced:false, info:''}
 ];
@@ -2710,7 +2710,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v89'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v90'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -5984,6 +5984,7 @@ function buyAfterHtml(p, cost){
 // 国債：口数を変えると、代金・戻ってくるお金・買ったあとの現金をその場で計算
 // 金：1口10万円。ゴールの換金は相場しだい（デフレほど高い）
 const DIV_PER_10 = 3000; // 配当：10株につき3,000円（かんたん版とそろえた）
+const INFLATION_LOSS = {hyperinflation:30, inflation:20, stable:10}; // マス42：現金が減る割合（%）。デフレは減らない
 const GOLD_UNIT = 100000;
 const GOLD_PRICE = {severe_deflation:300000, deflation:250000, stable:100000, inflation:50000, hyperinflation:25000};
 const BOND_UNIT = 100000; // 国債1口＝10万円（金も1口10万円にそろえた）
@@ -7657,10 +7658,16 @@ async function processCell(p, cell){
     }
     case 41: {
       // ゴール直前：インフレで現金の価値が目減り（現金だけで持つリスク。投資に回していた人は影響が小さい）
-      if(p.cash > 0){
-        const loss41 = Math.floor(p.cash * 0.15 / 1000) * 1000;
+      // 今の相場しだい：ハイパー30%・インフレ20%・安定10%・デフレは減らない（2026-12-26決定。止まった人だけ）
+      const rate41 = INFLATION_LOSS[G.market.id] || 0, mk41 = `今の相場：${G.market.emoji} <strong>${G.market.name}</strong><br>`;
+      const tbl41 = `<br><small>ハイパーインフレ 30%・インフレ 20%・安定 10%・デフレ 0%。株・不動産・金などで持っている分は減りません。</small>`;
+      if(p.cash > 0 && !rate41){
+        log(`<span style="color:${p.color.bg}">${p.name}</span> 物価が下がっているので現金は目減りなし`);
+        showModal({type:'t-info', tag:cell.name, title:'デフレなので目減りなし！', desc:buildDesc(cell, mk41 + '物価が下がっているので、現金の価値は減りません。' + tbl41), eff:'±0円', acts:[{lbl:'助かった！',p:true,fn:()=>{closeModal();nextFn();}}]});
+      } else if(p.cash > 0){
+        const loss41 = Math.floor(p.cash * rate41 / 100 / 1000) * 1000;
         const bef41 = p.cash; p.cash -= loss41; log(`<span style="color:${p.color.bg}">${p.name}</span> インフレで現金が目減り <span class="lm">-${fmtM(loss41)}</span>`);
-        showModal({type:'t-happen', tag:cell.name, title:'インフレで現金が目減り', desc:buildDesc(cell, `物価が上がって、お金の価値が下がりました。<br>現金 ${fmtM(bef41)} → <strong style="color:var(--red)">${fmtM(p.cash)}</strong>（15%減）<br><small>株・不動産・金などで持っている分は減りません。</small>`), eff:`-${fmtM(loss41)}`, effc:'minus', acts:[{lbl:'うーん…',p:true,fn:()=>{closeModal();nextFn();}}]});
+        showModal({type:'t-happen', tag:cell.name, title:'インフレで現金が目減り', desc:buildDesc(cell, `${mk41}${G.market.id === 'stable' ? '安定していても、物価は少しずつ上がります。' : '物価が上がって、お金の価値が下がりました。'}<br>現金 ${fmtM(bef41)} → <strong style="color:var(--red)">${fmtM(p.cash)}</strong>（${rate41}%減）${tbl41}`), eff:`-${fmtM(loss41)}`, effc:'minus', acts:[{lbl:'うーん…',p:true,fn:()=>{closeModal();nextFn();}}]});
       } else {
         showModal({type:'t-info', tag:cell.name, title:'現金がないので影響なし', desc:buildDesc(cell, '現金がマイナスなので目減りはありません。<br><small>ただし、インフレでも借金の額は減りません。</small>'), acts:[{lbl:'OK',p:true,fn:()=>{closeModal();nextFn();}}]});
       }

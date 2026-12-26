@@ -2520,7 +2520,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v95（2026.12.27）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v96（2026.12.27）</div>
   </div>
 </div>
 
@@ -2711,7 +2711,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v95'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v96'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -2750,28 +2750,27 @@ function quickPlayCPU(lv){
   if(!lv){
     document.getElementById('qp-ov')?.remove();
     const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } };
-    window._qp = { lv: get('tousika_quick_lv','normal'), short: get('qp_short','1') === '1', real: get('qp_real','0') === '1', cpus: parseInt(get('qp_cpus','3')) || 3, spd: get('cpu_speed','normal') };
+    window._qp = { lv: get('tousika_quick_lv','normal'), short: true, real: true, cpus: parseInt(get('qp_cpus','3')) || 3, spd: get('cpu_speed','normal') };
     const ov = document.createElement('div');
     ov.id = 'qp-ov';
     ov.style.cssText = 'position:fixed;inset:0;z-index:9650;background:rgba(45,52,54,.72);display:flex;align-items:center;justify-content:center;padding:16px';
     ov.innerHTML = `<div class="rq-card qp-card">
       <div class="qp-h">CPUとすぐ遊ぶ</div>
-      <div class="qp-row"><span>長さ</span><div class="qp-seg" data-k="short"><button data-v="1">ショート 約15分</button><button data-v="0">ふつう 約45分</button></div></div>
-      <div class="qp-row"><span>相場</span><div class="qp-seg" data-k="real"><button data-v="0">ゲームらしく大きく動く</button><button data-v="1">リアル寄り（安定）</button></div></div>
-      <div class="qp-row"><span>人数</span><div class="qp-seg" data-k="cpus"><button data-v="1">2人</button><button data-v="2">3人</button><button data-v="3">4人</button><button data-v="4">5人</button><button data-v="5">6人</button></div></div><div class="qp-cnt" id="qp-cnt" style="font-size:11.5px;font-weight:800;color:var(--text2);text-align:right;margin:-4px 2px 6px"></div>
+      <div class="qp-fix" style="font-size:13px;font-weight:900;text-align:center;background:#fffbeb;border:2px solid var(--border);border-radius:12px;padding:8px 10px;margin:0 0 10px;line-height:1.5">ショートモード（約15分）・安定した相場<br><small style="font-weight:700;color:var(--text2)">ふつうモードは「ローカルで遊ぶ」から選べます</small></div>
+      <div class="qp-row"><span>人数</span><div class="qp-seg" data-k="cpus"><button data-v="1">2人</button><button data-v="2">3人</button><button data-v="3">4人</button><button data-v="4">5人</button><button data-v="5">6人</button></div></div><div class="qp-cnt" id="qp-cnt" style="font-size:11.5px;font-weight:800;color:var(--text2);text-align:right;margin:4px 2px 6px"></div>
       <div class="qp-row"><span>強さ</span><div class="qp-seg" data-k="lv"><button data-v="easy">かんたん</button><button data-v="normal">ふつう</button><button data-v="hard">つよい</button></div></div>
       <div class="qp-row"><span>CPUの速さ</span><div class="qp-seg" data-k="spd"><button data-v="slow">ゆっくり</button><button data-v="normal">ふつう</button><button data-v="fast">はやい</button></div></div>
       <div class="qp-note" id="qp-note"></div>
       <button class="qp-go" onclick="quickPlayCPU(window._qp.lv)">はじめる</button>
       <button class="qp-cancel" onclick="document.getElementById('qp-ov').remove()">やめる</button></div>`;
     document.body.appendChild(ov);
-    const notes = { easy:'CPUは借金をしない。手持ちの範囲で少しだけ投資', normal:'CPUはほどほどに借金して投資する', hard:'CPUは借金の上限まで攻める' };
+    const notes = { easy:'CPUは借金をしない。手持ちの範囲で少しだけ投資', normal:'CPUはほどほどに借金して投資する', hard:'CPUは相場を読み、株が安いときに借金もして攻める' };
     const sync = () => {
       ov.querySelectorAll('.qp-seg').forEach(g => g.querySelectorAll('button').forEach(b => {
         const k = g.dataset.k, v = b.dataset.v, cur = window._qp[k];
         b.classList.toggle('on', String(k==='short'||k==='real' ? (cur?'1':'0') : cur) === v);
       }));
-      document.getElementById('qp-note').textContent = notes[window._qp.lv] + (window._qp.real ? '。相場はゆっくり動く' : '');
+      document.getElementById('qp-note').textContent = notes[window._qp.lv];
       const qc = document.getElementById('qp-cnt'); if(qc) qc.textContent = `あなた＋CPU${window._qp.cpus}人`;
     };
     ov.querySelectorAll('.qp-seg').forEach(g => g.addEventListener('click', e => {
@@ -2783,8 +2782,8 @@ function quickPlayCPU(lv){
     sync();
     return;
   }
-  const Q = window._qp || { short:true, real:false, cpus:3 };
-  try { localStorage.setItem('qp_short', Q.short?'1':'0'); localStorage.setItem('qp_real', Q.real?'1':'0'); localStorage.setItem('qp_cpus', String(Q.cpus)); } catch(e){}
+  const Q = { ...(window._qp || { cpus:3 }), short:true, real:true }; // すぐ遊ぶは、ショート・安定した相場で固定（2026-12-27決定）
+  try { localStorage.setItem('qp_cpus', String(Q.cpus)); } catch(e){}
   setCpuSpeed(Q.spd || 'normal');
   document.getElementById('qp-ov')?.remove();
   try { localStorage.setItem('tousika_quick_lv', lv); } catch(e){}

@@ -2565,7 +2565,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v107（2026.12.27）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v108（2026.12.27）</div>
   </div>
 </div>
 
@@ -2602,7 +2602,7 @@ const CELLS = [
   {i:14, type:'market', name:'決算発表', sub:'サイコロで持ち株±3割', forced:false, info:'【金融知識】会社は年に何回か「決算（もうけの成績）」を発表します。よい決算なら株価が上がり、悪い決算なら下がります。株をたくさん持つほど、上がっても下がっても影響が大きくなります。'},
   {i:15, type:'happen', name:'奪い取りチャンス', sub:'他プレイヤーから奪う', forced:false, info:'対人戦！他のプレイヤーを指名し、株か国債を奪い取ることができます。'},
   {i:16, type:'event',  name:'イベントカード', sub:'市場取引', isMarket:true, forced:false, info:'イベント発生！その後、市場取引。'},
-  {i:17, type:'pass',   name:'【通過】2年目給料', sub:'不動産 / 市場', isMarket:true, forced:false, info:'マスを通過するだけでも給料がもらえます。止まれば不動産も買えます。'},
+  {i:17, type:'pass',   name:'【通過】2年目給料', sub:'不動産 / 市場', isMarket:true, forced:false, info:'マスを通過するだけでも給料がもらえます。通過しても不動産を1軒買えます。'},
   {i:18, type:'ipo',    name:'ビットコイン', sub:'いくら入れる？', forced:false, info:'【金融知識】暗号資産は価格変動（ボラティリティ）が非常に激しい資産です。ハイリスク・ハイリターンの投機的な側面があります。'},
   {i:19, type:'happen', name:'AIに職を奪われる', sub:'リストラ/イベント', forced:false, info:'時代の変化。会社員はフリーターになり、給料がギグ収入（サイコロ×10万円）に変わる厳しいイベント。投資家は影響を受けません。'},
   {i:20, type:'pass',   name:'【通過】中間ボーナス', sub:'会社員+50万 / 市場', isMarket:true, forced:false, info:'会社員特権のボーナス支給！その後市場取引。'},
@@ -2756,7 +2756,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v107'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v108'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3326,7 +3326,7 @@ function modeExplainHtml(short){
 // ショートモード：市場マス以外に止まったときの「取引チャンス」（相場はそのまま・ルーレットなし）
 // ショートモード：株の売買タイムから、そのマスの買い物（金・不動産・NISA・未上場株）に戻れるようにする
 // 上限：NISAは1年ごとに上限（1年目20万・2年目40万・3年目60万。その年のマスに何回止まっても合計で）／未上場株は1人3口まで（フリーターは5口）
-// 金・不動産は何度でも買える（売買タイムから戻って買い足しOK）
+// 金は何度でも買い足せる。不動産はマス9で1軒だけ（最大2軒＝マス9とマス17。ふつうモードと同じ。2026-12-27）。買わずに進んだときだけ戻って買える
 // NISAの1年の上限：1年目20万（3倍）・2年目40万（2.5倍）・3年目60万（2倍）。後半ほど多く積めるが、増える倍率は下がる
 function nisaYearMax(yr){ return [0, 200000, 400000, 600000][yr] || 200000; } // 案B：上限を倍に
 function nisaLeft(p, yr){ return Math.max(0, nisaYearMax(yr) - ((p.nisaByYear || {})[yr] || 0)); }
@@ -3336,6 +3336,7 @@ function cellBuyBack(p, cell){
   if(!cell || !isShortMode()) return null;
   if(NISA_CELLS[cell.i] && nisaLeft(p, nisaYearOfCell(cell.i)) <= 0) return null;
   if(cell.i === 28 && (p.ipo || 0) >= ipoMax(p)) return null;
+  if(cell.i === 9 && p.est9) return null;
   const back = () => quickTradeChance(p, cell);
   const map = {
     37: ['🥇 金を買う（このマス）', () => promptBuyGold(p, cell, back)],
@@ -6440,7 +6441,7 @@ function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
             let cost = Math.max(0, price - totalDisc);
             return {lbl: totalDisc > 0 ? `${price/10000}万の物件（払うのは${cost/10000}万）` : `${price/10000}万の物件`, p:true, fn: () => {
                 confirmPurchase(p, cost, `${price/10000}万円の物件を購入します。${totalDisc>0?`<br>（割引適用: -${totalDisc/10000}万円）`:''}`, () => {
-                    if(!p.estates) p.estates = []; p.estates.push({price: price, paid: cost}); log(`<span style="color:${p.color.bg}">${p.name}</span> 不動産（${price/10000}万円の物件）を購入 <span class="lm">-${fmtM(cost)}</span>`); // paid＝実際に払った額（ふりかえりのもうけ計算用）
+                    if(!p.estates) p.estates = []; p.estates.push({price: price, paid: cost}); if(cell && cell.i === 9) p.est9 = true; log(`<span style="color:${p.color.bg}">${p.name}</span> 不動産（${price/10000}万円の物件）を購入 <span class="lm">-${fmtM(cost)}</span>`); // paid＝実際に払った額（ふりかえりのもうけ計算用）
                     if(useEstDisc) p.estDisc = false; // 使った時だけ消費（後で使う選択時は温存）
                     renderPlayers();
                     showModal({type:'t-info', tag:'購入完了', title:'不動産購入完了', desc:`${price/10000}万円の物件を購入しました！`, acts:[{lbl:'次へ', p:true, fn:()=> { closeModal(); resolve(); }}]});
@@ -8591,7 +8592,7 @@ function recordLocalGameResult(sorted){
   stats.total = (stats.total||0) + Math.max(0, humans[0].cash);
   stats.streak = winner.isBot ? 0 : (stats.streak||0) + 1; stats.bestStreak = Math.max(stats.bestStreak||0, stats.streak);
   stats.hw = stats.hw || {emp:0,inv:0,fre:0}; if(!winner.isBot && winner.job) stats.hw[winner.job] = (stats.hw[winner.job]||0) + 1;
-  const hadHardBot = (window._botLevel === 'hard') && G.players.some(p=>p.isBot);
+  const hadHardBot = ((G.botLevel || window._botLevel) === 'hard') && G.players.some(p=>p.isBot);
   const humanWon = !winner.isBot;
   if(hadHardBot && humanWon) stats.hardWins = (stats.hardWins||0) + 1;
   saveStats(stats);

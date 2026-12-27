@@ -264,6 +264,13 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .bm.t1 .bm-rays{display:none}.bm.t3 .bm-rays,.bm.t4 .bm-rays{background:repeating-conic-gradient(rgba(255,225,77,.95) 0 9deg,rgba(255,138,76,.75) 9deg 20deg)}
 .bm-card{position:relative;max-width:min(88vw,460px);background:var(--gold);border:5px solid var(--border);border-radius:24px;box-shadow:8px 8px 0 var(--border);padding:22px 24px;text-align:center;animation:bmPop .45s cubic-bezier(.2,1.6,.4,1)}
 .bm.t1 .bm-card{background:#fff}
+.bm.mile .bm-card{background:var(--mb)}.bm.mile .bm-amt{color:var(--mi)}.bm.mile .bm-rays{background:repeating-conic-gradient(var(--mr) 0 9deg,#fff 9deg 20deg);opacity:.9}
+.bm-art svg{display:block;width:min(52vw,210px);height:auto;margin:0 auto 6px}
+.bm.m6 .bm-card,.bm.m7 .bm-card{border-color:#fbbf24;box-shadow:0 0 0 5px #2d3436,0 0 44px var(--mr)}
+.bm.m6 .bm-who,.bm.m6 .bm-sub,.bm.m7 .bm-who,.bm.m7 .bm-sub{color:#e2e8f0}.bm.m6 .bm-ttl,.bm.m7 .bm-ttl{color:#fff}
+.bm.m6 .bm-rays{background:repeating-conic-gradient(#fbbf24 0 9deg,#1f2937 9deg 20deg)}
+.bm.m7 .bm-card{border-color:#fff}.bm.m7 .bm-amt{font-size:clamp(20px,7.4vw,44px)}.bm.m7 .bm-amt{color:#fde047}
+.bm.m7 .bm-rays{background:repeating-conic-gradient(#f87171 0 8deg,#fbbf24 8deg 16deg,#4ade80 16deg 24deg,#38bdf8 24deg 32deg,#a78bfa 32deg 40deg)}
 .bm-who{font-size:14px;font-weight:900;color:#475569}.bm-ttl{font-size:clamp(20px,6vw,32px);font-weight:900;color:#2d3436;line-height:1.3}
 .bm-amt{font-size:clamp(28px,9.5vw,52px);font-weight:900;color:#dc2626;white-space:nowrap;font-variant-numeric:tabular-nums}.bm-sub{font-size:12px;font-weight:800;color:#475569}
 .bm-conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9996}.bm-conf i{position:absolute;top:-20px;width:10px;height:14px;border:1.5px solid #2d3436;animation:bmFall 2.4s ease-in forwards}
@@ -276,7 +283,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 @keyframes sbGrow{from{width:0}}@keyframes sbFlash{50%{filter:brightness(1.5)}}
 .rank-item{position:relative;overflow:hidden}.rank-item>span{position:relative;z-index:1}.rk-bar{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff1a8;transition:width 1.1s cubic-bezier(.2,.9,.3,1)}
 .rank-item.top{border-width:4px;background:#fffbe0}.rank-item.top.on{animation:bmPop .5s cubic-bezier(.2,1.6,.4,1)}.rank-item.top .rk-bar{background:var(--gold)}
-.rk-amt{color:#2d3436;font-variant-numeric:tabular-nums}.rk-amt{text-align:right}.rk-10{display:table;margin:2px 0 0 auto;font-size:10px;background:#dc2626;color:#fff;border-radius:8px;padding:1px 6px;vertical-align:middle}
+.rk-amt{color:#2d3436;font-variant-numeric:tabular-nums}.rk-amt{text-align:right}.rk-10{display:table;margin:2px 0 0 auto;font-size:10px;font-weight:900;border:1.5px solid #2d3436;border-radius:8px;padding:0 6px;vertical-align:middle}
 @media (prefers-reduced-motion:reduce){.bm-rays,.bm-card,.sb-bar i.new,.rank-item.top.on{animation:none}}
 .wagain-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
 .wagain { padding: 14px 36px; background: #fff; border: 4px solid var(--border); color: var(--text); font-size: 18px; font-weight: 900; cursor: pointer; border-radius: 24px; box-shadow: 0 6px 0 var(--border); font-family: 'M PLUS Rounded 1c', sans-serif; margin-top: 10px; }
@@ -1639,16 +1646,22 @@ body.peeking #peek-back { display:block; }
 .ach-stat{ flex:1;background:#f8fafc;border:2px solid var(--border);border-radius:14px;padding:8px 6px;text-align:center; }
 .ach-stat-v{ font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:var(--text); }
 .ach-stat-l{ font-size:10px;font-weight:700;color:var(--text2);margin-top:2px; }
-.ach-substat{ font-size:11px;font-weight:700;color:var(--text2);text-align:center;background:#fffbeb;border:2px dashed #fde047;border-radius:10px;padding:6px 8px;margin-bottom:12px;line-height:1.6; }
+.ach-substat{ font-size:11px;font-weight:700;color:var(--text2);text-align:center;background:#fffbeb;border:2px dashed #fde047;border-radius:10px;padding:3px 8px;margin-bottom:4px;line-height:1.6; }
 .ach-list-wrap{ overflow-y:auto; }
-.ach-item{ display:flex;align-items:center;gap:12px;border:3px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 3px 0 var(--border); }
-.ach-item.on{ background:#f0fdf4; }
-.ach-item.off{ background:#f1f5f9;opacity:.75; }
-.ach-item-icon{ font-size:26px;flex-shrink:0;width:34px;text-align:center; }
-.ach-item-txt{ flex:1;min-width:0; }
-.ach-item-n{ font-size:14px;font-weight:900; }
-.ach-item-d{ font-size:11px;font-weight:700;color:var(--text2);line-height:1.5; }
-.ach-item-chk{ font-size:18px;font-weight:900;color:var(--green);flex-shrink:0; }
+.ach-bar{ height:10px;border:2px solid var(--border);border-radius:8px;background:#f1f5f9;overflow:hidden;margin-bottom:6px; }
+.ach-bar i{ display:block;height:100%;background:linear-gradient(90deg,#fde047,#fda4af,#7dd3fc,#86efac,#c4b5fd); }
+.ach-cat{ display:flex;align-items:center;gap:6px;margin:7px 0 4px; }
+.ach-cat b{ font-size:11.5px;font-weight:900;border:2px solid var(--border);border-radius:9px;padding:0 9px; }
+.ach-cat small{ font-size:11px;font-weight:900;color:var(--text2); }
+.ach-grid{ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px; }
+.ach-t{ font-family:inherit;border:2px solid #cbd5e1;border-radius:11px;background:#f1f5f9;color:#64748b;padding:5px 1px 4px;cursor:pointer;min-height:54px; }
+.ach-t span{ display:block;font-size:19px;line-height:1.15;opacity:.55; }
+.ach-t em{ display:block;font-style:normal;font-size:9.5px;font-weight:900;line-height:1.25;word-break:auto-phrase; }
+.ach-t.on{ background:var(--ac);border-color:var(--border);color:var(--text); }.ach-t.on span{ opacity:1; }
+.ach-t.sel{ outline:3px solid var(--border);outline-offset:-1px; }
+#ach-detail{ flex-shrink:0;border:3px solid var(--border);border-radius:14px;padding:8px 12px;margin-top:9px;min-height:62px;font-weight:800; }
+#ach-detail b{ display:block;font-size:13.5px;font-weight:900; }#ach-detail span{ display:block;font-size:12px;color:#475569;line-height:1.45; }
+.ach-pr{ display:flex;align-items:center;gap:8px;margin-top:4px; }.ach-pr i{ flex:1;height:9px;background:#e2e8f0;border-radius:6px;overflow:hidden; }.ach-pr u{ display:block;height:100%;background:#22c55e;border-radius:6px; }.ach-pr small{ font-size:11px;white-space:nowrap; }
 .ach-toast{ position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);z-index:10000;
   background:#fffbeb;border:3px solid var(--border);border-radius:16px;
   box-shadow:4px 4px 0 var(--border);padding:10px 18px;display:flex;align-items:center;gap:12px;
@@ -2472,8 +2485,9 @@ budoux/module/parser.js:
     <div class="ach-title"><svg class="ic"><use href="#ic-badge"></use></svg> やりこみ・実績
       <button onclick="closeAchievements()" style="margin-left:auto;background:#f1f5f9;border:2px solid var(--border);border-radius:20px;padding:4px 14px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit">✕ 閉じる</button>
     </div>
-    <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:10px">※ローカルプレイの記録をこの端末に保存します</div>
+    <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px">1台で遊んだ記録を、この端末に保存します</div>
     <div id="ach-body" class="ach-list-wrap"></div>
+    <div id="ach-detail"></div>
   </div>
 </div>
 
@@ -2543,7 +2557,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v103（2026.12.27）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v104（2026.12.27）</div>
   </div>
 </div>
 
@@ -2734,7 +2748,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v103'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v104'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3905,7 +3919,6 @@ async function startGame(){
   G.realMode = !!window._realMode; // ← リアル志向モードを確定（以後はGで一元管理）
   G.shortMode = !!window._shortMode; // ← ショートモードを確定
   // やりこみ実績用のゲーム内フラグをリセット
-  window._achUnicorn = false; window._achMaxEstates = 0;
   document.getElementById('title-screen').style.display='none';
   document.getElementById('game-screen').style.display='block'; setGameOwl(true);
   buildBoard(); 
@@ -4585,7 +4598,7 @@ function lottoRun(p, n, nextFn){
     };
     setTimeout(flip, fx(700));
     function finish(){
-      p.cash += won;
+      p.cash += won; p.lottoBest = Math.max(p.lottoBest || 0, best ? best.amt : 0); // 実績用
       const diff = won - cost;
       log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじ${n}口 → 当せん金${fmtM(won)} <span class="${diff>=0?'lp':'lm'}">${diff>=0?'+':''}${fmtM(diff)}</span>`);
       renderAll();
@@ -7850,12 +7863,13 @@ function bigMoment(b){ _bmQ.push(b); if(!_bmOn) _bmNext(); }
 function _bmNext(){
   const b = _bmQ.shift(); if(!b){ _bmOn = false; return; }
   _bmOn = true;
-  const t = Math.max(1, Math.min(4, b.tier|0));
-  const el = document.createElement('div'); el.id = 'big-moment'; el.className = 'bm t' + t;
-  el.innerHTML = `<div class="bm-rays"></div><div class="bm-card"><div class="bm-who">${escHtml(b.who||'')}</div><div class="bm-ttl">${escHtml(b.title||'')}</div><div class="bm-amt" data-cu="${+b.amt||0}" data-pre="${b.plus?'+':''}">${b.plus?'+':''}${fmtM(+b.amt||0)}</div><div class="bm-sub">${escHtml(b.sub||'')}</div></div>`;
-  document.body.appendChild(el); confettiBurst(el, [0,24,45,80,110][t]); runCountUps(el);
+  const t = Math.max(1, Math.min(7, b.tier|0)), mi = Math.max(0, Math.min(MILES.length, b.mile|0)), ms = mi ? MILES[mi-1] : null;
+  const el = document.createElement('div'); el.id = 'big-moment'; el.className = 'bm t' + t + (ms ? ' mile m' + mi : '');
+  if(ms){ el.style.setProperty('--mb', ms.bg); el.style.setProperty('--mr', ms.ray); el.style.setProperty('--mi', ms.ink); }
+  el.innerHTML = `<div class="bm-rays"></div><div class="bm-card">${ms ? `<div class="bm-art">${mileArt(mi)}</div>` : ''}<div class="bm-who">${escHtml(b.who||'')}</div><div class="bm-ttl">${escHtml(b.title||'')}</div><div class="bm-amt" data-cu="${+b.amt||0}" data-pre="${b.plus?'+':''}">${b.plus?'+':''}${fmtM(+b.amt||0)}</div><div class="bm-sub">${escHtml(b.sub||'')}</div></div>`;
+  document.body.appendChild(el); confettiBurst(el, [0,24,45,80,110,130,150,180][t]); runCountUps(el);
   let done = false; const end = () => { if(done) return; done = true; el.classList.add('out'); setTimeout(() => { el.remove(); _bmNext(); }, 220); };
-  el.onclick = end; setTimeout(end, fx([0,1900,2300,2900,3200][t]));
+  el.onclick = end; setTimeout(end, fx([0,1900,2300,2900,3200,3500,4300,5500][t]));
 }
 // 演出を出して、オンラインの観戦者にも次の画面といっしょに送る
 function bigMomentAll(b){ bigMoment(b); if(!LOCAL_MODE) (window._bigPend = window._bigPend || []).push(b); }
@@ -7881,6 +7895,26 @@ function netNow(p){
   return (p.cash||0) + (p.stocks||0)/10*((G.market&&G.market.stockPrice)||0) + pEstates(p).reduce((a,e)=>a+(e.price||0),0)
     + pBonds(p).reduce((a,b)=>a+(b.units||b.qty||0)*BOND_UNIT,0) + (p.gold||0)*GOLD_UNIT + (p.nisaAmt||0);
 }
+// 資産の大台。色を1つずつ変える（bg＝カード、ray＝うしろの光、ink＝金額の色）。hidden は達成するまで画面に名前を出さない（2026-12-27）
+const MILES = [
+  { v:10000000,   lbl:'1,000万', bg:'#ffe14d', ray:'#ffb703', ink:'#c2410c', tier:3, sub:'大台に乗った！' },
+  { v:20000000,   lbl:'2,000万', bg:'#86efac', ray:'#22c55e', ink:'#14532d', tier:3, sub:'まだまだ伸びる！' },
+  { v:30000000,   lbl:'3,000万', bg:'#7dd3fc', ray:'#0ea5e9', ink:'#0c4a6e', tier:4, sub:'止まらない！' },
+  { v:40000000,   lbl:'4,000万', bg:'#c4b5fd', ray:'#8b5cf6', ink:'#4c1d95', tier:4, sub:'もう誰にも止められない！' },
+  { v:50000000,   lbl:'5,000万', bg:'#fda4af', ray:'#f43f5e', ink:'#881337', tier:5, sub:'宝くじ1等とおなじ！' },
+  { v:100000000,  lbl:'1億',     bg:'#1f2937', ray:'#fbbf24', ink:'#fde047', tier:6, sub:'ビリオンへの道が見えた！', hidden:true },
+  { v:1000000000, lbl:'10億',    bg:'#1e1b4b', ray:'#e879f9', ink:'#ffffff', tier:7, sub:'これが本物のビリオンバトル！！', hidden:true },
+];
+function mileOf(v){ let n = 0; MILES.forEach((m, i) => { if(v >= m.v) n = i + 1; }); return n; } // 0＝まだ、1＝1,000万…7＝10億
+// 絵：2,000万からは札束が1段ずつ増える。1億は金のトランク、10億は輪のある金の星
+function mileArt(n){
+  const S = 'stroke="#2d3436" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  const wad = (x, y) => `<g transform="translate(${x} ${y})"><rect width="42" height="17" rx="3" fill="#bbf7d0" ${S}/><rect x="16" width="10" height="17" fill="#fff" ${S}/></g>`;
+  if(n <= 5) return `<svg viewBox="0 0 160 62">${[[59,42],[37,42],[81,42],[59,25],[59,8]].slice(0, n).map(([x,y], i) => n === 1 ? wad(59,42) : n === 2 ? wad([37,81][i],42) : n === 3 ? wad([37,81,59][i],[42,42,25][i]) : n === 4 ? wad([15,59,103,59][i],[42,42,42,25][i]) : wad([15,59,103,37,81][i],[42,42,42,25,25][i])).join('')}</svg>`;
+  if(n === 6) return `<svg viewBox="0 0 160 62"><path d="M64 16 V8 H96 V16" fill="none" stroke="#fde047" stroke-width="5" stroke-linejoin="round"/><rect x="30" y="16" width="100" height="42" rx="7" fill="#fbbf24" stroke="#fff" stroke-width="3"/><path d="M30 34 H130" stroke="#92400e" stroke-width="3"/><rect x="71" y="28" width="18" height="13" rx="3" fill="#fff" stroke="#92400e" stroke-width="3"/><path d="M14 14 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 z M146 6 l2.5 5 5 2.5 -5 2.5 -2.5 5 -2.5 -5 -5 -2.5 5 -2.5 z" fill="#fff"/></svg>`;
+  return `<svg viewBox="0 0 160 62"><circle cx="80" cy="31" r="22" fill="#fde047" stroke="#fff" stroke-width="3"/><text x="80" y="40" text-anchor="middle" font-size="25" font-weight="900" fill="#92400e">¥</text><path d="M55 40 C28 52 32 60 82 46 C130 32 136 14 104 21" fill="none" stroke="#f0abfc" stroke-width="5" stroke-linecap="round"/><path d="M20 12 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 z M142 38 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 z" fill="#fff"/></svg>`;
+}
+// 大台をこえたら1回だけ演出。いっきに何段もこえたときは、いちばん上だけ
 function checkTenMil(after){
   // 最終清算では、金額の表示が終わってから出す（先に出ると結果が分かってしまう。2026-12-27）
   if(window._settleP && !after) return;
@@ -7888,19 +7922,23 @@ function checkTenMil(after){
   const p = window._settleP || G.players[G.ci]; if(!p || p.isBankrupt) return;
   if((G.turn||0) <= 1) window._ms10 = {};
   const seen = window._ms10 = window._ms10 || {};
-  if(p.ms10 || seen[p.id]) return;
-  const v = after ? p.cash : netNow(p); if(v < 10000000) return;
-  p.ms10 = true; seen[p.id] = 1;
-  bigMomentAll({ who:p.name, title:'資産1,000万円 突破！', amt:v, tier:3, sub:p.isBot ? 'ライバルが大台に乗った' : '大台に乗った！' });
+  const had = Math.max(p.mile || 0, p.ms10 ? 1 : 0, seen[p.id] || 0);
+  const v = after ? p.cash : netNow(p), n = mileOf(v); if(n <= had) return;
+  p.mile = n; seen[p.id] = n;
+  const m = MILES[n-1];
+  bigMomentAll({ who:p.name, title:`資産${m.lbl}円 突破！`, amt:v, tier:m.tier, mile:n, sub:p.isBot && !m.hidden ? 'ライバルが大台に乗った' : m.sub });
 }
 // 最終清算：資産が積み上がっていく棒（点線＝1,000万円）
 const SETTLE_SEG = [['start','現金','#fde047'],['stocks','株','#f87171'],['bonds','国債','#60a5fa'],['estates','不動産','#4ade80'],['ipo','未上場株','#c084fc'],['gold','金','#fbbf24'],['nisa','NISA','#2dd4bf']];
 function settleBarHtml(p, key){
-  const k = p.brk || {}, seg = SETTLE_SEG.filter(x => (k[x[0]]||0) > 0), sum = seg.reduce((a,x)=>a+k[x[0]],0), max = Math.max(sum, 10000000)*1.04;
+  const k = p.brk || {}, seg = SETTLE_SEG.filter(x => (k[x[0]]||0) > 0), sum = seg.reduce((a,x)=>a+k[x[0]],0);
   const now = p.cash, from = key ? now - (k[key]||0) : 0;
+  // 点線＝次にこえる大台（5,000万まで。隠しの大台は出さない）
+  const open = MILES.filter(m => !m.hidden), goal = key ? (open.find(m => m.v > from) || open[open.length-1]) : (open.filter(m => m.v <= now).pop() || open[0]);
+  const showLine = goal.v <= Math.max(sum, 10000000) * 2.2, max = Math.max(sum, showLine ? goal.v : 0, 1) * 1.04;
   return `<div class="sb"><div class="sb-h"><span>${key ? 'ここまでの合計' : '最終の資産'}</span><b data-cu="${now}" data-from="${from}">${fmtM(now)}</b></div>
-    <div class="sb-bar">${seg.map(x => `<i class="${x[0]===key?'new':''}" style="width:${(k[x[0]]/max*100).toFixed(2)}%;background:${x[2]}"></i>`).join('')}<u style="left:${(10000000/max*100).toFixed(2)}%"></u></div>
-    <div class="sb-l"><em>点線＝1,000万円</em>${seg.map(x => `<span><i style="background:${x[2]}"></i>${x[1]} ${fmtM(k[x[0]])}</span>`).join('')}${(k.start||0) < 0 ? `<span class="lm">はじめの借金 -${fmtM(-k.start)}</span>` : ''}</div></div>`;
+    <div class="sb-bar">${seg.map(x => `<i class="${x[0]===key?'new':''}" style="width:${(k[x[0]]/max*100).toFixed(2)}%;background:${x[2]}"></i>`).join('')}${showLine ? `<u style="left:${(goal.v/max*100).toFixed(2)}%"></u>` : ''}</div>
+    <div class="sb-l">${showLine ? `<em>点線＝${goal.lbl}円</em>` : ''}${seg.map(x => `<span><i style="background:${x[2]}"></i>${x[1]} ${fmtM(k[x[0]])}</span>`).join('')}${(k.start||0) < 0 ? `<span class="lm">はじめの借金 -${fmtM(-k.start)}</span>` : ''}</div></div>`;
 }
 
 // ─── プレイヤー個別清算 ───
@@ -8022,7 +8060,7 @@ async function settlePlayer(p) {
     const isFre = p.job === 'fre';
     const uni = roll === 6;   // ユニコーン（フリーターも同じ判定）
     if(uni) bigMomentAll({ who:p.name, title:'ユニコーン企業！！', amt:ipoCount*20000000, plus:true, tier:4, sub:`未上場株${ipoCount}口が100倍に` });
-    if(uni) window._achUnicorn = true; // やりこみ実績「ユニコーンハンター」用
+    if(uni) p.achUni = true; // やりこみ実績「ユニコーンハンター」用
     const ipoOK = roll >= 5;  // 上場以上
     const iv = uni ? ipoCount*20000000 : (ipoOK ? ipoCount*2000000 : 0);
     p.cash += iv; p.ipo = 0; p.brk.ipo = iv;
@@ -8099,7 +8137,7 @@ async function showFinalSettlement() {
   if(LOCAL_MODE) clearLocalSave(); // ゲームはもうすぐ終わる：途中保存は不要
 
   // やりこみ実績「不動産王」用: 清算で不動産が現金化される前に最大保有数を記録
-  window._achMaxEstates = Math.max(0, ...G.players.map(p => (p.estates || []).length));
+  G.players.forEach(p => { p.achEst = (p.estates || []).length; });
 
   const safeGoalOrder = Array.isArray(G.goalOrder) ? G.goalOrder : [];
   const activeOrder   = safeGoalOrder.filter(id => !G.players.find(p=>p.id===id)?.isBankrupt);
@@ -8422,7 +8460,7 @@ function revealRankings(list) {
   rk.innerHTML = list.map((p,i) => `
     <div class="rank-item${i===0?' top':''}" data-i="${i}" style="opacity:0;transform:translateY(18px) scale(.96);transition:opacity .6s, transform .6s">
       <div class="rk-bar"></div><span>${medals[i]||`${i+1}位`} ${sanitizeName(p.name)}${p.forfeited?' 🔌':p.isBankrupt?' 💥':''} <small style="opacity:.7">${jobName(p.job)}</small></span>
-      <span class="rk-amt"><b>${fmtM(p.cash)}</b>${p.cash >= 10000000 ? '<small class="rk-10">1,000万超え</small>' : ''}</span>
+      <span class="rk-amt"><b>${fmtM(p.cash)}</b>${(n => n ? `<small class="rk-10" style="background:${MILES[n-1].bg};color:${MILES[n-1].ink}">${MILES[n-1].lbl}超え</small>` : '')(mileOf(p.cash))}</span>
     </div>`).join('');
   const rkMax = Math.max(1, ...list.map(p => p.cash || 0));
   document.getElementById('wov').classList.add('show');
@@ -8475,19 +8513,48 @@ function showWinner(){
 //  やりこみ要素（ローカル）：実績・バッジ＋通算記録（この端末で共通）
 // ═══════════════════════════════════════════
 const ACH_KEY = 'tousika_ach_v1', STATS_KEY = 'tousika_stats_v1';
+// h＝遊んだ人（CPUではない）、c＝{win:その人が1位か, st:通算記録, bots:相手のCPUの数, hard:つよいCPUか, short:ショートか, ps:全員}
+const ACH_CATS = { money:['資産','#fde047'], win:['勝ち方','#fda4af'], inv:['投資','#7dd3fc'], life:['くらし','#86efac'], play:['やりこみ','#c4b5fd'], sec:['隠し','#cbd5e1'] };
+const _cost = (h, k) => ((h.brk && h.brk.cost) || {})[k] || 0;
 const ACHIEVEMENTS = [
-  {id:'first',      icon:'🏁', name:'はじめの一歩',       desc:'ローカルで1ゲーム完走する'},
-  {id:'regular',    icon:'🎲', name:'常連プレイヤー',     desc:'ローカルで通算10ゲーム遊ぶ'},
-  {id:'millionaire',icon:'💰', name:'ミリオネア',         desc:'誰かが総資産1,000万円に到達'},
-  {id:'tycoon',     icon:'💸', name:'大富豪',             desc:'誰かが総資産3,000万円に到達'},
-  {id:'unicorn',    icon:'🦄', name:'ユニコーンハンター', desc:'IPOでユニコーン(×100)を的中'},
-  {id:'estate',     icon:'🏠', name:'不動産王',           desc:'不動産を3軒以上保有してゴール'},
-  {id:'noDebt',     icon:'🛡️', name:'無借金経営',         desc:'一度も借金せずに勝利する'},
-  {id:'winEmp',     icon:'🏢', name:'堅実経営',           desc:'会社員で勝利する'},
-  {id:'winInv',     icon:'📈', name:'投資の達人',         desc:'投資家で勝利する'},
-  {id:'winFre',     icon:'💼', name:'下剋上',             desc:'フリーターで勝利する'},
-  {id:'beatHard',   icon:'🤖', name:'AI撃破',             desc:'「つよい」Bot相手に人間が勝利'},
+  {id:'millionaire',cat:'money',icon:'💰', name:'ミリオネア',         desc:'資産1,000万円でゴール',  t:h=>h.cash>=1e7, pr:s=>[s.best,1e7]},
+  {id:'m2000',      cat:'money',icon:'💰', name:'ダブルミリオン',     desc:'資産2,000万円でゴール',  t:h=>h.cash>=2e7, pr:s=>[s.best,2e7]},
+  {id:'tycoon',     cat:'money',icon:'💸', name:'大富豪',             desc:'資産3,000万円でゴール',  t:h=>h.cash>=3e7, pr:s=>[s.best,3e7]},
+  {id:'m4000',      cat:'money',icon:'💸', name:'超富裕',             desc:'資産4,000万円でゴール',  t:h=>h.cash>=4e7, pr:s=>[s.best,4e7]},
+  {id:'m5000',      cat:'money',icon:'👑', name:'資産王',             desc:'資産5,000万円でゴール',  t:h=>h.cash>=5e7, pr:s=>[s.best,5e7]},
+  {id:'winEmp',     cat:'win',  icon:'🏢', name:'堅実経営',           desc:'会社員で1位になる',      t:(h,c)=>c.win&&h.job==='emp'},
+  {id:'winInv',     cat:'win',  icon:'📈', name:'投資の達人',         desc:'投資家で1位になる',      t:(h,c)=>c.win&&h.job==='inv'},
+  {id:'winFre',     cat:'win',  icon:'💼', name:'下剋上',             desc:'フリーターで1位になる',  t:(h,c)=>c.win&&h.job==='fre'},
+  {id:'beatHard',   cat:'win',  icon:'🤖', name:'AI撃破',             desc:'「つよい」CPUのいるゲームで1位になる', t:(h,c)=>c.win&&c.hard},
+  {id:'beatHard3',  cat:'win',  icon:'🔥', name:'3人まとめて',        desc:'「つよい」CPU3人以上を相手に1位になる', t:(h,c)=>c.win&&c.hard&&c.bots>=3},
+  {id:'streak3',    cat:'win',  icon:'🥇', name:'3連勝',              desc:'3ゲーム続けて1位になる', t:(h,c)=>c.st.streak>=3, pr:s=>[s.streak,3]},
+  {id:'bigWin',     cat:'win',  icon:'⚡', name:'ぶっちぎり',         desc:'2位に500万円以上の差をつけて1位', t:(h,c)=>c.win&&c.ps[1]&&h.cash-c.ps[1].cash>=5e6},
+  {id:'unicorn',    cat:'inv',  icon:'🦄', name:'ユニコーンハンター', desc:'未上場株でユニコーン（100倍）を当てる', t:h=>h.achUni},
+  {id:'stock300',   cat:'inv',  icon:'📈', name:'株マスター',         desc:'株で300万円以上もうける', t:h=>achGain(h,'stocks')>=3e6},
+  {id:'estate',     cat:'inv',  icon:'🏠', name:'不動産王',           desc:'不動産を3軒以上持ってゴール', t:h=>(h.achEst||0)>=3},
+  {id:'estate400',  cat:'inv',  icon:'🏠', name:'売りどきの名人',     desc:'ゲームの途中で不動産を売って、400万円以上もうける', t:h=>(h.estPL||0)>=4e6},
+  {id:'bond50',     cat:'inv',  icon:'🏦', name:'国債マニア',         desc:'国債で30万円以上もうける', t:h=>achGain(h,'bonds')>=3e5},
+  {id:'nisa',       cat:'inv',  icon:'🌱', name:'つみたて名人',       desc:'NISAに合計60万円以上入れてゴール', t:h=>_cost(h,'nisa')>=6e5},
+  {id:'all5',       cat:'inv',  icon:'🎯', name:'分散投資',           desc:'株・国債・不動産・NISA・金・未上場株のうち4種類以上を持ってゴール', t:h=>['stocks','bonds','estates','nisa','gold','ipo'].filter(k=>_cost(h,k)>0).length>=4},
+  {id:'follow',     cat:'inv',  icon:'🎫', name:'便乗じょうず',       desc:'投資家で便乗取引を2回使う', t:h=>(h.followUsed||0)>=2},
+  {id:'noDebt',     cat:'life', icon:'🛡️', name:'無借金経営',         desc:'一度も借金せずに1位になる', t:(h,c)=>c.win&&!h.everBorrowed&&!(h.paidInterest>0)},
+  {id:'insSaved',   cat:'life', icon:'🛡️', name:'そなえあれば',       desc:'保険でハプニングを防ぐ',  t:h=>(h.hapSaved||0)>0},
+  {id:'fix3',       cat:'life', icon:'✅', name:'固定費カット',       desc:'スマホ・サブスク・生命保険を全部見直す', t:h=>FIXED_KEYS.every(k=>(h.fxCut||{})[k])},
+  {id:'debtWin',    cat:'life', icon:'🎢', name:'綱わたり',           desc:'借金の利子を100万円以上払っても1位になる', t:(h,c)=>c.win&&(h.paidInterest||0)>=1e6},
+  {id:'first',      cat:'play', icon:'🏁', name:'はじめの一歩',       desc:'1ゲーム最後まで遊ぶ',    t:()=>true},
+  {id:'normal1',    cat:'play', icon:'🎲', name:'じっくり派',         desc:'ふつうモードを最後まで遊ぶ', t:(h,c)=>!c.short},
+  {id:'regular',    cat:'play', icon:'🎲', name:'常連プレイヤー',     desc:'通算10ゲーム遊ぶ',       t:(h,c)=>c.st.games>=10, pr:s=>[s.games,10]},
+  {id:'games30',    cat:'play', icon:'🎮', name:'ビリバト中毒',       desc:'通算30ゲーム遊ぶ',       t:(h,c)=>c.st.games>=30, pr:s=>[s.games,30]},
+  {id:'jobs3',      cat:'play', icon:'🏆', name:'三刀流',             desc:'会社員・投資家・フリーターの全部で1位になる', t:(h,c)=>['emp','inv','fre'].every(j=>(c.st.hw||{})[j]>0), pr:s=>[['emp','inv','fre'].filter(j=>(s.hw||{})[j]>0).length,3]},
+  {id:'total',      cat:'play', icon:'💰', name:'通算1億円',           desc:'ゴールした資産の合計が1億円をこえる', t:(h,c)=>c.st.total>=1e8, pr:s=>[s.total,1e8]},
+  {id:'oku1',  hid:1, cat:'sec', icon:'👑', name:'億り人',            desc:'1ゲームで資産1億円をこえた', hint:'資産王の、そのまた上', t:h=>h.cash>=1e8},
+  {id:'oku10', hid:1, cat:'sec', icon:'🚀', name:'ビリオネア',        desc:'1ゲームで資産10億円をこえた', hint:'このゲームの名前になっている', t:h=>h.cash>=1e9},
+  {id:'lotto', hid:1, cat:'sec', icon:'🎫', name:'強運のもちぬし',    desc:'宝くじで3等以上を当てた', hint:'夢は1口1万円から', t:h=>(h.lottoBest||0)>=1e5},
+  {id:'minus', hid:1, cat:'sec', icon:'💦', name:'マイナスのゴール',  desc:'借金が残ったままゴールした', hint:'全部売っても足りなかった日', t:h=>!h.isBankrupt&&h.cash<0},
+  {id:'freM',  hid:1, cat:'sec', icon:'🔥', name:'どん底からの大逆転', desc:'フリーターで資産1,000万円をこえた', hint:'転んでもただでは起きない', t:h=>h.job==='fre'&&h.cash>=1e7},
 ];
+// 実績用：その資産でもうけた額（途中で売った分もふくむ）
+function achGain(h, key){ const r = (moneyFlow(h) || []).find(x => x[0] === key); return r ? r[2] : 0; }
 function loadAch(){ try { return JSON.parse(localStorage.getItem(ACH_KEY)) || {}; } catch(e){ return {}; } }
 function saveAch(a){ try { localStorage.setItem(ACH_KEY, JSON.stringify(a)); } catch(e){} }
 function loadStats(){ try { return Object.assign({games:0,best:0,wins:{emp:0,inv:0,fre:0},hardWins:0}, JSON.parse(localStorage.getItem(STATS_KEY))||{}); } catch(e){ return {games:0,best:0,wins:{emp:0,inv:0,fre:0},hardWins:0}; } }
@@ -8498,14 +8565,16 @@ function recordLocalGameResult(sorted){
   sorted = sorted || [...G.players].sort((a,b)=> b.cash - a.cash);
   const winner = sorted[0];
   if(!winner) return;
-  const topAssets = winner.cash; // 清算後は cash = 総資産
 
-  // 通算記録
+  const humans = sorted.filter(p => !p.isBot && !p.forfeited);
+  if(!humans.length) return;
+  // 通算記録（自分たちの分だけ。CPUの勝ちや資産は数えない。2026-12-27）
   const stats = loadStats();
   stats.games = (stats.games||0) + 1;
-  stats.best  = Math.max(stats.best||0, topAssets);
-  stats.wins  = stats.wins || {emp:0,inv:0,fre:0};
-  if(winner.job) stats.wins[winner.job] = (stats.wins[winner.job]||0) + 1;
+  stats.best  = Math.max(stats.best||0, humans[0].cash);
+  stats.total = (stats.total||0) + Math.max(0, humans[0].cash);
+  stats.streak = winner.isBot ? 0 : (stats.streak||0) + 1; stats.bestStreak = Math.max(stats.bestStreak||0, stats.streak);
+  stats.hw = stats.hw || {emp:0,inv:0,fre:0}; if(!winner.isBot && winner.job) stats.hw[winner.job] = (stats.hw[winner.job]||0) + 1;
   const hadHardBot = (window._botLevel === 'hard') && G.players.some(p=>p.isBot);
   const humanWon = !winner.isBot;
   if(hadHardBot && humanWon) stats.hardWins = (stats.hardWins||0) + 1;
@@ -8514,56 +8583,60 @@ function recordLocalGameResult(sorted){
   // 実績の解禁
   const ach = loadAch(); const newly = [];
   const unlock = id => { if(!ach[id]){ ach[id] = Date.now(); newly.push(id); } };
-  unlock('first');
-  if(stats.games >= 10) unlock('regular');
-  if(sorted.some(p => p.cash >= 10000000)) unlock('millionaire');
-  if(sorted.some(p => p.cash >= 30000000)) unlock('tycoon');
-  if(window._achUnicorn) unlock('unicorn');
-  if((window._achMaxEstates||0) >= 3) unlock('estate');
-  if(!winner.everBorrowed) unlock('noDebt');
-  if(winner.job === 'emp') unlock('winEmp');
-  if(winner.job === 'inv') unlock('winInv');
-  if(winner.job === 'fre') unlock('winFre');
-  if(hadHardBot && humanWon) unlock('beatHard');
+  const ctx = { st:stats, bots:G.players.filter(p=>p.isBot).length, hard:hadHardBot, short:isShortMode(), ps:sorted };
+  humans.forEach(h => ACHIEVEMENTS.forEach(a => { try { if(!ach[a.id] && a.t(h, { ...ctx, win: h === winner })) unlock(a.id); } catch(e){ console.warn('ach', a.id, e); } }));
   saveAch(ach);
 
   if(newly.length) setTimeout(()=> showAchievementToast(newly), 900);
 }
 
-// 新規解禁の祝福トースト（順番に表示）
+// 新規解禁の祝福トースト（1つずつ順番に。多いときは4つ目からまとめる）
 function showAchievementToast(ids){
-  const defs = ids.map(id => ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean);
-  defs.forEach((a,i) => setTimeout(()=>{
+  const defs = ids.map(id => ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean).sort((a,b) => (b.hid||0) - (a.hid||0));
+  const show = defs.length > 4 ? defs.slice(0, 3).concat([{ icon:'🏆', cat:'play', name:`ほか${defs.length-3}個も解除！` }]) : defs;
+  show.forEach((a,i) => setTimeout(()=>{
     const el = document.createElement('div');
-    el.className = 'ach-toast';
-    el.innerHTML = `<div class="ach-toast-icon">${icoAll(a.icon)}</div><div><div class="ach-toast-h">${IC('badge')} 実績解除！</div><div class="ach-toast-n">${a.name}</div></div>`;
+    el.className = 'ach-toast'; el.style.background = ACH_CATS[a.cat][1];
+    el.innerHTML = `<div class="ach-toast-icon">${icoAll(a.icon)}</div><div><div class="ach-toast-h">${IC('badge')} ${a.hid ? '隠し実績 発見！' : '実績解除！'}</div><div class="ach-toast-n">${a.name}</div></div>`;
+    el.onclick = () => openAchievements();
     document.body.appendChild(el);
     requestAnimationFrame(()=> el.classList.add('show'));
-    setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(), 400); }, 3200);
-  }, i * 800));
+    setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(), 400); }, 2300);
+  }, i * 2800));
 }
 
-// 実績パネル
+// 実績パネル：分野ごとに色分けしたマス。押すと下に条件と進みぐあいが出る
 function openAchievements(){
-  const stats = loadStats(), ach = loadAch();
+  const stats = loadStats(), ach = loadAch(), hw = stats.hw || {emp:0,inv:0,fre:0};
   const unlocked = ACHIEVEMENTS.filter(a=>ach[a.id]).length;
   const head = `
     <div class="ach-stats">
       <div class="ach-stat"><div class="ach-stat-v">${stats.games||0}</div><div class="ach-stat-l">プレイ数</div></div>
-      <div class="ach-stat"><div class="ach-stat-v">${fmtM(stats.best||0)}</div><div class="ach-stat-l">自己ベスト総資産</div></div>
+      <div class="ach-stat"><div class="ach-stat-v">${achYen(stats.best||0)}</div><div class="ach-stat-l">自己ベスト</div></div>
       <div class="ach-stat"><div class="ach-stat-v">${unlocked}/${ACHIEVEMENTS.length}</div><div class="ach-stat-l">実績</div></div>
     </div>
-    <div class="ach-substat">${IC('building')} 会社員 ${stats.wins?.emp||0}勝 ／ ${IC('chart')} 投資家 ${stats.wins?.inv||0}勝 ／ ${IC('case')} フリーター ${stats.wins?.fre||0}勝 ／ 🤖 つよいBot撃破 ${stats.hardWins||0}回</div>`;
-  const list = ACHIEVEMENTS.map(a => {
-    const on = !!ach[a.id];
-    return `<div class="ach-item ${on?'on':'off'}">
-      <div class="ach-item-icon">${icoAll(on?a.icon:'🔒')}</div>
-      <div class="ach-item-txt"><div class="ach-item-n">${on?a.name:'？？？'}</div><div class="ach-item-d">${a.desc}</div></div>
-      ${on?'<div class="ach-item-chk">✓</div>':''}
-    </div>`;
+    <div class="ach-bar"><i style="width:${(unlocked/ACHIEVEMENTS.length*100).toFixed(1)}%"></i></div>
+    <div class="ach-substat">1位の回数　会社員${hw.emp||0}・投資家${hw.inv||0}・フリーター${hw.fre||0}<br>最高${stats.bestStreak||0}連勝</div>`;
+  const body = Object.entries(ACH_CATS).map(([k,[nm,col]]) => {
+    const as = ACHIEVEMENTS.filter(a => a.cat === k);
+    return `<div class="ach-cat"><b style="background:${col}">${nm}</b><small>${as.filter(a=>ach[a.id]).length}/${as.length}</small></div><div class="ach-grid">` + as.map(a => {
+      const on = !!ach[a.id], sec = a.hid && !on;
+      return `<button type="button" class="ach-t ${on?'on':''}" data-a="${a.id}" style="--ac:${col}" onclick="achDetail('${a.id}')"><span>${icoAll(on ? a.icon : sec ? '❓' : '🔒')}</span><em>${sec ? '？？？' : a.name}</em></button>`;
+    }).join('') + '</div>';
   }).join('');
-  document.getElementById('ach-body').innerHTML = head + list;
+  document.getElementById('ach-body').innerHTML = head + body;
+  const next = ACHIEVEMENTS.filter(a => !ach[a.id] && !a.hid).map(a => { const r = a.pr ? a.pr(stats) : [0,1]; return [a, (r[0]||0) / r[1]]; }).sort((x,y) => y[1] - x[1])[0];
   document.getElementById('achievements-panel').classList.add('open');
+  achDetail(next ? next[0].id : ACHIEVEMENTS[0].id, true);
+}
+function achYen(v){ return v >= 1e8 ? `${(Math.floor(v/1e7)/10).toLocaleString()}億円` : `${Math.floor(v/1e4).toLocaleString()}万円`; }
+function achDetail(id, isNext){
+  const a = ACHIEVEMENTS.find(x => x.id === id), box = document.getElementById('ach-detail'); if(!a || !box) return;
+  const on = !!loadAch()[id], sec = a.hid && !on, st = loadStats();
+  document.querySelectorAll('.ach-t').forEach(b => b.classList.toggle('sel', b.dataset.a === id));
+  const r = a.pr && !on ? a.pr(st) : null, f = v => r[1] >= 1e6 ? achYen(Math.max(0, v||0)) : (v||0);
+  box.style.background = on ? ACH_CATS[a.cat][1] : '#f8fafc';
+  box.innerHTML = `<b>${isNext && !on ? 'つぎの目標：' : ''}${sec ? '？？？（隠し実績）' : a.name}${on ? ' ✓' : ''}</b><span>${sec ? 'ヒント：' + a.hint : a.desc}</span>${r ? `<div class="ach-pr"><i><u style="width:${Math.min(100, Math.max(0, (r[0]||0)/r[1]*100)).toFixed(1)}%"></u></i><small>${f(r[0])} / ${f(r[1])}</small></div>` : ''}`;
 }
 function closeAchievements(){ document.getElementById('achievements-panel')?.classList.remove('open'); }
 

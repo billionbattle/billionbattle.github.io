@@ -360,6 +360,10 @@ body{
 .vr-deck i{font-style:normal;font-size:11px;font-weight:900;background:#dcfce7;border:1.5px solid #16a34a;border-radius:10px;padding:0 6px;margin-left:4px}
 .vr-deck i.x{background:#fee2e2;border-color:#dc2626}
 .vr-podium{width:220px;height:auto;display:block;margin:12px auto 0}
+.faq{border:3px solid var(--border);border-radius:14px;background:#fff;margin-bottom:8px;overflow:hidden}
+.faq>summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:14px;font-weight:900;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.faq>summary::-webkit-details-marker{display:none}.faq>summary::after{content:'＋';font-size:18px;flex:none}.faq[open]>summary{background:#fef3c7}.faq[open]>summary::after{content:'−'}
+.faq>div{padding:10px 14px 13px;font-size:13.5px;font-weight:700;line-height:1.75}.faq .card-table{margin-top:2px}
 .vr-detail{margin-top:10px}
 .vr-detail>summary{cursor:pointer;list-style:none;font-size:16px;font-weight:900;background:#fff;border:4px solid var(--border);border-radius:16px;padding:12px 16px;box-shadow:4px 4px 0 var(--border);text-align:center}
 .vr-detail>summary::-webkit-details-marker{display:none}
@@ -582,6 +586,7 @@ budoux/module/parser.js:
   <a class="toc-item" href="#v-guard">8 保険・借金</a>
   <a class="toc-item" href="#v-cards">9 カード</a>
   <a class="toc-item" href="#v-end">10 ゴール</a>
+  <a class="toc-item" href="#faq" style="background:#fde68a">迷いやすいところ</a>
   <a class="toc-item" href="#board">盤面マップ</a>
   <a class="toc-item" href="#index">さくいん</a>
 </div>
@@ -753,7 +758,7 @@ budoux/module/parser.js:
     <div class="vr-cards">
       <div class="vr-deck ev"><div class="vr-dh">イベント（黄色いマス）</div>
         <div><b>特別定額給付金</b>引いた人+20万・他+10万（引いた人が多めにもらえるカード）</div><div><b>出世</b>会社員+40万／フリーター→会社員</div>
-        <div><b>クラウドファンディング</b>全員から15万ずつ（1年目は出ない）</div><div><b>不動産価格上昇</b>1軒を4倍で売れる</div>
+        <div><b>クラウドファンディング</b>全員から15万ずつ（1年目は出ない）</div><div><b>不動産価格上昇</b>不動産を4倍で売れる（何軒でも・1回）</div>
         <div><b>増配／配当金廃止</b>次の配当が2倍／0円</div><div><b>株主優待①②</b>保険1万円／不動産10万円引き</div>
         <div><b>金利上昇／マイナス金利</b>借金の利子が上がる／下がる</div><div><b>相場チェンジ</b>だれかの次の相場を決める</div>
       </div>
@@ -780,6 +785,13 @@ budoux/module/parser.js:
     <p class="vr-cap">最後に「ふりかえり」で、どの資産で増えたかと、現実のお金の話が見られます。</p>
   </section>
 </div>
+
+<section class="section" id="faq" style="margin-top:26px"><div class="section-header"><div class="section-num" style="background:#f59e0b">？</div><div><div class="section-title">迷いやすいところ</div><div class="section-sub">気になる質問を押すと、答えが開きます</div></div></div><details class="faq"><summary>借金の「利子」が何回も出てくる。どう違う？</summary><div><table class="card-table"><tr><th>いつ</th><th>いくら</th></tr>
+<tr><td>買い物で借りたとき</td><td>借りた分の<b>5%</b>（投資家は<b>20%</b>）を、その場で1回</td></tr>
+<tr><td>マス24・40「利払い」</td><td>今ある借金の<b>20%</b>を払う（全職業同じ。通り過ぎても）</td></tr>
+<tr><td>カード「金利上昇」</td><td>今ある借金が<b>20%</b>増える。そのあと借りるときの利子は10%（投資家30%）</td></tr>
+<tr><td>カード「マイナス金利政策」</td><td>そのあと借りるときの利子が0%（投資家10%）</td></tr>
+<tr><td>ゴールの清算</td><td>利子はかからない</td></tr></table></div></details><details class="faq"><summary>借金はどうやって返す？</summary><div>返すボタンはありません。借金は「現金がマイナスの状態」なので、給料が入ったり、株を売ったりすると、その分だけ自動で減ります。マス24・40の前に株を売って減らしておくと、利払いが軽くなります。</div></details><details class="faq"><summary>「市場マス」と「売買タイム」は何が違う？</summary><div><b>市場マス</b>は、止まると相場（株の値段）が変わるマス。<b>売買タイム</b>は、株を売り買いできる時間です。ショートモードは毎ターン売買できますが、市場マス以外では相場は変わりません。</div></details><details class="faq"><summary>不動産は3倍？4倍？5倍？</summary><div>ゴールまで持つと<b>3倍</b>、カード「不動産価格上昇」を使うと<b>4倍</b>、マス30に止まると<b>5倍</b>で売れます。4倍と5倍は、持っている物件を何軒でも売れます。</div></details><details class="faq"><summary>「ハプニング保険」と「生命保険料」は同じ？</summary><div>別のものです。<b>ハプニング保険</b>は、年の終わりに入るか選ぶ保険（事故・入院・地震・火災など）。<b>生命保険料</b>は、全員が毎年払う固定費の1つで、マス36で見直せます。</div></details><details class="faq"><summary>保険はいつまで効く？</summary><div>入った年だけです。マス11で入ると2年目のあいだ（マス25のハプニングもふくむ）、マス25で入ると3年目のあいだ守ってくれます。1年目は入れません。一度守ってもらうと、次は3万→<b>10万円</b>（フリーターは1万→3万円）に上がります。</div></details><details class="faq"><summary>「先読み」と「便乗」は、いつ使える？</summary><div>どちらも投資家の技です。<b>先読み</b>は市場マス・強制ストップ・ショートの毎ターンの売買で、何回でも使えます。<b>便乗</b>は、ほかの投資家が市場マスで売買したときだけで、1ゲーム2回までです。</div></details><details class="faq"><summary>フリーターになったら終わり？</summary><div>まだ逆転できます。未上場株が半額（1口10万円・5口まで）で、マス25でも買えます。カード「出世」が出やすくなり、引けば会社員に戻れます。</div></details><details class="faq"><summary>お金が足りないのに払うことになったら？</summary><div>自動で借金になります。上限（1年目100万・2年目200万・3年目300万）をこえたら、株・金・不動産・未上場株を売って戻します。全部売っても戻らないと脱落です。</div></details></section>
 
 <!-- 盤面マップ（実際のマス） -->
 <div class="section" id="board">
@@ -852,7 +864,7 @@ budoux/module/parser.js:
       <div class="section-sub">Overview</div>
     </div>
   </div>
-  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>3〜6人で遊ぶ（1人でもCPUと遊べる）</li><li>ショートは約15〜20分、ふつうは45〜60分</li><li>ゴールで<strong>総資産がいちばん多い人</strong>の勝ち</li></ul></div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>3〜6人で遊ぶ（1人でもCPUと遊べる）</li><li>ショートは約15〜20分、ふつうは約30〜45分</li><li>ゴールで<strong>総資産がいちばん多い人</strong>の勝ち</li></ul></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
     <div class="info-box gold" style="text-align:center">
       <div style="font-size:28px;margin-bottom:4px">👥</div>
@@ -862,7 +874,7 @@ budoux/module/parser.js:
     <div class="info-box blue" style="text-align:center">
       <div style="font-size:28px;margin-bottom:4px">⏱️</div>
       <div style="font-size:12px;color:var(--text2);font-weight:900">プレイ時間</div>
-      <div style="font-size:18px;font-weight:900">45〜60分</div>
+      <div style="font-size:18px;font-weight:900">約30〜45分</div><div style="font-size:11px;font-weight:700;color:var(--text2)">ショートは約15〜20分</div>
     </div>
     <div class="info-box green" style="text-align:center">
       <div style="font-size:28px;margin-bottom:4px">🎓</div>
@@ -893,7 +905,7 @@ budoux/module/parser.js:
     🌐 オンライン＝<strong>待合室で「ホスト」が設定</strong>（全員に共有・反映されます）。
     <table class="ratio-table" style="margin-top:10px">
       <tr><th>相場</th><th>通常モード</th><th>リアル志向モード</th></tr>
-      <tr><td>📊 物価安定</td><td>25%</td><td><strong>約65%</strong></td></tr>
+      <tr><td>📊 市場安定</td><td>25%</td><td><strong>約65%</strong></td></tr>
       <tr><td>📉 デフレ</td><td>25%</td><td>約13%</td></tr>
       <tr><td>📈 インフレ</td><td>25%</td><td>約13%</td></tr>
       <tr><td>🔻 深刻なデフレ</td><td>12.5%</td><td>約4%</td></tr>
@@ -929,7 +941,7 @@ budoux/module/parser.js:
     </div>
   </div>
   <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>サイコロ → 進む → 止まったマスの指示</li><li><strong>📈市場マス</strong>：相場が変わって、株を売り買いできる</li><li>年の終わりは<strong>強制ストップ</strong>（全員止まる）</li></ul></div>
-  <p style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:12px">プレイヤーは時計回りに手番を行います。自分の番が来たら以下の順に行います。</p>
+  <p style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:12px">順番はゲーム開始時にランダムで決まります。自分の番が来たら、次の順に進めます。</p>
   <div class="flow">
     <div class="flow-step">
       <div class="flow-num">1</div>
@@ -1021,8 +1033,8 @@ budoux/module/parser.js:
         </div>
         <div class="job-salary-title" style="margin-bottom:8px">⚡ 特殊能力</div>
         <ul class="skill-list">
-          <li class="skill-item">🔍 <strong>便乗取引</strong>：投資家のターンに市場マス（マス3・5・8・10・13・16・17・20・26・31・32・34・35・42）に止まった際、他の投資家も同じ市場で株売買ができる。各投資家は<strong>ゲーム通して2回まで</strong>（「取引する／パス」を選択でき、取引した時だけ消費）。<br><span style="color:var(--red);font-size:11px">⚠️ 強制ストップ中・ゴール後（清算中）は発動しない。会社員のターンでは発動しない。オンラインの検討時間は30分。</span></li>
-          <li class="skill-item">🔮 <strong>相場の先読み</strong>：市場取引マス到達時、市場カードを事前確認し変動前後どちらかで取引可能。<strong>強制ストップ（マス11・25）の投資フェーズでも</strong>、変動前・変動後どちらの市場で売買するか選べる。</li>
+          <li class="skill-item">🔍 <strong>便乗取引</strong>：投資家のターンに市場マス（マス3・5・8・10・13・16・17・20・26・31・32・34・35・42）に止まった際、他の投資家も同じ市場で株売買ができる。各投資家は<strong>ゲーム通して2回まで</strong>（「取引する／パス」を選択でき、取引した時だけ消費）。<br><span style="color:var(--red);font-size:11px">⚠️ 強制ストップ中・ゴール後（清算中）は発動しない。会社員のターンでは発動しない。</span></li>
+          <li class="skill-item">🔮 <strong>相場の先読み</strong>：市場マスに止まると次の相場を先に見て、変わる前・変わった後の好きなほうで売買できる。<strong>強制ストップ（マス11・25）の投資フェーズでも</strong>、変動前・変動後どちらの市場で売買するか選べる。</li>
         </ul>
       </div>
     </div>
@@ -1052,7 +1064,7 @@ budoux/module/parser.js:
         <ul class="skill-list">
           <li class="skill-item">💳 <strong>信用力（低い金利）</strong>：会社員と同じく、借金の利子が5%（投資家は20%）。</li>
           <li class="skill-item">🚀 <strong>未上場株が得意</strong>：IPOを<strong>1口10万（半額）・最大5口</strong>で買える。マス25（2年目おわり）の売買タイムでも買える（判定はみんなと同じ：🎲5で上場・🎲6でユニコーン）。</li>
-          <li class="skill-item">🛡️ <strong>保険料が半額</strong>：年1万円で加入できる。</li>
+          <li class="skill-item">🛡️ <strong>保険料が安い</strong>：年1万円（ほかの職業は3万円）。</li>
           <li class="skill-item">🎫 <strong>出世しやすい</strong>：イベントカード「出世」の出現率がUP。会社員に復帰でき、退職金マス通過後の復帰なら<strong>再就職一時金200万</strong>を受け取る。</li>
         </ul>
       </div>
@@ -1074,29 +1086,31 @@ budoux/module/parser.js:
     <div class="forced-step">
       <div class="forced-step-num">1</div>
       <div class="flow-content">
-        <div class="flow-title">📊 市場カードを引く</div>
-        <div class="flow-desc">次に誰かが引くまで、そのカードの市場状況が続く。</div>
+        <div class="flow-title">💰 お金をもらう・払う</div>
+        <div class="forced-sub">
+          <div class="forced-sub-item"><span class="forced-sub-dot">①</span><span>給料をもらい、同じ画面で<b>その年の固定費</b>を払う（1年目10万・2年目15万。見直すと安くなる）</span></div>
+          <div class="forced-sub-item"><span class="forced-sub-dot">②</span><span>株の配当（10株につき3,000円）と、国債の利子・満期のお金をもらう</span></div>
+          <div class="forced-sub-item"><span class="forced-sub-dot">③</span><span><b>マス25だけ</b>：配当・国債 → ハプニングカード → 給料 の順になる</span></div>
+        </div>
       </div>
     </div>
     <div class="forced-step">
       <div class="forced-step-num">2</div>
       <div class="flow-content">
-        <div class="flow-title">💰 収入フェーズ</div>
+        <div class="flow-title">🛡️ 次の年の保険をえらぶ</div>
         <div class="forced-sub">
-          <div class="forced-sub-item"><span class="forced-sub-dot">①</span>給料をもらい、同じ画面で<b>その年の固定費</b>を払う（1年目10万・2年目15万）</div>
-          <div class="forced-sub-item"><span class="forced-sub-dot">②</span>株の配当をもらえる（保有株10株につき3,000円）</div>
-          <div class="forced-sub-item"><span class="forced-sub-dot">③</span>株を売れる（市場価格で10株単位から、一部だけでも可）</div>
-          <div class="forced-sub-item"><span class="forced-sub-dot">④</span>国債の利子を受け取り、満期になったものは現金化</div>
+          <div class="forced-sub-item"><span class="forced-sub-dot">①</span><span>ハプニング保険に入るか決める（その年だけ有効）</span></div>
         </div>
       </div>
     </div>
     <div class="forced-step">
       <div class="forced-step-num">3</div>
       <div class="flow-content">
-        <div class="flow-title">📈 投資フェーズ</div>
+        <div class="flow-title">📈 相場が変わって、売買タイム</div>
         <div class="forced-sub">
-          <div class="forced-sub-item"><span class="forced-sub-dot">①</span>株を買える（市場価格で10株単位から）</div>
-          <div class="forced-sub-item"><span class="forced-sub-dot">②</span>国債を買える（市場に左右されず、1年債・2年債を選択）</div>
+          <div class="forced-sub-item"><span class="forced-sub-dot">①</span><span>ルーレットで相場が変わる（次にだれかが変えるまで続く）</span></div>
+          <div class="forced-sub-item"><span class="forced-sub-dot">②</span><span>株を売り買いできる（10株単位）</span></div>
+          <div class="forced-sub-item"><span class="forced-sub-dot">③</span><span>国債を買える（1年目おわりは1年債・2年債、2年目おわりは1年債だけ）</span></div>
         </div>
         <div style="margin-top:8px;background:#fef2f2;border:2px solid #fca5a5;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;color:#991b1b;line-height:1.6">
           ⚠️ <strong>便乗取引は使えない：</strong>強制ストップ中の株売買では、投資家の「便乗取引」は発動しません。他の投資家は取引に追随できません。
@@ -1105,7 +1119,7 @@ budoux/module/parser.js:
     </div>
   </div>
   <div class="info-box gold" style="margin-top:14px">
-    🏁 <strong>ゴール時の清算：</strong>3年目の固定費（見直さないと22万円）を払う → 株売却（市場カードを引いて清算）→ 国債清算 → 不動産：購入額×3倍 → IPO・金を換金
+    🏁 <strong>ゴール時の清算：</strong>3年目の固定費（見直さないと22万円）を払う → 株を売る（ルーレットで決まった相場）→ 国債清算 → 不動産：購入額×3倍 → IPO・金を換金
   </div>
 </div>
 
@@ -1127,7 +1141,7 @@ budoux/module/parser.js:
       <div class="asset-detail">
         <strong>取引場所：</strong>強制ストップ・市場取引マス<br>
         <strong>単位：</strong>10株単位のみ<br>
-        <strong>価格：</strong>現在の市場カードによる<br>
+        <strong>価格：</strong>今の相場による<br>
         <strong>配当：</strong>決算（マス11・25・ゴール）ごとに<br>　10株につき3,000円
       </div>
     </div>
@@ -1181,10 +1195,10 @@ budoux/module/parser.js:
       <div class="asset-name">金（ゴールド）</div>
       <div class="asset-detail">
         <strong>価格：</strong>1口10万円（制限なし）<br>
-        <strong>判定：</strong>ゴール時の市場カード<br><br>
+        <strong>判定：</strong>ゴール時の相場<br><br>
         🔻 深刻なデフレ → 1口30万<br>
         📉 デフレ → 1口25万<br>
-        📊 物価安定 → 1口10万<br>
+        📊 市場安定 → 1口10万<br>
         📈 インフレ → 1口5万<br>
         💸 ハイパーインフレ → 1口2.5万<br>
         <small style="display:block;margin-top:6px;color:#64748b">※現実のハイパーインフレでは、お金の価値が下がるので<b>金はむしろ値上がりしやすい</b>（ゲームでは「株と逆に動く」ルールにしています）</small>
@@ -1195,7 +1209,7 @@ budoux/module/parser.js:
       <div class="asset-name">積立NISA</div>
       <div class="asset-detail">
         <strong>いつ：</strong>1年に1マス：マス6（1年目・20万まで）・マス13（2年目・40万まで）・マス34（3年目・60万まで）で積み立てられる<br>
-        <strong>1回：</strong>5万円か10万円<br>
+        <strong>1回：</strong>10万円から、その年の上限まで<br>
         <strong>ゴール時：</strong>早く積み立てた分ほど大きく増える（1年目の分×3、2年目の分×2.5、3年目の分×2）
       </div>
     </div>
@@ -1203,7 +1217,7 @@ budoux/module/parser.js:
 
   <!-- 市場カード -->
   <div style="margin-top:20px">
-    <div style="font-size:14px;font-weight:900;margin-bottom:10px">📊 市場カード（株価）</div>
+    <div style="font-size:14px;font-weight:900;margin-bottom:10px">📊 相場と株の値段</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <div class="info-box" style="flex:1;min-width:120px;text-align:center;background:#f5f3ff;border-color:#a78bfa">
         <div style="font-size:20px;margin-bottom:4px">🔻</div>
@@ -1221,7 +1235,7 @@ budoux/module/parser.js:
       </div>
       <div class="info-box" style="flex:1;min-width:120px;text-align:center;background:#f0fdf4;border-color:#86efac">
         <div style="font-size:20px;margin-bottom:4px">📊</div>
-        <div style="font-weight:900">物価安定</div>
+        <div style="font-weight:900">市場安定</div>
         <div style="font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;color:var(--green)">¥5,000<span style="font-size:12px;font-weight:700">/株</span></div>
         <div style="font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;color:var(--green);margin-top:2px">10株 = ¥50,000</div>
         <div style="font-size:11px;color:var(--text2);margin-top:2px">10株単位で取引</div>
@@ -1272,7 +1286,7 @@ budoux/module/parser.js:
   </div>
 
   <div class="info-box" style="margin-top:14px">
-    💴 <strong>利子：</strong>買い物で現金が足りずに借りると、借りた分にその場で利子がかかる（投資家<strong>20%</strong>、会社員・フリーター<strong>5%</strong>）。ゴールの清算では利子はかからない。返済の操作はなく、ゴールで全部をお金にするときに差し引かれる。<br>
+    💴 <strong>利子：</strong>買い物で現金が足りずに借りると、借りた分にその場で利子がかかる（投資家<strong>20%</strong>、会社員・フリーター<strong>5%</strong>）。ゴールの清算では利子はかからない。返すボタンはなく、給料などが入ると自動で減る。残った分はゴールで全部をお金にするときに差し引かれる。<br>
     📈 <strong>金利上昇カード</strong>：国債を持っている人は全員、1口につき6万円もらう。借金がある人は全員、借金が20%増える。そのあとの利子は投資家30%・会社員とフリーター10%。<br>
     📉 <strong>マイナス金利政策カード</strong>：これから借りるときの利子が、投資家10%・会社員とフリーター0%に下がる。今ある借金と、マス24・40の利払いは変わらない。金利のカードは、最後に出たほうが有効。<br>
     🏦 <strong>借金の利払いマス（24・40）</strong>：どちらも【通過】なので、通り過ぎるだけで効く。借金がある人は借金の20%を払う。借金がなければ影響なし。<br>
@@ -1343,7 +1357,7 @@ budoux/module/parser.js:
     <tr>
       <td><span class="badge" style="background:#fed7aa;border-color:#fb923c">不動産</span>価格上昇</td>
       <td>なし（保有カード）</td>
-      <td>カード入手時または強制ストップ到達時に、不動産1軒を<strong>購入額の4倍</strong>で売れる（1回）</td>
+      <td>カード入手時または強制ストップ到達時に、不動産を<strong>購入額の4倍</strong>で売れる（何軒でも。使えるのは1回）</td>
     </tr>
     <tr>
       <td><span class="badge" style="background:#bae6fd;border-color:#38bdf8">妨害</span>相場チェンジ</td>
@@ -1455,7 +1469,7 @@ budoux/module/parser.js:
     ⚠️ <strong>保険対象外のカードは保険では防げません。</strong>株価暴落・税金・信用収縮・国債危機・銀行破綻などは保険があっても被害を受けます。マス25（2年目おわり）のハプニングも、2年目の保険に入っていれば、ふだんと同じように防げます。
   </div>
 
-  <div style="margin-top:16px;font-size:14px;font-weight:900;margin-bottom:8px">📍 固有マス効果（カードではなくマス固有）</div>
+  <div style="margin-top:16px;font-size:14px;font-weight:900;margin-bottom:8px">📍 とくべつなマスの効果</div>
   <table class="card-table">
     <tr>
       <th>マス</th>
@@ -1463,14 +1477,69 @@ budoux/module/parser.js:
       <th>効果</th>
     </tr>
     <tr>
-      <td style="font-weight:900;font-family:'Nunito',sans-serif">42</td>
-      <td><span class="tag tag-noins">保険対象外</span>財政悪化</td>
-      <td>保有国債の<strong>総口数の半分</strong>を失う（端数切り捨て）</td>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">4</td>
+      <td>競馬に行った</td>
+      <td>サイコロの目を2つ選ぶ。当たれば+10万円、外れると-1万円</td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">13</td>
+      <td>サウナで整う</td>
+      <td>1回休み。2年目のNISAも積み立てられる</td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">14</td>
+      <td>決算発表</td>
+      <td>サイコロ1〜2で持ち株が3割へる、3〜4でそのまま、5〜6で3割ふえる</td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">15</td>
+      <td>奪い取りチャンス</td>
+      <td>ほかの1人から、株30株まで、または国債2口までをもらう</td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">18</td>
+      <td>ビットコイン</td>
+      <td>5万・10万・20万円から選んで入れる。サイコロで×0.2／×0.6／×0.9／×1.5／×2／×3</td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">26</td>
+      <td>連帯保証人</td>
+      <td>30万円払う（保険では防げない）</td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">27</td>
+      <td>女性首相誕生</td>
+      <td>全員が、サイコロの目×10万円をもらう</td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">30</td>
+      <td>不動産売却＋イベント</td>
+      <td>イベントカードを引き、不動産を5倍で売れる（何軒でも）</td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">33</td>
+      <td>火災発生</td>
+      <td>いちばん高い不動産を失う（保険で防げる）</td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">34</td>
+      <td>遺産相続</td>
+      <td>サイコロの目×30万円をもらう。3年目のNISAも積み立てられる</td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">39</td>
+      <td>ふるさと納税</td>
+      <td>イベントカードのあと、寄付する額をえらぶ。上限（会社員30万円、ほか10万円）までなら寄付額の3割−2,000円の得。上限をこえた分は損</td>
     </tr>
     <tr>
       <td style="font-weight:900;font-family:'Nunito',sans-serif">41</td>
       <td><span class="tag tag-noins">保険対象外</span>株価大暴落</td>
       <td>保有株の<strong>半分</strong>が消滅する（端数切り捨て）／<strong>保険でも防げない</strong></td>
+    </tr>
+    <tr>
+      <td style="font-weight:900;font-family:'Nunito',sans-serif">42</td>
+      <td><span class="tag tag-noins">保険対象外</span>財政悪化</td>
+      <td>保有国債の<strong>総口数の半分</strong>を失う（端数切り捨て）</td>
     </tr>
   </table>
 </div>

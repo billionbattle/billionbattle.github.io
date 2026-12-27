@@ -1527,6 +1527,7 @@ body:has(.toast) #move-banner{margin-top:56px} /* 短いお知らせが出てい
 #cell-pop .cp-close{margin-top:10px;width:100%}
 .tq-line{font-size:12.5px;font-weight:800;margin:4px 0 6px;line-height:1.6}
 .tq-step .tq-q{min-width:40px;font-size:12px}
+@media(max-width:380px){.tq-step{gap:3px}.tq-step button{width:31px}.tq-step .tq-q{min-width:35px;width:35px;font-size:11px}.tq-step .tinp{width:62px}}
 button,.mbtn,a[onclick]{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #peek-back { display:none; position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:9800;
   font-family:inherit; font-size:18px; font-weight:900; padding:14px 28px; border:4px solid var(--border); border-radius:30px; background:var(--gold); box-shadow:0 5px 0 var(--border); cursor:pointer; white-space:nowrap; }
@@ -2564,7 +2565,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v106（2026.12.27）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v107（2026.12.27）</div>
   </div>
 </div>
 
@@ -2686,7 +2687,7 @@ const EVTS = [
   {name:'配当金廃止', desc:'次の強制ストップでもらえる配当金が０円になる。（条件：株10株以上）', type:'nodiv', cond:'stocks10'},
   {name:'株主優待①', desc:'次年度の保険に1万円で加入できる。（条件：株10株以上）', type:'insDisc', cond:'stocks10'},
   {name:'株主優待②', desc:'不動産を買うとき10万円引きで購入可能。（条件：株10株以上）', type:'estDisc', cond:'stocks10'},
-  {name:'不動産価格上昇', desc:'保有カード。カード入手時または強制ストップ到達時に、持っている不動産を購入金額の４倍で売ることができる（何軒でも。使えるのは1回）。', type:'estBonus'},
+  {name:'不動産価格上昇', desc:'保有カード。カード入手時または強制ストップ到達時に、持っている不動産を購入金額の４倍で売ることができる（2軒あればまとめて。使えるのは1回）。', type:'estBonus'},
   {name:'相場チェンジ', desc:'プレイヤーを一人えらび、その人の次の売買タイムの相場を決められる。', type:'mktControl'},
   {name:'金利上昇', desc:'国債を持っている人は全員、1口につき6万円もらう。借金がある人は全員、借金が20%増え、次からの借金の利子も上がる（投資家30%・会社員10%）。', type:'intUp'},
   {name:'マイナス金利政策', desc:'金利が下がり、これから借りるときの利子が安くなる（投資家10%・会社員とフリーター0%）。次に「金利上昇」のカードが出るまで続く。', type:'intDown'},
@@ -2755,7 +2756,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v106'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v107'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -8546,7 +8547,7 @@ const ACHIEVEMENTS = [
   {id:'bigWin',     cat:'win',  icon:'⚡', name:'ぶっちぎり',         desc:'2位に500万円以上の差をつけて1位', t:(h,c)=>c.win&&c.ps[1]&&h.cash-c.ps[1].cash>=5e6},
   {id:'unicorn',    cat:'inv',  icon:'🦄', name:'ユニコーンハンター', desc:'未上場株でユニコーン（100倍）を当てる', t:h=>h.achUni},
   {id:'stock300',   cat:'inv',  icon:'📈', name:'株マスター',         desc:'株で300万円以上もうける', t:h=>achGain(h,'stocks')>=3e6},
-  {id:'estate',     cat:'inv',  icon:'🏠', name:'不動産王',           desc:'不動産を3軒以上持ってゴール', t:h=>(h.achEst||0)>=3},
+  {id:'estate',     cat:'inv',  icon:'🏠', name:'不動産王',           desc:'不動産を2軒持ってゴール', t:h=>(h.achEst||0)>=2},
   {id:'estate400',  cat:'inv',  icon:'🏠', name:'売りどきの名人',     desc:'ゲームの途中で不動産を売って、400万円以上もうける', t:h=>(h.estPL||0)>=4e6},
   {id:'bond50',     cat:'inv',  icon:'🏦', name:'国債マニア',         desc:'国債で30万円以上もうける', t:h=>achGain(h,'bonds')>=3e5},
   {id:'nisa',       cat:'inv',  icon:'🌱', name:'つみたて名人',       desc:'NISAに合計60万円以上入れてゴール', t:h=>_cost(h,'nisa')>=6e5},

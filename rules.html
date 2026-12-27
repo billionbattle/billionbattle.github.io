@@ -758,15 +758,15 @@ budoux/module/parser.js:
     <div class="vr-cards">
       <div class="vr-deck ev"><div class="vr-dh">イベント（黄色いマス）</div>
         <div><b>特別定額給付金</b>引いた人+20万・他+10万（引いた人が多めにもらえるカード）</div><div><b>出世</b>会社員+40万／フリーター→会社員</div>
-        <div><b>クラウドファンディング</b>全員から15万ずつ（1年目は出ない）</div><div><b>不動産価格上昇</b>不動産を4倍で売れる（何軒でも・1回）</div>
+        <div><b>クラウドファンディング</b>全員から15万ずつ（1年目は出ない）</div><div><b>不動産価格上昇</b>不動産を4倍で売れる（2軒まとめても・1回）</div>
         <div><b>増配／配当金廃止</b>次の配当が2倍／0円</div><div><b>株主優待①②</b>保険1万円／不動産10万円引き</div>
         <div><b>金利上昇／マイナス金利</b>借金の利子が上がる／下がる</div><div><b>相場チェンジ</b>だれかの次の相場を決める</div>
       </div>
       <div class="vr-deck hp"><div class="vr-dh">ハプニング（ピンクのマス）</div>
         <div><b>交通事故</b>−30万 <i>保険○</i></div><div><b>緊急入院</b>−15万 <i>保険○</i></div>
-        <div><b>クレカ不正利用</b>−20万 <i>保険○</i></div><div><b>巨大地震</b>いちばん高い不動産 <i>保険○</i></div>
+        <div><b>クレカ不正利用</b>−20万 <i>保険○</i></div><div><b>ロストバッゲージ</b>−10万 <i>保険○</i></div><div><b>巨大地震</b>いちばん高い不動産 <i>保険○</i></div>
         <div><b>給料未払い</b>次にもらう決算の給料が0円（会社員なら2年目50万・3年目60万） <i class="x">保険×</i></div><div><b>追徴課税</b>−20万（会社員は免除）<i class="x">保険×</i></div>
-        <div><b>金融危機</b>国債の1/3 <i class="x">保険×</i></div><div><b>銀行破綻</b>現金は100万まで <i class="x">保険×</i></div>
+        <div><b>金融危機</b>国債の1/3 <i class="x">保険×</i></div><div><b>銀行破綻</b>現金は100万まで <i class="x">保険×</i></div><div><b>信用収縮</b>借金の30%を追加で払う <i class="x">保険×</i></div>
       </div>
     </div>
   </section>
@@ -791,7 +791,7 @@ budoux/module/parser.js:
 <tr><td>マス24・40「利払い」</td><td>今ある借金の<b>20%</b>を払う（全職業同じ。通り過ぎても）</td></tr>
 <tr><td>カード「金利上昇」</td><td>今ある借金が<b>20%</b>増える。そのあと借りるときの利子は10%（投資家30%）</td></tr>
 <tr><td>カード「マイナス金利政策」</td><td>そのあと借りるときの利子が0%（投資家10%）</td></tr>
-<tr><td>ゴールの清算</td><td>利子はかからない</td></tr></table></div></details><details class="faq"><summary>借金はどうやって返す？</summary><div>返すボタンはありません。借金は「現金がマイナスの状態」なので、給料が入ったり、株を売ったりすると、その分だけ自動で減ります。マス24・40の前に株を売って減らしておくと、利払いが軽くなります。</div></details><details class="faq"><summary>「市場マス」と「売買タイム」は何が違う？</summary><div><b>市場マス</b>は、止まると相場（株の値段）が変わるマス。<b>売買タイム</b>は、株を売り買いできる時間です。ショートモードは毎ターン売買できますが、市場マス以外では相場は変わりません。</div></details><details class="faq"><summary>不動産は3倍？4倍？5倍？</summary><div>ゴールまで持つと<b>3倍</b>、カード「不動産価格上昇」を使うと<b>4倍</b>、マス30に止まると<b>5倍</b>で売れます。4倍と5倍は、持っている物件を何軒でも売れます。</div></details><details class="faq"><summary>「ハプニング保険」と「生命保険料」は同じ？</summary><div>別のものです。<b>ハプニング保険</b>は、年の終わりに入るか選ぶ保険（事故・入院・地震・火災など）。<b>生命保険料</b>は、全員が毎年払う固定費の1つで、マス36で見直せます。</div></details><details class="faq"><summary>保険はいつまで効く？</summary><div>入った年だけです。マス11で入ると2年目のあいだ（マス25のハプニングもふくむ）、マス25で入ると3年目のあいだ守ってくれます。1年目は入れません。一度守ってもらうと、次は3万→<b>10万円</b>（フリーターは1万→3万円）に上がります。</div></details><details class="faq"><summary>「先読み」と「便乗」は、いつ使える？</summary><div>どちらも投資家の技です。<b>先読み</b>は市場マス・強制ストップ・ショートの毎ターンの売買で、何回でも使えます。<b>便乗</b>は、ほかの投資家が市場マスで売買したときだけで、1ゲーム2回までです。</div></details><details class="faq"><summary>フリーターになったら終わり？</summary><div>まだ逆転できます。未上場株が半額（1口10万円・5口まで）で、マス25でも買えます。カード「出世」が出やすくなり、引けば会社員に戻れます。</div></details><details class="faq"><summary>お金が足りないのに払うことになったら？</summary><div>自動で借金になります。上限（1年目100万・2年目200万・3年目300万）をこえたら、株・金・不動産・未上場株を売って戻します。全部売っても戻らないと脱落です。</div></details></section>
+<tr><td>ゴールの清算</td><td>利子はかからない</td></tr></table></div></details><details class="faq"><summary>借金はどうやって返す？</summary><div>返すボタンはありません。借金は「現金がマイナスの状態」なので、給料が入ったり、株を売ったりすると、その分だけ自動で減ります。マス24・40の前に株を売って減らしておくと、利払いが軽くなります。</div></details><details class="faq"><summary>「市場マス」と「売買タイム」は何が違う？</summary><div><b>市場マス</b>は、止まると相場（株の値段）が変わるマス。<b>売買タイム</b>は、株を売り買いできる時間です。ショートモードは毎ターン売買できますが、市場マス以外では相場は変わりません。</div></details><details class="faq"><summary>不動産は3倍？4倍？5倍？</summary><div>ゴールまで持つと<b>3倍</b>、カード「不動産価格上昇」を使うと<b>4倍</b>、マス30に止まると<b>5倍</b>で売れます。不動産を買えるのは、マス9（止まったとき・100万円まで）とマス17（通っても・200万円まで）の2回で、1回に1軒、<b>最大2軒</b>です。4倍と5倍のときは、2軒まとめて売れます。</div></details><details class="faq"><summary>「ハプニング保険」と「生命保険料」は同じ？</summary><div>別のものです。<b>ハプニング保険</b>は、年の終わりに入るか選ぶ保険（事故・入院・地震・火災など）。<b>生命保険料</b>は、全員が毎年払う固定費の1つで、マス36で見直せます。</div></details><details class="faq"><summary>保険はいつまで効く？</summary><div>入った年だけです。マス11で入ると2年目のあいだ（マス25のハプニングもふくむ）、マス25で入ると3年目のあいだ守ってくれます。1年目は入れません。一度守ってもらうと、次は3万→<b>10万円</b>（フリーターは1万→3万円）に上がります。</div></details><details class="faq"><summary>「先読み」と「便乗」は、いつ使える？</summary><div>どちらも投資家の技です。<b>先読み</b>は市場マス・強制ストップ・ショートの毎ターンの売買で、何回でも使えます。<b>便乗</b>は、ほかの投資家が市場マスで売買したときだけで、1ゲーム2回までです。</div></details><details class="faq"><summary>フリーターになったら終わり？</summary><div>まだ逆転できます。未上場株が半額（1口10万円・5口まで）で、マス25でも買えます。カード「出世」が出やすくなり、引けば会社員に戻れます。</div></details><details class="faq"><summary>お金が足りないのに払うことになったら？</summary><div>自動で借金になります。上限（1年目100万・2年目200万・3年目300万）をこえたら、株・金・不動産・未上場株を売って戻します。全部売っても戻らないと脱落です。</div></details></section>
 
 <!-- 盤面マップ（実際のマス） -->
 <div class="section" id="board">
@@ -864,12 +864,12 @@ budoux/module/parser.js:
       <div class="section-sub">Overview</div>
     </div>
   </div>
-  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>3〜6人で遊ぶ（1人でもCPUと遊べる）</li><li>ショートは約15〜20分、ふつうは約30〜45分</li><li>ゴールで<strong>総資産がいちばん多い人</strong>の勝ち</li></ul></div>
+  <div class="pt-box"><div class="pt-h">ここだけ覚えればOK</div><ul><li>2〜6人で遊ぶ（1人でもCPUと遊べる）</li><li>ショートは約15〜20分、ふつうは約30〜45分</li><li>ゴールで<strong>総資産がいちばん多い人</strong>の勝ち</li></ul></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
     <div class="info-box gold" style="text-align:center">
       <div style="font-size:28px;margin-bottom:4px">👥</div>
       <div style="font-size:12px;color:var(--text2);font-weight:900">プレイ人数</div>
-      <div style="font-size:18px;font-weight:900">3〜6人</div>
+      <div style="font-size:18px;font-weight:900">2〜6人</div>
     </div>
     <div class="info-box blue" style="text-align:center">
       <div style="font-size:28px;margin-bottom:4px">⏱️</div>
@@ -927,7 +927,7 @@ budoux/module/parser.js:
   <p style="font-size:14px;font-weight:700;line-height:1.8">ゲーム期間である<strong>3年（スタートからゴールまで）</strong>が終了した時点で、<strong>総資産が最も多いプレイヤー</strong>の勝利！</p>
   <div class="win-box">
     <div style="font-size:13px;font-weight:900;color:var(--text2);margin-bottom:4px">💰 総資産の計算式</div>
-    <div class="win-formula">総資産 ＝ 現金 ＋ 株式 ＋ 不動産(×3) ＋ 国債 ＋ IPO ＋ 金 － 借金総額</div>
+    <div class="win-formula">総資産 ＝ 現金 ＋ 株式 ＋ 不動産(×3) ＋ 国債 ＋ IPO ＋ 金 ＋ 積立NISA － 借金総額</div>
   </div>
 </div>
 
@@ -1119,7 +1119,7 @@ budoux/module/parser.js:
     </div>
   </div>
   <div class="info-box gold" style="margin-top:14px">
-    🏁 <strong>ゴール時の清算：</strong>3年目の固定費（見直さないと22万円）を払う → 株を売る（ルーレットで決まった相場）→ 国債清算 → 不動産：購入額×3倍 → IPO・金を換金
+    🏁 <strong>ゴール時の清算：</strong>3年目の固定費（見直さないと22万円）を払う → 株を売る（ルーレットで決まった相場）→ 国債清算 → 不動産：購入額×3倍 → IPO・金・積立NISAを換金
   </div>
 </div>
 
@@ -1357,7 +1357,7 @@ budoux/module/parser.js:
     <tr>
       <td><span class="badge" style="background:#fed7aa;border-color:#fb923c">不動産</span>価格上昇</td>
       <td>なし（保有カード）</td>
-      <td>カード入手時または強制ストップ到達時に、不動産を<strong>購入額の4倍</strong>で売れる（何軒でも。使えるのは1回）</td>
+      <td>カード入手時または強制ストップ到達時に、不動産を<strong>購入額の4倍</strong>で売れる（2軒あればまとめて。使えるのは1回）</td>
     </tr>
     <tr>
       <td><span class="badge" style="background:#bae6fd;border-color:#38bdf8">妨害</span>相場チェンジ</td>
@@ -1514,7 +1514,7 @@ budoux/module/parser.js:
     <tr>
       <td style="font-weight:900;font-family:'Nunito',sans-serif">30</td>
       <td>不動産売却＋イベント</td>
-      <td>イベントカードを引き、不動産を5倍で売れる（何軒でも）</td>
+      <td>イベントカードを引き、不動産を5倍で売れる（2軒あればまとめて）</td>
     </tr>
     <tr>
       <td style="font-weight:900;font-family:'Nunito',sans-serif">33</td>
@@ -1534,7 +1534,7 @@ budoux/module/parser.js:
     <tr>
       <td style="font-weight:900;font-family:'Nunito',sans-serif">41</td>
       <td><span class="tag tag-noins">保険対象外</span>株価大暴落</td>
-      <td>保有株の<strong>半分</strong>が消滅する（端数切り捨て）／<strong>保険でも防げない</strong></td>
+      <td>保有株の<strong>半分</strong>が消滅する（10株単位で切り捨て）／<strong>保険でも防げない</strong></td>
     </tr>
     <tr>
       <td style="font-weight:900;font-family:'Nunito',sans-serif">42</td>

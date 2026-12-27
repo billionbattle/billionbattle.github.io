@@ -1396,8 +1396,15 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .tq-chips a.debt small{font-size:10px;font-weight:800}
 .mkt-list .mk-h{font-size:10px;color:var(--text2);border-bottom:1px dashed #cbd5e1}
 .mbtn.mbtn-dis{opacity:.4;filter:grayscale(1);cursor:not-allowed;position:relative}
-.mbtn.mbtn-dis::after{content:attr(data-why);position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:9.5px;font-weight:800;color:var(--text2);white-space:nowrap}
+.mbtn.mbtn-dis::after{content:attr(data-why);position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-size:10.5px;font-weight:900;color:#2d3436;white-space:nowrap}
 #mbox.bot-turn .macts .mbtn{pointer-events:none}
+#mbox.has-more .macts::after{content:'▼ 下に続く';position:absolute;left:50%;top:-15px;transform:translateX(-50%);background:#2d3436;color:#fff;font-size:11px;font-weight:900;line-height:1;padding:6px 12px;border-radius:12px;pointer-events:none;white-space:nowrap}
+.mb > .macts:has(.mbtn-dis){padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+@keyframes firstRoll{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.mob-dice-wrap.first-roll{animation:firstRoll 1s ease-in-out infinite;transform-origin:70% 60%}
+.mob-dice-wrap.first-roll .mob-die{background:#fde047;box-shadow:0 0 0 5px rgba(239,68,68,.55),0 4px 0 var(--border)}
+.mob-dice-wrap.first-roll .mob-roll-hint{font-size:11px!important}
+@media (prefers-reduced-motion:reduce){.mob-dice-wrap.first-roll{animation:none}}
 #mbox.bot-turn .macts::before{content:'CPUが考え中…';display:block;width:100%;text-align:center;font-size:12px;font-weight:900;color:var(--text2);margin-bottom:4px}
 body:has(.toast) #move-banner{margin-top:56px} /* 短いお知らせが出ている間は、その下に */
 #choice-res{position:fixed;left:0;right:0;top:max(calc(env(safe-area-inset-top,0px) + 64px), var(--coach-b,0px));transition:top .25s;z-index:9800;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
@@ -2557,7 +2564,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v104（2026.12.27）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v105（2026.12.27）</div>
   </div>
 </div>
 
@@ -2748,7 +2755,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v104'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v105'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -3918,6 +3925,7 @@ async function startGame(){
   G.players=[]; G.ci=0; G.turn=1; G.year=1; G.pc=_pc; G.goalOrder=[]; // ← G.pcをプレイヤー数で更新
   G.realMode = !!window._realMode; // ← リアル志向モードを確定（以後はGで一元管理）
   G.shortMode = !!window._shortMode; // ← ショートモードを確定
+  G.botLevel = window._botLevel || 'normal';
   // やりこみ実績用のゲーム内フラグをリセット
   document.getElementById('title-screen').style.display='none';
   document.getElementById('game-screen').style.display='block'; setGameOwl(true);
@@ -4012,8 +4020,8 @@ function chooseJob(p, many, left){
     // left：あといくつ選べるか（定員）。いっぱいの職業はボタンを出さない
     const L = left || { emp:9, inv:9 };
     const acts = [];
-    if(L.emp > 0) acts.push({lbl:`会社員にする${L.emp < 9 ? `（あと${L.emp}人まで）` : ''}`, p:true, fn:()=>{ closeModal(); res('emp'); }});
-    if(L.inv > 0) acts.push({lbl:`投資家にする${L.inv < 9 ? `（あと${L.inv}人まで）` : ''}`, p:true, fn:()=>{ closeModal(); res('inv'); }});
+    if(L.emp > 0) acts.push({lbl:`会社員にする${many && L.emp < 9 ? `（あと${L.emp}人まで）` : ''}`, p:true, fn:()=>{ closeModal(); res('emp'); }});
+    if(L.inv > 0) acts.push({lbl:`投資家にする${many && L.inv < 9 ? `（あと${L.inv}人まで）` : ''}`, p:true, fn:()=>{ closeModal(); res('inv'); }});
     acts.push({lbl:'おまかせ', p:false, fn:()=>{ closeModal(); res(null); }});
     const full = L.emp <= 0 ? '会社員' : L.inv <= 0 ? '投資家' : '';
     showModal({ type:'t-info', tag:'職業をえらぶ', title: many ? `${p.name} さん、どっちで遊ぶ？` : 'どっちで遊ぶ？', fullScreen:true,
@@ -4468,6 +4476,7 @@ function renderAll(){
       const mobActive = isMyTurn() && !curP.isBot; // CPUの番は（オンラインのホストでも）押せない見た目に
       mobDiceArea.style.opacity = mobActive ? '1' : '0.45';
       mobDiceArea.style.pointerEvents = mobActive ? 'auto' : 'none';
+      mobDiceArea.classList.toggle('first-roll', !!(mobActive && !isMoving && (G.turn||1) <= G.players.length && (curP.pos||0) === 0)); // 1ターン目だけ目立たせる
       const mh = document.getElementById('mob-roll-hint');
       if(mh && !isMoving) mh.textContent = curP.isBot ? 'CPU' : (mobActive ? '振る！' : '相手の番');
     }
@@ -5194,7 +5203,7 @@ function botAffordableLots(p, price, floor){
 // Botの行動方針（難易度: easy / normal / hard）
 function botPickButton(btns){
   const p = botActor();
-  const lv = window._botLevel || 'normal';
+  const lv = G.botLevel || window._botLevel || 'normal';
   const L = b => (b.textContent||'');
   const find = kw => btns.find(b => kw.some(k => L(b).includes(k)));
 
@@ -5440,6 +5449,7 @@ async function onRoll(){
   window._quickTradeNow = false;
   const p=G.players[G.ci];
   if(p && (p.isGoal || p.pos >= CELLS.length - 1)){ p.isGoal = true; isMoving = false; nextTurn(); return; } // ゴール済みは振れない（同期ずれ対策）
+  document.getElementById('mob-dice-area')?.classList.remove('first-roll');
   document.getElementById('dice-area')?.classList.add('disabled');
   const mobDiceArea = document.getElementById('mob-dice-area');
   if(mobDiceArea) { mobDiceArea.style.opacity='0.4'; mobDiceArea.style.pointerEvents='none'; }
@@ -5882,6 +5892,10 @@ function cardTipHtml(name){
   const t = CARD_TIPS[name];
   return t ? `<div style="margin-top:8px;text-align:left;background:#ecfeff;border:2px solid #67e8f9;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;line-height:1.65"><strong style="display:inline-block;background:#0e7490;color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;font-size:11px">豆知識</strong>${t}</div>` : '';
 }
+// 画面の下に続きがあるときだけ「▼ 下に続く」を出す
+function updMore(){ const m = document.getElementById('mbox'); if(m) m.classList.toggle('has-more', m.scrollHeight - m.clientHeight - m.scrollTop > 24); }
+document.addEventListener('scroll', e => { if(e.target && e.target.id === 'mbox') updMore(); }, true);
+window.addEventListener('resize', updMore);
 function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', acts, fullScreen=false, isFinal=false, suppressBroadcast=false, human=false}){
   try { checkTenMil(); } catch(e){}
   if(title && CARD_TIPS[title] && !String(desc).includes('>豆知識</strong>')) desc = String(desc) + cardTipHtml(title); // カードの結果に豆知識を添える
@@ -5930,7 +5944,7 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
   try {
     const top = document.getElementById('m-top'), mc = document.getElementById('m-cash');
     const actor = window._botActorOverride || (G.players && G.players[G.ci]);
-    const inGame = document.getElementById('game-screen')?.style.display === 'block' && actor;
+    const inGame = tag !== '職業をえらぶ' && document.getElementById('game-screen')?.style.display === 'block' && actor; // 職業えらびでは、まだ所持金を出さない
     const mine = inGame && (LOCAL_MODE || window._mySettlementActive || isMyTurn() || window._myFollowTradeActive);
     const who = (window._myFollowTradeActive && !LOCAL_MODE) ? G.players.find(x => x.id === myId) : actor;
     if(top && mc && inGame){
@@ -5949,6 +5963,7 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
     }
   } catch(e){}
 
+  updMore(); setTimeout(updMore, 420);
   // タイプライター（タイトル）
   const titleEl = document.getElementById('mtitle');
   titleEl.textContent = '';
@@ -6187,14 +6202,14 @@ function openTrade(p, cell, mode, isForced=false, isFollow=false){
   const price = G.market.stockPrice;
   showModal({
     type:'t-info', tag:'💹 売買タイム', title:mode==='buy'?'株を買う':'株を売る', fullScreen:true,
-    desc: stockGuideFor(p) + buildHint('stock') + `<div style="font-size:11.5px;font-weight:900;color:var(--text2);margin-bottom:4px">${isFollow ? '🤝 便乗（ほかの投資家の市場マスに乗る）' : isForced ? '🚦 強制ストップの売買タイム' : window._quickTradeNow ? '➡️ 相場はそのまま（市場マス以外）' : '📈 市場マス：相場が変わったあとの値段'}</div>` + `<div class="tq-line">${G.market.emoji} ${G.market.name} <b>${fmtM(price)}</b>/10株　現金 <b class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</b>　株 <b>${p.stocks}株</b></div>`,
+    desc: `<div style="font-size:11.5px;font-weight:900;color:var(--text2);margin-bottom:4px">${isFollow ? '🤝 便乗（ほかの投資家の市場マスに乗る）' : isForced ? '🚦 強制ストップの売買タイム' : window._quickTradeNow ? '➡️ 相場はそのまま（市場マス以外）' : '📈 市場マス：相場が変わったあとの値段'}</div>` + `<div class="tq-line">${G.market.emoji} ${G.market.name} <b>${fmtM(price)}</b>/10株　現金 <b class="${p.cash<0?'lm':''}">${fmtM(p.cash)}</b>　株 <b>${p.stocks}株</b></div>`,
     extra:(() => {
       window._tqP = p; window._tqPrice = price;
       window._tqMax = { cash: Math.floor(Math.max(0, p.cash) / price) * 10, debt: botAffordableLots(p, price, getMaxDebt(p)) * 10 };
       setTimeout(tqCalc, 0);
       return `<div class="tpanel"><div class="tr"><label>株数(10株単位)</label>
           <span class="tq-step"><button type="button" class="tq-q" onclick="tqAdd(-50)">−50</button><button type="button" onclick="tqAdd(-10)">−</button><input type="number" id="tq" class="tinp" value="10" step="10" min="0" readonly inputmode="none" oninput="tqCalc()"><button type="button" onclick="tqAdd(10)">＋</button><button type="button" class="tq-q" onclick="tqAdd(50)">＋50</button></span></div>
-        <div class="tq-calc" id="tq-calc"></div></div>`;
+        <div class="tq-calc" id="tq-calc"></div></div>` + `<div style="margin-top:10px">${buildHint('stock')}${stockGuideFor(p)}</div>`; // 株数を先に、説明はその下（2026-12-27）
     })(),
     acts:[
       {lbl:'株を買う', p:true, fn:()=>{
@@ -6516,7 +6531,7 @@ function applyFixedReview(p, key){
 }
 // CPUの見直し：次の年にいちばん効くものを1つ（easyは気まぐれ）
 function botPickReview(p, nextYear){
-  const lv = window._botLevel || 'normal'; if(lv === 'easy' && Math.random() < 0.5) return null;
+  const lv = G.botLevel || window._botLevel || 'normal'; if(lv === 'easy' && Math.random() < 0.5) return null;
   const y = Math.min(3, nextYear) - 1, left = FIXED_KEYS.filter(k => !(p.fxCut||{})[k]);
   if(!left.length) return null;
   left.sort((a, b) => (FIXED[b].base[y] - FIXED[b].cut - FIXED[b].fee) - (FIXED[a].base[y] - FIXED[a].cut - FIXED[a].fee));
@@ -10017,6 +10032,7 @@ async function hostStartGame() {
   G.gameStartTs = Date.now(); // ランキング保存の共通gameId。各端末がDate.now()で別IDを発行すると同一ゲームが人数分重複記録される
   G.realMode = !!room.realMode; // ← ホストが待合室で設定したリアル志向モードを全員に同期
   G.shortMode = !!room.shortMode; // ← ショートモードも同様
+  G.botLevel = window._botLevel || 'normal'; // CPUの強さ（ホストが代わっても同じ）
 
   const ok = await fbPatch(`rooms/${roomCode}`, { started:true, gameState:G });
   if(!ok) { alert('ゲーム開始データの書き込みに失敗しました。Firebaseのルールを確認してください。'); if(btn) btn.disabled = false; return; }
@@ -10578,7 +10594,7 @@ function showSpectatorCard(live) {
       la.innerHTML = acts.map((l,i)=>`<span class="mbtn ${i===0?'mbtn-p':'mbtn-s'}">${escHtml(String(l))}</span>`).join('');
     }
     const lf = document.getElementById('lo-footer');
-    try { _toArray(live._big).forEach(bigMoment); } catch(e){}
+    if(!String(live.liveId||'').startsWith(myId + '-')) try { _toArray(live._big).forEach(bigMoment); } catch(e){} // 自分が送った演出は、もう自分の画面で出ている
     if(lf) lf.textContent = live._modal ? `👀 ${sanitizeName(live.playerName||'?')} さんが選んでいます` : '👀 観戦中';
     ov.classList.add('show'); ov.classList.toggle('final', !!(live._final || window._settlementStarted)); _applyLiveMini();
     ov.onclick = null;

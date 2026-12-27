@@ -2565,7 +2565,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v108（2026.12.27）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v109（2026.12.27）</div>
   </div>
 </div>
 
@@ -2756,7 +2756,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v108'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v109'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -5291,12 +5291,12 @@ function botPickButton(btns){
     const repay = botRepayShares(p, lv, price);
     if(sell && repay > 0){ tq.value = repay; return sell; } // 利払いの前に借金を返す
     if(price <= 30000) prob = Math.min(1, prob + 0.1);
-    if(price >= 70000) prob = prob * 0.4;
+    if(price >= 70000) prob = lv === 'hard' ? 0 : prob * 0.4; // つよいは高値では買わない
     let lots = Math.min(maxLots, botAffordableLots(p, price, floor));
     if(lv==='easy') lots = Math.min(lots, Math.floor((p.cash * 0.6) / price)); // easyは手持ちの6割まで
     if(buy && lots >= 1 && Math.random() < prob){ tq.value = lots * 10; return buy; }
     // 高値圏での利確（hardは積極的にまとめて売る）
-    const sellProb = lv==='hard' ? (price>=70000?0.7:0.1) : (lv==='easy'?0.15:0.3);
+    const sellProb = lv==='hard' ? (price>=70000?1:0.1) : (lv==='easy'?0.15:0.3);
     if(sell && p.stocks>=10 && Math.random() < sellProb){
       tq.value = Math.min(p.stocks, lv==='hard' ? p.stocks : 20);
       return sell;
@@ -5323,7 +5323,10 @@ function botPickButton(btns){
   if(passInv){
     const fbuy = find(['株を買う']), fsell = find(['株を売る']);
     if(fsell && botRepayShares(p, lv, G.market?.stockPrice||50000) > 0) return fsell;
-    if(lv==='hard' && fbuy && botAffordableLots(p, G.market?.stockPrice||50000, botSmartFloor(p, G.market?.stockPrice||50000)) >= 2 && Math.random()<0.6) return fbuy;
+    const est4 = find(['4倍売却']); if(est4 && lv !== 'easy') return est4; // 不動産価格上昇のカード
+    const _fp = G.market?.stockPrice || 50000;
+    if(lv==='hard' && fsell && _fp >= 70000 && (p.stocks||0) >= 10) return fsell; // 高値なら売る
+    if(lv==='hard' && _fp < 70000 && fbuy && botAffordableLots(p, G.market?.stockPrice||50000, botSmartFloor(p, G.market?.stockPrice||50000)) >= 2 && Math.random()<0.6) return fbuy;
     const bond = find(['国債を買う']);
     if(bond && p._botBondAt !== p.forcedN && botBondUnits(p, lv) > 0) return bond; // 年の終わりに1回だけ
     return passInv;
@@ -5336,7 +5339,15 @@ function botPickButton(btns){
     const prem = (insBuy && (L(insBuy).match(/¥([\d,]+)/)||[])[1] || '30000').replace(/,/g,'') * 1;
     return (insBuy && p.cash >= prem * (pEstates(p).length ? 2 : 4)) ? insBuy : (insNo||insBuy);
   }
-  // 保有カード：hardは状況次第で温存も使用もするが、phase簡略化のためカードは温存
+  // 不動産を4倍（カード）・5倍（マス30）で売る：ゴールの3倍より得なので全部売る。かんたんは半々（2026-12-27。以前はほとんど売っていなかった）
+  const _estSell = btns.filter(b => /で売却$|すべて(4倍)?売却/.test(L(b)));
+  if(_estSell.length){
+    const no = find(['温存','売らない','売却を終える']);
+    if(lv === 'easy' && no && Math.random() < 0.5) return no;
+    return _estSell.find(b => L(b).includes('すべて')) || _estSell[0];
+  }
+  if(find(['今回使う'])) return find(['今回使う']); // 不動産の割引（株主優待②）は使えるときに使う
+  // そのほかの保有カードは温存
   const keepCard = find(['温存','後で使う']); if(keepCard) return keepCard;
   // ── 未上場株（IPO）：期待値は高いが0円になりやすい。hardは上限まで、normalは2口まで、easyはたまに1口 ──
   const iqIn = document.getElementById('iq');
@@ -5375,8 +5386,7 @@ function botPickButton(btns){
   if(find(['見直す']) && find(['このまま'])){
     return ((lv !== 'easy' || Math.random() < 0.5)) ? find(['見直す']) : find(['このまま']);
   }
-  // 「不動産を購入しますか？」の前段（通過時など）と、株主優待②の使用確認
-  if(find(['今回使う'])) return find(['今回使う']); // 割引は使えるときに使う
+  // 「不動産を購入しますか？」の前段（通過時など）
   if(btns.length === 2 && find(['購入する']) && find(['買わない'])){
     const go = lv === 'hard' ? botCanAfford(p, 200000) : lv === 'normal' ? (botCanAfford(p, 300000) && p.cash - 300000 >= botDebtFloor(p) * 0.45) : (p.cash >= 500000 && Math.random() < 0.5);
     return go ? find(['購入する']) : find(['買わない']);

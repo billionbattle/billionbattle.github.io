@@ -154,6 +154,25 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .tok.koma.cur::after { content:''; position:absolute; left:50%; bottom:-3px; width:80%; height:7px; margin-left:-40%; border-radius:50%; background:var(--gold); z-index:-1; opacity:.9; }
 @keyframes komaBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
 @media (prefers-reduced-motion:reduce){ .tok.koma.cur{ animation:none; } }
+/* コマのアイコン（絵・写真）。写真はこの端末のCSSだけに入れ、HTMLやオンラインのデータには入れない */
+.kv { position:relative; display:inline-block; line-height:0; vertical-align:middle; }
+.kv svg { display:block; }
+.tok.koma .kv { display:block; width:100% !important; height:100% !important; }
+.kv .kv-ph { position:absolute; left:15.5%; top:10.4%; width:69%; height:53.1%; border-radius:50%; background-size:cover; background-position:center; }
+#av-ov { position:fixed; inset:0; z-index:9850; background:rgba(45,52,54,.72); display:flex; align-items:center; justify-content:center; padding:12px; }
+.av-card { background:#fff; border:4px solid var(--border); border-radius:20px; padding:14px; width:100%; max-width:380px; max-height:94vh; overflow:auto; box-sizing:border-box; }
+.av-top { display:flex; align-items:center; gap:14px; margin-bottom:10px; }
+.av-top b { font-size:18px; font-weight:900; } .av-top small { display:block; font-size:12px; font-weight:700; color:var(--text2); line-height:1.5; margin-top:3px; }
+.av-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }
+.av-grid button { background:#fff; border:2.5px solid #dfe6e9; border-radius:12px; padding:6px 2px 4px; font:inherit; font-size:11px; font-weight:800; color:var(--text); cursor:pointer; line-height:1.2; }
+.av-grid button svg, .av-grid button .av-img { display:block; width:40px; height:40px; margin:0 auto 3px; }
+.av-grid button .av-img { border-radius:50%; background-size:cover; background-position:center; }
+.av-grid button.on { border-color:var(--border); background:#fef9c3; box-shadow:0 3px 0 var(--border); }
+.av-note { font-size:12px; font-weight:700; color:var(--text2); line-height:1.6; margin:10px 2px; }
+.av-row { display:flex; gap:8px; } .av-row button { flex:1; min-height:46px; border:3px solid var(--border); border-radius:12px; font:inherit; font-size:15px; font-weight:900; cursor:pointer; background:#fff; color:var(--text); } .av-row button.go { background:var(--green); }
+.av-crop { display:block; width:240px; height:240px; margin:0 auto; border-radius:50%; border:4px solid var(--border); touch-action:none; cursor:grab; box-sizing:border-box; }
+.av-zoom { width:240px; display:block; margin:12px auto; }
+.av-btn { display:flex; align-items:center; gap:8px; background:#fff; border:2.5px solid var(--border); border-radius:12px; padding:4px 10px 4px 8px; font:inherit; font-size:13px; font-weight:900; color:var(--text); cursor:pointer; min-height:44px; white-space:nowrap; }
 
 /* Center Panel Grid Layout */
 .cp-mkt-box { background: #fff; border: 3px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: 4px 4px 0 var(--border); display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; cursor:help;}
@@ -2066,6 +2085,7 @@ budoux/module/parser.js:
     <!-- サブ機能はコンパクトなアイコン行 -->
     <div class="ss-mini-row">
       <button class="ss-mini" onclick="openAchievements()"><span><svg class="ic"><use href="#ic-badge"></use></svg></span>実績</button>
+      <button class="ss-mini" onclick="openAvatar(0, COLORS[0].bg)"><span><svg class="ic" viewBox="0 0 20 26"><circle cx="10" cy="7" r="6" fill="#ff6b6b" stroke="#2d3436" stroke-width="1.8"/><path d="M3 24 Q4 15 10 13 Q16 15 17 24Z" fill="#ff6b6b" stroke="#2d3436" stroke-width="1.8" stroke-linejoin="round"/></svg></span>コマ</button>
       <button class="ss-mini" onclick="openRanking()"><span><svg class="ic"><use href="#ic-trophy"></use></svg></span>ランキング</button>
       <button class="ss-mini" onclick="openSettings()"><span><svg class="ic"><use href="#ic-gear"></use></svg></span>設定</button>
     </div>
@@ -2125,6 +2145,7 @@ budoux/module/parser.js:
     <div class="ob-field">
       <label>あなたの名前（8文字まで）</label>
       <input class="ob-input" id="lobby-name" placeholder="プレイヤー名" maxlength="8">
+      <div id="lobby-av" style="margin-top:8px;display:flex;justify-content:center"></div>
     </div>
 
     <!-- ランダムマッチ -->
@@ -2565,7 +2586,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v110（2026.12.27）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v111（2026.12.28）</div>
   </div>
 </div>
 
@@ -2756,7 +2777,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v110'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v111'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -2805,6 +2826,7 @@ function quickPlayCPU(lv){
       <div class="qp-row"><span>人数</span><div class="qp-seg" data-k="cpus"><button data-v="1">2人</button><button data-v="2">3人</button><button data-v="3">4人</button><button data-v="4">5人</button><button data-v="5">6人</button></div></div><div class="qp-cnt" id="qp-cnt" style="font-size:11.5px;font-weight:800;color:var(--text2);text-align:right;margin:4px 2px 6px"></div>
       <div class="qp-row"><span>強さ</span><div class="qp-seg" data-k="lv"><button data-v="easy">かんたん</button><button data-v="normal">ふつう</button><button data-v="hard">つよい</button></div></div>
       <div class="qp-row"><span>CPUの速さ</span><div class="qp-seg" data-k="spd"><button data-v="slow">ゆっくり</button><button data-v="normal">ふつう</button><button data-v="fast">はやい</button></div></div>
+      <div style="display:flex;justify-content:center;margin:14px 0 8px">${avBtnHtml(0, COLORS[0].bg, 'あなたのコマを選ぶ')}</div>
       <div class="qp-note" id="qp-note"></div>
       <button class="qp-go" onclick="quickPlayCPU(window._qp.lv)">はじめる</button>
       <button class="qp-cancel" onclick="document.getElementById('qp-ov').remove()">やめる</button></div>`;
@@ -3909,8 +3931,8 @@ function setCount(n){
     g.innerHTML+=`<div class="nf"><label style="color:${COLORS[i].bg}">Player ${i+1}</label>
       <div style="display:flex;align-items:center;gap:8px">
         <input id="ni-${i}" value="Player ${i+1}" style="flex:1;min-width:0">
-        <label style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;color:var(--text2)"><input type="checkbox" id="bot-${i}" ${i>=1?'checked':''} style="width:17px;height:17px">CPU</label>
-      </div></div>`;
+        <label style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;color:var(--text2)"><input type="checkbox" id="bot-${i}" ${i>=1?'checked':''} onchange="document.getElementById('avw-${i}').style.display=this.checked?'none':''" style="width:17px;height:17px">CPU</label>
+      </div><div id="avw-${i}" style="${i>=1?'display:none':''}">${avBtnHtml(i, COLORS[i].bg)}</div></div>`;
   }
 }
 
@@ -3941,9 +3963,11 @@ async function startGame(){
     G.players.push({
       id:i, name: nm, color:COLORS[i], job: 'emp', isBot,
       cash:100000, stocks:0, gold:0, estates:[], bonds:[], ipo:0, pos:0, skips:0, forcedN:0,
-      hasNisa:false, nisaAmt:0, noSalNext:false, insYear:0, divMod:1, estDisc:false, estMult:3, isGoal:false
+      hasNisa:false, nisaAmt:0, noSalNext:false, insYear:0, divMod:1, estDisc:false, estMult:3, isGoal:false,
+      ...(isBot ? {} : (v => ({ av: v.av, ...(v.use && v.ph ? { ph: i } : {}) }))(avSlot(i)))
     });
   }
+  avFillBots(G.players);
 
   G.jobsPending = true; renderAll();
   await determineJobsRoulette();
@@ -4406,7 +4430,7 @@ function renderAll(){
     const b2 = pBonds(p).filter(b=>b.type==='2yr').reduce((a,b)=>a+b.units,0);
 
     list.innerHTML+=`<div class="pcard${act}" id="pc-${i}">
-      <div class="pa pa-koma" style="border-color:${p.color.bg};">${komaSvg(p.color.bg, 20)}</div>
+      <div class="pa pa-koma" style="border-color:${p.color.bg};">${komaHtml(p, 20)}</div>
       <div class="pi"><div class="pn">${p.name} ${jl}${bankruptTag} ${p.isGoal&&!p.isBankrupt?'🏁':''}</div><div class="pj">${holdingsChips(p)}</div></div>
       <div class="pas"><div class="pm${p.cash<0?' neg':''}">${fmtM(p.cash)}</div></div>
     </div>`;
@@ -4414,7 +4438,7 @@ function renderAll(){
   document.querySelectorAll('.tw').forEach(e=>e.innerHTML='');
   G.players.forEach(p=>{
     const w=document.getElementById(`tw-${p.pos}`);
-    if(w) w.innerHTML+=`<div class="tok koma${p===G.players[G.ci]&&!p.isGoal?' cur':''}" style="--c:${p.color.bg};--t:${p.color.tx}" title="${escHtml(p.name)}"><svg viewBox="0 0 20 26" aria-hidden="true"><circle class="pc" cx="10" cy="6.2" r="4.8"/><path class="pc" d="M5.2 22.5 Q5.6 14.6 10 12 Q14.4 14.6 14.8 22.5 Z"/><rect class="pc" x="2.2" y="21" width="15.6" height="4.4" rx="2.2"/></svg></div>`;
+    if(w) w.innerHTML+=`<div class="tok koma${p===G.players[G.ci]&&!p.isGoal?' cur':''}" style="--c:${p.color.bg};--t:${p.color.tx}" title="${escHtml(p.name)}">${(p.av || p.id === myId || Number.isInteger(p.ph)) ? komaHtml(p, 32) : `<svg viewBox="0 0 20 26" aria-hidden="true"><circle class="pc" cx="10" cy="6.2" r="4.8"/><path class="pc" d="M5.2 22.5 Q5.6 14.6 10 12 Q14.4 14.6 14.8 22.5 Z"/><rect class="pc" x="2.2" y="21" width="15.6" height="4.4" rx="2.2"/></svg>`}</div>`;
   });
   document.getElementById('turn-num').textContent=G.turn;
   const turnAnn = document.getElementById('turn-ann');
@@ -4464,7 +4488,7 @@ function renderAll(){
     if(strip) {
       strip.innerHTML = G.players.map((p,i)=>`
         <div class="mob-pcard${i===G.ci?' active':''}" onclick="showPlayerAssets(${i})">
-          <div class="mob-pcard-koma">${komaSvg(p.color?.bg||'#888', 14)}</div>
+          <div class="mob-pcard-koma">${komaHtml(p, p.av||Number.isInteger(p.ph) ? 20 : 14)}</div>
           <div style="flex:1;min-width:0">
             <div class="mob-pcard-name" style="color:${p.color?.bg||'#888'}">${p.name}${p.forfeited?' 🔌':p.isBankrupt?' 💥':p.isGoal?' 🏁':''}</div>
             <div class="mob-pcard-assets-hint">タップで資産確認</div>
@@ -5851,6 +5875,142 @@ function cellArtHtml(type){ const a = CELL_ART[type]; return a ? `<div class="ca
 
 // 駒の形（プレイヤーの色）。盤面の駒・プレイヤー一覧で共通
 function komaSvg(color, size){ return `<svg viewBox="0 0 20 26" width="${size||22}" height="${Math.round((size||22)*1.3)}" aria-hidden="true" style="--c:${color}"><circle cx="10" cy="6.2" r="4.8" fill="${color}" stroke="#2d3436" stroke-width="1.8"/><path d="M5.2 22.5 Q5.6 14.6 10 12 Q14.4 14.6 14.8 22.5 Z" fill="${color}" stroke="#2d3436" stroke-width="1.8" stroke-linejoin="round"/><rect x="2.2" y="21" width="15.6" height="4.4" rx="2.2" fill="${color}" stroke="#2d3436" stroke-width="1.8"/></svg>`; }
+// ─── コマのアイコン：絵12種か自分の写真。写真は端末の中だけに保存し、オンラインには絵の名前だけを送る ───
+const _ey = (x1,x2,y,r) => `<circle cx="${x1}" cy="${y}" r="${r||1.3}" fill="#2d3436"/><circle cx="${x2}" cy="${y}" r="${r||1.3}" fill="#2d3436"/>`;
+const AVS = {
+  cat:     ['ネコ',   '#fde68a', `<path d="M5 12 L5.6 4.6 L10 7.4 H14 L18.4 4.6 L19 12Z" fill="#fb923c"/><ellipse cx="12" cy="13.6" rx="7.4" ry="6.4" fill="#fb923c"/><path d="M12 7.4V10M9.6 7.8V9.4M14.4 7.8V9.4" stroke="#c2570c" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="12" cy="16.2" rx="3.4" ry="2.5" fill="#fff"/>${_ey(8.8,15.2,12.8)}<path d="M11 15 H13 L12 16.2Z" fill="#e11d48"/>`],
+  dog:     ['イヌ',   '#bae6fd', `<ellipse cx="12" cy="12.8" rx="6.8" ry="7" fill="#f5d0a0"/><path d="M7.4 6.6 Q3 6.6 3.6 13.4 Q4.6 16.4 6.6 14.4 Q8.4 11 7.4 6.6Z M16.6 6.6 Q21 6.6 20.4 13.4 Q19.4 16.4 17.4 14.4 Q15.6 11 16.6 6.6Z" fill="#92592b"/><ellipse cx="12" cy="16" rx="3.6" ry="2.8" fill="#fff"/>${_ey(9.3,14.7,12)}<ellipse cx="12" cy="14.8" rx="1.6" ry="1.1" fill="#2d3436"/>`],
+  rabbit:  ['ウサギ', '#fbcfe8', `<ellipse cx="9" cy="6.6" rx="2" ry="4.8" fill="#fff"/><ellipse cx="15" cy="6.6" rx="2" ry="4.8" fill="#fff"/><ellipse cx="9" cy="7" rx=".9" ry="3.2" fill="#f9a8d4"/><ellipse cx="15" cy="7" rx=".9" ry="3.2" fill="#f9a8d4"/><circle cx="12" cy="14.6" r="6" fill="#fff"/>${_ey(9.6,14.4,14)}<path d="M11.2 16 H12.8 L12 17Z" fill="#ec4899"/><circle cx="7.9" cy="16.4" r="1.1" fill="#fbcfe8"/><circle cx="16.1" cy="16.4" r="1.1" fill="#fbcfe8"/>`],
+  bear:    ['クマ',   '#bbf7d0', `<circle cx="6.8" cy="7.4" r="2.8" fill="#8b5a34"/><circle cx="17.2" cy="7.4" r="2.8" fill="#8b5a34"/><circle cx="12" cy="13" r="7.2" fill="#a16a3f"/><ellipse cx="12" cy="16" rx="3.4" ry="2.7" fill="#f3dcc0"/>${_ey(9,15,12.2)}<ellipse cx="12" cy="15" rx="1.5" ry="1" fill="#2d3436"/>`],
+  panda:   ['パンダ', '#a7f3d0', `<circle cx="6.6" cy="7.2" r="2.8" fill="#2d3436"/><circle cx="17.4" cy="7.2" r="2.8" fill="#2d3436"/><circle cx="12" cy="13" r="7.2" fill="#fff"/><ellipse cx="8.9" cy="12.6" rx="2" ry="2.5" fill="#2d3436" transform="rotate(25 8.9 12.6)"/><ellipse cx="15.1" cy="12.6" rx="2" ry="2.5" fill="#2d3436" transform="rotate(-25 15.1 12.6)"/><circle cx="9.2" cy="12.3" r=".8" fill="#fff"/><circle cx="14.8" cy="12.3" r=".8" fill="#fff"/><ellipse cx="12" cy="16" rx="1.4" ry="1" fill="#2d3436"/>`],
+  fox:     ['キツネ', '#c7d2fe', `<path d="M4.8 12 L5 4.6 L10 8Z M19.2 12 L19 4.6 L14 8Z" fill="#c2410c"/><path d="M4.6 11 Q12 4 19.4 11 Q18.6 16.4 12 20.4 Q5.4 16.4 4.6 11Z" fill="#f97316"/><path d="M4.8 12.4 Q9 12.6 12 17 Q15 12.6 19.2 12.4 Q18 16.8 12 20.4 Q6 16.8 4.8 12.4Z" fill="#fff"/>${_ey(8.9,15.1,12.4,1.2)}<circle cx="12" cy="19" r="1.3" fill="#2d3436"/>`],
+  frog:    ['カエル', '#fef08a', `<circle cx="7.8" cy="8" r="3.1" fill="#4ade80"/><circle cx="16.2" cy="8" r="3.1" fill="#4ade80"/><ellipse cx="12" cy="14" rx="8" ry="6" fill="#4ade80"/><circle cx="7.8" cy="8" r="1.9" fill="#fff"/><circle cx="16.2" cy="8" r="1.9" fill="#fff"/>${_ey(7.8,16.2,8.2,1)}<path d="M7.4 15 Q12 18.6 16.6 15" fill="none" stroke="#15803d" stroke-width="1.4" stroke-linecap="round"/>`],
+  chick:   ['ヒヨコ', '#bfdbfe', `<path d="M12 3.4 Q10.4 5.4 11.6 7 M12 3.4 Q14 4.8 12.6 7" fill="none" stroke="#eab308" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="13.2" r="7" fill="#fde047"/>${_ey(8.8,15.2,12.2)}<path d="M9.8 14.4 H14.2 L12 17Z" fill="#f97316"/><circle cx="7.3" cy="15" r="1.1" fill="#fdba74"/><circle cx="16.7" cy="15" r="1.1" fill="#fdba74"/>`],
+  penguin: ['ペンギン','#e0f2fe',`<circle cx="12" cy="12.8" r="7.6" fill="#334155"/><path d="M12 10.4 Q8.4 6.8 6.6 11.2 Q5.8 17.6 12 19.4 Q18.2 17.6 17.4 11.2 Q15.6 6.8 12 10.4Z" fill="#fff"/>${_ey(9.3,14.7,12)}<path d="M10 14 H14 L12 16.4Z" fill="#fbbf24"/>`],
+  pig:     ['ブタ',   '#d9f99d', `<path d="M5.6 10 L5.8 5.2 L10 7.4Z M18.4 10 L18.2 5.2 L14 7.4Z" fill="#f472b6"/><circle cx="12" cy="13" r="7.2" fill="#fbb6ce"/>${_ey(8.6,15.4,11.6)}<ellipse cx="12" cy="15.4" rx="3.2" ry="2.3" fill="#f472b6"/><circle cx="10.9" cy="15.4" r=".7" fill="#9d174d"/><circle cx="13.1" cy="15.4" r=".7" fill="#9d174d"/>`],
+  koala:   ['コアラ', '#fed7aa', `<circle cx="5.9" cy="10" r="3.6" fill="#94a3b8"/><circle cx="18.1" cy="10" r="3.6" fill="#94a3b8"/><circle cx="5.9" cy="10" r="1.8" fill="#fbcfe8"/><circle cx="18.1" cy="10" r="1.8" fill="#fbcfe8"/><ellipse cx="12" cy="13" rx="6.6" ry="6.8" fill="#a8b5c6"/>${_ey(9,15,12.2)}<ellipse cx="12" cy="14.8" rx="1.6" ry="2.4" fill="#334155"/>`],
+  lion:    ['ライオン','#ddd6fe',`<circle cx="12" cy="12.4" r="8.8" fill="#b45309"/><circle cx="12" cy="13" r="6.2" fill="#fbbf24"/><ellipse cx="12" cy="16" rx="2.8" ry="2" fill="#fff"/>${_ey(9.6,14.4,12.2,1.2)}<path d="M10.8 14.6 H13.2 L12 16Z" fill="#7c2d12"/>`],
+};
+const avOk = id => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(AVS, id)) ? id : '';
+const avArt = id => `<circle cx="12" cy="12" r="12" fill="${AVS[id][1]}"/>${AVS[id][2]}`;
+const _avGet = (st, k) => { try { return st.getItem(k) || ''; } catch(e){ return ''; } };
+// slot 0＝この端末の持ち主（次回も同じ）、1〜5＝1台で一緒に遊ぶ人（アプリを閉じると消える）
+function avSlot(i){
+  const st = i ? sessionStorage : localStorage; let v = {};
+  try { v = JSON.parse(_avGet(st, 'biribato_av_'+i) || '{}') || {}; } catch(e){}
+  const ph = _avGet(st, 'biribato_avph_'+i);
+  return { av: avOk(v.av), ph: /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(ph) ? ph : '', use: !!v.use };
+}
+function avSave(i, v){
+  const st = i ? sessionStorage : localStorage;
+  try {
+    if(v.ph) st.setItem('biribato_avph_'+i, v.ph); else st.removeItem('biribato_avph_'+i);
+    st.setItem('biribato_av_'+i, JSON.stringify({ av: v.av, use: !!(v.use && v.ph) }));
+  } catch(e){ toast('アイコンを保存できませんでした'); }
+  window._avCss = null;
+}
+// 写真はこのCSSの中だけ。観戦者に送る画面（HTML）には目印の名前しか入らないので、写真は外に出ない
+const _avMyKey = () => 'o' + String(myId || '').replace(/[^\w-]/g, '');
+function _avCssSync(){
+  const key = _avMyKey(); if(window._avCss === key) return;
+  let el = document.getElementById('av-css'); if(!el){ el = document.createElement('style'); el.id = 'av-css'; document.head.appendChild(el); }
+  let css = '';
+  for(let i = 0; i < 6; i++){ const v = avSlot(i); if(!v.ph) continue; css += `.kv-ph.s${i}${i ? '' : `,.kv-ph.${key}`}{background-image:url("${v.ph}")}\n`; }
+  el.textContent = css; window._avCss = key;
+}
+// 絵や写真つきのコマ。何も選んでいなければ今までの色のコマ
+function komaHtml(p, size, phSlot){
+  const color = (p && p.color && p.color.bg) || '#888', w = size || 22, h = Math.round(w * 1.3);
+  const av = avOk(p && p.av); let ph = '';
+  if(phSlot !== undefined) ph = phSlot;
+  else if(LOCAL_MODE){ if(p && Number.isInteger(p.ph) && avSlot(p.ph).ph) ph = 's' + p.ph; }
+  else if(p && myId && p.id === myId){ const me = avSlot(0); if(me.use && me.ph) ph = _avMyKey(); }
+  if(ph) _avCssSync();
+  if(!av && !ph) return `<span class="kv" style="width:${w}px;height:${h}px">${komaSvg(color, w)}</span>`;
+  return `<span class="kv" style="width:${w}px;height:${h}px"><svg viewBox="0 0 20 26" width="${w}" height="${h}" aria-hidden="true" style="--c:${color}"><path class="pc" d="M5 23 Q6 17 10 15 Q14 17 15 23Z" fill="${color}" stroke="#2d3436" stroke-width="1.6"/><rect class="pc" x="2.2" y="21" width="15.6" height="4.4" rx="2.2" fill="${color}" stroke="#2d3436" stroke-width="1.6"/><circle cx="10" cy="9.6" r="9" fill="${color}" stroke="#2d3436" stroke-width="1.5"/>${av ? `<g transform="translate(3.1 2.7) scale(.575)">${avArt(av)}</g>` : ''}</svg>${ph ? `<i class="kv-ph ${ph}"></i>` : ''}</span>`;
+}
+const komaByColor = (color, size) => komaHtml((G.players || []).find(q => q.color && q.color.bg === color) || { color:{ bg: color || '#888' } }, size);
+// CPUには、だれも使っていない絵を配る
+function avFillBots(ps){
+  const used = new Set(ps.filter(p => !p.isBot).map(p => p.av).filter(Boolean));
+  const free = Object.keys(AVS).filter(k => !used.has(k)).sort(() => Math.random() - .5);
+  ps.forEach(p => { if(p.isBot) p.av = free.pop() || 'cat'; });
+}
+// 選んでいるアイコンのボタン（名前の横・すぐ遊ぶ・ロビーなど）
+function avBtnHtml(i, color, label){
+  const v = avSlot(i);
+  return `<button type="button" class="av-btn" data-avslot="${i}" data-avcolor="${color}" onclick="openAvatar(${i},'${color}')" aria-label="コマのアイコンを選ぶ">${komaHtml({ color:{ bg:color }, av:v.av }, 26, v.use && v.ph ? 's'+i : '')}<span>${label || 'コマを選ぶ'}</span></button>`;
+}
+function avRefresh(){
+  document.querySelectorAll('.av-btn[data-avslot]').forEach(b => { b.outerHTML = avBtnHtml(+b.dataset.avslot, b.dataset.avcolor, b.querySelector('span:last-child').textContent); });
+}
+// オンライン：送るのは絵の名前だけ（写真は送らない）
+function avSync(){ if(!LOCAL_MODE && roomCode && myId) fbPatch(`rooms/${roomCode}/players/${myId}`, { av: avSlot(0).av || null }).catch(()=>{}); }
+function openAvatar(i, color){
+  document.getElementById('av-ov')?.remove();
+  const v = avSlot(i), ov = document.createElement('div'); ov.id = 'av-ov';
+  const close = () => { ov.remove(); avRefresh(); if(i === 0 && document.getElementById('waiting-screen') && !document.getElementById('waiting-screen').classList.contains('hidden')) avSync(); };
+  const draw = () => {
+    avSave(i, v); _avCssSync();
+    const usePh = v.use && v.ph;
+    ov.innerHTML = `<div class="av-card" role="dialog" aria-label="コマのアイコン">
+      <div class="av-top">${komaHtml({ color:{ bg:color }, av:v.av }, 58, usePh ? 's'+i : '')}<div><b>コマのアイコン</b><small>${i ? '今回だけのアイコンです。アプリを閉じると消えます' : '次に遊ぶときも同じアイコンです'}</small></div></div>
+      <div class="av-grid">
+        <button type="button" data-a="ph" class="${usePh ? 'on' : ''}">${v.ph ? `<span class="av-img" style="background-image:url('${v.ph}')"></span>` : '<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="3" fill="#dbeafe" stroke="#2d3436" stroke-width="1.6"/><path d="M8 6 L9.4 3.6 H14.6 L16 6" fill="#dbeafe" stroke="#2d3436" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="#fff" stroke="#2d3436" stroke-width="1.6"/></svg>'}写真</button>
+        <button type="button" data-a="" class="${!usePh && !v.av ? 'on' : ''}"><svg viewBox="0 0 24 24"><g transform="translate(3.4 1) scale(.86)"><circle cx="10" cy="6.2" r="4.8" fill="${color}" stroke="#2d3436" stroke-width="1.8"/><path d="M5.2 22.5 Q5.6 14.6 10 12 Q14.4 14.6 14.8 22.5 Z" fill="${color}" stroke="#2d3436" stroke-width="1.8"/></g></svg>色だけ</button>
+        ${Object.keys(AVS).map(k => `<button type="button" data-a="${k}" class="${!usePh && v.av === k ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${avArt(k)}</svg>${AVS[k][0]}</button>`).join('')}
+      </div>
+      <div class="av-note">${usePh ? `写真はこのスマホの中だけに保存します。${i ? '' : `オンラインの相手には写真は見えず、<b>${v.av ? AVS[v.av][0]+'の絵' : '色だけのコマ'}</b>が出ます。`}` : '写真を選んでも、外には送りません。'}</div>
+      ${usePh ? `<div class="av-row" style="margin-bottom:8px"><button type="button" data-b="re">写真を選び直す</button><button type="button" data-b="del">写真を消す</button></div>${i ? '' : '<div class="av-row" style="margin-bottom:8px"><button type="button" data-b="alt">相手に見せる絵を変える</button></div>'}` : ''}
+      <div class="av-row"><button type="button" class="go" data-b="ok">決定</button></div></div>`;
+  };
+  const pick = () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
+    inp.onchange = () => { const f = inp.files && inp.files[0]; inp.remove(); if(f) crop(f); };
+    document.body.appendChild(inp); inp.click();
+  };
+  // 顔の位置と大きさを合わせて、丸く切り抜く（160px。撮影場所などの情報は残らない）
+  const crop = file => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); toast('この写真は読みこめませんでした。別の写真でためしてください'); };
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      ov.innerHTML = `<div class="av-card"><div class="av-top" style="justify-content:center"><b>指で動かして、丸に合わせる</b></div>
+        <canvas class="av-crop" width="480" height="480"></canvas>
+        <input class="av-zoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="大きさ">
+        <div class="av-row"><button type="button" data-b="back">やめる</button><button type="button" class="go" data-b="use">この写真にする</button></div></div>`;
+      const cv = ov.querySelector('canvas'), zm = ov.querySelector('.av-zoom'), N = 480, iw = img.naturalWidth, ih = img.naturalHeight;
+      let cx = iw / 2, cy = ih / 2, last = null;
+      const paint = (c, n) => {
+        const side = Math.min(iw, ih) / zm.value;
+        cx = Math.max(side/2, Math.min(iw - side/2, cx)); cy = Math.max(side/2, Math.min(ih - side/2, cy));
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = 'high'; x.drawImage(img, cx - side/2, cy - side/2, side, side, 0, 0, n, n);
+      };
+      zm.oninput = () => paint(cv, N);
+      cv.onpointerdown = e => { last = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch(_){} };
+      cv.onpointermove = e => { if(!last) return; const k = Math.min(iw, ih) / zm.value / cv.clientWidth; cx -= (e.clientX - last[0]) * k; cy -= (e.clientY - last[1]) * k; last = [e.clientX, e.clientY]; paint(cv, N); };
+      cv.onpointerup = cv.onpointercancel = () => { last = null; };
+      ov._use = () => { const o = document.createElement('canvas'); o.width = o.height = 160; paint(o, 160); v.ph = o.toDataURL('image/jpeg', .88); v.use = true; draw(); };
+      paint(cv, N);
+    };
+    img.src = url;
+  };
+  let alt = false;
+  ov.onclick = e => {
+    if(e.target === ov) return;
+    const b = e.target.closest('button'); if(!b) return;
+    const a = b.dataset.a, c = b.dataset.b;
+    if(a === 'ph'){ if(v.ph){ v.use = true; draw(); } else pick(); }
+    else if(a !== undefined){ v.av = a; if(!alt) v.use = false; alt = false; draw(); }
+    else if(c === 're') pick();
+    else if(c === 'del'){ v.ph = ''; v.use = false; draw(); }
+    else if(c === 'alt'){ alt = true; ov.querySelector('.av-note').innerHTML = '<b>上の絵から、オンラインの相手に見せるものを選んでください。</b>'; ov.querySelector('.av-card').scrollTop = 0; }
+    else if(c === 'use') ov._use();
+    else if(c === 'back') draw();
+    else if(c === 'ok') close();
+  };
+  document.body.appendChild(ov); draw();
+}
 // 職業のイラスト（会社員／投資家／フリーター）
 const JOB_ART = {
   emp: `<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="0" y="0" width="120" height="90" rx="12" fill="#dbeafe"/><rect x="74" y="20" width="30" height="58" fill="#bfdbfe" stroke="#2d3436" stroke-width="2.5"/><g fill="#2d3436"><rect x="80" y="27" width="6" height="6"/><rect x="92" y="27" width="6" height="6"/><rect x="80" y="40" width="6" height="6"/><rect x="92" y="40" width="6" height="6"/><rect x="80" y="53" width="6" height="6"/><rect x="92" y="53" width="6" height="6"/></g><circle cx="44" cy="30" r="12" fill="#fde2c4" stroke="#2d3436" stroke-width="2.5"/><path d="M32 26 Q44 12 56 26" fill="#2d3436"/><path d="M24 84 Q24 50 44 46 Q64 50 64 84 Z" fill="#1e3a8a" stroke="#2d3436" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 46 L44 56 L50 46" fill="#fff" stroke="#2d3436" stroke-width="2"/><path d="M44 52 L41 64 L44 70 L47 64 Z" fill="#ef4444" stroke="#2d3436" stroke-width="1.8" stroke-linejoin="round"/><rect x="58" y="64" width="20" height="15" rx="2" fill="#92400e" stroke="#2d3436" stroke-width="2.5"/><path d="M63 64 V60 H73 V64" fill="none" stroke="#2d3436" stroke-width="2.5"/></svg>`,
@@ -6023,7 +6183,7 @@ function showChoiceResult(name, color, label){
   let box = document.getElementById('choice-res');
   if(!box){ box = document.createElement('div'); box.id = 'choice-res'; document.body.appendChild(box); }
   const el = document.createElement('div'); el.className = 'cr-item';
-  el.innerHTML = `<span class="cr-koma">${komaSvg(color || '#888', 26)}</span><span class="cr-tx"><b></b><span>は</span><strong></strong></span>`;
+  el.innerHTML = `<span class="cr-koma">${komaByColor(color, 26)}</span><span class="cr-tx"><b></b><span>は</span><strong></strong></span>`;
   el.querySelector('b').textContent = sanitizeName(name);
   el.querySelector('strong').textContent = `「${String(label).slice(0, 40)}」を選んだ`;
   box.appendChild(el);
@@ -7993,7 +8153,7 @@ async function settlePlayer(p) {
     type:'t-event', tag:'最終決算', fullScreen:true, isFinal:true,
     title:`${p.name} の決算！`,
     desc:`<div style="text-align:center;padding:16px">
-      <div class="ta-koma" style="margin-bottom:8px">${komaSvg(c.bg, 60)}</div>
+      <div class="ta-koma" style="margin-bottom:8px">${komaHtml(p, 60)}</div>
       <div style="font-size:18px;font-weight:900;color:${c.bg};margin-bottom:6px">${p.name}</div>
       <div style="font-size:13px;color:var(--text2);margin-bottom:${p.fixedGoal ? 6 : 14}px">${jobLbl(p.job)}</div>
       ${p.fixedGoal ? `<div style="font-size:12px;font-weight:800;color:#2d3436;margin-bottom:12px">いまの現金 <b>${fmtM(p.cash)}</b>（3年目の固定費 -${fmtM(p.fixedGoal)} はゴールで払い済み）</div>` : ''}
@@ -8146,7 +8306,7 @@ async function settlePlayer(p) {
     type:'t-event', tag:`✅ ${p.name} 清算完了`, fullScreen:true, isFinal:true,
     title:`✅ ${p.name} の決算完了！`,
     desc:`<div style="text-align:center;margin:8px 0">
-        <div class="ta-koma" style="margin-bottom:4px">${komaSvg(c.bg, 54)}</div>${settleBarHtml(p, '')}
+        <div class="ta-koma" style="margin-bottom:4px">${komaHtml(p, 54)}</div>${settleBarHtml(p, '')}
         ${interestPaid>0?`<div style="font-size:13px;color:var(--red);margin-top:4px">（借金利子 -${fmtM(interestPaid)} 引き後）</div>`:''}
         <div style="margin-top:14px;background:#f0fdf4;border:2px solid #4ade80;border-radius:12px;padding:10px;font-size:13px;font-weight:900;color:#166534">
           ✓ ${p.name} の清算が完了しました！${LOCAL_MODE && G.players.filter(x=>!x.isBot).length > 1 ? '<br>次のプレイヤーへ画面を渡してください' : ''}
@@ -8454,7 +8614,7 @@ function openReflection(){
     const tips = reflectionTips(p).map(t => `<div class="rf-tip">${t}</div>`).join('');
     const c = p.color || {bg:'#888', tx:'#fff'};
     return `<div class="rf-card" style="border-color:${c.bg}">
-      <div class="rf-head"><span class="rf-av rf-koma">${komaSvg(c.bg, 22)}</span>
+      <div class="rf-head"><span class="rf-av rf-koma">${komaHtml(p, 26)}</span>
         <span class="rf-nm"><b>${i+1}位</b> ${escHtml(p.name)} <small style="color:var(--text2)">${jobName(p.job)}${p.isBot?'・CPU':''}</small></span>
         <span class="rf-yen">${fmtM(p.cash)}</span></div>
       ${flow}
@@ -8487,7 +8647,7 @@ function revealRankings(list) {
   wname.textContent = '🥁 1位は…？';
   rk.innerHTML = list.map((p,i) => `
     <div class="rank-item${i===0?' top':''}" data-i="${i}" style="opacity:0;transform:translateY(18px) scale(.96);transition:opacity .6s, transform .6s">
-      <div class="rk-bar"></div><span>${medals[i]||`${i+1}位`} ${sanitizeName(p.name)}${p.forfeited?' 🔌':p.isBankrupt?' 💥':''} <small style="opacity:.7">${jobName(p.job)}</small></span>
+      <div class="rk-bar"></div><span>${medals[i]||`${i+1}位`} ${p.color ? komaHtml(p, 24)+' ' : ''}${sanitizeName(p.name)}${p.forfeited?' 🔌':p.isBankrupt?' 💥':''} <small style="opacity:.7">${jobName(p.job)}</small></span>
       <span class="rk-amt"><b>${fmtM(p.cash)}</b>${(n => n ? `<small class="rk-10" style="background:${MILES[n-1].bg};color:${MILES[n-1].ink}">${MILES[n-1].lbl}超え</small>` : '')(mileOf(p.cash))}</span>
     </div>`).join('');
   const rkMax = Math.max(1, ...list.map(p => p.cash || 0));
@@ -9675,6 +9835,7 @@ function goToLobby() {
   try { if(ln && !ln.value) ln.value = (localStorage.getItem('tousika_myname') || '').slice(0, 8); } catch(e) {}
   // URLパラメータで自動入力
   const rc = new URLSearchParams(location.search).get('room');
+  { const la = document.getElementById('lobby-av'); if(la) la.innerHTML = avBtnHtml(0, COLORS[0].bg, 'あなたのコマを選ぶ'); }
   document.getElementById('invite-join')?.remove();
   if(rc) {
     document.getElementById('join-code').value = rc.toUpperCase();
@@ -9916,6 +10077,7 @@ function goToWaiting() {
   if(pollTimer) clearInterval(pollTimer);
   showScreen('waiting-screen');
   { const _jp = _syncJobPrefUI(); if(_jp && roomCode && myId) fbPatch(`rooms/${roomCode}/players/${myId}`, { jobPref:_jp }).catch(()=>{}); }
+  avSync();
   if(!window._rqWaitShown){
     window._rqWaitShown = true;
     setTimeout(async ()=>{
@@ -9938,9 +10100,9 @@ function renderWaitingPlayers(players) {
   const list = document.getElementById('wp-players');
   list.innerHTML = players.map((p,i) => `
     <div class="wp-row">
-      <div class="wp-dot" style="background:${COLORS[p.color%COLORS.length].bg}"></div>
+      ${komaHtml({ id:p.id, av:p.av, color:COLORS[p.color%COLORS.length] }, 24)}
       <div class="wp-name" style="color:${COLORS[p.color%COLORS.length].bg}">${sanitizeName(p.name)}</div>
-      ${p.id===myId?'<div class="wp-you">あなた</div>':''}
+      ${p.id===myId?'<div class="wp-you">あなた</div><button type="button" class="copy-btn" style="margin:0;padding:8px 9px;flex:none" onclick="openAvatar(0, COLORS[0].bg)">コマ変更</button>':''}
     </div>`).join('') || '<div style="padding:12px;color:var(--text2)">参加者を待っています...</div>';
 
   window._lastWaitCount = players.length;
@@ -10034,11 +10196,12 @@ async function hostStartGame() {
   G.jobBumped = shuffledPlayers.filter((p,i) => (p.jobPref==='emp'||p.jobPref==='inv') && p.jobPref !== jobs[i]).map(p => sanitizeName(p.name)); // 人数バランスで希望と違う職業になった人
   G.players = shuffledPlayers.map((p,i) => ({
     id:p.id, name:sanitizeName(p.name), color:COLORS[i % COLORS.length], // ★ 名前を無害化してからゲーム状態へ
-    job: jobs[i], isBot: !!p.isBot,
+    job: jobs[i], isBot: !!p.isBot, av: avOk(p.av),
     cash:100000, stocks:0, gold:0, estates:[], bonds:[], ipo:0, pos:0, skips:0,
     forcedN:0, hasNisa:false, nisaAmt:0, noSalNext:false, insYear:0,
     insCost:30000, divMod:1, estDisc:false, estMult:3, isGoal:false, isBankrupt:false
   }));
+  avFillBots(G.players);
   G.pc = _pc; G.ci = 0; G.turn = 1; G.year = 1;
   G.market = MARKETS[2]; G.goalOrder = []; G.version = 1;
   G.highInt = false; G.lowInt = false; G.marketManip = null;
@@ -10523,7 +10686,7 @@ async function showTurnAnnounce(player) {
   overlay.id = 'turn-announce-overlay';
   overlay.innerHTML = `
     <div class="ta-card">
-      <div class="ta-koma" style="--av-color:${col}">${komaSvg(col, 64)}</div>
+      <div class="ta-koma" style="--av-color:${col}">${komaHtml(player, 72)}</div>
       <div class="ta-name" style="--av-color:${col}">${player.name}</div>
       <div class="ta-label" style="color:${col}">のターン</div>
       ${isMe ? '<div class="ta-you-badge"><svg class="ic"><use href="#ic-dice"></use></svg> あなたのターンです！</div>' : (isBot ? '<div style="color:#fff;font-size:14px;font-weight:900;background:rgba(0,0,0,.25);padding:4px 12px;border-radius:8px">CPU が考え中…</div>' : '<div style="color:rgba(255,255,255,.45);font-size:13px;font-weight:900">操作を待っています...</div>')}

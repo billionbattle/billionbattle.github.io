@@ -269,13 +269,70 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .tbsell { background: var(--red); color: #fff; }
 
 /* ===== WIN ===== */
-.wov { position: fixed; inset: 0; background: var(--blue); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 900; gap: 20px; overflow-y:auto; padding: 20px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+/* ── 最終結果発表（資産タワー） ── */
+.wov { position: fixed; inset: 0; background: #ffd92e; display: none; flex-direction: column; align-items: center; z-index: 900; gap: 12px; overflow-x:hidden; overflow-y:auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); }
 .wov.show { display: flex; animation: fadeIn .5s ease; }
+.wov.shared { z-index: 10001; } .wov.shared .wagain-row { position:sticky; bottom:0; z-index:3; }
+.wov > * { position:relative; flex-shrink:0; }
+.wov > :first-child { margin-top:auto; } .wov > :last-child { margin-bottom:auto; }
+.fin-rays { position:fixed !important; left:50%; top:42%; width:260vmax; height:260vmax; margin:-130vmax 0 0 -130vmax !important; background:repeating-conic-gradient(#ffe96b 0 10deg, transparent 10deg 20deg); animation:finSpin 60s linear infinite; pointer-events:none; }
+.wtitle { font-size: clamp(30px, 8.4vw, 60px); line-height:1.15; font-weight: 900; color: #fff; -webkit-text-stroke:7px var(--border); paint-order:stroke fill; text-shadow:0 5px 0 var(--border); white-space:nowrap; animation:finPop .6s cubic-bezier(.2,1.6,.4,1); }
+.wname { min-height:46px; display:flex; align-items:center; font-size: clamp(16px, 4.6vw, 24px); font-weight: 900; color: var(--text); background: #fff; padding: 6px 22px; border-radius: 30px; border: 4px solid var(--border); box-shadow: 4px 4px 0 var(--border); text-align:center; }
+.wname.win { background:var(--gold); animation:finPop .5s cubic-bezier(.2,1.6,.4,1); }
+.fin-stage { display:flex; justify-content:center; gap:6px; width:100%; max-width:560px; border-bottom:6px solid var(--border); }
+.fc { flex:1 1 0; min-width:0; max-width:104px; transition:opacity .3s, filter .3s; }
+.fc-win { height:clamp(210px, 36vh, 330px); overflow:hidden; position:relative; }
+.fc-mv { position:absolute; left:0; right:0; top:0; height:100%; will-change:transform; }
+.fc-top { position:relative; height:74px; display:flex; align-items:flex-end; justify-content:center; }
+.fc-top .kv, .fc-top svg { display:block; }
+.fc-top > .fc-k { animation:finHop .5s ease both; }
+.fc-crown { position:absolute; left:50%; top:-2px; width:36px; margin-left:-18px; opacity:0; z-index:2; }
+.fc-bar { position:absolute; left:0; right:0; top:74px; bottom:-10px; background:var(--c); border:4px solid var(--border); border-radius:12px 12px 0 0; overflow:hidden; }
+.fc-bar::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(0deg, rgba(255,255,255,.34) 0 9px, transparent 9px 18px); }
+.fc-bar b { position:absolute; left:50%; top:8px; width:38px; height:38px; margin-left:-19px; border-radius:50%; background:#fff; border:3px solid var(--border); display:grid; place-items:center; font-size:20px; font-weight:900; color:var(--text); transform:scale(0); transition:transform .4s cubic-bezier(.2,1.8,.4,1); }
+.fc.stop .fc-bar b { transform:scale(1); }
+.fc.r0 .fc-bar b { background:#ffd21f; } .fc.r1 .fc-bar b { background:#e2e8f0; } .fc.r2 .fc-bar b { background:#f0b27a; }
+.fc.r0.stop .fc-crown { opacity:1; animation:finCrown .6s cubic-bezier(.3,1.5,.5,1); }
+.fc.r0.stop .fc-k { animation:finJump .7s ease 3; }
+.fc.dim { opacity:.55; filter:saturate(.6); }
+.fc.shake .fc-win { animation:finShake .09s linear infinite alternate; }
+.fc-info { display:flex; gap:6px; width:100%; max-width:560px; justify-content:center; margin-top:-6px; }
+.fc-info > div { flex:1 1 0; min-width:0; max-width:104px; text-align:center; font-weight:900; color:var(--text); }
+.fc-nm { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fc-amt { font-size:clamp(12px,3.7vw,17px); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.rank-list { display:flex; flex-direction:column; gap:8px; width:100%; max-width:440px; }
+.rank-item { background:#fff; border:3px solid var(--border); border-radius:14px; padding:7px 12px; display:flex; align-items:center; gap:8px; font-weight:900; color:var(--text); box-shadow:3px 3px 0 var(--border); }
+.rank-item.top { background:var(--gold); border-width:4px; }
+.rank-item.me { outline:4px solid #fff; }
+.rk-no { font-size:18px; min-width:34px; } .rk-nm { flex:1; min-width:0; font-size:14px; line-height:1.3; overflow:hidden; text-overflow:ellipsis; }
+.rk-nm small { display:block; font-size:11px; color:var(--text2); }
+.rank-item.top .rk-nm small { color:var(--text); }
+.rk-amt { text-align:right; font-size:16px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.rk-10 { display:table; margin:2px 0 0 auto; font-size:11px; font-weight:900; border:2px solid var(--border); border-radius:8px; padding:0 6px; }
+.wov .wrf-row { display:flex; gap:10px; width:100%; max-width:440px; }
+.wov .wrf-row .wreflect { flex:1; margin:0; padding:12px 6px; font-size:15px; }
+.wov .wagain { margin-top:0; padding:11px 18px; font-size:15px; }
+.wov .wagain-row { width:100%; max-width:440px; } .wov .wagain-row .wagain { flex:1; white-space:nowrap; }
+#away-bar { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 58px); transform:translateX(-50%); z-index:720; background:#1e293b; color:#fff; border:3px solid #facc15; border-radius:16px; padding:7px 14px; font-size:13px; font-weight:900; width:max-content; max-width:92vw; text-align:center; pointer-events:none; }
+.fin-stage, .fc-info { transition:transform .6s cubic-bezier(.3,1.2,.5,1); }
+.wov.running .fin-stage, .wov.running .fc-info { transform:translateY(9vh); }
+.fin-after { transition:opacity .4s, transform .4s; }
+.wov.running .fin-after, .wov.running .wagain-row, .wov.running .wrf-row { opacity:0; transform:translateY(16px); pointer-events:none; }
+.fin-skip { position:fixed !important; right:12px; bottom:calc(14px + env(safe-area-inset-bottom)); margin:0 !important; padding:10px 18px; font:900 15px 'M PLUS Rounded 1c',sans-serif; color:var(--text); background:#fff; border:3px solid var(--border); border-radius:20px; box-shadow:0 4px 0 var(--border); cursor:pointer; display:none; z-index:3; }
+.wov.running .fin-skip { display:block; }
+.fin-cf { position:fixed !important; inset:0; margin:0 !important; overflow:hidden; pointer-events:none; z-index:2; }
+.fin-cf i { position:absolute; top:-24px; width:11px; height:15px; border-radius:3px; animation:finFall 2.6s linear both; }
+.fin-cf i.co { width:22px; height:22px; border-radius:50%; background:#ffd21f; border:3px solid var(--border); }
+@keyframes finSpin { to { transform:rotate(360deg); } }
+@keyframes finPop { from { transform:scale(.3); opacity:0; } }
+@keyframes finHop { 0% { transform:translateY(-60px); opacity:0; } 70% { transform:translateY(0) scaleY(.85); } }
+@keyframes finJump { 40% { transform:translateY(-16px); } }
+@keyframes finCrown { from { transform:translateY(-60px) rotate(-25deg); } }
+@keyframes finShake { from { transform:translateX(-2px); } to { transform:translateX(2px); } }
+@keyframes finFall { to { transform:translate(var(--dx),112vh) rotate(var(--r)); } }
+@media (max-height:480px) { .fc-win { height:170px; } }
+@media (prefers-reduced-motion:reduce) { .fin-rays, .wtitle, .wname.win, .fc *, .fc.shake .fc-win { animation:none !important; } }
 @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-.wtitle { font-size: clamp(36px, 8vw, 80px); font-weight: 900; color: #fff; text-shadow: 6px 6px 0 var(--border); }
-.wname { font-size: clamp(16px, 4vw, 24px); font-weight: 900; color: var(--text); background: var(--gold); padding: 10px 24px; border-radius: 30px; border: 4px solid var(--border); box-shadow: 4px 4px 0 var(--border); text-align:center;}
-.rank-list { display:flex; flex-direction:column; gap:10px; width:100%; max-width:400px; }
-.rank-item { background:#fff; border:3px solid var(--border); border-radius:12px; padding:12px; display:flex; justify-content:space-between; font-weight:900; box-shadow:4px 4px 0 var(--border);}
 /* ここぞの演出 */
 .bm{position:fixed;inset:0;z-index:9995;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(30,41,59,.78);animation:fadeIn .18s ease;cursor:pointer}
 .bm.out{opacity:0;transition:opacity .2s}
@@ -300,10 +357,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .sb-bar i.new{animation:sbGrow .9s cubic-bezier(.2,.9,.3,1),sbFlash .5s .9s 2}.sb-bar u{position:absolute;top:0;bottom:0;border-left:3px dashed #2d3436}
 .sb-l{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;font-weight:800}.sb-l em{font-style:normal;color:#64748b;width:100%}.sb-l span>i{display:inline-block;width:9px;height:9px;border:1.5px solid #2d3436;margin-right:3px}
 @keyframes sbGrow{from{width:0}}@keyframes sbFlash{50%{filter:brightness(1.5)}}
-.rank-item{position:relative;overflow:hidden}.rank-item>span{position:relative;z-index:1}.rk-bar{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff1a8;transition:width 1.1s cubic-bezier(.2,.9,.3,1)}
-.rank-item.top{border-width:4px;background:#fffbe0}.rank-item.top.on{animation:bmPop .5s cubic-bezier(.2,1.6,.4,1)}.rank-item.top .rk-bar{background:var(--gold)}
-.rk-amt{color:#2d3436;font-variant-numeric:tabular-nums}.rk-amt{text-align:right}.rk-10{display:table;margin:2px 0 0 auto;font-size:10px;font-weight:900;border:1.5px solid #2d3436;border-radius:8px;padding:0 6px;vertical-align:middle}
-@media (prefers-reduced-motion:reduce){.bm-rays,.bm-card,.sb-bar i.new,.rank-item.top.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.bm-rays,.bm-card,.sb-bar i.new{animation:none}}
 .wagain-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
 .wagain { padding: 14px 36px; background: #fff; border: 4px solid var(--border); color: var(--text); font-size: 18px; font-weight: 900; cursor: pointer; border-radius: 24px; box-shadow: 0 6px 0 var(--border); font-family: 'M PLUS Rounded 1c', sans-serif; margin-top: 10px; }
 
@@ -2614,7 +2668,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="window.open('rules.html','_blank')" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v112（2026.12.31）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v113（2026.12.31）</div>
   </div>
 </div>
 
@@ -2805,7 +2859,7 @@ function miniMapGo(i){
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
 const APP_VERSION = '2026.12.18';
-const APP_BUILD = 'v112'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
+const APP_BUILD = 'v113'; // 公開ごとに sw.js のキャッシュ名（biribato-vNN）とそろえる
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -4471,7 +4525,7 @@ function renderAll(){
     const jl = G.jobsPending ? '<span class="jpill" style="color:var(--text2);border-color:#cbd5e1">職業きめ中</span>' : p.job==='emp' ? '<span class="jpill">会社員</span>' :
                p.job==='fre' ? '<span class="jpill" style="color:var(--orange);border-color:var(--orange)">フリーター</span>' :
                '<span class="jpill" style="color:var(--green)">投資家</span>';
-    const bankruptTag = p.forfeited ? ' <span class="jpill" style="color:#fff;background:#64748b;border-color:#64748b">🔌離脱</span>'
+    const bankruptTag = p.away ? ' <span class="jpill" style="color:#fff;background:#64748b;border-color:#64748b">🤖botが代打</span>'
                       : p.isBankrupt ? ' <span class="jpill" style="color:#fff;background:var(--red);border-color:var(--red)">💥破産</span>' : '';
     const b1 = pBonds(p).filter(b=>b.type==='1yr').reduce((a,b)=>a+b.units,0);
     const b2 = pBonds(p).filter(b=>b.type==='2yr').reduce((a,b)=>a+b.units,0);
@@ -4513,7 +4567,7 @@ function renderAll(){
     const _botTurn = !!curP?.isBot;
     const _otherTurn = !LOCAL_MODE && !curP?.isBot && curP?.id !== myId; // オンライン：ほかの人の番
     if(diceArea) diceArea.classList.toggle('disabled', _botTurn || _otherTurn || (typeof isMoving!=='undefined' && isMoving));
-    if(rollHint) rollHint.innerHTML = _botTurn ? 'CPUの番…' : _otherTurn ? `${escHtml(curP.name)}の番…` : 'タップして振る！';
+    if(rollHint) rollHint.innerHTML = _botTurn ? (curP.away ? 'botが代打中…' : 'CPUの番…') : _otherTurn ? `${escHtml(curP.name)}の番…` : 'タップして振る！';
   }
 
   // ─ モバイル縦画面のみ下部バー更新 ─
@@ -4537,7 +4591,7 @@ function renderAll(){
         <div class="mob-pcard${i===G.ci?' active':''}" onclick="showPlayerAssets(${i})">
           <div class="mob-pcard-koma">${komaHtml(p, p.av||Number.isInteger(p.ph) ? 20 : 14)}</div>
           <div style="flex:1;min-width:0">
-            <div class="mob-pcard-name" style="color:${p.color?.bg||'#888'}">${p.name}${p.forfeited?' 🔌':p.isBankrupt?' 💥':p.isGoal?' 🏁':''}</div>
+            <div class="mob-pcard-name" style="color:${p.color?.bg||'#888'}">${p.name}${p.away?' 🤖':p.isBankrupt?' 💥':p.isGoal?' 🏁':''}</div>
             <div class="mob-pcard-assets-hint">タップで資産確認</div>
           </div>
           <div class="mob-pcard-cash${p.cash<0?' neg':''}">${fmtM(p.cash)}</div>
@@ -4551,7 +4605,7 @@ function renderAll(){
       mobDiceArea.style.pointerEvents = mobActive ? 'auto' : 'none';
       mobDiceArea.classList.toggle('first-roll', !!(mobActive && !isMoving && (G.turn||1) <= G.players.length && (curP.pos||0) === 0)); // 1ターン目だけ目立たせる
       const mh = document.getElementById('mob-roll-hint');
-      if(mh && !isMoving) mh.textContent = curP.isBot ? 'CPU' : (mobActive ? '振る！' : '相手の番');
+      if(mh && !isMoving) mh.textContent = curP.away ? 'bot' : curP.isBot ? 'CPU' : (mobActive ? '振る！' : '相手の番');
     }
   }
 }
@@ -4969,7 +5023,11 @@ function maybeDriveOnlineBot(){
   if(LOCAL_MODE || !isHost) return;
   if(isMoving || window._mySettlementActive) return;
   const cur = G.players[G.ci];
-  if(cur && cur.isBot && !cur.isGoal) maybeBotTurn();
+  if(!cur || !cur.isBot || G.gameOver || G.settlementPhase || window._settlementStarted) return;
+  if(cur.isGoal){ nextTurn(); return; }
+  // 前のホストがbotの番の途中で落ちていたら、その番を最初からやり直す
+  if(G.turnStart && G.turnStart.turn === G.turn && !G.turnStart.redo){ rewindTurn(); renderAll(); }
+  maybeBotTurn();
 }
 
 // ─── ホスト移譲（心拍ベース） ───────────────────────────
@@ -4998,8 +5056,10 @@ async function _hostBeat(){
     const h = await fbGet(`rooms/${roomCode}/host`);
     // DBのホストが「自分でない実在ID」なら、正規ホストが別にいる＝自分は降格する
     if(h && h !== myId){
+      const _driving = (isMoving && G.players[G.ci]?.isBot) || (window._mySettlementActive && window._botActorOverride?.isBot);
       isHost = false;
       stopHostDuties();
+      if(_driving){ comeBack(); return; } // botを動かしている途中で引き継がれた：古い続きを進めない
       toast('ℹ️ 別の端末がホストを担当中のため、ホスト役を解除しました');
       return; // checkHostAlive（全端末で稼働中）が再びホスト生存を監視する
     }
@@ -5015,7 +5075,7 @@ function startHostDuties(){
   if(window._hostBeatInterval) clearInterval(window._hostBeatInterval);
   _hostBeat();
   window._hostBeatInterval = setInterval(_hostBeat, 4000);
-  // 手番タイムアウト監視（切断プレイヤーの手番を自動スキップ）
+  // いない人の番をbotに預ける見張り
   if(window._turnTimeoutInterval) clearInterval(window._turnTimeoutInterval);
   window._turnTimeoutInterval = setInterval(checkTurnTimeout, 5000);
   maybeDriveOnlineBot();
@@ -5025,7 +5085,7 @@ async function becomeHost(){
   if(isHost || LOCAL_MODE || !roomCode) return;
   isHost = true;
   await fbPatch(`rooms/${roomCode}`, { host: myId, hostBeat: Date.now() }).catch(()=>{});
-  toast('👑 ホストを引き継ぎました（Bot代行を継続します）');
+  toast('👑 ホストを引き継ぎました');
   startHostDuties();
 }
 // 端末ごとの時計はずれていることがあるので、相手の書いた時刻と自分の時計を直接くらべない。
@@ -5041,78 +5101,167 @@ async function checkHostAlive(){
   if(LOCAL_MODE || !roomCode || isHost || !FB_URL) return;
   try{
     // 5秒ごとに走るため、ルーム全体（gameState込み）ではなく必要なフィールドだけ取得する
-    const [host, hostBeat, pres] = await Promise.all([
-      fbGet(`rooms/${roomCode}/host`),
-      fbGet(`rooms/${roomCode}/hostBeat`),
-      fbGet(`rooms/${roomCode}/presence`)
-    ]);
+    const [host, hostBeat] = await Promise.all([ fbGet(`rooms/${roomCode}/host`), fbGet(`rooms/${roomCode}/hostBeat`), _seePresence() ]);
     if(host === null && hostBeat === null) return; // ルーム消滅 or 通信失敗
     // 相手の時刻と自分の時計をくらべず、「心拍の値が15秒変わっていない」で途絶と判断（時計ずれ対策）
-    const stale = presObserve('hostBeat', hostBeat) > 15000;
-    // 他プレイヤーの生存も同じ方法で観測しておく
-    const presMap = (pres && typeof pres === 'object') ? pres : {};
-    (G.players || []).forEach(p => { if(!p.isBot) presObserve('p' + p.id, presMap[p.id] ?? null); });
-    if(!stale) return;
-    // 後継者＝（ターン順で）現ホスト以外・脱落していない・いま接続している人間プレイヤーの先頭。
+    if(presObserve('hostBeat', hostBeat) <= 15000) return;
+    // 後継者＝（ターン順で）現ホスト以外・いま接続している人の先頭。botに代わってもらっている人と破産した人は後回し。
     // 落ちている人を飛ばすので、ホストと2番手が同時に落ちても3番手が引き継げる
-    const alive = p => p.id === myId || ((window._presObs['p' + p.id] && presObserve('p' + p.id, presMap[p.id] ?? null) < 20000));
-    const successor = (G.players || []).filter(p => !p.isBot && !p.isBankrupt && p.id !== host && alive(p))[0];
+    const cand = (G.players || []).filter(p => (!p.isBot || p.away) && p.id !== host && (p.id === myId || (window._presObs['p' + p.id] && _goneFor(p) < 20000)));
+    const successor = cand.find(p => !p.away && !p.isBankrupt) || cand[0];
     if(successor && successor.id === myId) becomeHost();
   }catch(e){}
 }
 
 // ─── プレゼンス（生存ビート）───────────────────────────
-// 全員が5秒ごとに自分の生存時刻を書き込む。ホストの手番タイムアウト判定が
-// 「切断」と「接続中だが考え中」を見分けるために使う
+// 全員が5秒ごとに自分の生存時刻を書き込む。画面を消したり閉じたりすると止まるので、それで「いない」と分かる
 function startPresenceBeat(){
   if(LOCAL_MODE || !roomCode || !FB_URL) return;
   if(window._presenceInterval) clearInterval(window._presenceInterval);
-  const beat = () => { if(roomCode) fbSet(`rooms/${roomCode}/presence/${myId}`, Date.now()); };
+  const beat = () => { if(roomCode){ fbSet(`rooms/${roomCode}/presence/${myId}`, Date.now()); checkSeat(); } };
   beat();
   window._presenceInterval = setInterval(beat, 5000);
 }
 
-// ─── 手番タイムアウト（ホストのみ実行）─────────────────
-// 切断プレイヤーの手番でゲームが無期限停止するのを防ぐ。
-// 「手番が90秒進んでいない」かつ「手番プレイヤーのプレゼンスが45秒途絶」なら切断と判断し、
-// その人を脱落（破産と同じisGoal+isBankrupt）扱いにする。単にスキップするだけだと
-// 本人がゴールに到達せず「全員ゴール」判定に届かないまま最終清算に入れなくなるため、脱落で確定させる。
-// プレゼンスが新しい（＝接続中でただ考えている）プレイヤーは対象にしない。
-const TURN_TIMEOUT_MS = 90000;
-const PRESENCE_STALE_MS = 45000;
+// ─── いない人の代わりにbotが打つ（交代の判断はホストのみ）─────────────────
+// 番の人の生存ビートが30秒止まったら、botが席を預かる（isBot と away を立てる。資産もコマもそのまま）。
+// スマホの画面は30秒ほどで消えるので、消えてすぐ気づいた人は交代されず、待つ人も長く待たない長さにしている。
+// 本人が戻ったら、次にその人の番が来たとき（サイコロを振る前）に席を返す。
+// つながっていて考えているだけの人は、何分たっても交代しない。
+const AWAY_MS = 30000;          // 生存ビートがこれだけ止まったら「いない」
+const AWAY_MIN_TURN_MS = 10000; // 番が来た直後は、少しだけ待つ
+const BACK_MS = 11000;          // 生存ビートがこの間に変わっていれば「戻った」
+async function _seePresence(){
+  const pres = await fbGet(`rooms/${roomCode}/presence`);
+  if(!pres || typeof pres !== 'object') return false; // 通信できていないのは自分のほうかもしれない
+  (G.players || []).forEach(p => { if(p.id !== myId && (!p.isBot || p.away)) presObserve('p' + p.id, pres[p.id] ?? null); });
+  return true;
+}
+function _goneFor(p){ const o = window._presObs['p' + p.id]; return p.id === myId || !o ? 0 : Date.now() - o.at; }
+function _isBack(p){
+  if(p.id === myId) return true;
+  const o = window._presObs['p' + p.id];
+  return !!(o && o.val != null && o.val !== p.awayBeat && _goneFor(p) < BACK_MS);
+}
+// 席をbotに預ける。戻り値＝預けた席（できなかったら null）
+async function takeOverSeat(id){
+  const h = await fbGet(`rooms/${roomCode}/host`);
+  if(h !== myId) return null; // ホストが別にいる
+  while(_syncRunning) await sleep(50); // 読み込み中の古い状態で上書きされないように
+  const p = G.players.find(x => x.id === id);
+  if(!p || p.isBot || _goneFor(p) < AWAY_MS) return null;
+  p.isBot = true; p.away = true; p.awayN = (p.awayN || 0) + 1; p.awayBeat = window._presObs['p' + id]?.val ?? null;
+  log(`🤖 <span style="color:${p.color?.bg||'#888'}">${p.name}</span> さんの代わりに<strong>bot</strong>が打ちます`);
+  toast(`🤖 ${p.name} さんの代わりにbotが打ちます`);
+  return p;
+}
+function giveBackSeat(p){
+  clearTimeout(window._botRollTimer); window._botRollTimer = null; window._botRollKey = null;
+  p.isBot = false; p.away = false;
+  log(`<span style="color:${p.color?.bg||'#888'}">${p.name}</span> さんが戻りました`);
+  toast(`${p.name} さんが戻りました`);
+  window._turnWatch = null;
+  pushState(); renderAll(); showTurnAnnounce(p);
+}
+// 途中で止まった番を、サイコロを振る前に戻してやり直す（出た目は同じ）。給料のもらいそこねや二重取りを防ぐ
+function rewindTurn(){
+  const s = G.turnStart;
+  if(!s || s.turn !== G.turn || !s.p) return;
+  const cur = G.players[G.ci]; if(!cur || s.p.id !== cur.id) return;
+  const q = _restorePlayers([JSON.parse(JSON.stringify(s.p))])[0];
+  ['isBot','away','awayN','awayBeat','color','av'].forEach(k => { if(cur[k] !== undefined) q[k] = cur[k]; });
+  G.players[G.ci] = q; s.redo = true;
+}
 async function checkTurnTimeout(){
-  if(LOCAL_MODE || !isHost || !roomCode || !FB_URL || !_gameEntered) return;
-  if(G.gameOver || window._settlementStarted) return;
-  const cur = G.players[G.ci];
-  if(!cur || cur.isBot || cur.isGoal || cur.id === myId){ window._turnWatch = null; return; } // Bot代行・自分の手番は対象外
-  // 手番（ci/turn）が変わったら計測をリセット
-  const w = window._turnWatch;
-  if(!w || w.ci !== G.ci || w.turn !== G.turn){
-    window._turnWatch = { ci: G.ci, turn: G.turn, ts: Date.now() };
-    return;
-  }
-  // ライブ中継を最近受信していれば操作中とみなす
-  const lastActivity = Math.max(w.ts, window._lastLiveSeenAt || 0);
-  if(Date.now() - lastActivity < TURN_TIMEOUT_MS) return;
+  if(LOCAL_MODE || !isHost || !roomCode || !FB_URL || !_gameEntered || window._awayBusy) return;
+  if(G.gameOver || G.settlementPhase || window._settlementStarted) return; // 清算中は settleTurnOf が見る
+  window._awayBusy = true;
   try{
-    const beat = await fbGet(`rooms/${roomCode}/presence/${cur.id}`);
-    if(beat === null && !(window._presObs['p' + cur.id])) { /* 一度も見えていない：下で観測開始 */ }
-    // 相手の時刻と自分の時計をくらべない（時計ずれ対策）。生存ビートの値が45秒変わっていなければ切断
-    const unchanged = presObserve('p' + cur.id, beat);
-    if(unchanged < PRESENCE_STALE_MS){
-      w.ts = Date.now() - TURN_TIMEOUT_MS + PRESENCE_STALE_MS; // 45秒後にもう一度見る
-      return;
-    }
-    // 切断と判断 → ホストが対象プレイヤーを脱落（最下位）扱いにして手番を進める
-    window._turnWatch = null;
-    cur.isGoal    = true;  // 以降ターンをスキップ（破産と同じゴール扱い→全員ゴール判定に寄与）
-    cur.isBankrupt= true;  // 最終清算で脱落者として処理（資産は現金化されず最下位寄りに）
-    cur.forfeited = true;  // 切断脱落マーク（表示・復帰判定用）
-    log(`🔌 <span style="color:${cur.color?.bg||'#888'}">${cur.name}</span> が接続を失い<strong>脱落</strong>しました`);
-    toast(`🔌 ${cur.name} さんが接続を失ったため脱落扱いにしました`);
-    isMoving = false;
-    nextTurn(); // 状態はnextTurn内のpushStateで全員に同期される
-  }catch(e){}
+    if(!await _seePresence()) return;
+    const cur = G.players[G.ci], ci = G.ci, turn = G.turn;
+    if(!cur || window._settlementStarted) return;
+    if(cur.isBot){ if(cur.away && !cur.isGoal && !isMoving && _isBack(cur)) giveBackSeat(cur); return; }
+    if(cur.id === myId){ window._turnWatch = null; return; }
+    const w = window._turnWatch;
+    if(!w || w.ci !== ci || w.turn !== turn){ window._turnWatch = { ci, turn, ts: Date.now() }; return; }
+    // ライブ中継を最近受信していれば操作中とみなす
+    if(Date.now() - Math.max(w.ts, window._lastLiveSeenAt || 0) < AWAY_MIN_TURN_MS || _goneFor(cur) < AWAY_MS) return;
+    if(G.ci !== ci || G.turn !== turn) return;
+    const p = await takeOverSeat(cur.id);
+    if(!p) return;
+    window._turnWatch = null; isMoving = false;
+    if(G.ci !== ci || G.turn !== turn){ pushState(); return; } // 交代と同時に番が進んでいた
+    hideLiveOverlay(); _hideSmallCard(); hideSpectatorCard();
+    if(p.isGoal){ nextTurn(); return; }
+    rewindTurn();
+    pushState(); renderAll(); broadcastLive({ _close:true }).catch(()=>{});
+    maybeDriveOnlineBot();
+  }catch(e){ console.warn('[away]', e); }
+  finally { window._awayBusy = false; }
+}
+// 自分の席がbotに預けられたのに、この画面が古いまま残っていないか（画面を消して戻ったとき）
+function _seatMoved(players){
+  const a = Array.isArray(players) ? players : Object.values(players || {});
+  const r = a.find(x => x && x.id === myId), m = (G.players || []).find(x => x && x.id === myId);
+  return !!(r && m && (r.awayN || 0) > (m.awayN || 0));
+}
+// 古い画面の続きを押して二重に進めないよう、いまの状態を読み直して入りなおす
+function comeBack(){
+  if(window._comingBack) return; window._comingBack = true;
+  stopOnlineTimers();
+  const o = document.createElement('div');
+  o.style.cssText = 'position:fixed;inset:0;z-index:10002;background:#ffd92e;display:grid;place-items:center;text-align:center;font:900 22px "M PLUS Rounded 1c",sans-serif;color:#2d3436';
+  o.innerHTML = '<div>おかえりなさい！<br><small style="font-size:14px">いまの盤面を読みこんでいます…</small></div>';
+  document.body.appendChild(o);
+  try {
+    const s = JSON.stringify({ roomCode, myId, myName, isHost, FB_URL, ts: Date.now() });
+    sessionStorage.setItem('session', s); sessionStorage.setItem('biribato_back', '1');
+  } catch(e){}
+  location.reload();
+}
+async function checkSeat(){
+  if(LOCAL_MODE || !roomCode || !FB_URL || !_gameEntered || G.gameOver) return;
+  const i = (G.players || []).findIndex(p => p.id === myId); if(i < 0) return;
+  const n = await fbGet(`rooms/${roomCode}/gameState/players/${i}/awayN`);
+  const me = G.players[i];
+  // 自分が操作していない間は、ふつうの同期が新しい状態を取り込む
+  if(typeof n === 'number' && me && me.id === myId && n > (me.awayN || 0) && (isMyTurn() || isMoving || window._myFollowTradeActive || window._mySettlementActive)) comeBack();
+}
+document.addEventListener('visibilitychange', async () => {
+  if(document.hidden){ window._hidAt = Date.now(); return; }
+  if(LOCAL_MODE || !_gameEntered || !roomCode || G.gameOver) return;
+  // しばらく消していたら、席とホスト役が自分のままか確かめるまで、画面を押せないようにする
+  let o = null;
+  if(Date.now() - (window._hidAt || Date.now()) > 15000){ o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:10002'; document.body.appendChild(o); setTimeout(() => o.remove(), 5000); }
+  try { await Promise.all([checkSeat(), isHost ? _hostBeat() : null]); } catch(e){}
+  if(o && !window._comingBack) o.remove();
+  if(!window._comingBack){ fbSet(`rooms/${roomCode}/presence/${myId}`, Date.now()); syncGameState(); }
+});
+// 戻ってきたけれど、まだbotが打っている間のお知らせ
+function renderAwayBar(){
+  const me = !LOCAL_MODE && (G.players || []).find(p => p.id === myId), on = !!(me && me.away && !G.gameOver);
+  let b = document.getElementById('away-bar');
+  if(!on){ b?.remove(); return; }
+  if(!b){ b = document.createElement('div'); b.id = 'away-bar'; document.body.appendChild(b); }
+  b.textContent = me.isGoal || G.settlementPhase ? 'あなたの清算はbotが進めます' : 'おかえり！次のあなたの番から自分で打てます';
+}
+// 最終清算：この人の清算を自分の端末で進めるか。進めないときは終わるまで待つ（待つ間にいなくなったら、ホストのbotが代わる）
+async function settleTurnOf(id){
+  const P = () => G.players.find(x => x.id === id);
+  let done = (G.settledPlayers || []).includes(id);
+  if(done && !LOCAL_MODE) return false;
+  const p0 = P();
+  if(LOCAL_MODE || (id === myId && !p0.isBot) || (isHost && p0.isBot)) return true;
+  waitForPlayerSettlement(id).then(() => { done = true; });
+  for(let k = 1; !done; k++){
+    await sleep(500);
+    if(done || k % 10 || !isHost) continue;
+    if(!P()?.isBot){ if(!await _seePresence() || _goneFor(P()) < AWAY_MS || !await takeOverSeat(id)) continue; await pushState(); }
+    if(done || (G.settledPlayers || []).includes(id)) return false;
+    window._waitSettleId = null; window._waitSettleResolve = null;
+    return true;
+  }
+  return false;
 }
 
 // Botの操作テンポ（ms）。大きいほどゆっくり。window._botDelay で調整可能
@@ -5151,6 +5300,7 @@ function maybeBotTurn(){
   const _tryRoll = () => {
     window._botRollTimer = null;
     if(!isBotActing() || isMoving) return;
+    if(!LOCAL_MODE && botActor().away && _isBack(botActor())){ giveBackSeat(botActor()); return; } // 本人が戻っている
     if(_userViewingBoard() || _busy()){ window._botRollTimer = setTimeout(_tryRoll, 500); return; }
     onRoll();
   };
@@ -5289,7 +5439,7 @@ function botAffordableLots(p, price, floor){
 // Botの行動方針（難易度: easy / normal / hard）
 function botPickButton(btns){
   const p = botActor();
-  const lv = G.botLevel || window._botLevel || 'normal';
+  const lv = botActor()?.away ? 'easy' : (G.botLevel || window._botLevel || 'normal'); // 代わりに打つときは、本人の席で勝手に借金しない「かんたん」
   const L = b => (b.textContent||'');
   const find = kw => btns.find(b => kw.some(k => L(b).includes(k)));
 
@@ -5541,6 +5691,7 @@ function showMoveBanner(p, roll, dest, dicePrefix='') {
 }
 
 // ─── 移動 ───
+const _toArrayN = v => { const a = v ? Object.values(v).map(Number) : []; return a.length === 2 && a.every(Number.isFinite) ? a : null; };
 async function onRoll(){
   if(!isMyTurn()) return; // オンライン: 自分のターン以外は無視
   if(isMoving) return; isMoving=true;
@@ -5553,6 +5704,9 @@ async function onRoll(){
   const mobDiceArea = document.getElementById('mob-dice-area');
   if(mobDiceArea) { mobDiceArea.style.opacity='0.4'; mobDiceArea.style.pointerEvents='none'; }
 
+  // オンライン：番の途中でいなくなったとき、ここからやり直せるように控える
+  const _redo = !LOCAL_MODE && G.turnStart && G.turnStart.turn === G.turn && G.turnStart.redo ? _toArrayN(G.turnStart.r) : null;
+  if(!LOCAL_MODE) G.turnStart = { turn:G.turn, p:JSON.parse(JSON.stringify(p)) };
   if(p.skips>0){ p.skips--; log(`<span style="color:${p.color.bg}">${p.name}</span> 😴 休み`); await sleep(500); nextTurn(); return; }
   
   // PCとモバイル両方のサイコロを動かす
@@ -5573,8 +5727,9 @@ async function onRoll(){
   if(die)    die.classList.remove('spin');
   if(mobDie) mobDie.classList.remove('spin');
   // ショートモードはサイコロ2個（0〜6の目・合計で進む。0＋0なら動かない）
-  const r1 = _two ? Math.floor(Math.random()*7) : Math.floor(Math.random()*6)+1;
-  const r2 = _two ? Math.floor(Math.random()*7) : 0;
+  const r1 = _redo ? _redo[0] : _two ? Math.floor(Math.random()*7) : Math.floor(Math.random()*6)+1;
+  const r2 = _redo ? _redo[1] : _two ? Math.floor(Math.random()*7) : 0;
+  if(!LOCAL_MODE) G.turnStart.r = [r1, r2];
   const roll = r1 + r2;
   const faceHtml = _two ? `<span class="die2">${faceOf(r1)}${faceOf(r2)}</span>` : icoAll(FACES[r1-1]);
   if(die)    die.innerHTML = faceHtml;
@@ -6754,7 +6909,7 @@ function applyFixedReview(p, key){
 }
 // CPUの見直し：次の年にいちばん効くものを1つ（easyは気まぐれ）
 function botPickReview(p, nextYear){
-  const lv = G.botLevel || window._botLevel || 'normal'; if(lv === 'easy' && Math.random() < 0.5) return null;
+  const lv = botActor()?.away ? 'easy' : (G.botLevel || window._botLevel || 'normal'); // 代わりに打つときは、本人の席で勝手に借金しない「かんたん」 if(lv === 'easy' && Math.random() < 0.5) return null;
   const y = Math.min(3, nextYear) - 1, left = FIXED_KEYS.filter(k => !(p.fxCut||{})[k]);
   if(!left.length) return null;
   left.sort((a, b) => (FIXED[b].base[y] - FIXED[b].cut - FIXED[b].fee) - (FIXED[a].base[y] - FIXED[a].cut - FIXED[a].fee));
@@ -8239,7 +8394,7 @@ async function settlePlayer(p) {
       ${p.fixedGoal ? `<div style="font-size:12px;font-weight:800;color:#2d3436;margin-bottom:12px">いまの現金 <b>${fmtM(p.cash)}</b>（3年目の固定費 -${fmtM(p.fixedGoal)} はゴールで払い済み）</div>` : ''}
       <div style="background:#fffbeb;border:3px solid #fde047;border-radius:14px;
         padding:12px 16px;font-size:14px;font-weight:900;color:#92400e;line-height:1.7">
-        ${p.isBot ? `<strong style="color:${c.bg}">${p.name}</strong> はCPUです。<br>自動で清算します`
+        ${p.isBot ? `<strong style="color:${c.bg}">${p.name}</strong> ${p.away ? 'さんの代わりに、botが' : 'はCPUです。<br>自動で'}清算します`
           : LOCAL_MODE ? (G.players.filter(x=>!x.isBot).length <= 1 ? `あなたの番です。<br>「清算スタート！」を押してください` : `<strong style="color:${c.bg}">${p.name}</strong> さん、<br>スマホ（画面）を受け取って<br>「清算スタート！」を押してください`)
           : (p.id === myId ? `あなたの番です。<br>「清算スタート！」を押してください` : `<strong style="color:${c.bg}">${p.name}</strong> さんの清算を待っています`)}
       </div>
@@ -8418,6 +8573,7 @@ async function showFinalSettlement() {
   // オンライン: 乱数をトリガーデバイスで事前計算してFirebaseへ保存（他デバイスと結果を統一）
   if(!LOCAL_MODE && !G.settlementPlan) {
     G.settlementPlan = {};
+    if(await _seePresence()) G.players.forEach(p => { if(p.away && _isBack(p)){ p.isBot = false; p.away = false; } }); // 戻っている人は自分で清算できるように
     G.settledPlayers = [];
     for(const playerId of order) {
       const p = G.players.find(pl => pl.id === playerId);
@@ -8444,10 +8600,12 @@ async function showFinalSettlement() {
   );
 
   for(const playerId of order) {
-    const p = G.players.find(pl => pl.id === playerId);
+    let p = G.players.find(pl => pl.id === playerId);
     if(!p) continue;
+    const _mine = await settleTurnOf(playerId);
+    p = G.players.find(pl => pl.id === playerId) || p;
 
-    if(LOCAL_MODE || p.id === myId || (isHost && p.isBot)) {
+    if(_mine) {
       // 自分のプレイヤー（またはオンラインBot補充ではホストが代行）→ 清算を実行してFirebaseへ同期
       window._mySettlementActive = true; // syncGameStateによるG.players上書きをブロック
       window._botActorOverride = p; // このプレイヤーがBotなら自動清算（ホストが代行）
@@ -8463,35 +8621,6 @@ async function showFinalSettlement() {
         await pushState();
       }
     } else {
-      // 他プレイヤーのデバイス → Firebase経由で完了を待つ。
-      // ホストは、その人の接続が切れていたら（生存ビートが60秒変わらない）代わりに清算して進める
-      const _wd = { done: false };
-      const hostTakeover = await Promise.race([
-        waitForPlayerSettlement(playerId).then(() => false),
-        (async () => {
-          while(!_wd.done){
-            await sleep(5000);
-            if(_wd.done) return false;
-            if((G.settledPlayers || []).includes(playerId)) return false;
-            if(!isHost) continue;
-            const beat = await fbGet(`rooms/${roomCode}/presence/${playerId}`);
-            if(presObserve('p' + playerId, beat) >= 60000) return true;
-          }
-          return false;
-        })()
-      ]);
-      _wd.done = true;
-      if(hostTakeover && !(G.settledPlayers || []).includes(playerId)){
-        log(`🔌 <span style="color:${p.color?.bg||'#888'}">${p.name}</span> の接続が切れたため、ホストが代わりに清算しました`);
-        toast(`🔌 ${p.name} さんの清算を代わりに進めます`);
-        window._waitSettleId = null; window._waitSettleResolve = null;
-        window._mySettlementActive = true;
-        try { await settlePlayer(p); } catch(e){ console.warn('[takeover settle]', e); }
-        window._mySettlementActive = false;
-        G.settledPlayers = [...(G.settledPlayers || []), playerId];
-        await pushState();
-        continue;
-      }
       // Firebase から最新状態を取得して G.players を更新
       try {
         const gs = await fbGet(`rooms/${roomCode}/gameState`);
@@ -8521,7 +8650,7 @@ function waitForPlayerSettlement(playerId) {
 function waitForSettleAction(modalOpts, settlePlayerId, barKey) {
   if(barKey){ const _p = G.players.find(x => x.id === settlePlayerId); if(_p) modalOpts = { ...modalOpts, desc: (modalOpts.desc||'') + settleBarHtml(_p, barKey) }; }
   return new Promise(resolve => {
-    const isMyAction = LOCAL_MODE || settlePlayerId === null || settlePlayerId === myId || (isHost && !!G.players.find(pl => pl.id === settlePlayerId)?.isBot); // オンラインのCPUはホストが代行して演出・共有する
+    const isMyAction = LOCAL_MODE || settlePlayerId === null || (G.players.find(pl => pl.id === settlePlayerId)?.isBot ? isHost : settlePlayerId === myId); // オンラインのCPUはホストが代行して演出・共有する
     if(!isMyAction) { resolve(); return; }
     if(settlePlayerId !== null){ hideLiveOverlay(); _hideSmallCard(); } // 自分の操作画面が、観戦の画面に隠れないように
     let fired = false;
@@ -8551,43 +8680,100 @@ function showReflection(){
   try { const r = w && w.querySelector('.wagain-row'); if(r) r.style.visibility = ''; } catch(e){}
   if(!w || document.getElementById('w-reflect')) return;
   const b = document.createElement('button');
-  b.id = 'w-reflect'; b.className = 'wreflect'; b.textContent = 'ふりかえり（現実のお金とくらべる）';
+  b.id = 'w-reflect'; b.className = 'wreflect'; b.style.background = '#fff'; b.textContent = 'ふりかえり';
   b.onclick = openReflection;
   // 「もう一度プレイ／タイトルに戻る」の行の前に入れる（ボタンは行の中にあるので、行そのものを基準にする）
   const again = w.querySelector('.wagain-row') || w.querySelector('.wagain');
   try { if(again) again.style.visibility = ''; } catch(e){}
   const ref = again && again.parentNode === w ? again : null;
-  if(ref) w.insertBefore(b, ref); else w.appendChild(b);
+  const row = document.createElement('div'); row.className = 'wrf-row'; if(ref) w.insertBefore(row, ref); else w.appendChild(row);
   const s = document.createElement('button');
-  s.id = 'w-share'; s.className = 'wreflect'; s.style.background = '#fff'; s.textContent = '結果をシェア';
-  s.onclick = shareResult;
-  if(ref) w.insertBefore(s, ref); else w.appendChild(s);
+  s.id = 'w-share'; s.className = 'wreflect'; s.style.background = '#4ade80'; s.textContent = '結果をシェア';
+  s.onclick = shareResult; prepShare();
+  row.append(s, b);
 }
-// 自分（ローカルなら人間プレイヤーの最上位）の順位を、LINE・X などにシェア
-async function shareResult(){
+// ═══ 結果のシェア ═══
+// リンクの # の後ろに結果を入れるので、受け取った人が開くと同じ発表が見られる（サーバーには送られない）。
+// ほかの人の名前は入れない（コマと職業と資産だけ）
+function shareData(){
   const sorted = [...G.players].sort((a,b) => b.cash - a.cash);
-  let me = LOCAL_MODE ? sorted.find(p => !p.isBot) : sorted.find(p => p.id === myId);
-  if(!me) me = sorted[0];
+  const me = (LOCAL_MODE ? sorted.find(p => !p.isBot) : sorted.find(p => p.id === myId)) || sorted[0];
   const rank = sorted.indexOf(me) + 1;
-  const job = me.job==='emp' ? '会社員' : me.job==='fre' ? 'フリーター' : '投資家';
-  const url = location.origin + location.pathname;
-  const text = `ビリオンバトル（金融すごろく）で${sorted.length}人中${rank}位！ ${job}で総資産${fmtM(me.cash)} #ビリバト #金融すごろく`;
-  if(navigator.share){ try { await navigator.share({ title:'ビリオンバトル', text, url }); return; } catch(e){ if(e && e.name === 'AbortError') return; } }
+  const list = sorted.map(p => ({ ...finEntry(p), me: p === me, name: p === me ? p.name : 'あいて' }));
+  const raw = JSON.stringify([1, me.name, list.map(p => [p.cash, p.color.bg, p.av || 0, p.job, p.me ? 1 : 0])]);
+  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(raw))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return { me, rank, list, url: location.origin + location.pathname + '#r=' + b64,
+    text: `ビリオンバトル（金融すごろく）で${sorted.length}人中${rank}位！ ${finJob(me.job)}で総資産${fmtM(me.cash)} #ビリバト #金融すごろく` };
+}
+// 画像（リンクを開かなくても結果が見える）
+function shareCanvas(d){
+  const S = 1080, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d'), INK = '#2d3436', F = "'M PLUS Rounded 1c','Hiragino Maru Gothic ProN',sans-serif";
+  x.fillStyle = '#ffd92e'; x.fillRect(0,0,S,S); x.fillStyle = '#ffe96b';
+  for(let i=0;i<18;i++){ x.beginPath(); x.moveTo(S/2,470); x.arc(S/2,470,1200,i*Math.PI/9,i*Math.PI/9+Math.PI/18); x.fill(); }
+  const t = (s, y, px, col, max) => { x.font = `900 ${px}px ${F}`; x.textAlign = 'center'; x.lineJoin = 'round'; if(col === '#fff'){ x.lineWidth = px*.24; x.strokeStyle = INK; x.strokeText(s, S/2, y, max||980); } x.fillStyle = col; x.fillText(s, S/2, y, max||980); };
+  t('ビリオンバトル 最終結果', 105, 58, INK);
+  t(`${d.list.length}人中 ${d.rank}位！`, 260, 128, '#fff');
+  t(`${sanitizeName(d.me.name)}（${finJob(d.me.job)}）`, 350, 50, INK);
+  t(fmtM(d.me.cash), 460, 92, '#fff');
+  const n = d.list.length, max = Math.max(1, d.list[0].cash), bw = Math.min(170, 900/n - 16), x0 = S/2 - (n*(bw+16)-16)/2;
+  d.list.forEach((p,i) => {
+    const h = 90 + 210 * (n < 2 ? 1 : .5*(n-1-i)/(n-1) + .5*Math.sqrt(Math.max(0,p.cash)/max)), L = x0 + i*(bw+16), T = 960 - h;
+    x.lineWidth = 7; x.strokeStyle = INK; x.fillStyle = p.color.bg; x.fillRect(L,T,bw,h); x.strokeRect(L,T,bw,h);
+    x.save(); x.translate(L+bw/2-34, T-90); x.scale(3.4,3.4); x.lineWidth = 2;
+    const q = new Path2D('M5.2 22.5 Q5.6 14.6 10 12 Q14.4 14.6 14.8 22.5 Z M2.2 21 H17.8 V25.4 H2.2 Z'); x.fill(q); x.stroke(q); x.beginPath(); x.arc(10,6.2,4.8,0,7); x.fill(); x.stroke(); x.restore();
+    x.font = `900 48px ${F}`; x.fillStyle = '#fff'; x.beginPath(); x.arc(L+bw/2, T+48, 34, 0, 7); x.fill(); x.lineWidth = 5; x.stroke(); x.fillStyle = INK; x.fillText(i+1, L+bw/2, T+65);
+    if(p.me){ x.font = `900 32px ${F}`; x.fillText('自分', L+bw/2, 1000, bw); }
+  });
+  x.fillStyle = INK; x.fillRect(60, 957, 960, 7);
+  t('#ビリバト #金融すごろく', 1052, 36, INK);
+  return c;
+}
+let _shareFile = null;
+function prepShare(){ // ボタンを押した瞬間に送れるように、画像を先に作っておく
+  try { shareCanvas(shareData()).toBlob(b => { if(b) _shareFile = new File([b], 'biribato-result.png', { type:'image/png' }); }, 'image/png'); } catch(e){ console.warn('share image', e); }
+}
+async function shareResult(){
+  const d = shareData(), text = d.text, url = d.url;
+  if(navigator.share){
+    const f = _shareFile && navigator.canShare && navigator.canShare({ files:[_shareFile] });
+    try { await navigator.share(f ? { files:[_shareFile], text: text + '\n' + url } : { title:'ビリオンバトル', text, url }); return; } catch(e){ if(e && e.name === 'AbortError') return; }
+  }
   document.getElementById('reflect-ov')?.remove();
   const ov = document.createElement('div');
   ov.id = 'reflect-ov';
-  ov.innerHTML = `<div class="rf-box" style="text-align:center"><h2>📤 結果をシェア</h2>
-    <div class="rf-tip" style="text-align:left">${escHtml(text)}</div>
+  ov.innerHTML = `<div class="rf-box" style="text-align:center"><h2>結果をシェア</h2>
+    <img id="sh-img" alt="結果の画像" style="width:min(100%,300px);border:4px solid var(--border);border-radius:14px;display:block;margin:0 auto 10px">
+    <div class="rf-tip" style="text-align:left">${escHtml(text)}<br><small>リンクを開いた人にも、この結果発表が見えます</small></div>
     <div class="rf-acts">
       <button id="sh-x" style="background:#000;color:#fff">X</button>
       <button id="sh-line" style="background:#06c755;color:#fff">LINE</button>
       <button id="sh-copy" style="background:var(--gold)">コピー</button>
+      <button id="sh-save" style="background:#fff">画像を保存</button>
     </div>
     <div class="rf-acts"><button style="background:#fff" onclick="this.closest('#reflect-ov').remove()">閉じる</button></div></div>`;
+  try { ov.querySelector('#sh-img').src = shareCanvas(d).toDataURL('image/png'); } catch(e){ ov.querySelector('#sh-img').remove(); }
   ov.querySelector('#sh-x').onclick = () => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank', 'noopener');
-  ov.querySelector('#sh-line').onclick = () => window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url), '_blank', 'noopener');
+  ov.querySelector('#sh-line').onclick = () => window.open('https://line.me/R/share?text=' + encodeURIComponent(text + '\n' + url), '_blank', 'noopener');
   ov.querySelector('#sh-copy').onclick = () => { try { navigator.clipboard.writeText(text + ' ' + url).then(() => toast('コピーしました')); } catch(e) {} };
+  ov.querySelector('#sh-save').onclick = () => { const a = document.createElement('a'); a.href = ov.querySelector('#sh-img')?.src || ''; a.download = 'biribato-result.png'; a.click(); };
   document.body.appendChild(ov);
+}
+// シェアされたリンクを開いた人に、その結果発表を見せる
+function openSharedResult(){
+  const m = /^#r=([\w-]{10,4000})$/.exec(location.hash); if(!m) return false;
+  try {
+    const bin = atob(m[1].replace(/-/g,'+').replace(/_/g,'/')), a = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    if(a[0] !== 1 || !Array.isArray(a[2]) || !a[2].length || a[2].length > 6) return false;
+    const name = sanitizeName(a[1]);
+    const list = a[2].map(r => ({ id:'', name: r[4] ? name : 'あいて', cash: Number.isFinite(+r[0]) ? Math.round(+r[0]) : 0, me: !!r[4],
+      color:{ bg: /^#[0-9a-f]{6}$/i.test(r[1]) ? r[1] : '#888888' }, av: typeof r[2] === 'string' && /^[a-z]{2,12}$/.test(r[2]) ? r[2] : null, job: ['emp','inv','fre'].includes(r[3]) ? r[3] : 'emp' })).sort((p,q) => q.cash - p.cash);
+    const w = document.getElementById('wov'); w.classList.add('shared');
+    w.querySelector('.wtitle').textContent = '結果発表！';
+    w.querySelector('.wagain-row').innerHTML = '<button class="wagain" style="background:var(--gold)" onclick="location.href=location.pathname">自分も遊んでみる</button>';
+    revealRankings(list, null, true);
+    return true;
+  } catch(e){ console.warn('shared result', e); return false; }
 }
 function reflectionTips(p){
   const k = p.brk || {}, tips = [];
@@ -8704,7 +8890,7 @@ function openReflection(){
     const c = p.color || {bg:'#888', tx:'#fff'};
     return `<div class="rf-card" style="border-color:${c.bg}">
       <div class="rf-head"><span class="rf-av rf-koma">${komaHtml(p, 26)}</span>
-        <span class="rf-nm"><b>${i+1}位</b> ${escHtml(p.name)} <small style="color:var(--text2)">${jobName(p.job)}${p.isBot?'・CPU':''}</small></span>
+        <span class="rf-nm"><b>${i+1}位</b> ${escHtml(p.name)} <small style="color:var(--text2)">${jobName(p.job)}${p.away?'・途中からbot':p.isBot?'・CPU':''}</small></span>
         <span class="rf-yen">${fmtM(p.cash)}</span></div>
       ${flow}
       ${tips}</div>`;
@@ -8724,60 +8910,116 @@ function openReflection(){
   document.body.appendChild(ov);
 }
 
-// 順位を最下位から1人ずつゆっくり発表（1位の前だけ少し溜める）
+// ═══ 最終結果発表：資産タワー ═══
+// 全員のタワーが同じ速さで伸び、資産の少ない人から順に止まる。最後に残った人が1位。
+// どの端末も finalRankings だけを材料にするので、オンラインでも全員が同じ発表を見る。押せば飛ばせる
 let _winnerShown = false;
-function revealRankings(list) {
+const finJob = j => j==='emp' ? '会社員' : j==='fre' ? 'フリーター' : '投資家';
+// タワーの下に出す短い金額（くわしい金額は下の一覧）
+function finShort(v){
+  const a = Math.abs(v), s = v < 0 ? '-' : '';
+  if(a >= 1e8) return s + (a >= 1e10 ? Math.floor(a/1e8).toLocaleString() : (Math.floor(a/1e6)/100)) + '億';
+  return s + Math.floor(a/1e4).toLocaleString() + '万';
+}
+function finKoma(p, w){ return typeof komaHtml === 'function' ? komaHtml(p, w) : komaSvg((p.color && p.color.bg) || '#888', w); }
+function finConf(host, n){
+  const cols = ['#ff6b6b','#4facfe','#4ade80','#c084fc','#fff','#ff9f43'], box = document.createElement('div');
+  box.className = 'fin-cf'; let h = '';
+  for(let i=0;i<n;i++) h += `<i class="${i%4===0?'co':''}" style="left:${(Math.random()*100).toFixed(1)}%;${i%4===0?'':`background:${cols[i%6]};`}--dx:${(Math.random()*160-80)|0}px;--r:${(Math.random()*900+300)|0}deg;animation-delay:${(Math.random()*1.4).toFixed(2)}s"></i>`;
+  box.innerHTML = h; host.appendChild(box); setTimeout(() => box.remove(), 4300);
+}
+// 発表に使う1人分のデータ（オンラインで全員に送るものも同じ形）
+function finEntry(p){
+  return { id:p.id||'', name:p.name, cash:p.cash||0, job:p.job, isBankrupt:!!p.isBankrupt, isBot:!!p.isBot, away:!!p.away,
+    color:{ bg:(p.color && p.color.bg) || '#888' }, av:p.av || null, ...(LOCAL_MODE && Number.isInteger(p.ph) ? { ph:p.ph } : {}) };
+}
+function revealRankings(list, onEnd, shared) {
   if(_winnerShown) return;
   _winnerShown = true;
-  const jobName = j => j==='emp'?'会社員':j==='fre'?'フリーター':'投資家';
-  const medals = ['🥇','🥈','🥉','4位','5位','6位'];
-  const wname = document.getElementById('wname');
-  const rk = document.getElementById('rankings');
-  wname.textContent = '🥁 1位は…？';
-  rk.innerHTML = list.map((p,i) => `
-    <div class="rank-item${i===0?' top':''}" data-i="${i}" style="opacity:0;transform:translateY(18px) scale(.96);transition:opacity .6s, transform .6s">
-      <div class="rk-bar"></div><span>${medals[i]||`${i+1}位`} ${p.color ? komaHtml(p, 24)+' ' : ''}${sanitizeName(p.name)}${p.forfeited?' 🔌':p.isBankrupt?' 💥':''} <small style="opacity:.7">${jobName(p.job)}</small></span>
-      <span class="rk-amt"><b>${fmtM(p.cash)}</b>${(n => n ? `<small class="rk-10" style="background:${MILES[n-1].bg};color:${MILES[n-1].ink}">${MILES[n-1].lbl}超え</small>` : '')(mileOf(p.cash))}</span>
-    </div>`).join('');
-  const rkMax = Math.max(1, ...list.map(p => p.cash || 0));
-  document.getElementById('wov').classList.add('show');
-  try { hideCoach(); } catch(e){}
-  const n = list.length;
-  for(let k = 0; k < n; k++) {
-    const idx = n - 1 - k;
-    setTimeout(() => {
-      const el = rk.querySelector(`[data-i="${idx}"]`);
-      if(el) {
-        el.style.opacity = '1'; el.style.transform = 'none'; el.classList.add('on');
-        const bar = el.querySelector('.rk-bar'); if(bar) bar.style.width = Math.max(0, (list[idx].cash||0) / rkMax * 100) + '%';
-        const b = el.querySelector('.rk-amt b'); if(b){ b.dataset.cu = list[idx].cash || 0; b.dataset.ms = idx === 0 ? 1600 : 900; runCountUps(el); }
-      }
-      if(idx === 0) {
-        confettiBurst(document.body, 110);
-        wname.textContent = `🏆 ${sanitizeName(list[0].name)}（${list[0].job==='emp'?'会社員':list[0].job==='fre'?'フリーター':'投資家'}）`;
-        try { if(typeof showReflection === 'function') setTimeout(showReflection, 1200); } catch(e) {}
-      }
-    }, fx(1500 + k * 1400 + (idx === 0 ? 1200 : 0)));
-  }
+  try { document.getElementById('modal')?.classList.remove('show'); hideLiveOverlay(); _hideSmallCard(); document.getElementById('settle-wait-bar')?.remove(); hideCoach(); } catch(e) {}
+  const w = document.getElementById('wov'), wname = document.getElementById('wname'), rk = document.getElementById('rankings');
+  const n = list.length, cash = list.map(p => Number(p.cash) || 0), max = Math.max(1, cash[0]);
+  const meI = shared ? list.findIndex(p => p.me) : LOCAL_MODE ? -1 : list.findIndex(p => p.id && p.id === myId);
+  const mile = v => typeof mileOf === 'function' && mileOf(v) ? MILES[mileOf(v)-1] : null;
+  // 並びは順位と関係ない順（色の順）。並びで結果が分からないように
+  const side = list.map((p,i) => i).sort((a,b) => { const k = i => { const c = COLORS.findIndex(x => x.bg === (list[i].color||{}).bg); return c < 0 ? 99 : c; }; return k(a) - k(b) || String(list[a].name).localeCompare(String(list[b].name)); });
+  // 高さは、順位の段差と資産の大きさを半分ずつ（差が大きすぎても、下の人が見えなくならないように）
+  const hOf = i => n < 2 ? 1 : .26 + .74 * (.5 * (n-1-i)/(n-1) + .5 * Math.sqrt(Math.max(0, cash[i]) / max) * (cash[0] > 0 ? 1 : 0) + (cash[0] > 0 ? 0 : .5 * (n-1-i)/(n-1)));
+  const crown = '<svg class="fc-crown" viewBox="0 0 40 30" aria-hidden="true"><path d="M4 26 L2 7 L12 15 L20 3 L28 15 L38 7 L36 26 Z" fill="#ffd21f" stroke="#2d3436" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="19" r="3" fill="#ff6b6b" stroke="#2d3436" stroke-width="2"/></svg>';
+  w.querySelectorAll('.fin-rays,.fin-stage,.fc-info,.fin-skip').forEach(e => e.remove());
+  const mk = (cls, html, before) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; w.insertBefore(e, before); return e; };
+  mk('fin-rays', '', w.firstChild);
+  const kw = n > 4 ? 34 : 40;
+  const stage = mk('fin-stage', side.map((i,s) => `<div class="fc r${i}" data-i="${i}" style="--c:${escHtml(list[i].color?.bg || '#888')}"><div class="fc-win"><div class="fc-mv" style="transform:translateY(80%)"><div class="fc-top">${i===0?crown:''}<span class="fc-k" style="animation-delay:${.25+s*.12}s">${finKoma(list[i], kw)}</span></div><div class="fc-bar"><b>${i+1}</b></div></div></div></div>`).join(''), rk);
+  const info = mk('fc-info', side.map(i => `<div data-i="${i}"><div class="fc-nm">${sanitizeName(list[i].name)}</div><div class="fc-amt">&nbsp;</div></div>`).join(''), rk);
+  const skip = document.createElement('button'); skip.className = 'fin-skip'; skip.textContent = 'スキップ ▶▶'; w.appendChild(skip);
+  rk.classList.add('fin-after');
+  rk.innerHTML = list.map((p,i) => { const m = mile(cash[i]); return `<div class="rank-item${i===0?' top':''}${i===meI?' me':''}" data-i="${i}"><span class="rk-no">${i+1}位</span>${finKoma(p, 22)}<span class="rk-nm">${sanitizeName(p.name)}<small>${finJob(p.job)}${i===meI && !shared?'・あなた':''}${p.away?'・途中からbot':p.isBot?'・CPU':''}${p.isBankrupt?'・破産':''}</small></span><span class="rk-amt">${fmtM(cash[i])}${m?`<span class="rk-10" style="background:${m.bg};color:${m.ink}">${m.lbl}超え</span>`:''}</span></div>`; }).join('');
+  wname.classList.remove('win'); wname.textContent = '1位はだれだ？';
+  w.classList.add('show', 'running'); w.scrollTop = 0;
+  const col = i => stage.querySelector(`.fc[data-i="${i}"]`), amt = i => info.querySelector(`[data-i="${i}"] .fc-amt`);
+  const setH = (i, h) => { col(i).querySelector('.fc-mv').style.transform = `translateY(${((1-h)*76).toFixed(2)}%)`; };
+  const stop = i => { const c = col(i); if(c.classList.contains('stop')) return; c.classList.remove('shake'); c.classList.add('stop'); setH(i, hOf(i)); amt(i).textContent = finShort(cash[i]); };
+  // 時間割：[かかる時間, 伸びる先の順位, 終わったら止まる順位]
+  const segs = [];
+  for(let k = n-1; k >= 1; k--) segs.push({ d: k === 1 ? 1500 : 1150, to:k, stop: k === 1 ? -1 : k });
+  if(n > 1) segs.push({ d:1300, hold:1, to:1, stop:1 });
+  segs.push({ d:1300, to:0, stop:0 });
+  let si = 0, t0 = 0, v0 = 0, h0 = .06, ended = false, lastTxt = 0, raf = 0;
+  const finish = () => {
+    if(ended) return; ended = true; cancelAnimationFrame(raf); clearTimeout(guard);
+    for(let i = n-1; i >= 0; i--){ stop(i); col(i).classList.remove('dim', 'shake'); }
+    wname.classList.add('win'); wname.textContent = `優勝 ${sanitizeName(list[0].name)}`;
+    if(!_finCalm()) finConf(w, 70);
+    w.classList.remove('running'); skip.remove();
+    try { if(!shared) showReflection(); } catch(e) {}
+    if(onEnd) setTimeout(onEnd, 1200);
+  };
+  const step = now => {
+    if(ended) return;
+    if(!t0) t0 = now;
+    const s = segs[si], q = Math.min(1, (now - t0) / s.d), e = s.to === 0 ? 1 - Math.pow(1-q, 3) : q;
+    if(!s.hold){
+      const v = v0 + (cash[s.to] - v0) * e, h = h0 + (hOf(s.to) - h0) * e, txt = now - lastTxt > 60; if(txt) lastTxt = now;
+      for(let i = 0; i <= s.to; i++){ setH(i, h); if(txt) amt(i).textContent = finShort(Math.max(0, v)); }
+    }
+    if(q >= 1){
+      if(!s.hold){ v0 = cash[s.to]; h0 = hOf(s.to); }
+      if(s.stop >= 0){ stop(s.stop); if(s.stop > 0) col(s.stop).classList.add('dim'); }
+      si++; t0 = now;
+      if(si >= segs.length){ finish(); return; }
+      if(segs[si].hold){ wname.textContent = 'どっちが1位…？'; col(0).classList.add('shake'); col(1).classList.add('shake'); }
+      else if(segs[si].to === 0) col(0).classList.remove('shake');
+    }
+    raf = requestAnimationFrame(step);
+  };
+  // 画面が裏にあって動きが止まっていても、必ず最後まで進める
+  let guard = 0;
+  // 大台や宝くじの演出がまだ出ていたら、それが終わってから始める
+  const t00 = Date.now();
+  const begin = () => {
+    if(ended) return;
+    if(typeof _bmOn !== 'undefined' && _bmOn && Date.now() - t00 < 8000){ setTimeout(begin, 200); return; }
+    if(_finCalm() || n < 1){ finish(); return; }
+    guard = setTimeout(finish, segs.reduce((a,s) => a + s.d, 0) + 4000);
+    setTimeout(() => { raf = requestAnimationFrame(step); }, 1000);
+  };
+  skip.onclick = finish; stage.onclick = finish;
+  begin();
 }
+function _finCalm(){ try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch(e){ return false; } }
 
 function showWinner(){
-  // 1位の発表が終わるまで「もう一度プレイ／タイトルに戻る」は隠す（ふりかえりと一緒に出す）
-  try { const r = document.querySelector('#wov .wagain-row'); if(r) r.style.visibility = 'hidden'; } catch(e){}
   const sorted=[...G.players].sort((a,b)=> b.cash - a.cash);
-  revealRankings(sorted.map(p => ({ name:p.name, cash:p.cash, job:p.job, isBankrupt:!!p.isBankrupt, forfeited:!!p.forfeited })));
-
   // ローカル: やりこみ実績・通算記録を保存（実績トーストで順位がネタバレしないよう、発表が終わってから）
-  if(LOCAL_MODE) { setTimeout(() => { try { recordLocalGameResult(sorted); } catch(e) { console.warn('ach record failed', e); } }, fx(1500 + sorted.length * 1400 + 2500)); }
+  revealRankings(sorted.map(finEntry), LOCAL_MODE ? () => { try { recordLocalGameResult(sorted); } catch(e) { console.warn('ach record failed', e); } } : null);
 
   // オンライン: gameOver フラグを Firebase に書き込んで全員に通知
   if(!LOCAL_MODE && roomCode && FB_URL) {
     // 既にgameOver（復帰や同期経由の表示）なら二重のpushState・ランキング二重記録を防ぐ
     if(!G.gameOver) {
       G.gameOver = true;
-      G.finalRankings = sorted.map(p => ({
-        name: p.name, cash: p.cash, job: p.job, isBankrupt: p.isBankrupt || false, forfeited: p.forfeited || false
-      }));
+      G.finalRankings = sorted.map(finEntry);
       pushState(); // gameOverフラグごとFirebaseに保存
       saveGameResult(sorted); // ランキングに記録
       fbPatch(`rooms/${roomCode}`, { finishedAt: Date.now() }); // cleanupOldRoomsが1時間後にルームを削除
@@ -8785,6 +9027,7 @@ function showWinner(){
     stopOnlineTimers(); // ★ 終了後は同期・心拍・Bot代行・プレゼンスを全停止（通信の無駄を止める）
   }
 }
+
 
 // ═══════════════════════════════════════════
 //  やりこみ要素（ローカル）：実績・バッジ＋通算記録（この端末で共通）
@@ -8843,7 +9086,7 @@ function recordLocalGameResult(sorted){
   const winner = sorted[0];
   if(!winner) return;
 
-  const humans = sorted.filter(p => !p.isBot && !p.forfeited);
+  const humans = sorted.filter(p => !p.isBot);
   if(!humans.length) return;
   // 通算記録（自分たちの分だけ。CPUの勝ちや資産は数えない。2026-12-27）
   const stats = loadStats();
@@ -9260,6 +9503,7 @@ async function _pushMerged(gs){
     const t = await fbGetTagged(path);
     if(!t) return false; // ETagが使えない → 従来の書き込みへ
     const remote = t.data;
+    if(remote && _seatMoved(remote.players)){ comeBack(); return true; } // 席がbotに移っている：古い画面からは書かない
     let toWrite = gs, merged = false;
     if(remote && typeof remote === 'object' && (remote.version || 0) >= (gs.version || 0) && window._syncBase){
       toWrite = _merge3(window._syncBase, gs, remote);
@@ -9331,6 +9575,7 @@ async function pushState() {
   try {
     // まずは競合を検出できる書き込み（使えない環境では従来の上書きへ）
     try { if(await _pushMerged(gs)) { _dot('#4ade80', 300); return; } } catch(e){ console.warn('[pushMerged]', e); }
+    if(_seatMoved(await fbGet(`rooms/${roomCode}/gameState/players`))){ comeBack(); return; }
     for(let i = 0; i < 3; i++) {
       const ok = await fbSet(`rooms/${roomCode}/gameState`, gs);
       if(ok) {
@@ -9374,7 +9619,8 @@ async function broadcastLive(data, fullScreen=false) {
 function isMyTurn() {
   if(LOCAL_MODE) return true;
   // オンラインBot補充: 現在の手番がBotなら、ホスト端末が「自分の番」として代行する
-  if(isHost && G.players[G.ci]?.isBot) return true;
+  // （いない人の席もbotが預かるので、本人の端末でも「自分の番」にはしない）
+  if(G.players[G.ci]?.isBot) return isHost;
   return G.players[G.ci]?.id === myId;
 }
 
@@ -9561,7 +9807,7 @@ async function syncGameState() {
     // 成功: 緑フラッシュ
     _dot('#4ade80', 600);
     _syncLastState = `v${gs.version} 更新OK`;
-    const prevCi   = G.ci;
+    const prevCi   = G.ci, _wasAway = !!(G.players || []).find(p => p.id === myId)?.away;
     lastVersion    = gs.version; _setSyncBase(gs);
 
     // 状態を反映
@@ -9589,6 +9835,9 @@ async function syncGameState() {
       const md = document.getElementById('mob-dice-area');
       if(md) { md.style.opacity = '1'; md.style.pointerEvents = 'auto'; }
     }
+
+    renderAwayBar();
+    if(_wasAway && !turnChanged && isMyTurn() && !G.players[G.ci].isBot && !G.settlementPhase){ toast('おかえりなさい！ここから自分で打てます'); showTurnAnnounce(G.players[G.ci]); }
 
     // オンラインBot補充: 手番がBotに変わったら、ホストが代行を開始する
     if(turnChanged && isHost && G.players[G.ci]?.isBot) maybeDriveOnlineBot();
@@ -10414,6 +10663,7 @@ function goOnlineMode() {
 
 // ─── 初期化 ───────────────────────────────────
 window.addEventListener('load', () => {
+  if(openSharedResult()) return; // シェアされた結果のリンク
   // Firebaseの接続先はゲームに組み込み済み（招待リンクで来た人に設定画面を出さない）
   const savedFb   = (typeof BAKED_FB_URL !== 'undefined' && BAKED_FB_URL) || localStorage.getItem('fbUrl');
   let sessionRaw = null; try { sessionRaw = sessionStorage.getItem('session'); } catch(e){}
@@ -10453,6 +10703,8 @@ window.addEventListener('load', () => {
 
 // ─── ゲーム中断からの復帰 ────────────────────────
 async function tryRejoinSession(sess) {
+  let _bk = null; try { _bk = sessionStorage.getItem('biribato_back'); sessionStorage.removeItem('biribato_back'); } catch(e){}
+  if(_bk){ await _doRejoin(sess); return; } // botから席を返してもらうための読み直し：確認なしで入る
   // ── まず確認画面を表示 ──
   showScreen('start-screen');
   const age = Date.now() - (sess.ts || 0);
@@ -10577,8 +10829,10 @@ async function _doRejoin(sess) {
       return;
     }
 
-    toast('✅ ゲームに復帰しました！');
     enterGame();
+    document.getElementById('modal').classList.remove('show'); // 職業発表の画面は、戻った人には出さない
+    lastVersion = -1; renderAwayBar();
+    if(!G.players.find(p => p.id === myId)?.away) toast('✅ ゲームに復帰しました！');
 
   } catch(e) {
     loading.remove();
@@ -10790,7 +11044,7 @@ async function showTurnAnnounce(player) {
       <div class="ta-koma" style="--av-color:${col}">${komaHtml(player, 72)}</div>
       <div class="ta-name" style="--av-color:${col}">${player.name}</div>
       <div class="ta-label" style="color:${col}">のターン</div>
-      ${isMe ? '<div class="ta-you-badge"><svg class="ic"><use href="#ic-dice"></use></svg> あなたのターンです！</div>' : (isBot ? '<div style="color:#fff;font-size:14px;font-weight:900;background:rgba(0,0,0,.25);padding:4px 12px;border-radius:8px">CPU が考え中…</div>' : '<div style="color:rgba(255,255,255,.45);font-size:13px;font-weight:900">操作を待っています...</div>')}
+      ${isMe ? '<div class="ta-you-badge"><svg class="ic"><use href="#ic-dice"></use></svg> あなたのターンです！</div>' : (isBot ? '<div style="color:#fff;font-size:14px;font-weight:900;background:rgba(0,0,0,.25);padding:4px 12px;border-radius:8px">' + (player.away ? 'bot が代わりに打ちます' : 'CPU が考え中…') + '</div>' : '<div style="color:rgba(255,255,255,.45);font-size:13px;font-weight:900">操作を待っています...</div>')}
       ${isMe && _taNeedTap() ? '<div style="color:rgba(255,255,255,.85);font-size:13px;font-weight:900;margin-top:14px">画面をタップしてはじめる</div>' : ''}
     </div>`;
   document.body.appendChild(overlay);
@@ -11115,7 +11369,7 @@ window.showPlayerAssets = function(idx) {
     ? safeEstates.map(e=>`🏠 ${fmtM(e.price)}`).join('　')
     : 'なし';
   const jobLabel = jobLbl(p.job);
-  const statusLabel = p.forfeited?'🔌 離脱':p.isBankrupt?'💥 破産':p.isGoal?'🏁 ゴール済':'🎮 プレイ中';
+  const statusLabel = p.away?'🤖 botが代打中':p.isBankrupt?'💥 破産':p.isGoal?'🏁 ゴール済':'🎮 プレイ中';
   showModal({
     type:'t-info', tag:'📊 資産確認',
     title:`${p.name} の資産`,

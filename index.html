@@ -1039,6 +1039,12 @@ body:has(#modal.show) #choice-res .cr-ev { display:none; }
 .ev-list { overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
 .ev-it { flex:none; border:2px solid #e2e8f0; border-left:6px solid; border-radius:12px; padding:8px 12px; }
 .ev-who { font-size:12px; font-weight:800; color:var(--text2); } .ev-tt { font-size:16px; font-weight:900; } .ev-ds { font-size:13px; font-weight:700; line-height:1.55; color:var(--text2); margin-top:3px; }
+.sal-t { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
+.sal-t span { display:flex; align-items:center; justify-content:center; gap:6px; background:#fff; border:2px solid #cbd5e1; border-radius:10px; padding:5px 4px; font-size:20px; line-height:1.2; white-space:nowrap; }
+/* 見ている人のシート：金額の表と結果が、スクロールなしで入る大きさに */
+#live-overlay.sal .lo-tag { display:none; } #live-overlay.sal .lo-desc { padding:6px 8px; } #live-overlay.sal .sal-t { margin-top:6px; gap:4px; } #live-overlay.sal .sal-t span { padding:2px 4px; font-size:17px; }
+#live-overlay.sal #r-box-sync { font-size:42px !important; padding:4px !important; border-width:3px !important; } #live-overlay.sal .lo-eff { font-size:20px; margin-top:6px; }
+.sal-t b { font-size:14px; } .sal-t .hit { background:var(--gold); border-color:var(--border); }
 #mv-dice { position:fixed; left:0; right:0; top:26%; z-index:950; pointer-events:none; display:flex; justify-content:center; }
 .mvd-card { background:#fff; border:4px solid var(--border); border-radius:20px; box-shadow:6px 6px 0 var(--border); padding:10px 24px 14px; text-align:center; font-weight:900; animation:bounceIn .3s ease both; }
 .mvd-who { font-size:14px; margin-bottom:4px; }
@@ -5723,17 +5729,16 @@ async function receiveSalary(p, year, textPrefix, fixedYear) {
             }
         } else {
             const mult = {1:100000, 2:300000, 3:500000}[year] || 0;
-            showModal({type:'t-event', tag:'給料日', title:'投資の成果は...？', fullScreen:true, desc: `${textPrefix}<br>投資家の給与はサイコロで決まります！<br>（出目 × ${fmtM(mult)}）`, extra:`<div style="display:flex;justify-content:center;margin-top:12px;"><div id="sal-die" class="die"><svg class="ic"><use href="#ic-dice"></use></svg></div></div>`, acts:[{lbl:'サイコロを振る', p:true, fn:()=> {
+            showModal({type:'t-event', tag:'給料日', title:'投資の成果は...？', fullScreen:true, desc: `${textPrefix}<br>投資家の給与はサイコロで決まります！<br>（出目 × ${mult/10000}万円）` + salTable(mult), extra:`<div style="display:flex;justify-content:center;margin-top:12px;"><div id="sal-die" class="die"><svg class="ic"><use href="#ic-dice"></use></svg></div></div>`, acts:[{lbl:'サイコロを振る', p:true, fn:()=> {
                 document.getElementById('macts').innerHTML = '';
                 const die = document.getElementById('sal-die');
                 die.classList.add('spin');
                 let c=0; const _sd = spinDelays(PACE.salaryMs, 32); // 5.2秒かけて止まる
                 // ★ 開始broadcast
-                broadcastLive({type:'t-happen', tag:'🎲 サイコロ振り中...', title:'投資家の給料！', desc:`出目 × ${fmtM(mult)}`}, true).catch(()=>{});
+                broadcastLive({type:'t-event', tag:'給料日', title:'投資家の給料！', _rouletteSync:true, rouletteItems:['⚀','⚁','⚂','⚃','⚄','⚅'], spinMs: fx(PACE.salaryMs), startTs: Date.now(), _sal:{mult}}, true).catch(()=>{}); // 見ている人の画面でも回す（以前は回転中の1コマだけが止まって見えていた）
                 const spin = () => {
                     const face = ['⚀','⚁','⚂','⚃','⚄','⚅'][Math.floor(Math.random()*6)];
                     die.innerHTML = icoAll(face);
-                    if(c % 3 === 0) broadcastLive({type:'t-happen', tag:'🎲 サイコロ振り中...', title:'投資家の給料！', desc: face+' ← 今ここ'}, true).catch(()=>{});
                     c++;
                     if(c <= _sd.length) { setTimeout(spin, fx(_sd[c-1])); }
                     else {
@@ -5741,6 +5746,8 @@ async function receiveSalary(p, year, textPrefix, fixedYear) {
                         die.classList.remove('spin');
                         die.innerHTML = icoAll(['⚀','⚁','⚂','⚃','⚄','⚅'][roll-1]); die.style.color = 'var(--red)'; die.style.transform = 'scale(1.2)';
                         const s = roll * mult;
+                        document.querySelectorAll('#mdesc .sal-t span').forEach((x,i) => x.classList.toggle('hit', i === roll-1));
+                        broadcastLive({type:'t-event', tag:'給料日', title:'投資家の給料！', desc:`出目は${roll}`, eff:`${roll} × ${mult/10000}万円 ＝ ${s/10000}万円`, effc:'plus', _rouletteFinal:true, _sal:{mult, roll}}, true).catch(()=>{});
                         p.cash += s; p.earned = (p.earned||0) + s; // 働いて得たお金（最後の「現実とくらべる」用）
                         log(`<span style="color:${p.color.bg}">${p.name}</span> 投資家の給料（投資の成果：🎲${roll}×${fmtM(mult)}） <span class="lp">+${fmtM(s)}</span>`);
                         setTimeout(() => {
@@ -9370,6 +9377,8 @@ function _showSyncedRoulette(live) {
   const _isDice = (live.rouletteItems||[]).every(x => /^[⚀-⚅]$/.test(String(x)));
   if(dsc) { dsc.innerHTML = '<div id="r-box-sync" style="font-size:' + (_isDice ? 76 : 24) + 'px;line-height:1.1;font-weight:900;text-align:center;padding:15px;background:#fff;border:4px dashed var(--border);border-radius:12px;">❓❓❓</div>'; dsc.style.display='block'; }
   if(eff) { eff.textContent=''; eff.style.display='none'; }
+  ov.classList.toggle('sal', !!live._sal);
+  if(live._sal && dsc) dsc.innerHTML += salTable(Number(live._sal.mult)||0);
   { const la = document.getElementById('lo-acts'); if(la) la.innerHTML = ''; const lf = document.getElementById('lo-footer'); if(lf) lf.textContent = '🎲 結果を待っています…'; }
 
   ov.classList.add('show'); ov.classList.toggle('final', !!(live._final || window._settlementStarted)); _applyLiveMini();
@@ -9389,12 +9398,18 @@ function _showSyncedRoulette(live) {
   spin();
 }
 
+// 投資家の給料：出目ごとの金額の表（hit＝出た目）
+function salTable(mult, hit) {
+  return `<div class="sal-t">${['⚀','⚁','⚂','⚃','⚄','⚅'].map((d,i) => `<span class="${hit===i+1?'hit':''}">${icoAll(d)}<b>${(i+1)*mult/10000}万円</b></span>`).join('')}</div>`;
+}
 function _finishSyncedRoulette(live) {
+  if(live._sal && !document.getElementById('r-box-sync')) _showSyncedRoulette({ ...live, eff:'', rouletteItems:['⚀','⚁','⚂','⚃','⚄','⚅'] }); // 回転の合図を見逃していても結果を出す
   if(_rouletteAnimTimer) { clearTimeout(_rouletteAnimTimer); _rouletteAnimTimer = null; }
   // 他の人の市場変動：結果の相場を自分の画面の「現在の市場」にもすぐ反映（正式な値はあとの同期で上書き）
   if(live._mkt){ const _m = MARKETS.find(x => x.id === live._mkt); if(_m){ G.market = _m; try { updateMktDisplay(); } catch(e){} toast(`📈 ${sanitizeName(live.playerName||'')}の市場変動：${_m.emoji} ${_m.name}（${fmtM(_m.stockPrice)}/10株）`); } }
   const rBox = document.getElementById('r-box-sync');
-  if(rBox) { rBox.innerHTML = icoAll(escHtml(live.eff || live.desc || '')); rBox.style.color='var(--gold)'; rBox.style.transform='scale(1.15)'; rBox.style.transition='all 0.2s'; }
+  if(live._sal){ const _r = Number(live._sal.roll)||1; if(rBox) rBox.innerHTML = icoAll(['⚀','⚁','⚂','⚃','⚄','⚅'][_r-1]); document.querySelectorAll('#lo-desc .sal-t span').forEach((x,i) => x.classList.toggle('hit', i === _r-1)); const _lf = document.getElementById('lo-footer'); if(_lf) _lf.textContent = '👀 観戦中'; }
+  else if(rBox) { rBox.innerHTML = icoAll(escHtml(live.eff || live.desc || '')); rBox.style.color='var(--gold)'; rBox.style.transform='scale(1.15)'; rBox.style.transition='all 0.2s'; }
   // 結果をeffに表示
   const eff = document.getElementById('lo-eff');
   if(eff) { eff.innerHTML = icoAll(escHtml(live.eff||'')); eff.className='lo-eff gold'; eff.style.display='block'; }
@@ -10749,12 +10764,12 @@ function _taNeedTap(){ return LOCAL_MODE && G && G.players && G.players.filter(q
 let _evHist = [];
 function _evRecord(m) {
   if(LOCAL_MODE || !roomCode || !isMyTurn() || window._mySettlementActive || window._settlementStarted) return null;
-  if(m.isFinal || (m.acts||[]).length !== 1) return null;
+  if(m.isFinal || (m.acts||[]).length !== 1 || /振る/.test(m.acts[0].lbl||'')) return null;
   if(/資産確認|START|MARKET|警告|エラー/.test(m.tag||'')) return null;
   const p = window._botActorOverride || G.players[G.ci]; if(!p) return null;
   const box = document.createElement('div');
   box.innerHTML = String(m.desc||'').replace(/<br\s*\/?>|<\/div>|<\/p>/gi, '$&\n');
-  box.querySelectorAll('.card-art,.asset-strip,.hint-box,svg,details,.card-tip,button').forEach(x => x.remove());
+  box.querySelectorAll('.sal-t,.card-art,.asset-strip,.hint-box,svg,details,.card-tip,button').forEach(x => x.remove());
   const desc = box.textContent.split(/💡|豆知識|[^\n]* の手持ち/)[0].replace(/[ \t]+/g,' ').split('\n').map(x => x.trim()).filter(x => x.length > 1).join('\n').slice(0, 300);
   const ev = { id:`${myId}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, name:p.name, color:p.color?.bg||'#888', type:m.type, tag:String(m.tag||'').slice(0,30), title:String(m.title||'').slice(0,50), desc, eff:String(m.eff||'').slice(0,40), effc:m.effc||'', turn:G.turn||0 };
   const same = _evHist[_evHist.length-1];
@@ -10936,7 +10951,7 @@ function showSpectatorCard(live) {
     const lf = document.getElementById('lo-footer');
     if(!String(live.liveId||'').startsWith(myId + '-')) try { _toArray(live._big).forEach(bigMoment); } catch(e){} // 自分が送った演出は、もう自分の画面で出ている
     if(lf) lf.textContent = live._modal ? `👀 ${sanitizeName(live.playerName||'?')} さんが選んでいます` : '👀 観戦中';
-    ov.classList.add('show'); ov.classList.toggle('final', !!(live._final || window._settlementStarted)); _applyLiveMini();
+    ov.classList.remove('sal'); ov.classList.add('show'); ov.classList.toggle('final', !!(live._final || window._settlementStarted)); _applyLiveMini();
     ov.onclick = null;
     clearTimeout(ov._hideTimer);
     // 最終清算中は次のブロードキャストが来るまで閉じない（120秒待機）。操作画面のミラーは閉じる合図が来るまで表示

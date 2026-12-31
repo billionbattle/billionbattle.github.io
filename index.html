@@ -11001,7 +11001,7 @@ function showSpectatorCard(live) {
     if(dsc) {
       if(live.descHtml) dsc.innerHTML = icoMark(safeHtml(live.descHtml));
       else dsc.textContent = live.desc||'';
-      if(live._lotto){ const _r = _toArray(live._lotto).map(Number).slice(0, 60); dsc.innerHTML = icoMark(lottoGridHtml(_r.length)); lottoFlip(dsc, _r, null); }
+      if(live._lotto){ const _r = Object.values(live._lotto).map(Number).slice(0, 60); dsc.innerHTML = icoMark(lottoGridHtml(_r.length)); lottoFlip(dsc, _r, null); }
       try { runCountUps(dsc); } catch(e){} // 清算の合計を、本人の画面と同じように数え上げる
       dsc.style.display = (live.desc||live.descHtml||live._lotto)?'block':'none';
     }

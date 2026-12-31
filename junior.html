@@ -1562,7 +1562,7 @@ body.peeking .mob-bottom { opacity:.22; pointer-events:none; }
 #pass-pop .pp-no{ font-size:13px;font-weight:800;color:var(--text2);margin-top:4px; }
 /* ─── ルール早わかり（ゲーム開始時） ─── */
 #rq-overlay{ position:fixed;inset:0;z-index:9700;display:none;background:rgba(45,52,54,.72);
-  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);align-items:center;justify-content:center;
+  align-items:center;justify-content:center;
   padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); }
 #rq-overlay.open{ display:flex; }
 .rq-card{ background:#fff;border:4px solid var(--border);border-radius:22px;box-shadow:6px 6px 0 var(--border);
@@ -3110,7 +3110,7 @@ function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function sanitizeName(s){ return String(s == null ? '' : s).replace(/[<>&"'`]/g,'').slice(0,16).trim() || '???'; }
 // 観戦カードの descHtml（他端末が生成したHTML）をDOMで浄化して描画する。
 // 許可タグ以外は中身のテキストだけ残し、on* / src / href などの属性を全て除去（styleのみ許可）。
-const _SAFE_TAGS = { WBR:1, B:1, STRONG:1, I:1, EM:1, U:1, SMALL:1, SPAN:1, DIV:1, BR:1, P:1, TABLE:1, THEAD:1, TBODY:1, TR:1, TD:1, TH:1, UL:1, OL:1, LI:1, HR:1, H3:1, H4:1, LABEL:1, DETAILS:1, SUMMARY:1 };
+const _SAFE_TAGS = { WBR:1, B:1, STRONG:1, I:1, EM:1, S:1, U:1, SMALL:1, SPAN:1, DIV:1, BR:1, P:1, TABLE:1, THEAD:1, TBODY:1, TR:1, TD:1, TH:1, UL:1, OL:1, LI:1, HR:1, H3:1, H4:1, LABEL:1, DETAILS:1, SUMMARY:1 };
 // 図（SVG）は、形を描くタグと属性だけを通す。class は見た目（区切り・枠・折りたたみ）のために残す
 const _SAFE_SVG = { svg:1, g:1, path:1, circle:1, ellipse:1, rect:1, line:1, polyline:1, polygon:1, text:1, tspan:1, use:1 };
 const _SAFE_SVG_ATTR = /^(viewbox|d|x|y|x1|x2|y1|y2|dx|dy|cx|cy|r|rx|ry|width|height|points|fill|fill-opacity|fill-rule|stroke|stroke-width|stroke-linejoin|stroke-linecap|stroke-dasharray|stroke-opacity|opacity|transform|text-anchor|dominant-baseline|font-size|font-weight|font-family|preserveaspectratio)$/;
@@ -3458,7 +3458,7 @@ function rqHidden(){ try { return localStorage.getItem(RQ_HIDE_KEY) === '1'; } c
 let _rqIdx = 0, _rqResolve = null, _rqOpt = {};
 function rqGuidePage(n){ // あそびかたガイド（PDFを画像にしたもの）。タップで拡大
   return `<div class="rq-ghint">タップで拡大／もう一度タップで戻る</div>`
-    + `<div class="rq-gimg" onpointerdown="rqZoomDown(this)" onclick="rqZoomTap(this)"><img src="guide/guide-${n}.jpg" alt="あそびかたガイド ${n}ページ目" loading="${n===1?'eager':'lazy'}" decoding="async"></div>`;
+    + `<div class="rq-gimg" onpointerdown="rqZoomDown(this)" onclick="rqZoomTap(this)"><img src="guide/guide-${n}.webp" width="1075" height="1521" alt="あそびかたガイド ${n}ページ目" loading="${n===1?'eager':'lazy'}" decoding="async"></div>`;
 }
 function rqZoomDown(el){ const b = document.getElementById('rq-body'); el._st = [el.scrollLeft, el.scrollTop, b ? b.scrollTop : 0]; }
 function rqZoomTap(el){
@@ -3540,6 +3540,7 @@ function openRuleQuick(opt){
   const hc = document.getElementById('rq-hide'); if(hc) hc.checked = rqHidden();
   rqRender();
   document.getElementById('rq-overlay').classList.add('open');
+  if(!window._rqPre) window._rqPre = [2,3].map(n => { const m = new Image(); m.src = `guide/guide-${n}.webp`; return m; }); // 次のページを先に読んでおく
   return new Promise(res => { _rqResolve = res; });
 }
 function rqRender(){

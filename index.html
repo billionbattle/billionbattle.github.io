@@ -1377,14 +1377,13 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .mob-pcard-koma svg { display:block; }
 .fx-box{margin-top:10px;background:#fff7ed;border:2.5px solid #2d3436;border-radius:12px;padding:8px 10px;text-align:left}
 .fx-h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:900}.fx-h b{color:var(--red);white-space:nowrap}.fx-h small{display:block;font-size:11px;color:var(--text2)}
-.fx-cap{font-size:11px;font-weight:800;color:var(--text2);margin-top:4px}
-.fx-bar{display:block;width:100%;height:auto;margin:4px 0}
-.fx-its{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;font-weight:800}.fx-it{white-space:nowrap;display:inline-flex;align-items:center;gap:3px}.fx-it i{width:10px;height:10px;border:1.5px solid #2d3436;border-radius:3px;display:inline-block}.fx-it em{font-style:normal;font-size:10px;color:#16a34a;margin-left:2px}
+.fx-3{display:flex;gap:6px;margin:6px 0}.fx-3>div{flex:1;border:2px solid #2d3436;border-radius:10px;padding:3px 2px;text-align:center;background:#fff;font-weight:900}
+.fx-3 small{display:block;font-size:11px;font-weight:800}.fx-3 b{font-size:16px;white-space:nowrap}.fx-3 .in b{color:#15803d}.fx-3 .out b{color:#dc2626}.fx-3 .sv{background:#bbf7d0}.fx-3 .sv b{color:#15803d}.fx-3 .no{background:#f1f5f9}.fx-3 .no b{color:var(--text2)}
+.fx-r{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;padding:4px 2px;border-top:1px dashed #cbd5e1}.fx-r i{flex:none;width:11px;height:11px;border:1.5px solid #2d3436;border-radius:3px}.fx-r span{flex:1;min-width:0;line-height:1.25}.fx-r small{display:block;font-size:11px;font-weight:800;color:var(--text2)}.fx-r s{font-size:11.5px;color:var(--text2);white-space:nowrap}.fx-r b{white-space:nowrap}.fx-r em{font-style:normal;font-size:11.5px;color:#fff;background:#16a34a;border-radius:8px;padding:1px 6px;white-space:nowrap}
 .fx-rv-tbl{margin:6px 0;border:2px solid #2d3436;border-radius:10px;overflow:hidden;font-size:12.5px;font-weight:800}
 .fx-rv-tbl>div{display:grid;grid-template-columns:3.6em 1fr 1fr auto;gap:6px;align-items:center;padding:4px 8px;border-top:1px dashed #cbd5e1}.fx-rv-tbl>div:first-child{border-top:none}
 .fx-rv-tbl s{color:var(--text2)}.fx-rv-tbl b{color:#15803d;white-space:nowrap}.fx-rv-tbl em{font-style:normal;color:#15803d;white-space:nowrap;font-size:11.5px}.fx-rv-tbl .sum{background:#f0fdf4;font-weight:900}
 .fx-rv-big{text-align:center;font-size:15px;font-weight:900;margin:4px 0 6px}.fx-rv-big b{color:#15803d;font-size:18px}
-.fx-sum{font-size:12px;font-weight:900;margin:2px 0 4px}.fx-sum .ok{color:#15803d}.fx-sum .ng{color:#dc2626}
 .fx-chance{margin-top:8px;padding:8px;background:#ecfdf5;border:2px solid #34d399;border-radius:10px;font-size:12px;font-weight:800;line-height:1.5}
 .fx-ch-h{font-size:12px;font-weight:900;margin-bottom:6px}
 .fx-ch-b{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;width:100%;margin:0 0 5px;padding:6px 10px;background:#fff;border:2.5px solid #2d3436;border-radius:10px;font:inherit;font-weight:900;font-size:13px;text-align:left;cursor:pointer;box-shadow:0 3px 0 #2d3436}
@@ -1594,7 +1593,7 @@ body.peeking #peek-back { display:block; }
 #pass-pop .pp-no{ font-size:13px;font-weight:800;color:var(--text2);margin-top:4px; }
 /* ─── ルール早わかり（ゲーム開始時） ─── */
 #rq-overlay{ position:fixed;inset:0;z-index:9700;display:none;background:rgba(45,52,54,.72);
-  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);align-items:center;justify-content:center;
+  align-items:center;justify-content:center;
   padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); }
 #rq-overlay.open{ display:flex; }
 .rq-card{ background:#fff;border:4px solid var(--border);border-radius:22px;box-shadow:6px 6px 0 var(--border);
@@ -3147,7 +3146,7 @@ function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function sanitizeName(s){ return String(s == null ? '' : s).replace(/[<>&"'`]/g,'').slice(0,16).trim() || '???'; }
 // 観戦カードの descHtml（他端末が生成したHTML）をDOMで浄化して描画する。
 // 許可タグ以外は中身のテキストだけ残し、on* / src / href などの属性を全て除去（styleのみ許可）。
-const _SAFE_TAGS = { WBR:1, B:1, STRONG:1, I:1, EM:1, U:1, SMALL:1, SPAN:1, DIV:1, BR:1, P:1, TABLE:1, THEAD:1, TBODY:1, TR:1, TD:1, TH:1, UL:1, OL:1, LI:1, HR:1, H3:1, H4:1, LABEL:1, DETAILS:1, SUMMARY:1 };
+const _SAFE_TAGS = { WBR:1, B:1, STRONG:1, I:1, EM:1, S:1, U:1, SMALL:1, SPAN:1, DIV:1, BR:1, P:1, TABLE:1, THEAD:1, TBODY:1, TR:1, TD:1, TH:1, UL:1, OL:1, LI:1, HR:1, H3:1, H4:1, LABEL:1, DETAILS:1, SUMMARY:1 };
 // 図（SVG）は、形を描くタグと属性だけを通す。class は見た目（区切り・枠・折りたたみ）のために残す
 const _SAFE_SVG = { svg:1, g:1, path:1, circle:1, ellipse:1, rect:1, line:1, polyline:1, polygon:1, text:1, tspan:1, use:1 };
 const _SAFE_SVG_ATTR = /^(viewbox|d|x|y|x1|x2|y1|y2|dx|dy|cx|cy|r|rx|ry|width|height|points|fill|fill-opacity|fill-rule|stroke|stroke-width|stroke-linejoin|stroke-linecap|stroke-dasharray|stroke-opacity|opacity|transform|text-anchor|dominant-baseline|font-size|font-weight|font-family|preserveaspectratio)$/;
@@ -3521,7 +3520,7 @@ function rqHidden(){ try { return localStorage.getItem(RQ_HIDE_KEY) === '1'; } c
 let _rqIdx = 0, _rqResolve = null, _rqOpt = {};
 function rqGuidePage(n){ // あそびかたガイド（PDFを画像にしたもの）。タップで拡大
   return `<div class="rq-ghint">タップで拡大／もう一度タップで戻る</div>`
-    + `<div class="rq-gimg" onpointerdown="rqZoomDown(this)" onclick="rqZoomTap(this)"><img src="guide/guide-${n}.jpg" alt="あそびかたガイド ${n}ページ目" loading="${n===1?'eager':'lazy'}" decoding="async"></div>`;
+    + `<div class="rq-gimg" onpointerdown="rqZoomDown(this)" onclick="rqZoomTap(this)"><img src="guide/guide-${n}.webp" width="1075" height="1521" alt="あそびかたガイド ${n}ページ目" loading="${n===1?'eager':'lazy'}" decoding="async"></div>`;
 }
 function rqZoomDown(el){ const b = document.getElementById('rq-body'); el._st = [el.scrollLeft, el.scrollTop, b ? b.scrollTop : 0]; }
 function rqZoomTap(el){
@@ -3628,6 +3627,7 @@ function openRuleQuick(opt){
   const hc = document.getElementById('rq-hide'); if(hc) hc.checked = rqHidden();
   rqRender();
   document.getElementById('rq-overlay').classList.add('open');
+  if(!window._rqPre) window._rqPre = [2,3].map(n => { const m = new Image(); m.src = `guide/guide-${n}.webp`; return m; }); // 次のページを先に読んでおく
   return new Promise(res => { _rqResolve = res; });
 }
 function rqRender(){
@@ -6731,22 +6731,6 @@ function chargeFixed(p, yearNo){
   log(`<span style="color:${p.color.bg}">${p.name}</span> 固定費（${yearNo}年目の1年分） <span class="lm">-${fmtM(total)}</span>`);
   return { items, total };
 }
-// 収入の帯：収入を「固定費」と「手もとに残る分」に分ける。固定費が収入より多いときは、はみ出した分を赤で見せる（SVG）
-function fixedBarSvg(income, items){
-  const total = items.reduce((a, x) => a + x.amt, 0);
-  const W = 300, H = 30, top = income > 0 ? 18 : 0, scale = W / Math.max(income, total, 1);
-  let x = 0, segs = '';
-  items.forEach(it => { const w = it.amt * scale; segs += `<rect x="${x}" y="${top}" width="${w}" height="${H}" fill="${it.color}" stroke="#2d3436" stroke-width="2"/>` + (w >= 12 ? `<text x="${x + w/2}" y="${top+19}" font-size="${w >= 40 ? 9.5 : 10.5}" font-weight="900" text-anchor="middle" fill="#2d3436">${w >= 40 ? (({スマホ代:'スマホ',サブスク:'サブスク',生命保険料:'保険'})[it.name] || it.name) : (({スマホ代:'ス',サブスク:'サ',生命保険料:'保'})[it.name] || '')}</text>` : ''); x += w; });
-  const rest = Math.max(0, income - total) * scale;
-  if(rest > 0) segs += `<rect x="${x}" y="${top}" width="${rest}" height="${H}" fill="#86efac" stroke="#2d3436" stroke-width="2"/>` + (rest >= 60 ? `<text x="${x + rest/2}" y="${top+19}" font-size="11" font-weight="900" text-anchor="middle" fill="#14532d">手もと ${fmtM(income - total)}</text>` : '');
-  if(income > 0){ // 収入の長さを上に示す。固定費のほうが長ければ、はみ出しを赤で
-    const iw = income * scale;
-    segs = `<path d="M1 15 V8 H${iw-1} V15" fill="none" stroke="#2d3436" stroke-width="2"/><text x="${Math.min(iw/2, W-40)}" y="11" font-size="10" style="paint-order:stroke" stroke="#fff7ed" stroke-width="4" font-weight="900" text-anchor="middle" fill="#2d3436">収入 ${fmtM(income)}</text>` + segs;
-    if(total > income) segs += `<rect x="${iw}" y="${top}" width="${(total-income)*scale}" height="${H}" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 3"/><text x="${iw + (total-income)*scale/2}" y="${top+H+12}" font-size="10" font-weight="900" text-anchor="middle" fill="#dc2626">足りない ${fmtM(total-income)}</text>`;
-  }
-  const h = top + H + (income > 0 && total > income ? 16 : 4);
-  return `<svg class="fx-bar" viewBox="-2 -2 ${W+4} ${h+2}" aria-hidden="true">${segs}</svg>`;
-}
 // 見直しを1つ決める（見直しマス・年の終わりの見直しチャンス共通）
 function applyFixedReview(p, key){
   const F = FIXED[key]; p.fxCut = p.fxCut || {}; if(p.fxCut[key]) return false;
@@ -6773,18 +6757,18 @@ window.fxReviewPick = function(key){
   if(box) box.innerHTML = `<b>${FIXED[key].name}を見直しました。</b>次の年から毎年 ${fmtM(FIXED[key].cut)}（${FIXED[key].cutTxt}）${FIXED[key].fee ? `。手数料 ${fmtM(FIXED[key].fee)}` : ''}。<br>次の年の固定費は <b>${fmtM(fixedTotal(p, Math.min(3, ny + (p.pos===11||p.pos===25 ? 1 : 0))))}</b> になります。`;
   try { renderAll(); if(!LOCAL_MODE) pushState(); } catch(e){}
 };
+const FIXED_DID = { phone:'格安プランにした', subs:'使わない分を解約', ins:'いらない特約を外した' };
 function fixedBlockHtml(p, income, yearNo){
-  const r = chargeFixed(p, yearNo);
-  const rows = r.items.map(it => `<span class="fx-it"><i style="background:${it.color}"></i>${it.name} <b>${fmtM(it.amt)}</b>${it.cut ? '<em>見直し済み</em>' : ''}</span>`).join('');
-  const saved = r.items.filter(x => x.cut).reduce((a, x) => a + x.base - x.amt, 0);
-  const left = income - r.total;
-  const sumLine = income > 0 ? `<div class="fx-sum">収入 ${fmtM(income)} − 固定費 ${fmtM(r.total)} ＝ <b class="${left < 0 ? 'ng' : 'ok'}">${left < 0 ? '足りない ' + fmtM(-left) + '（現金から払う）' : '手もとに ' + fmtM(left)}</b></div>` : '';
+  // 収入・支出・節約を3つの箱で見せ、「何をしていくら節約したか」を1行ずつ出す（2026-12-31ユーザー要望）
+  const r = chargeFixed(p, yearNo), man = v => `${v/10000}万円`;
+  const saved = r.items.reduce((a, x) => a + x.base - x.amt, 0), all = p.fixedSavedAmt || 0;
+  const rows = r.items.map(it => `<div class="fx-r${it.cut ? ' cut' : ''}"><i style="background:${it.color}"></i><span>${it.name}${it.cut ? `<small>${FIXED_DID[it.k]}</small>` : ''}</span>${it.cut ? `<s>${man(it.base)}</s>` : ''}<b>${man(it.amt)}</b>${it.cut ? `<em>${man(it.base - it.amt)} 節約</em>` : ''}</div>`).join('');
   // 見直しは見直しマス（5・12・36）に止まったときだけ（ユーザー決定）
-  const nextBefore = yearNo < 3 ? fixedTotal(p, yearNo+1) : 0;
-  const nextNote = yearNo < 3 ? `<div class="fx-note">次の年は${FIXED_WHY[yearNo]}ので、見直さないと <b>${fmtM(nextBefore)}</b> になります。見直しマス（5・12・36）に止まると減らせます。</div>` : (saved > 0 ? `<div class="fx-note">見直したおかげで、今年は <b>${fmtM(saved)}</b> 少なくてすみました。</div>` : '');
-  return `<div class="fx-box"><div class="fx-h"><span>この1年分の固定費<small>毎月かならず出ていくお金</small></span><b>-${fmtM(r.total)}</b></div>
-    ${fixedBarSvg(income, r.items)}${sumLine}
-    <div class="fx-its">${rows}</div>${nextNote}</div>`;
+  const cutAll = r.items.every(x => x.cut);
+  const note = yearNo < 3 ? (cutAll ? '' : `来年は <b>${man(fixedTotal(p, yearNo+1))}</b> に。見直しマス（5・12・36）で減らせる`) : (all > saved ? `3年間で合計 <b>${man(all)}</b> 節約できた！` : '');
+  return `<div class="fx-box"><div class="fx-h"><span>${yearNo}年目のまとめ</span></div>
+    <div class="fx-3">${income > 0 ? `<div class="in"><small>給料</small><b>+${man(income)}</b></div>` : ''}<div class="out"><small>固定費</small><b>-${man(r.total)}</b></div><div class="${saved > 0 ? 'sv' : 'sv no'}"><small>節約できた</small><b>${man(saved)}</b></div></div>
+    ${rows}${note ? `<div class="fx-note">${note}</div>` : ''}</div>`;
 }
 // 見直しマス：止まったら、その固定費を見直すか選ぶ（見直すと次の決算から毎年安くなる）
 function promptFixedReview(p, key, cell, nextFn){

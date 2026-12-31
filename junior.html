@@ -144,7 +144,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .names-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
 .nf { display: flex; flex-direction: column; gap: 4px; text-align: left;}
 .nf label { font-size: 11px; font-weight: 900; }
-.nf input { background: #fff; border: 3px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'M PLUS Rounded 1c', sans-serif; font-size: 13px; font-weight: 700; padding: 8px; outline: none; transition: all .2s; box-shadow: inset 0 2px 0 rgba(0,0,0,0.05); width: 100%; }
+.nf input { background: #fff; border: 3px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'M PLUS Rounded 1c', sans-serif; font-size: 16px; font-weight: 700; padding: 8px; outline: none; transition: all .2s; box-shadow: inset 0 2px 0 rgba(0,0,0,0.05); width: 100%; }
 .nf input:focus { border-color: var(--blue); background: #f0f9ff; }
 .go-btn { width: 100%; padding: 14px; background: var(--green); border: 4px solid var(--border); border-radius: 16px; color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; transition: all .1s; box-shadow: 0 6px 0 var(--border); text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
 .go-btn:hover { filter: brightness(1.1); }
@@ -811,7 +811,7 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 .ob-input {
   background:#fff;border:3px solid var(--border);border-radius:12px;
   color:var(--text);font-family:'M PLUS Rounded 1c',sans-serif;
-  font-size:14px;font-weight:700;padding:10px 14px;outline:none;
+  font-size:16px;font-weight:700;padding:10px 14px;outline:none; /* 16px未満だと、iPhoneで入力時に画面が拡大されたままになる */
   transition:border-color .2s;width:100%;
 }
 .ob-input:focus { border-color:var(--blue); }
@@ -1034,6 +1034,8 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 #live-overlay { top:auto; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; justify-content:flex-end; pointer-events:none;
   padding:0 8px calc(8px + env(safe-area-inset-bottom)); gap:6px; z-index:650; }
 #live-overlay > * { pointer-events:auto; }
+/* 自分の画面（職業発表・資産確認など）を開いているあいだは、観戦シートを重ねない。閉じると、そのときの観戦シートが出る */
+body:has(#modal.show) #live-overlay:not(.final) { display:none; }
 #live-overlay .lo-header { background:var(--border); border-radius:12px; padding:6px 10px; }
 #live-overlay .lo-who { color:#fff; }
 #live-overlay .lo-body { max-height:min(48vh, 48dvh); padding:12px 14px 0; overflow-x:hidden; box-shadow:0 -4px 0 rgba(0,0,0,.08), 6px 6px 0 var(--border); }
@@ -2547,7 +2549,7 @@ budoux/module/parser.js:
       </div>
       <button onclick="closeSettings();openRuleQuick({})" style="background:var(--gold);border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">📖 開く</button></div><div class="set-row" style="margin-top:8px"><div><div class="set-lbl">🏠 タイトルに戻る</div><div class="set-sub">ゲームをおわって最初の画面に戻ります</div></div><button onclick="closeSettings();goTitle()" style="background:#fee2e2;color:#b91c1c;border:3px solid var(--border);border-radius:12px;padding:8px 16px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--border);white-space:nowrap">タイトルへ</button>
     </div>
-    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v111（かんたん版）</div>
+    <div style="text-align:center;font-size:11px;font-weight:700;color:var(--text2);margin-top:8px" id="sp-ver">バージョン v112（かんたん版）</div>
   </div>
 </div>
 
@@ -2728,7 +2730,7 @@ function miniMapGo(i){
 }
 
 // ─── アプリのバージョン（設定・スタート画面に表示。公開中のファイルがどれか分かるように）───
-const APP_VERSION = 'v111';
+const APP_VERSION = 'v112';
 
 // ─── PWA：ホーム画面に追加 ───
 let _deferredInstall = null;
@@ -5263,7 +5265,7 @@ function showMoveBanner(p, roll, dest, dicePrefix='') {
     <div style="font-size:14px;color:var(--text2)">→ ${_dstTxt}</div></div>`;
   document.body.appendChild(b);
   setTimeout(() => { b.style.transition = 'opacity .5s'; b.style.opacity = '0'; setTimeout(() => b.remove(), 550); }, fx(3200));
-  if(!LOCAL_MODE) broadcastLive({type:'t-info', tag:'🎲 移動', title:`${p.name}：${roll}マス進む`, desc:`→ ${(dest===11 || dest===25 || dest===43) ? stopTxt : stopTxt+'「'+_nm+'」'}`, eff:`🎲 ${roll}`, effc:'gold'}, false).catch(()=>{});
+  if(!LOCAL_MODE) broadcastLive({type:'t-info', tag:'🎲 移動', title:`${p.name}：${roll}マス進む`, desc:`→ ${(dest===11 || dest===25 || dest===43) ? stopTxt : stopTxt+'「'+_nm+'」'}`, eff:`🎲 ${dicePrefix||''}${roll}`, effc:'gold'}, false).catch(()=>{});
 }
 
 // ─── 移動 ───
@@ -9510,7 +9512,7 @@ function enterGame() {
   // ⑥ 職業発表モーダル
   try {
     showModal({
-      type:'t-info', tag:'START', title:'職業が決まりました！',
+      type:'t-info', tag:'START', title:'職業が決まりました！', suppressBroadcast:true, // 全員が自分の画面で見るので、手番の人の画面は映さない
       desc: G.players.map(p=>`<strong style="color:${p.color?.bg||'#333'}">${p.name}</strong>：${jobLbl(p.job)}`).join('<br>') + ((Array.isArray(G.jobBumped) && G.jobBumped.length) ? `<div style="margin-top:6px;font-size:12px;font-weight:800;color:var(--red)">人数バランスのため、${G.jobBumped.map(escHtml).join('・')} さんは希望と違う職業になりました</div>` : '') + modeExplainHtml(isShortMode()),
       acts:[{lbl:'ゲームスタート！', p:true, fn:()=>{
         closeModal();
@@ -10062,10 +10064,20 @@ function hideLiveOverlay() {
 function hideSpectatorCard() { hideLiveOverlay(); _hideSmallCard(); }
 
 // 自分のターンになったらカードを消す
+// 振る前・ほかの人の番のサイコロの絵も、ショートモードなら2個にする（出目が出ているときはそのまま）
+function syncIdleDice() {
+  const one = '<svg class="ic"><use href="#ic-dice"></use></svg>', two = isShortMode();
+  ['die','mob-die'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el || !el.querySelector('use[href="#ic-dice"]') || !!el.querySelector('.die2') === two) return;
+    el.innerHTML = two ? `<span class="die2">${one}${one}</span>` : one;
+  });
+}
 const _origRenderAll = renderAll;
 renderAll = function() {
   if(!G.players || G.players.length === 0) return; // ゲーム開始前はスキップ
   _origRenderAll();
+  syncIdleDice();
   if(isMyTurn()) { hideLiveOverlay(); _hideSmallCard(); }
 };
 

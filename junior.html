@@ -1548,6 +1548,7 @@ body.peeking .mob-bottom { opacity:.22; pointer-events:none; }
 #cell-info-ov .ci-btn { margin-top:12px; width:100%; padding:10px; font-family:inherit; font-size:15px; font-weight:900; background:var(--gold); border:3px solid var(--border); border-radius:14px; box-shadow:0 3px 0 var(--border); cursor:pointer; }
 /* 最終清算は観戦者にも画面いっぱいで見せる */
 #live-overlay.final { inset:0; top:0; bottom:0 !important; left:0 !important; width:auto !important; height:auto !important; background:rgba(15,23,42,.72); justify-content:center; padding:16px; pointer-events:auto; }
+#live-overlay.final .lo-min { display:none; }
 #live-overlay.final .lo-body { max-height:min(76vh, 76dvh); padding-bottom:0; overflow-x:hidden; }
 /* ─── 通過ボーナス ─── */
 #pass-pop-bg{ position:fixed;inset:0;z-index:9994;background:rgba(45,52,54,.35);pointer-events:auto; }
@@ -2983,7 +2984,7 @@ function resumeLocalGame(){
   if(!sv){ updateResumeBtn(); toast('保存されたゲームが見つかりませんでした'); return; }
   LOCAL_MODE = true;
   window._tutorial = false; try{ hideCoach(); }catch(e){}
-  window._settlementStarted = false; window._waitSettleId = null; window._waitSettleResolve = null; window._mySettlementActive = false;
+  window._settlementStarted = false; window._settleStartGo = null; window._waitSettleId = null; window._waitSettleResolve = null; window._mySettlementActive = false;
   window._botActorOverride = null; window._revertMarketAfter = null;
   window._botLevel = sv.botLevel || window._botLevel || 'normal';
   Object.assign(G, sv.G);
@@ -3141,6 +3142,7 @@ function safeHtml(html){
           if(nm === 'style'){
             if(/url\s*\(|expression|javascript:/i.test(a.value)) ch.removeAttribute(a.name); // 危険なstyleは捨てる
           } else if(nm === 'class' && /^[\w\- ]{0,80}$/.test(a.value)) { // 見た目用のクラス名は残す
+          } else if(/^data-(cu|from)$/.test(nm) && /^-?\d{1,15}$/.test(a.value)) { // 数え上げの数字
           } else if(isSvg && _SAFE_SVG_ATTR.test(nm) && !/url\s*\(|javascript:/i.test(a.value)) { // 図の形
           } else if(isSvg && ch.tagName === 'use' && nm === 'href' && /^#ic-[\w-]+$/.test(a.value)) { // ゲーム内のアイコンだけ
           } else {
@@ -3858,7 +3860,7 @@ async function startGame(){
     if(row){ row.style.animation='none'; void row.offsetWidth; row.style.animation='shakeX .5s'; }
     return;
   }
-  window._settlementStarted = false; window._waitSettleId = null; window._waitSettleResolve = null; window._mySettlementActive = false;
+  window._settlementStarted = false; window._settleStartGo = null; window._waitSettleId = null; window._waitSettleResolve = null; window._mySettlementActive = false;
   G.players=[]; G.ci=0; G.turn=1; G.year=1; G.pc=_pc; G.goalOrder=[]; // ← G.pcをプレイヤー数で更新
   G.realMode = !!window._realMode; // ← リアル志向モードを確定（以後はGで一元管理）
   G.shortMode = !!window._shortMode; // ← ショートモードを確定
@@ -7884,15 +7886,19 @@ function waitForSettleAction(modalOpts, settlePlayerId) {
     hideLiveOverlay();
     _hideSmallCard();
     document.getElementById('settle-wait-bar')?.remove();
+    // 開始の画面は、閉じる合図を送らずに閉じる（送ると、先に始めた人の画面がみんなの画面から消えてしまう）
+    const startGo = () => { window._settleStartGo = null; peekBoard(false); document.getElementById('modal').classList.remove('show'); if(window._twTimer){ clearTimeout(window._twTimer); window._twTimer = null; } resolve(); };
     const acts = (modalOpts.acts || []).map(a => ({
       ...a,
       fn: () => {
+        if(settlePlayerId === null){ startGo(); return; }
         if(a.fn) a.fn(); // 元のfn（renderAll等）を先に実行
         closeModal();
         resolve();
       }
     }));
     showModal({...modalOpts, acts});
+    if(settlePlayerId === null) window._settleStartGo = startGo;
   });
 }
 
@@ -9542,7 +9548,7 @@ let _gameEntered = false;
 function enterGame() {
   if(_gameEntered) return;
   _gameEntered = true;
-  window._settlementStarted = false; window._waitSettleId = null; window._waitSettleResolve = null; window._mySettlementActive = false;
+  window._settlementStarted = false; window._settleStartGo = null; window._waitSettleId = null; window._waitSettleResolve = null; window._mySettlementActive = false;
 
   // ① 全画面を隠す
   ['start-screen','firebase-screen','lobby-screen','waiting-screen','title-screen'].forEach(s => {
@@ -10175,6 +10181,9 @@ function showSpectatorCard(live) {
   // 最終清算中は「手番(G.ci)」の概念が無い（各自が順に清算）。ここで isMyTurn() 早期returnすると
   // 手番だった1人だけ清算のIPOサイコロ等が見えなくなるため、清算中はこのガードを無効化。
   if(isMyTurn() && !live._final && !window._settlementStarted) { hideLiveOverlay(); _hideSmallCard(); return; }
+
+  // ほかの人の清算が始まったら、自分の「清算スタート」の画面は自動で閉じる（後ろで重なって見えていた）
+  if(live._final && window._settleStartGo && !window._mySettlementActive) window._settleStartGo();
 
   // 操作している人がモーダルを閉じた → こちらの画面も閉じる（盤面が見えるように）
   if(live._close) { hideLiveOverlay(); _hideSmallCard(); if(live._choice && live._choice.lbl) showChoiceResult(live._choice.name, live._choice.color, live._choice.lbl); return; }

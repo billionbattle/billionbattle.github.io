@@ -1033,6 +1033,12 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 /* 観戦中も盤面が見えるように：画面の下半分に出すシート（背景は暗くしない・盤面はそのまま触れる） */
 #live-overlay { top:auto; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; justify-content:flex-end; pointer-events:none;
   padding:0 8px calc(8px + env(safe-area-inset-bottom)); gap:6px; z-index:650; }
+#mv-dice { position:fixed; left:0; right:0; top:26%; z-index:950; pointer-events:none; display:flex; justify-content:center; }
+.mvd-card { background:#fff; border:4px solid var(--border); border-radius:20px; box-shadow:6px 6px 0 var(--border); padding:10px 24px 14px; text-align:center; font-weight:900; animation:bounceIn .3s ease both; }
+.mvd-who { font-size:14px; margin-bottom:4px; }
+.mvd-faces { display:flex; justify-content:center; gap:10px; font-size:68px; line-height:1; }
+.mvd-faces .ic { width:1em; height:1em; }
+.mvd-faces.fix { animation:dSpin .35s ease; }
 #live-overlay > * { pointer-events:auto; }
 /* 自分の画面（職業発表・資産確認など）を開いているあいだは、観戦シートを重ねない。閉じると、そのときの観戦シートが出る */
 body:has(#modal.show) #live-overlay:not(.final) { display:none; }
@@ -4206,7 +4212,7 @@ function fitMobileBoard(cols){
 function scrollBoardToCurrent(){
   if(!isPortraitMobile()) return;
   const p = G.players && G.players[G.ci]; if(!p) return;
-  const el = document.getElementById(`cell-${p.pos}`), wrap = document.querySelector('.board-wrap');
+  const el = document.getElementById(`cell-${viewPos(p)}`), wrap = document.querySelector('.board-wrap');
   if(!el || !wrap) return;
   const r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect();
   wrap.scrollTo({ top: wrap.scrollTop + (r.top - w.top) - (w.height - r.height) / 2, behavior: 'smooth' });
@@ -4297,7 +4303,7 @@ function renderAll(){
   });
   document.querySelectorAll('.tw').forEach(e=>e.innerHTML='');
   G.players.forEach(p=>{
-    const w=document.getElementById(`tw-${p.pos}`);
+    const w=document.getElementById(`tw-${viewPos(p)}`);
     if(w) w.innerHTML+=`<div class="tok koma${p===G.players[G.ci]&&!p.isGoal?' cur':''}" style="--c:${p.color.bg};--t:${p.color.tx}" title="${escHtml(p.name)}"><svg viewBox="0 0 20 26" aria-hidden="true"><circle class="pc" cx="10" cy="6.2" r="4.8"/><path class="pc" d="M5.2 22.5 Q5.6 14.6 10 12 Q14.4 14.6 14.8 22.5 Z"/><rect class="pc" x="2.2" y="21" width="15.6" height="4.4" rx="2.2"/></svg></div>`;
   });
   document.getElementById('turn-num').textContent=G.turn;
@@ -5265,7 +5271,7 @@ function showMoveBanner(p, roll, dest, dicePrefix='') {
     <div style="font-size:14px;color:var(--text2)">→ ${_dstTxt}</div></div>`;
   document.body.appendChild(b);
   setTimeout(() => { b.style.transition = 'opacity .5s'; b.style.opacity = '0'; setTimeout(() => b.remove(), 550); }, fx(3200));
-  if(!LOCAL_MODE) broadcastLive({type:'t-info', tag:'🎲 移動', title:`${p.name}：${roll}マス進む`, desc:`→ ${(dest===11 || dest===25 || dest===43) ? stopTxt : stopTxt+'「'+_nm+'」'}`, eff:`🎲 ${dicePrefix||''}${roll}`, effc:'gold'}, false).catch(()=>{});
+  if(!LOCAL_MODE && isMyTurn()) broadcastLive({type:'t-info', tag:'🎲 移動', title:`${p.name}：${roll}マス進む`, desc:`→ ${(dest===11 || dest===25 || dest===43) ? stopTxt : stopTxt+'「'+_nm+'」'}`, eff:`🎲 ${dicePrefix||''}${roll}`, effc:'gold', _mvOnly:true}, false).catch(()=>{});
 }
 
 // ─── 移動 ───
@@ -5316,6 +5322,7 @@ async function onRoll(){
   // 何マス進んで、どこに止まるかを先に表示（強制ストップ・ゴールで止まる場合も反映）。観戦者にも共有
   let _dest = p.pos;
   for(let s=0;s<roll;s++){ _dest = Math.min(_dest+1, 43); if(_dest===11 || _dest===25 || _dest===43) break; }
+  window._turnMove = { id:`${p.id}-${Date.now()}-${G.turn||0}`, pid:p.id, two:_two, r1, r2, roll, from:p.pos, to:_dest };
   showMoveBanner(p, roll, _dest, _two ? `${r1}＋${r2}＝` : '');
   await sleep(fx(600));
   // ショートモードで0が出たときの案内（0＋0以外の片方0でもわかりやすく）
@@ -5392,6 +5399,7 @@ async function onRoll(){
 }
 
 async function nextTurn(){
+  window._turnMove = null;
   let next = (G.ci + 1) % G.pc;
   // ゴールマスにいるのに isGoal が消えた人（オンラインの同期ずれ）もゴール済みとして扱う
   G.players.forEach(q => { if(q && !q.isGoal && q.pos >= 43){ q.isGoal = true; if(!(G.goalOrder||[]).includes(q.id)) (G.goalOrder = G.goalOrder || []).push(q.id); } });
@@ -8472,9 +8480,10 @@ async function broadcastLive(data, fullScreen=false) {
   if(!isMyTurn() && !isFinal && !isFollowNotif && !window._mySettlementActive) return;
   // 送信元の名前・色：清算中は清算対象プレイヤー(_botActorOverride)、通常は手番プレイヤー
   const src = (window._mySettlementActive && window._botActorOverride) ? window._botActorOverride : G.players[G.ci];
+  const mvNow = (window._turnMove && !isFollowNotif && !isFinal && !window._mySettlementActive && window._turnMove.pid === G.players[G.ci]?.id) ? { _mv: window._turnMove } : {};
   try {
     await fbSet(`rooms/${roomCode}/live`, {
-      ...data, fullScreen, ts: Date.now(),
+      ...data, ...mvNow, fullScreen, ts: Date.now(),
       liveId: `${myId}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`, // 端末の時計がずれても新着を取りこぼさないためのID
       playerName: src?.name,
       playerColor: src?.color?.bg || '#888'
@@ -8691,7 +8700,8 @@ async function syncGameState() {
     const turnChanged = G.ci !== prevCi;
     if(turnChanged) {
       hideSpectatorCard();
-      showTurnAnnounce(G.players[G.ci]); // awaitしない
+      if(_mvPlay) _mvPlay.then(() => showTurnAnnounce(G.players[G.ci])); // 前の人の駒が止まってから
+      else showTurnAnnounce(G.players[G.ci]); // awaitしない
     }
 
     // 自分のターンになった → ダイス有効化・オーバーレイ閉じる
@@ -8837,7 +8847,7 @@ async function livePollTick() {
       if(G.gameOver || _winnerShown) { hideLiveOverlay(); _hideSmallCard(); return; }
       const _watching = (!isMyTurn() && !window._settlementStarted && !window._myFollowTradeActive) ||
                         (window._settlementStarted && !window._mySettlementActive && (live._final || live.fullScreen));
-      if(_watching) showSpectatorCard(live);
+      if(_watching) _watchLive(live);
     }
   } catch(e) {}
 }
@@ -9940,6 +9950,85 @@ async function showTurnAnnounce(player) {
 // ═══════════════════════════════════════════
 //  スペクテーターカード（他プレイヤー行動表示）
 // ═══════════════════════════════════════════
+// ─── ほかの人の番：サイコロ → 駒が進む → 取引などの画面、の順で見せる ───
+// 手番の人が送る live には、その番の出目(_mv)が必ず付いてくる（あとの画面の合図で上書きされても、出目が伝わるように）
+let _mvView = null;      // 見ている側の駒の位置 { id, pos }（正式な位置は、あとの同期で届く）
+let _mvPlay = null;      // 再生中の Promise
+let _mvPending = [];     // 再生中に届いた画面（終わってから出す）
+function viewPos(p) {
+  if(!_mvView || _mvView.id !== p.id) return p.pos;
+  if(!_mvPlay && (p.pos === _mvView.pos || G.players[G.ci]?.id !== p.id)) { _mvView = null; return p.pos; }
+  return _mvView.pos;
+}
+function _startWatchMove(live) {
+  const mv = live && live._mv;
+  if(!mv || !mv.id || mv.id === window._mvSeen) return;
+  window._mvSeen = mv.id;
+  const p = G.players.find(x => x.id === mv.pid);
+  if(!p || isMyTurn() || window._settlementStarted || window._myFollowTradeActive || _mvPlay) return;
+  if(G.players[G.ci]?.id !== mv.pid) return; // もう次の人の番になっている
+  hideLiveOverlay(); _hideSmallCard();
+  const already = p.pos === mv.to; // 駒の位置が先に届いていたら、出目だけ見せる
+  _mvView = { id: p.id, pos: already ? mv.to : mv.from };
+  _mvPlay = _playWatchMove(p, mv, already).catch(e => console.warn('[watchMove]', e)).then(() => {
+    document.getElementById('mv-dice')?.remove();
+    _mvView = { id: mv.pid, pos: mv.to };
+    _mvPlay = null;
+    try { renderAll(); } catch(e) {}
+    _flushWatchPending();
+  });
+}
+async function _playWatchMove(p, mv, already) {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const face = n => (mv.two && n === 0) ? DIE_ZERO : icoAll(['⚀','⚁','⚂','⚃','⚄','⚅'][n-1] || '⚀');
+  const faces = (a, b) => face(a) + (mv.two ? face(b) : '');
+  const rnd = () => mv.two ? Math.floor(Math.random()*7) : Math.floor(Math.random()*6) + 1;
+  document.getElementById('mv-dice')?.remove();
+  document.getElementById('move-banner')?.remove();
+  const el = document.createElement('div');
+  el.id = 'mv-dice';
+  el.innerHTML = `<div class="mvd-card"><div class="mvd-who" style="color:${p.color?.bg||'#333'}">${escHtml(p.name)}</div><div class="mvd-faces"></div></div>`;
+  document.body.appendChild(el);
+  const box = el.querySelector('.mvd-faces');
+  renderAll();
+  for(let i = 0; i < 9; i++) { box.innerHTML = faces(rnd(), rnd()); await wait(75); }
+  box.innerHTML = faces(mv.r1, mv.r2); box.classList.add('fix');
+  await wait(650);
+  el.remove();
+  showMoveBanner(p, mv.roll, mv.to, mv.two ? `${mv.r1}＋${mv.r2}＝` : '');
+  if(already) { await wait(500); return; }
+  for(let pos = mv.from + 1; pos <= mv.to; pos++) {
+    if(window._settlementStarted) return;
+    _mvView = { id: p.id, pos };
+    document.querySelectorAll('.cell.active-cell, .mob-cell.active-cell').forEach(x => x.classList.remove('active-cell'));
+    document.getElementById(`cell-${pos}`)?.classList.add('active-cell');
+    renderAll();
+    if(isPortraitMobile() && G.players[G.ci]?.id === p.id) scrollBoardToCurrent();
+    await wait(280);
+  }
+  await wait(350);
+}
+// 駒が止まったあとに、再生中に届いていた画面を出す（ふつうは最新だけ。ルーレットは回転→結果の順）
+function _flushWatchPending() {
+  const q = _mvPending; _mvPending = [];
+  if(!q.length || window._myFollowTradeActive || window._mySettlementActive) return;
+  const last = q[q.length - 1], prev = q[q.length - 2];
+  q.slice(0, -1).forEach(l => {
+    if(l._big) last._big = _toArray(l._big).concat(_toArray(last._big));
+    if(l._choice && l._choice.lbl) showChoiceResult(l._choice.name, l._choice.color, l._choice.lbl);
+  });
+  if(last._rouletteFinal && prev && prev._rouletteSync) {
+    showSpectatorCard(prev);
+    setTimeout(() => { if(window._lastLiveId === last.liveId) showSpectatorCard(last); }, 1200);
+  } else showSpectatorCard(last);
+}
+function _watchLive(live) {
+  _startWatchMove(live);
+  if(live._mvOnly) return; // 出目だけの合図（上の再生で見せる）
+  if(_mvPlay) { _mvPending.push(live); return; }
+  showSpectatorCard(live);
+}
+
 function showSpectatorCard(live) {
   if(!live) return;
   if(G.gameOver || _winnerShown || window._mySettlementActive) { hideLiveOverlay(); _hideSmallCard(); return; }

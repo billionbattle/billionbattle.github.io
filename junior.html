@@ -1033,6 +1033,19 @@ body:has(#modal.show) #owl-fab, body:has(#reflect-ov) #owl-fab, body:has(#minima
 /* 観戦中も盤面が見えるように：画面の下半分に出すシート（背景は暗くしない・盤面はそのまま触れる） */
 #live-overlay { top:auto; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; justify-content:flex-end; pointer-events:none;
   padding:0 8px calc(8px + env(safe-area-inset-bottom)); gap:6px; z-index:650; }
+#choice-res .cr-ev { pointer-events:auto; cursor:pointer; align-items:flex-start; width:min(92vw,460px); box-sizing:border-box; }
+#choice-res .cr-ev small { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; font-weight:700; color:var(--text2); }
+#choice-res .cr-ev u { font-size:11px; color:var(--blue); }
+body:has(#modal.show) #choice-res .cr-ev { display:none; }
+.ev-eff { font-style:normal; color:var(--orange); white-space:nowrap; } .ev-eff.plus { color:var(--green); } .ev-eff.minus { color:var(--red); }
+.ev-btn { font-family:inherit; font-size:12px; font-weight:900; color:var(--text); background:#fff; border:2px solid var(--border); border-radius:20px; padding:3px 12px; margin-left:8px; cursor:pointer; box-shadow:0 2px 0 var(--border); }
+#ev-ov { position:fixed; inset:0; z-index:9850; background:rgba(45,52,54,.72); display:flex; align-items:center; justify-content:center; padding:14px; }
+.ev-box { background:#fff; border:4px solid var(--border); border-radius:20px; width:100%; max-width:480px; max-height:80dvh; display:flex; flex-direction:column; overflow:hidden; }
+.ev-hd { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:3px solid var(--border); font-size:17px; font-weight:900; }
+.ev-x { font-family:inherit; font-size:14px; font-weight:900; background:var(--gold); border:3px solid var(--border); border-radius:12px; padding:6px 14px; cursor:pointer; }
+.ev-list { overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
+.ev-it { flex:none; border:2px solid #e2e8f0; border-left:6px solid; border-radius:12px; padding:8px 12px; }
+.ev-who { font-size:12px; font-weight:800; color:var(--text2); } .ev-tt { font-size:16px; font-weight:900; } .ev-ds { font-size:13px; font-weight:700; line-height:1.55; color:var(--text2); margin-top:3px; }
 #mv-dice { position:fixed; left:0; right:0; top:26%; z-index:950; pointer-events:none; display:flex; justify-content:center; }
 .mvd-card { background:#fff; border:4px solid var(--border); border-radius:20px; box-shadow:6px 6px 0 var(--border); padding:10px 24px 14px; text-align:center; font-weight:900; animation:bounceIn .3s ease both; }
 .mvd-who { font-size:14px; margin-bottom:4px; }
@@ -4935,7 +4948,7 @@ function maybeBotTurn(){
     document.querySelector('.toast:not(.toast-turn)') ||
     document.getElementById('move-banner') ||
     document.getElementById('pass-pop') ||
-    document.querySelector('#choice-res .cr-item')
+    document.querySelector('#choice-res .cr-item:not(.cr-ev)')
   );
   const _tryRoll = () => {
     window._botRollTimer = null;
@@ -5724,7 +5737,7 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
     // 他の人にも「操作している人と同じ画面」を映す（ボタンは押せない状態で表示）
     if(window._closeBcTimer){ clearTimeout(window._closeBcTimer); window._closeBcTimer = null; }
     broadcastLive({ type, tag, title, desc: _descForBroadcast.replace(/<[^>]+>/g,'').slice(0,200), descHtml: _descForBroadcast.slice(0,6000), eff, effc, _final: isFinal,
-      _modal: true, acts: (acts||[]).map(a => String(a.lbl||'').slice(0,40)).slice(0,8) }, true).catch(()=>{});
+      _ev: _evRecord({ type, tag, title, desc: _descForBroadcast, eff, effc, acts, isFinal }), _modal: true, acts: (acts||[]).map(a => String(a.lbl||'').slice(0,40)).slice(0,8) }, true).catch(()=>{});
   }
 
   const tagEl = document.getElementById('mtag');
@@ -8483,7 +8496,7 @@ async function broadcastLive(data, fullScreen=false) {
   const mvNow = (window._turnMove && !isFollowNotif && !isFinal && !window._mySettlementActive && window._turnMove.pid === G.players[G.ci]?.id) ? { _mv: window._turnMove } : {};
   try {
     await fbSet(`rooms/${roomCode}/live`, {
-      ...data, ...mvNow, fullScreen, ts: Date.now(),
+      ...data, ...mvNow, ...(_evHist.length ? { _hist: _evHist.slice(-6).map(({seen, ...e}) => e) } : {}), fullScreen, ts: Date.now(),
       liveId: `${myId}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`, // 端末の時計がずれても新着を取りこぼさないためのID
       playerName: src?.name,
       playerColor: src?.color?.bg || '#888'
@@ -8700,6 +8713,7 @@ async function syncGameState() {
     const turnChanged = G.ci !== prevCi;
     if(turnChanged) {
       hideSpectatorCard();
+      if(_mvPlay) _mvPlay.then(() => _evRecap(null)); else _evRecap(null); // 最後の画面の内容を札で残す
       if(_mvPlay) _mvPlay.then(() => showTurnAnnounce(G.players[G.ci])); // 前の人の駒が止まってから
       else showTurnAnnounce(G.players[G.ci]); // awaitしない
     }
@@ -8752,6 +8766,7 @@ async function livePollTick() {
     if(_isNewLive) {
       _lastLiveTs = live.ts; window._lastLiveId = live.liveId || null;
       window._lastLiveSeenAt = Date.now(); // 受信時刻（ローカル時計）。手番タイムアウトの活動判定に使う
+      _evMerge(live); if(isMyTurn() && !window._settlementStarted) _evRecap(null);
 
       // ── 便乗取引チャンス: 自分が対象投資家なら取引モーダルを出す ──
       // _followDone が立っている場合は自分が送った完了通知なので招待として扱わない
@@ -9950,6 +9965,62 @@ async function showTurnAnnounce(player) {
 // ═══════════════════════════════════════════
 //  スペクテーターカード（他プレイヤー行動表示）
 // ═══════════════════════════════════════════
+// ─── できごと：ほかの人に起きたこと（カードの結果など）を、画面が閉じたあとも分かるようにする ───
+// ボタンが1つの画面（＝結果の画面）を控えておき、live に最近の分を付けて送る。見ている人は、閉じたあとに短い札で見て、あとから一覧でも見返せる
+let _evHist = [];
+function _evRecord(m) {
+  if(LOCAL_MODE || !roomCode || !isMyTurn() || window._mySettlementActive || window._settlementStarted) return null;
+  if(m.isFinal || (m.acts||[]).length !== 1) return null;
+  if(/資産確認|START|MARKET|警告|エラー/.test(m.tag||'')) return null;
+  const p = window._botActorOverride || G.players[G.ci]; if(!p) return null;
+  const box = document.createElement('div');
+  box.innerHTML = String(m.desc||'').replace(/<br\s*\/?>|<\/div>|<\/p>/gi, '$&\n');
+  box.querySelectorAll('.card-art,.asset-strip,.hint-box,svg,details,.card-tip,button').forEach(x => x.remove());
+  const desc = box.textContent.split(/💡|豆知識|[^\n]* の手持ち/)[0].replace(/[ \t]+/g,' ').split('\n').map(x => x.trim()).filter(x => x.length > 1).join('\n').slice(0, 300);
+  const ev = { id:`${myId}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, name:p.name, color:p.color?.bg||'#888', type:m.type, tag:String(m.tag||'').slice(0,30), title:String(m.title||'').slice(0,50), desc, eff:String(m.eff||'').slice(0,40), effc:m.effc||'', turn:G.turn||0 };
+  const same = _evHist[_evHist.length-1];
+  if(same && same.turn === ev.turn && same.title === ev.title && same.eff === ev.eff && same.name === ev.name) return same.id; // 同じ画面の出し直し
+  _evAdd(ev, true);
+  return ev.id;
+}
+function _evAdd(ev, seen) {
+  if(!ev || !ev.id || _evHist.some(x => x.id === ev.id)) return;
+  _evHist.push({ ...ev, seen: !!seen });
+  if(_evHist.length > 30) _evHist.shift();
+  if(!seen) log(`<span style="color:${escHtml(ev.color)}">${escHtml(ev.name)}</span> ${escHtml(ev.title)}${ev.eff ? ' ' + escHtml(ev.eff) : ''}`);
+}
+function _evMerge(live) { _toArray(live && live._hist).forEach(e => _evAdd(e, false)); }
+// いま大きく出している画面(curId)以外で、まだ見せていないものを札で出す
+function _evRecap(curId) {
+  _evHist.filter(e => !e.seen && e.id !== curId).slice(-3).forEach(_evShow);
+  _evHist.forEach(e => { if(e.id !== curId) e.seen = true; });
+}
+function _evShow(ev) {
+  let box = document.getElementById('choice-res');
+  if(!box){ box = document.createElement('div'); box.id = 'choice-res'; document.body.appendChild(box); }
+  const el = document.createElement('div'); el.className = 'cr-item cr-ev';
+  el.innerHTML = `<span class="cr-koma">${komaSvg(ev.color, 26)}</span><span class="cr-tx"><b>${escHtml(ev.name)}</b><strong>${icoAll(escHtml(ev.title))}${ev.eff ? ` <em class="ev-eff ${/^(plus|minus|gold)$/.test(ev.effc)?ev.effc:''}">${icoAll(escHtml(ev.eff))}</em>` : ''}</strong><small>${escHtml(ev.desc).replace(/\n/g,' ')}</small><u>タップでくわしく</u></span>`;
+  el.onclick = () => { el.remove(); syncH(); openEvents(); };
+  box.appendChild(el);
+  while(box.children.length > 3) box.firstChild.remove();
+  const syncH = () => document.documentElement.style.setProperty('--cr-h', box.children.length ? (box.offsetHeight + 10) + 'px' : '0px');
+  syncH();
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => { el.remove(); syncH(); }, 300); }, 8000);
+}
+function openEvents() {
+  document.getElementById('ev-ov')?.remove();
+  const ov = document.createElement('div'); ov.id = 'ev-ov';
+  ov.innerHTML = `<div class="ev-box"><div class="ev-hd"><b>できごと</b><button type="button" class="ev-x">閉じる</button></div><div class="ev-list">${_evHist.length ? _evHist.slice().reverse().map(e => `<div class="ev-it" style="border-left-color:${escHtml(e.color)}"><div class="ev-who"><b style="color:${escHtml(e.color)}">${escHtml(e.name)}</b>　${icoAll(escHtml(e.tag))}</div><div class="ev-tt">${icoAll(escHtml(e.title))}${e.eff ? ` <em class="ev-eff ${/^(plus|minus|gold)$/.test(e.effc)?e.effc:''}">${icoAll(escHtml(e.eff))}</em>` : ''}</div>${e.desc ? `<div class="ev-ds">${escHtml(e.desc).replace(/\n/g,'<br>')}</div>` : ''}</div>`).join('') : '<div class="ev-ds">まだ何も起きていません</div>'}</div></div>`;
+  ov.onclick = e => { if(e.target === ov || e.target.closest('.ev-x')) ov.remove(); };
+  document.body.appendChild(ov);
+}
+function syncEvBtn() {
+  if(LOCAL_MODE || !_evHist.length) return;
+  const add = (par, cls) => { if(!par || par.querySelector('.ev-btn')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'ev-btn ' + cls; b.textContent = 'できごと'; b.onclick = e => { e.stopPropagation(); openEvents(); }; par.appendChild(b); };
+  add(document.getElementById('mob-turn-name'), 'm');
+  add(document.getElementById('elog')?.previousElementSibling, 'p');
+}
 // ─── ほかの人の番：サイコロ → 駒が進む → 取引などの画面、の順で見せる ───
 // 手番の人が送る live には、その番の出目(_mv)が必ず付いてくる（あとの画面の合図で上書きされても、出目が伝わるように）
 let _mvView = null;      // 見ている側の駒の位置 { id, pos }（正式な位置は、あとの同期で届く）
@@ -10017,6 +10088,7 @@ function _flushWatchPending() {
     if(l._big) last._big = _toArray(l._big).concat(_toArray(last._big));
     if(l._choice && l._choice.lbl) showChoiceResult(l._choice.name, l._choice.color, l._choice.lbl);
   });
+  _evRecap(last._ev);
   if(last._rouletteFinal && prev && prev._rouletteSync) {
     showSpectatorCard(prev);
     setTimeout(() => { if(window._lastLiveId === last.liveId) showSpectatorCard(last); }, 1200);
@@ -10026,6 +10098,7 @@ function _watchLive(live) {
   _startWatchMove(live);
   if(live._mvOnly) return; // 出目だけの合図（上の再生で見せる）
   if(_mvPlay) { _mvPending.push(live); return; }
+  _evRecap(live._ev);
   showSpectatorCard(live);
 }
 
@@ -10166,7 +10239,7 @@ const _origRenderAll = renderAll;
 renderAll = function() {
   if(!G.players || G.players.length === 0) return; // ゲーム開始前はスキップ
   _origRenderAll();
-  syncIdleDice();
+  syncIdleDice(); syncEvBtn();
   if(isMyTurn()) { hideLiveOverlay(); _hideSmallCard(); }
 };
 

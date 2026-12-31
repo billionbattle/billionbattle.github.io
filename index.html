@@ -2657,7 +2657,7 @@ const CELLS = [
   {i:20, type:'pass',   name:'【通過】中間ボーナス', sub:'会社員+50万 / 市場', isMarket:true, forced:false, info:'会社員特権のボーナス支給！その後市場取引。'},
   {i:21, type:'happen', name:'市場が荒れている', sub:'ハプニングカード', forced:false, info:'金融ショックが来た！ハプニングカードを引きます。保険加入状況で被害が変わります。'},
   {i:22, type:'tax',    name:'確定申告忘れる', sub:'会社員-5万/他-20万', forced:false, info:'【金融知識】会社員は会社が「年末調整」で税金を計算してくれますが、副業や投資のもうけ・自営業の収入は自分で「確定申告」が必要。申告を忘れると、本来の税金に加えて無申告加算税（15〜30%）や延滞税がかかります。'},
-  {i:23, type:'event',  name:'宝くじ', sub:'1口1万円・1等5000万', forced:false, info:'【金融知識】宝くじは法律で、当せん金の合計が売上の半分以下と決まっています。たくさん買うほど、平均すると損をします。'},
+  {i:23, type:'event',  name:'宝くじ', sub:'1口1万円・1等10億円', forced:false, info:'【金融知識】現実の宝くじは法律で、当せん金の合計が売上の半分以下と決まっています。たくさん買うほど、平均すると損をします。'},
   {i:24, type:'rate', name:'【通過】借金の利払い', sub:'借金の20%を払う', forced:false, info:'通り過ぎるだけでも効きます。借金がなければ影響なし。【金融知識】お金を借りている間は、利子を払い続けます。借金が大きいほど、利子も大きくなります。'},
   {i:25, type:'forced', name:'強制ストップ', sub:'2年目終わり', forced:true, info:'2年目の決算。ハプニング発生後、給料を受け取ります。その後投資メニューが開きます。'},
   {i:26, type:'tax',    name:'連帯保証人', sub:'友達破産-30万/市場', isMarket:true, forced:false, info:'他人の借金を肩代わりするリスク。保証人には要注意！'},
@@ -3499,7 +3499,7 @@ const TUT_SLIDES = [
     html:`マスでカードを引くことがあります。<br>
     <div class="tut-illu">🎊 <strong>イベント</strong>：臨時収入・出世などラッキー系<br>
     ⚡ <strong>ハプニング</strong>：事故・暴落など痛手系</div>
-    ハプニングの一部は <strong>🛡️ 保険</strong>（年3万・各年のはじめに加入）で防げます。` },
+    ハプニングの一部は <strong>🛡️ 保険</strong>（年3万・各年のはじめに加入）で1回防げます。使うとなくなり、すぐ入り直すなら10万円です。` },
   { icon:'🌐', title:'遊び方は2通り',
     html:`<div class="tut-illu">🌐 <strong>オンラインで遊ぶ</strong><br>離れた友達とスマホ/PCで対戦。ルームを作ってコードを共有、または参加。<br><br>
     🖥️ <strong>ローカルで遊ぶ</strong><br>1台の画面を囲んで対戦。🤖Botを入れれば1人でも遊べます。</div>
@@ -3929,7 +3929,7 @@ const HINTS = {
   insurance: {
     icon:'🛡️',
     title:'保険とは？',
-    text:'年3万円払うと、その年に発生した生活系ハプニング（交通事故・地震など）の被害を0円にできます。',
+    text:'年3万円払うと、その年に発生した生活系ハプニング（交通事故・地震など）の被害を1回だけ0円にできます。使うとなくなり、すぐ入り直すなら10万円です。',
     tags:[
       {text:'災害・事故を無効化', cls:'good'},
       {text:'投資系は対象外', cls:'risk'},
@@ -4622,15 +4622,17 @@ function promptFurusato(p, after){
     acts:[ opt(100000), opt(300000), { lbl:'しない', p:false, fn:()=>{ closeModal(); after(); } } ] });
 }
 // ─── 宝くじ（マス23・2年目の終わり）：1口1万円を何口買うか選ぶ → 1枚ずつめくるガチャ ───
-// 1口あたりの期待値は約4,900円（還元率 約49%。現実の宝くじの還元率 約46%に合わせて「買うほど平均では損」）
-// 1等5000万×1/5万=1,000円、2等100万×0.05%=500円、3等10万×0.5%=500円、4等3万×3%=900円、5等1万×20%=2,000円
+// 1等は10億円（2026-12-31ユーザー決定。以前は5,000万円）。1口の平均の戻りは LOTTO_EV で計算し、画面の説明も自動でそろう
 const LOTTO_PRIZES = [
-  {p:0.00002, amt:50000000, lbl:'1等', cls:'g1'},
+  {p:0.00002, amt:1000000000, lbl:'1等', cls:'g1'},
   {p:0.0005,  amt:1000000,  lbl:'2等', cls:'g2'},
   {p:0.005,   amt:100000,   lbl:'3等', cls:'g3'},
   {p:0.03,    amt:30000,    lbl:'4等', cls:'g4'},
   {p:0.20,    amt:10000,    lbl:'5等', cls:'g5'},
 ];
+const LOTTO_EV = Math.round(LOTTO_PRIZES.reduce((t, z) => t + z.p * z.amt, 0) / 100) * 100; // 1口1万円あたりの平均の戻り
+const LOTTO_1IN = Math.round(1 / LOTTO_PRIZES[0].p / 10000); // 1等は「○万枚に1枚」
+const lottoAmt = a => a >= 1e8 ? (a/1e8)+'億円' : a >= 10000 ? (a/10000)+'万円' : a+'円';
 function lottoDraw(){
   let r = Math.random();
   for(const z of LOTTO_PRIZES){ if(r < z.p) return z; r -= z.p; }
@@ -4638,21 +4640,20 @@ function lottoDraw(){
 }
 function playLottery(p, cell, nextFn){
   return new Promise(done => {
-    // 現金が足りない口数も、押せない形で見せる（1口しか選べない理由が分かるように）。1口だけは借りてでも買える
-    const ok = n => n === 1 || p.cash >= n * 10000;
-    const acts = [1, 5, 10].map(n => ({ lbl:`${n}口買う（${n}万円）`, p: n === 5 && ok(n), dis: ok(n) ? '' : ' ', fn:()=>{ closeModal(); lottoRun(p, n, nextFn).then(done); } }));
+    // 足りない分は借金でも買える（ほかの買い物と同じ上限と利子。1口も同じ。2026-12-31ユーザー決定）
+    const acts = [1, 5, 10].map(n => ({ lbl:`${n}口買う（${n}万円）${p.cash < n * 10000 ? '・借金あり' : ''}`, p: n === 5 && p.cash >= 50000, fn:()=>{ closeModal();
+      confirmPurchase(p, n * 10000, `宝くじを${n}口買います。`, () => { lottoRun(p, n, nextFn).then(done); }, () => { playLottery(p, cell, nextFn).then(done); }); } }));
     acts.push({ lbl:'買わない', p:false, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじは買わなかった`); nextFn(); done(); } });
-    const short = p.cash < 100000 ? `<div style="margin:0 0 8px;padding:5px 8px;background:#fff7ed;border:2px solid #fb923c;border-radius:10px;font-size:12.5px;font-weight:900">${p.cash < 50000 ? '5口は現金5万円、10口は現金10万円' : '10口は現金10万円'}から買えます（今 ${fmtM(p.cash)}）</div>` : '';
-    const tbl = LOTTO_PRIZES.map(z => `<span style="display:inline-block;margin:2px;padding:2px 8px;border:2px solid var(--border);border-radius:8px;background:#fff;font-size:11.5px;font-weight:900">${z.lbl} ${z.amt>=10000?(z.amt/10000)+'万円':z.amt+'円'}</span>`).join('');
+    const short = p.cash < 100000 ? `<div style="margin:0 0 8px;padding:5px 8px;background:#fff7ed;border:2px solid #fb923c;border-radius:10px;font-size:12.5px;font-weight:900">足りない分は借金になる（利子${Math.round(debtRate(p)*100)}%・上限${-getMaxDebt(p)/10000}万円）</div>` : '';
+    const tbl = LOTTO_PRIZES.map(z => `<span style="display:inline-block;margin:2px;padding:2px 8px;border:2px solid var(--border);border-radius:8px;background:#fff;font-size:11.5px;font-weight:900">${z.lbl} ${lottoAmt(z.amt)}</span>`).join('');
     showModal({ type:'t-event', tag:'宝くじ', title:'何口買う？', fullScreen:true,
-      desc: short + buildDesc(cell, `1口 <strong>1万円</strong>。1枚ずつめくって当たりを探そう！<div style="margin-top:6px;text-align:center">${tbl}</div><div style="margin-top:4px;font-size:12px">1等（5,000万円）は<strong>5万枚に1枚</strong>。平均すると1口で約5,000円しか戻りません。現金: <strong>${fmtM(p.cash)}</strong></div>`),
+      desc: short + buildDesc(cell, `1口 <strong>1万円</strong>。1枚ずつめくって当たりを探そう！<div style="margin-top:6px;text-align:center">${tbl}</div><div style="margin-top:4px;font-size:12px">1等（${lottoAmt(LOTTO_PRIZES[0].amt)}）は<strong>${LOTTO_1IN}万枚に1枚</strong>。${LOTTO_EV < 10000 ? `平均すると1口で約${LOTTO_EV.toLocaleString()}円しか戻りません。` : '1等が当たらなければ、平均では損をします。'}現金: <strong>${fmtM(p.cash)}</strong></div>`),
       acts });
   });
 }
 function lottoRun(p, n, nextFn){
   return new Promise(resolve => {
-    const cost = n * 10000;
-    p.cash -= cost;
+    const cost = n * 10000; // 代金は買うとき（confirmPurchase）に引いてある
     const res = Array.from({length:n}, () => lottoDraw());
     const won = res.reduce((s, z) => s + (z ? z.amt : 0), 0);
     const best = res.filter(Boolean).sort((a,b)=>b.amt-a.amt)[0] || null;
@@ -4667,7 +4668,7 @@ function lottoRun(p, n, nextFn){
       if(i >= n){ setTimeout(finish, fx(900)); return; }
       const z = res[i], el = document.getElementById('lt-'+i);
       if(el){
-        el.querySelector('.lt-b').innerHTML = z ? `<b>${z.lbl}</b><small>${z.amt>=10000?(z.amt/10000)+'万円':z.amt+'円'}</small>` : '<span>ハズレ</span>';
+        el.querySelector('.lt-b').innerHTML = z ? `<b>${z.lbl}</b><small>${lottoAmt(z.amt)}</small>` : '<span>ハズレ</span>';
         el.classList.add('open'); if(z) el.classList.add(z.cls);
       }
       if(z){ sum += z.amt; const t = document.getElementById('lt-sum'); if(t) t.textContent = `当せん金 ${fmtM(sum)}`; }
@@ -4684,7 +4685,7 @@ function lottoRun(p, n, nextFn){
       renderAll();
       broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}が当たった！` : 'ぜんぶハズレ…',
         desc:`${n}口 ${fmtM(cost)} → 当せん金 ${fmtM(won)}`, eff:`${diff>=0?'+':''}${fmtM(diff)}`, effc: diff>=0?'plus':'minus', _rouletteFinal:true }, true).catch(()=>{});
-      showModal({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}（${best.amt>=10000?(best.amt/10000)+'万円':best.amt+'円'}）が当たった！` : 'ぜんぶハズレ…',
+      showModal({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}（${lottoAmt(best.amt)}）が当たった！` : 'ぜんぶハズレ…',
         desc:`<div style="font-size:14px;font-weight:900">${n}口 ${fmtM(cost)} → 当せん金 <span style="color:${won>0?'#16a34a':'var(--text2)'}">${fmtM(won)}</span></div>` + cardTipHtml('宝くじ'),
         eff:`${diff>=0?'+':''}${diff.toLocaleString()}円`, effc: diff>=0?'plus':'minus',
         acts:[{ lbl: diff>=0 ? 'やったー！' : 'くやしい…', p:true, fn:()=>{ closeModal(); if(p.cash < 0) afterForcedPayment(p, nextFn); else nextFn(); resolve(); } }] });
@@ -5313,7 +5314,8 @@ function botPickButton(btns){
     return pick || find(['しない', '今年はしない']) || btns[btns.length-1];
   }
   // 宝くじ：かんたん=1口、ふつう=5口（なければ1口）、つよい=買わない（平均では損だと知っている）
-  const _lotto = btns.filter(b => /口買う/.test(L(b)));
+  const _lottoAll = btns.filter(b => /口買う/.test(L(b))), _lotto = _lottoAll.filter(b => !/借金あり/.test(L(b))); // CPUは現金の範囲だけ
+  if(_lottoAll.length && !_lotto.length) return find(['買わない']) || _lottoAll[0];
   if(_lotto.length){
     if(lv === 'hard') return find(['買わない']) || _lotto[0];
     if(lv === 'easy') return _lotto[0];
@@ -5405,6 +5407,7 @@ function botPickButton(btns){
   // 保険：現金に余裕があれば加入（hard/normalは積極、easyは半々）
   const insBuy = find(['加入','保険に入る']), insNo = find(['入らない','加入しない']);
   if(insBuy || insNo){
+    if(insBuy && window._insAgainNoUse && /今の保険はなくなりました/.test(document.getElementById('mdesc')?.textContent||'')) return insNo||insBuy; // 使い道のない入り直しはしない
     if(lv==='easy') return (p.cash>300000 && insBuy && Math.random()<0.5) ? insBuy : (insNo||insBuy);
     // 保険料の4倍以上の現金があるときに入る（3万なら12万円、値上がり後の10万なら40万円）。不動産があるときは2倍でよい
     const prem = (insBuy && (L(insBuy).match(/¥([\d,]+)/)||[])[1] || '30000').replace(/,/g,'') * 1;
@@ -6695,13 +6698,14 @@ function insCoverHtml(p, year, hasDisc){
   const ok = HAPPS.filter(h => h.ins).map(h => h.name + dmg(h)).concat(['火災発生（マス33）']);
   const ng = HAPPS.filter(h => !h.ins).map(h => h.name).concat(['株価大暴落（マス41）','財政悪化（マス42）']);
   return `<div class="iv">
-    <div class="iv-price">${step(lo, used ? 'はじめ' : '今の保険料', !used)}${used || year < 3 ? `<span class="iv-ar">守ってもらうと<br>➜</span>${step(hi, used ? '今の保険料' : '次から', used)}` : ''}</div>
+    <div class="iv-price">${step(lo, used ? 'はじめ' : '今の保険料', !used)}${used || year < 3 ? `<span class="iv-ar">守ってもらうと<br>➜</span>${step(hi, used ? '今の保険料' : '次の年は', used)}` : ''}</div>
     ${hasDisc ? `<div class="iv-disc">🎫 優待①を使うと<b>1万円</b>（取っておいてもOK）</div>` : ''}
-    <div class="iv-h ok">${year}年目のあいだ、この損が0円に</div>
+    <div class="iv-h ok">${year}年目のあいだ、1回だけ0円に</div>
     <div class="iv-tiles">${tiles.map(t => `<div>${t[0]}<b>${t[1]}</b><small>${t[2]}</small></div>`).join('')}</div>
+    <div style="margin-top:6px;font-size:12px">使うとなくなる。すぐ入り直すなら<b>10万円</b></div>
     <div class="iv-ng"><b>守れない</b>税金・給料・銀行・国債・株の損</div>
     <details class="iv-more"><summary>くわしく見る</summary><div class="ins-cover"><div class="ok"><b>防げる</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>
-      <div class="iv-note">入った年だけ有効で、毎年えらび直します。何も起きなければ保険料は戻りません。固定費の生命保険料とは別です。</div></details>
+      <div class="iv-note">入った年だけ有効で、1回使うとなくなります。毎年えらび直します。何も起きなければ保険料は戻りません。固定費の生命保険料とは別です。</div></details>
   </div>`;
 }
 // ─── 固定費（毎年の決算で全員が払う）。1年目は軽く、見直さないと年々重くなる（値上げ・サブスクが増える）。
@@ -7197,12 +7201,40 @@ function hapResultLines(p, hcv, cashBefore){
   return `<div style="margin-top:8px;padding:8px 10px;background:#fff;border:3px solid var(--border);border-radius:12px;text-align:left">
     <div style="font-size:11px;font-weight:900;color:var(--text2);margin-bottom:2px">📋 結果</div>${out.map(x=>`<div style="font-size:13px;font-weight:800;line-height:1.6">・${x}</div>`).join('')}</div>`;
 }
+// 保険は1回使うとなくなる。すぐに10万円で、その年の終わりまでの保険に入り直せる（2026-12-31ユーザー決定。職業に関係なく10万円）
+const INS_AGAIN = 100000;
+// 実際に損が出るときだけ保険を使う（不動産を持っていない人の地震などで、保険をむだに使わない）
+function insCovers(p, h){ return isInsured(p) && !!h.ins && h.type !== 'bondCrisis' && !(h.type === 'estLoss' && !pEstates(p).length); }
+// この先、その年のうちに保険が役に立つかもしれないマス
+function insRestCells(p, cell){ return (pYear(p) === 2 ? [21,25] : pYear(p) === 3 ? [31,33,38] : []).filter(i => i > cell.i && (i !== 33 || pEstates(p).length)); }
+function useInsurance(p){ p.hapSaved = (p.hapSaved||0) + 1; p.insYear = 0; }
+function promptInsAgain(p, cell, nextFn){
+  const y = pYear(p), rest = insRestCells(p, cell);
+  window._insAgainNoUse = !rest.length; // CPUの判断用
+  renderAll();
+  showModal({
+    type:'t-forced', tag:'保険を使いました', title:'もう一度、保険に入る？',
+    desc:`<div style="text-align:center;font-weight:900;line-height:1.6">
+      <div style="font-size:15px">今の保険はなくなりました。</div>
+      <div style="margin:8px auto;padding:8px 10px;background:#fde047;border:3px solid var(--border);border-radius:12px"><span style="font-size:24px">10万円</span><br><span style="font-size:13px">${y}年目のおわりまで・1回使うとなくなる</span></div>
+      <div style="font-size:13px;color:${rest.length ? '#047857' : 'var(--red)'}">${rest.length ? `この先、保険で防げるかもしれないマス：${rest.join('・')}` : 'この先に、保険で防げるマスはもうありません'}</div></div>`,
+    acts:[
+      {lbl:`保険に入る(${fmtM(INS_AGAIN)})`, p:!!rest.length, fn:()=>{ closeModal();
+        confirmPurchase(p, INS_AGAIN, `${y}年目のおわりまでの保険に入ります。`, () => {
+          p.insYear = y; p.insPaid = (p.insPaid||0) + INS_AGAIN;
+          log(`<span style="color:${p.color.bg}">${p.name}</span> 保険に入り直した <span class="lm">-${fmtM(INS_AGAIN)}</span>`);
+          renderAll(); nextFn();
+        }, () => promptInsAgain(p, cell, nextFn)); }},
+      {lbl:'入らない', p:!rest.length, fn:()=>{ closeModal(); nextFn(); }}
+    ]
+  });
+}
 // ─── ハプニングカード 結果表示ヘルパー ───────────────────────────
 // cashBefore: 効果適用前のキャッシュ、insured: 保険で無効化された場合
 function showHappeningResult(p, hcv, cell, cashBefore, nextFn, insured=false) {
   // ふりかえり用：保険で防いだ回数／保険で防げたのに被害を受けた回数
-  if(insured){ p.hapSaved = (p.hapSaved||0) + 1; log(`<span style="color:${p.color.bg}">${p.name}</span> 保険で「${hcv.name}」を防いだ`); }
-  else if(hcv.ins) p.hapLoss = (p.hapLoss||0) + 1;
+  if(insured){ useInsurance(p); log(`<span style="color:${p.color.bg}">${p.name}</span> 保険で「${hcv.name}」を防いだ`); }
+  else if(hcv.ins && !isInsured(p)) p.hapLoss = (p.hapLoss||0) + 1;
   if(insured) {
     // 保険適用時: いくらの損失を防いだか明示
     const savedAmt = Math.abs(hcv.val || 0);
@@ -7211,7 +7243,7 @@ function showHappeningResult(p, hcv, cell, cashBefore, nextFn, insured=false) {
       type:'t-info', tag:hcv.name, title:'🛡️ 保険で無効化！', fullScreen:true,
       desc: buildDesc(cell, `<strong>${hcv.name}</strong> が発生しましたが<br>保険が発動し、<strong style="color:var(--green)">${savedStr}を0円に抑えました！</strong><br><small>${hcv.desc}</small>`) + assetStripHtml(p),
       eff:'±0円', effc:'plus',
-      acts:[{lbl:'助かった！',p:true,fn:()=>{closeModal();nextFn();}}]
+      acts:[{lbl:'助かった！',p:true,fn:()=>{closeModal();promptInsAgain(p, cell, nextFn);}}]
     });
     return;
   }
@@ -7780,7 +7812,7 @@ async function processCell(p, cell){
     case 21: {
       const hc21 = await spinRoulette('ハプニング発生！', HAPPS, 't-happen');
       // bondCrisis は保険対象外（ins:falseだが明示チェック）
-      if(isInsured(p) && hc21.ins && hc21.type !== 'bondCrisis'){
+      if(insCovers(p, hc21)){
         if(!LOCAL_MODE) pushState();
         showHappeningResult(p, hc21, cell, p.cash, nextFn, true);
       } else {
@@ -7851,12 +7883,12 @@ async function processCell(p, cell){
     // case 29（不動産売却5倍）はイベントカード併設マスへ（上の event ブロック＋ comboOriginalThenMarket で処理）
     case 32: {
       // 火災発生：保険で無効、なければ最高額不動産を失う（固有効果）
-      const insured32 = isInsured(p);
+      const insured32 = isInsured(p) && pEstates(p).length > 0; // 不動産がなければ保険は使わない
       if(insured32) {
-        p.hapSaved = (p.hapSaved||0) + 1; log(`<span style="color:${p.color.bg}">${p.name}</span> 保険で「火災発生」を防いだ`);
+        useInsurance(p); log(`<span style="color:${p.color.bg}">${p.name}</span> 保険で「火災発生」を防いだ`);
         showModal({type:'t-info', tag:'🔥 火災発生', title:'保険で無効化！',
           desc:buildDesc(cell, '保険が適用され、不動産の被害を防ぎました！'),
-          eff:'±0円', acts:[{lbl:'助かった！',p:true,fn:()=>{closeModal();nextFn();}}]});
+          eff:'±0円', acts:[{lbl:'助かった！',p:true,fn:()=>{closeModal();promptInsAgain(p, cell, nextFn);}}]});
       } else if(pEstates(p).length > 0) {
         const lost = pEstates(p).reduce((a,b) => a.price > b.price ? a : b);
         p.estates = pEstates(p).filter(e => e !== lost);
@@ -7876,7 +7908,7 @@ async function processCell(p, cell){
       // ハプニングカードを引く（汎用）
       const hc = await spinRoulette('ハプニング発生', HAPPS, 't-happen');
       // bondCrisis は保険対象外（明示チェック）
-      if(isInsured(p) && hc.ins && hc.type !== 'bondCrisis'){
+      if(insCovers(p, hc)){
         if(!LOCAL_MODE) pushState();
         showHappeningResult(p, hc, cell, p.cash, nextFn, true);
       } else {
@@ -7941,8 +7973,9 @@ async function processCell(p, cell){
         const cashBefore31H = p.cash; // 効果適用前を記録
         let hcDesc = hcF.desc;
         // マス25（2年目おわり）のハプニングも、2年目の保険（マス11で加入）に入っていれば、ふだんと同じ基準で防げる
-        let hcInsured = p.insYear === 2 && !!hcF.ins && hcF.type !== 'bondCrisis';
-        if(hcInsured){ p.hapSaved = (p.hapSaved||0) + 1; } else if(hcF.ins && hcF.type !== 'bondCrisis'){ p.hapLoss = (p.hapLoss||0) + 1; }
+        const hadIns31 = p.insYear === 2;
+        let hcInsured = hadIns31 && !!hcF.ins && hcF.type !== 'bondCrisis' && !(hcF.type === 'estLoss' && !pEstates(p).length);
+        if(hcInsured) useInsurance(p); else if(hcF.ins && !hadIns31){ p.hapLoss = (p.hapLoss||0) + 1; }
         const fx31 = []; // お金以外に何が起きたか（国債・不動産・給料など）
         if(hcInsured) {
           const savedAmt = Math.abs(hcF.val || 0);
@@ -7990,7 +8023,7 @@ async function processCell(p, cell){
             desc:`<div style="font-size:14px;font-weight:800;line-height:1.6">${hcF.desc}</div>
               <div style="margin-top:10px;padding:10px 12px;background:#fff;border:3px solid var(--border);border-radius:12px;text-align:left;font-size:13.5px;font-weight:800;line-height:1.8">
                 <div style="font-size:11px;font-weight:900;color:var(--text2);margin-bottom:2px">${escHtml(p.name)} に起きたこと</div>${lines31.join('<br>')}</div>
-              <div style="margin-top:8px;font-size:11px;font-weight:800;color:var(--text2)">${hcInsured ? '🛡️ 保険で防ぎました（2年目の保険）' : (hcF.ins ? '保険に入っていれば防げたハプニングです' : '🚫 このハプニングは保険では防げません')}</div>`,
+              <div style="margin-top:8px;font-size:11px;font-weight:800;color:var(--text2)">${hcInsured ? '🛡️ 保険で防ぎました（2年目の保険）' : (hcF.ins && hadIns31 ? '不動産がないので、保険は使いませんでした' : hcF.ins ? '保険に入っていれば防げたハプニングです' : '🚫 このハプニングは保険では防げません')}</div>`,
             eff: hcInsured ? '±0円' : d31 !== 0 ? `${d31<0?'-':'+'}${fmtM(Math.abs(d31))}` : (fx31.length && !/影響なし/.test(fx31.join('')) ? '被害あり' : '影響なし'),
             effc: d31 < 0 || (fx31.length && !/影響なし/.test(fx31.join(''))) ? 'minus' : 'gold',
             acts:[{lbl: p.noSalNext ? '3年目の給料へ（今回は0円）' : '3年目の給料を受け取る', p:true, fn:()=>{ closeModal(); res31(); }}]
@@ -8139,7 +8172,7 @@ const MILES = [
   { v:20000000,   lbl:'2,000万', bg:'#86efac', ray:'#22c55e', ink:'#14532d', tier:3, sub:'まだまだ伸びる！' },
   { v:30000000,   lbl:'3,000万', bg:'#7dd3fc', ray:'#0ea5e9', ink:'#0c4a6e', tier:4, sub:'止まらない！' },
   { v:40000000,   lbl:'4,000万', bg:'#c4b5fd', ray:'#8b5cf6', ink:'#4c1d95', tier:4, sub:'もう誰にも止められない！' },
-  { v:50000000,   lbl:'5,000万', bg:'#fda4af', ray:'#f43f5e', ink:'#881337', tier:5, sub:'宝くじ1等とおなじ！' },
+  { v:50000000,   lbl:'5,000万', bg:'#fda4af', ray:'#f43f5e', ink:'#881337', tier:5, sub:'1億円の半分まで来た！' },
   { v:100000000,  lbl:'1億',     bg:'#1f2937', ray:'#fbbf24', ink:'#fde047', tier:6, sub:'ビリオンへの道が見えた！', hidden:true },
   { v:1000000000, lbl:'10億',    bg:'#1e1b4b', ray:'#e879f9', ink:'#ffffff', tier:7, sub:'これが本物のビリオンバトル！！', hidden:true },
 ];

@@ -3440,7 +3440,7 @@ const TUT_SLIDES = [
     html:`マスでカードを引いたり、スマホ代などの<strong>固定費</strong>をはらったりします。<br>
     <div class="tut-illu">🎊 <strong>イベント</strong>：臨時収入などラッキー系<br>
     ⚡ <strong>ハプニング</strong>：防げる○（じこ・入院など）と防げない×（株価下がりなど）</div>
-    防げる○のピンチは <strong>🛡️ 保険</strong>（年3万円）で0円にできます。` },
+    防げる○のピンチは <strong>🛡️ 保険</strong>（年3万円）で1回だけ0円にできます。使うとなくなり、すぐ入り直すなら10万円です。` },
   { icon:'⏱️', title:'ふつうモードとショートモード',
     html:`どちらも3年間・同じ盤面。ちがうのは<strong>すすむ速さ</strong>と<strong>株を売買できる場所</strong>だけ。
     ${modeExplainHtml(false)}${modeExplainHtml(true)}
@@ -3796,7 +3796,7 @@ const HINTS = {
   insurance: {
     icon:'🛡️',
     title:'保険とは？',
-    text:'年3万円払うと、その年の「防げる○」のハプニング（自転車じこ・入院・スマホ故障など）の損を0円にできます。',
+    text:'年3万円払うと、その年の「防げる○」のハプニング（自転車じこ・入院・スマホ故障など）の損を1回だけ0円にできます。使うとなくなり、すぐ入り直すなら10万円です。',
     tags:[
       {text:'防げる○を0円に', cls:'good'},
       {text:'防げない×もある', cls:'risk'},
@@ -4330,7 +4330,7 @@ function renderAll(){
                '<span class="jpill" style="color:var(--green)">投資家</span>';
     const bankruptTag = p.forfeited ? ' <span class="jpill" style="color:#fff;background:#64748b;border-color:#64748b">🔌離脱</span>'
                       : p.isBankrupt ? ' <span class="jpill" style="color:#fff;background:var(--red);border-color:var(--red)">💥破産</span>' : '';
-    const insTag = p.ins ? ' <span class="jpill" style="color:#166534;background:#dcfce7;border-color:#16a34a">🛡️保険○</span>' : '';
+    const insTag = isInsured(p) ? ' <span class="jpill" style="color:#166534;background:#dcfce7;border-color:#16a34a">🛡️保険○</span>' : '';
     const b1 = pBonds(p).filter(b=>b.type==='1yr').reduce((a,b)=>a+b.units,0);
     const b2 = pBonds(p).filter(b=>b.type==='2yr').reduce((a,b)=>a+b.units,0);
 
@@ -5168,6 +5168,7 @@ function botPickButton(btns){
   const insBuy = find(['保険に入る','加入']), insNo = find(['入らない','加入しない']);
   if(insBuy || insNo){
     if(lv==='easy') return (p.cash>300000 && insBuy && Math.random()<0.5) ? insBuy : (insNo||insBuy);
+    if(insBuy && /今の保険はなくなりました/.test(document.getElementById('mdesc')?.textContent||'')) return (!window._insAgainNoUse && p.cash >= INS_AGAIN*4) ? insBuy : (insNo||insBuy);
     return (p.cash>120000 && insBuy) ? insBuy : (insNo||insBuy);
   }
   // 保有カード：hardは状況次第で温存も使用もするが、phase簡略化のためカードは温存
@@ -6249,7 +6250,7 @@ function insCoverHtml(extra, more){
   const ok = HAPPS.filter(h => h.ins).map(h => h.name).concat(['スマホ故障（マス33）']);
   const ng = HAPPS.filter(h => !h.ins).map(h => h.name).concat(['株価が大下がり（マス41）','国の信用が下がった（マス40）','2年目終わりのハプニング']);
   // 最初に見える文字は少なく。くわしい一覧はたたんでおく（2026-12-31ユーザー要望「もじおおい」）
-  return `<div style="font-size:15px;font-weight:900;color:#0f766e;background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:8px 10px;margin-bottom:6px;text-align:center">🛡️ 次の1年、じこ・入院などの<br>ピンチ（最大30万円ほど）が0円に</div><div style="font-size:12px;font-weight:800;color:var(--text2);text-align:center">株の値下がり・国や銀行のピンチは守れない</div>${extra||''}<details class="iv-more"><summary>くわしく見る</summary><div class="ins-cover"><div class="ok"><b>防げる ○</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない ×</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>${more||''}</details>`;
+  return `<div style="font-size:15px;font-weight:900;color:#0f766e;background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:8px 10px;margin-bottom:6px;text-align:center">🛡️ 次の1年、じこ・入院などの<br>ピンチ（最大20万円）が1回だけ0円に</div><div style="font-size:12px;font-weight:800;color:var(--text2);text-align:center">使うとなくなる。すぐ入り直すなら10万円<br>株の値下がり・国や銀行のピンチは守れない</div>${extra||''}<details class="iv-more"><summary>くわしく見る</summary><div class="ins-cover"><div class="ok"><b>防げる ○</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない ×</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>${more||''}</details>`;
 }
 function promptInsurance(p, year, cell, descText) {
     const baseCost   = (p.job==='fre') ? 10000 : 30000; // フリーターは保険料半額以下（1万円）
@@ -6612,12 +6613,40 @@ function hapResultLines(p, hcv, cashBefore){
   return `<div style="margin-top:8px;padding:8px 10px;background:#fff;border:3px solid var(--border);border-radius:12px;text-align:left">
     <div style="font-size:11px;font-weight:900;color:var(--text2);margin-bottom:2px">📋 結果</div>${out.map(x=>`<div style="font-size:13px;font-weight:800;line-height:1.6">・${x}</div>`).join('')}</div>`;
 }
+// 保険は1回使うとなくなる。すぐに10万円で、その年の終わりまでの保険に入り直せる（2026-12-31ユーザー決定。職業に関係なく10万円）
+const INS_AGAIN = 100000;
+// 実際に損が出るときだけ保険を使う（不動産を持っていない人の地震などで、保険をむだに使わない）
+function insCovers(p, h){ return isInsured(p) && !!h.ins && h.type !== 'bondCrisis' && !(h.type === 'estLoss' && !pEstates(p).length); }
+// この先、その年のうちに保険が役に立つかもしれないマス
+function insRestCells(p, cell){ return (pYear(p) === 2 ? [21,25] : pYear(p) === 3 ? [31,33,38] : []).filter(i => i > cell.i); }
+function useInsurance(p){ p.hapSaved = (p.hapSaved||0) + 1; p.insYear = 0; }
+function promptInsAgain(p, cell, nextFn){
+  const y = pYear(p), rest = insRestCells(p, cell);
+  window._insAgainNoUse = !rest.length; // CPUの判断用
+  renderAll();
+  showModal({
+    type:'t-forced', tag:'保険を使いました', title:'もう一度、保険に入る？',
+    desc:`<div style="text-align:center;font-weight:900;line-height:1.6">
+      <div style="font-size:15px">今の保険はなくなりました。</div>
+      <div style="margin:8px auto;padding:8px 10px;background:#fde047;border:3px solid var(--border);border-radius:12px"><span style="font-size:24px">10万円</span><br><span style="font-size:13px">${y}年目のおわりまで・1回使うとなくなる</span></div>
+      <div style="font-size:13px;color:${rest.length ? '#047857' : 'var(--red)'}">${rest.length ? `この先、保険で防げるかもしれないマス：${rest.join('・')}` : 'この先に、保険で防げるマスはもうありません'}</div></div>`,
+    acts:[
+      {lbl:`保険に入る(${fmtM(INS_AGAIN)})`, p:!!rest.length, fn:()=>{ closeModal();
+        confirmPurchase(p, INS_AGAIN, `${y}年目のおわりまでの保険に入ります。`, () => {
+          p.insYear = y; p.insPaid = (p.insPaid||0) + INS_AGAIN;
+          log(`<span style="color:${p.color.bg}">${p.name}</span> 保険に入り直した <span class="lm">-${fmtM(INS_AGAIN)}</span>`);
+          renderAll(); nextFn();
+        }, () => promptInsAgain(p, cell, nextFn)); }},
+      {lbl:'入らない', p:!rest.length, fn:()=>{ closeModal(); nextFn(); }}
+    ]
+  });
+}
 // ─── ハプニングカード 結果表示ヘルパー ───────────────────────────
 // cashBefore: 効果適用前のキャッシュ、insured: 保険で無効化された場合
 function showHappeningResult(p, hcv, cell, cashBefore, nextFn, insured=false) {
   // ふりかえり用：保険で防いだ回数／保険で防げたのに被害を受けた回数
-  if(insured) p.hapSaved = (p.hapSaved||0) + 1;
-  else if(hcv.ins) p.hapLoss = (p.hapLoss||0) + 1;
+  if(insured) useInsurance(p);
+  else if(hcv.ins && !isInsured(p)) p.hapLoss = (p.hapLoss||0) + 1;
   if(insured) {
     // 保険適用時: いくらの損失を防いだか明示
     const savedAmt = Math.abs(hcv.val || 0);
@@ -6626,7 +6655,7 @@ function showHappeningResult(p, hcv, cell, cashBefore, nextFn, insured=false) {
       type:'t-info', tag:hcv.name, title:'🛡️ 保険で無効化！', fullScreen:true,
       desc: buildDesc(cell, `<strong>${hcv.name}</strong> が発生しましたが<br>保険が発動し、<strong style="color:var(--green)">${savedStr}を0円に抑えました！</strong><br><small>${hcv.desc}</small>`) + assetStripHtml(p),
       eff:'±0円', effc:'plus',
-      acts:[{lbl:'助かった！',p:true,fn:()=>{closeModal();nextFn();}}]
+      acts:[{lbl:'助かった！',p:true,fn:()=>{closeModal();promptInsAgain(p, cell, nextFn);}}]
     });
     return;
   }
@@ -7169,7 +7198,7 @@ async function processCell(p, cell){
     case 21: {
       const hc21 = await spinRoulette('ハプニング発生！', HAPPS, 't-happen');
       // bondCrisis は保険対象外（ins:falseだが明示チェック）
-      if(isInsured(p) && hc21.ins && hc21.type !== 'bondCrisis'){
+      if(insCovers(p, hc21)){
         if(!LOCAL_MODE) pushState();
         showHappeningResult(p, hc21, cell, p.cash, nextFn, true);
       } else {
@@ -7256,10 +7285,10 @@ async function processCell(p, cell){
     // case 29（不動産売却5倍）はイベントカード併設マスへ（上の event ブロック＋ comboOriginalThenMarket で処理）
     case 32: {
       if(isInsured(p)) {
-        p.hapSaved = (p.hapSaved||0) + 1;
+        useInsurance(p);
         showModal({type:'t-info', tag:'📱 スマホが壊れた', title:'🛡️ 保険で防いだ！（○）',
           desc:buildDesc(cell, '修理代10万円がかかるところ、保険で0円に防ぎました！'),
-          eff:'0円', effc:'plus', acts:[{lbl:'たすかった！',p:true,fn:()=>{closeModal();nextFn();}}]});
+          eff:'0円', effc:'plus', acts:[{lbl:'たすかった！',p:true,fn:()=>{closeModal();promptInsAgain(p, cell, nextFn);}}]});
       } else {
         p.hapLoss = (p.hapLoss||0) + 1;
         p.cash -= 100000; renderAll();
@@ -7274,7 +7303,7 @@ async function processCell(p, cell){
       // ハプニングカードを引く（汎用）
       const hc = await spinRoulette('ハプニング発生', HAPPS, 't-happen');
       // bondCrisis は保険対象外（明示チェック）
-      if(isInsured(p) && hc.ins && hc.type !== 'bondCrisis'){
+      if(insCovers(p, hc)){
         if(!LOCAL_MODE) pushState();
         showHappeningResult(p, hc, cell, p.cash, nextFn, true);
       } else {
@@ -7338,7 +7367,8 @@ async function processCell(p, cell){
         const hcF = {...await spinRoulette('2年目終わり ハプニング！', HAPPS, 't-happen')}; // 共有カードを直接書き換えないようコピー
         const cashBefore31H = p.cash; // 効果適用前を記録
         let hcDesc = hcF.desc;
-        let hcInsured = !!(p.ins && hcF.ins); // 2年目の保険が有効かつ保険対象カードなら防げる
+        let hcInsured = p.insYear === 2 && !!hcF.ins; // 2年目の保険（マス11で加入）で防げる。以前は p.ins を見ていて効いていなかった
+        if(hcInsured) useInsurance(p); else if(hcF.ins) p.hapLoss = (p.hapLoss||0) + 1;
         const fx31 = []; // お金以外に何が起きたか（国債・不動産・給料など）
         if(hcInsured) {
           const savedAmt = Math.abs(hcF.val || 0);

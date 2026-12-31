@@ -2657,7 +2657,7 @@ const CELLS = [
   {i:20, type:'pass',   name:'【通過】中間ボーナス', sub:'会社員+50万 / 市場', isMarket:true, forced:false, info:'会社員特権のボーナス支給！その後市場取引。'},
   {i:21, type:'happen', name:'市場が荒れている', sub:'ハプニングカード', forced:false, info:'金融ショックが来た！ハプニングカードを引きます。保険加入状況で被害が変わります。'},
   {i:22, type:'tax',    name:'確定申告忘れる', sub:'会社員-5万/他-20万', forced:false, info:'【金融知識】会社員は会社が「年末調整」で税金を計算してくれますが、副業や投資のもうけ・自営業の収入は自分で「確定申告」が必要。申告を忘れると、本来の税金に加えて無申告加算税（15〜30%）や延滞税がかかります。'},
-  {i:23, type:'event',  name:'宝くじ', sub:'1口1万円・1等10億円', forced:false, info:'【金融知識】現実の宝くじは法律で、当せん金の合計が売上の半分以下と決まっています。たくさん買うほど、平均すると損をします。'},
+  {i:23, type:'event',  name:'宝くじ', sub:'1口1万円・1等10億円', forced:false, info:'【金融知識】現実の宝くじは法律で、当せん金の合計が売上の半分以下と決まっています。たくさん買うほど、平均すると損をします。このゲームでは当たりやすくしてあります。当たりの発表は、ゴール後の最終清算です。'},
   {i:24, type:'rate', name:'【通過】借金の利払い', sub:'借金の20%を払う', forced:false, info:'通り過ぎるだけでも効きます。借金がなければ影響なし。【金融知識】お金を借りている間は、利子を払い続けます。借金が大きいほど、利子も大きくなります。'},
   {i:25, type:'forced', name:'強制ストップ', sub:'2年目終わり', forced:true, info:'2年目の決算。ハプニング発生後、給料を受け取ります。その後投資メニューが開きます。'},
   {i:26, type:'tax',    name:'連帯保証人', sub:'友達破産-30万/市場', isMarket:true, forced:false, info:'他人の借金を肩代わりするリスク。保証人には要注意！'},
@@ -4624,15 +4624,15 @@ function promptFurusato(p, after){
     acts:[ opt(100000), opt(300000), { lbl:'しない', p:false, fn:()=>{ closeModal(); after(); } } ] });
 }
 // ─── 宝くじ（マス23・2年目の終わり）：1口1万円を何口買うか選ぶ → 1枚ずつめくるガチャ ───
-// 1等は10億円（2026-12-31ユーザー決定。以前は5,000万円）。1口の平均の戻りは LOTTO_EV で計算し、画面の説明も自動でそろう
+// 1等は10億円・1万枚に1枚（2026-12-31ユーザー決定）。現実よりずっと当たりやすいので、説明で現実とのちがいを伝える
+// マスでは買うだけ。当たりの発表と受け取りは最終清算（settleLotto）で行う
 const LOTTO_PRIZES = [
-  {p:0.00002, amt:1000000000, lbl:'1等', cls:'g1'},
+  {p:0.0001, amt:1000000000, lbl:'1等', cls:'g1'},
   {p:0.0005,  amt:1000000,  lbl:'2等', cls:'g2'},
   {p:0.005,   amt:100000,   lbl:'3等', cls:'g3'},
   {p:0.03,    amt:30000,    lbl:'4等', cls:'g4'},
   {p:0.20,    amt:10000,    lbl:'5等', cls:'g5'},
 ];
-const LOTTO_EV = Math.round(LOTTO_PRIZES.reduce((t, z) => t + z.p * z.amt, 0) / 100) * 100; // 1口1万円あたりの平均の戻り
 const LOTTO_1IN = Math.round(1 / LOTTO_PRIZES[0].p / 10000); // 1等は「○万枚に1枚」
 const lottoAmt = a => a >= 1e8 ? (a/1e8)+'億円' : a >= 10000 ? (a/10000)+'万円' : a+'円';
 function lottoDraw(){
@@ -4644,55 +4644,66 @@ function playLottery(p, cell, nextFn){
   return new Promise(done => {
     // 足りない分は借金でも買える（ほかの買い物と同じ上限と利子。1口も同じ。2026-12-31ユーザー決定）
     const acts = [1, 5, 10].map(n => ({ lbl:`${n}口買う（${n}万円）${p.cash < n * 10000 ? '・借金あり' : ''}`, p: n === 5 && p.cash >= 50000, fn:()=>{ closeModal();
-      confirmPurchase(p, n * 10000, `宝くじを${n}口買います。`, () => { lottoRun(p, n, nextFn).then(done); }, () => { playLottery(p, cell, nextFn).then(done); }); } }));
+      confirmPurchase(p, n * 10000, `宝くじを${n}口買います。`, () => { lottoBuy(p, n, nextFn); done(); }, () => { playLottery(p, cell, nextFn).then(done); }); } }));
     acts.push({ lbl:'買わない', p:false, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじは買わなかった`); nextFn(); done(); } });
     const short = p.cash < 100000 ? `<div style="margin:0 0 8px;padding:5px 8px;background:#fff7ed;border:2px solid #fb923c;border-radius:10px;font-size:12.5px;font-weight:900">足りない分は借金になる（利子${Math.round(debtRate(p)*100)}%・上限${-getMaxDebt(p)/10000}万円）</div>` : '';
     const tbl = LOTTO_PRIZES.map(z => `<span style="display:inline-block;margin:2px;padding:2px 8px;border:2px solid var(--border);border-radius:8px;background:#fff;font-size:11.5px;font-weight:900">${z.lbl} ${lottoAmt(z.amt)}</span>`).join('');
     showModal({ type:'t-event', tag:'宝くじ', title:'何口買う？', fullScreen:true,
-      desc: short + buildDesc(cell, `1口 <strong>1万円</strong>。1枚ずつめくって当たりを探そう！<div style="margin-top:6px;text-align:center">${tbl}</div><div style="margin-top:4px;font-size:12px">1等（${lottoAmt(LOTTO_PRIZES[0].amt)}）は<strong>${LOTTO_1IN}万枚に1枚</strong>。${LOTTO_EV < 10000 ? `平均すると1口で約${LOTTO_EV.toLocaleString()}円しか戻りません。` : '1等が当たらなければ、平均では損をします。'}現金: <strong>${fmtM(p.cash)}</strong></div>`),
+      desc: short + buildDesc(cell, `1口 <strong>1万円</strong>。当たりの発表は、<strong>ゴール後の最終清算</strong>！<div style="margin-top:6px;text-align:center">${tbl}</div><div style="margin-top:4px;font-size:12px">1等（${lottoAmt(LOTTO_PRIZES[0].amt)}）は<strong>${LOTTO_1IN}万枚に1枚</strong>。ゲームでは当たりやすくしてあります。現実の宝くじは、平均すると買った額の半分くらいしか戻りません。<br>現金: <strong>${fmtM(p.cash)}</strong></div>`),
       acts });
   });
 }
-function lottoRun(p, n, nextFn){
-  return new Promise(resolve => {
-    const cost = n * 10000; // 代金は買うとき（confirmPurchase）に引いてある
-    const res = Array.from({length:n}, () => lottoDraw());
-    const won = res.reduce((s, z) => s + (z ? z.amt : 0), 0);
-    const best = res.filter(Boolean).sort((a,b)=>b.amt-a.amt)[0] || null;
-    const tickets = res.map((_, i) => `<div class="lt-t" id="lt-${i}"><div class="lt-in"><div class="lt-f">🎫</div><div class="lt-b"></div></div></div>`).join('');
-    showModal({ type:'t-event', tag:'宝くじ', title:`${n}口（${n}万円）買った！`, fullScreen:true, suppressBroadcast:true,
-      desc:`<div class="lt-grid lt-n${n}">${tickets}</div><div id="lt-sum" style="margin-top:10px;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums">当せん金 ¥0</div>`,
-      acts:[] });
-    broadcastLive({ type:'t-event', tag:'宝くじ', title:`${p.name}：${n}口買った`, _rouletteSync:true,
-      rouletteItems: ['ハズレ','5等','4等','3等','2等','1等'], spinMs: fx(700 + n*420), startTs: Date.now() }, true).catch(()=>{});
-    let i = 0, sum = 0;
-    const flip = () => {
-      if(i >= n){ setTimeout(finish, fx(900)); return; }
-      const z = res[i], el = document.getElementById('lt-'+i);
-      if(el){
-        el.querySelector('.lt-b').innerHTML = z ? `<b>${z.lbl}</b><small>${lottoAmt(z.amt)}</small>` : '<span>ハズレ</span>';
-        el.classList.add('open'); if(z) el.classList.add(z.cls);
-      }
-      if(z){ sum += z.amt; const t = document.getElementById('lt-sum'); if(t) t.textContent = `当せん金 ${fmtM(sum)}`; }
-      i++;
-      // 大当たりの前はためる
-      const next = res[i];
-      setTimeout(flip, fx(next && next.amt >= 100000 ? 1100 : 420));
-    };
-    setTimeout(flip, fx(700));
-    function finish(){
-      p.cash += won; p.lottoBest = Math.max(p.lottoBest || 0, best ? best.amt : 0); // 実績用
-      const diff = won - cost;
-      log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじ${n}口 → 当せん金${fmtM(won)} <span class="${diff>=0?'lp':'lm'}">${diff>=0?'+':''}${fmtM(diff)}</span>`);
-      renderAll();
-      broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}が当たった！` : 'ぜんぶハズレ…',
-        desc:`${n}口 ${fmtM(cost)} → 当せん金 ${fmtM(won)}`, eff:`${diff>=0?'+':''}${fmtM(diff)}`, effc: diff>=0?'plus':'minus', _rouletteFinal:true }, true).catch(()=>{});
-      showModal({ type: diff>=0?'t-event':'t-happen', tag:'宝くじの結果', title: best ? `${best.lbl}（${lottoAmt(best.amt)}）が当たった！` : 'ぜんぶハズレ…',
-        desc:`<div style="font-size:14px;font-weight:900">${n}口 ${fmtM(cost)} → 当せん金 <span style="color:${won>0?'#16a34a':'var(--text2)'}">${fmtM(won)}</span></div>` + cardTipHtml('宝くじ'),
-        eff:`${diff>=0?'+':''}${diff.toLocaleString()}円`, effc: diff>=0?'plus':'minus',
-        acts:[{ lbl: diff>=0 ? 'やったー！' : 'くやしい…', p:true, fn:()=>{ closeModal(); if(p.cash < 0) afterForcedPayment(p, nextFn); else nextFn(); resolve(); } }] });
+// 買うだけ（代金は confirmPurchase で引いてある）。結果は最終清算まで分からない
+function lottoBuy(p, n, nextFn){
+  p.lotto = (p.lotto || 0) + n; p.lottoCost = (p.lottoCost || 0) + n * 10000;
+  log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじを${n}枚買った <span class="lm">-${fmtM(n * 10000)}</span>`);
+  renderAll();
+  showModal({ type:'t-event', tag:'宝くじ', title:`${n}枚買った！`,
+    desc:`<div style="text-align:center;font-weight:900;line-height:1.7"><div style="font-size:18px">🎫 持っている宝くじ：${p.lotto}枚</div><div style="font-size:13px">当たりの発表は、ゴール後の最終清算！</div></div>`,
+    acts:[{ lbl:'次へ', p:true, fn:()=>{ closeModal(); nextFn(); } }] });
+}
+// 宝くじの絵と、1枚ずつめくる動き（本人の画面と、見ている人の画面で共通）。res は LOTTO_PRIZES の番号、ハズレは -1
+function lottoGridHtml(n){
+  return `<div class="lt-grid lt-n${n}">${Array.from({length:n}, () => '<div class="lt-t"><div class="lt-in"><div class="lt-f">🎫</div><div class="lt-b"></div></div></div>').join('')}</div><div class="lt-sum" style="margin-top:10px;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums">当せん金 ¥0</div>`;
+}
+function lottoFlip(root, res, done){
+  const t = [...root.querySelectorAll('.lt-t')], sumEl = root.querySelector('.lt-sum'); let i = 0, sum = 0;
+  const flip = () => {
+    if(sumEl && !sumEl.isConnected && !done) return; // 見ている人の画面が次へ進んだ
+    if(i >= res.length){ if(done) setTimeout(done, fx(900) + (LOCAL_MODE ? 0 : 2600)); return; } // オンラインは、見ている人の画面がめくり終わるのを待つ
+    const z = LOTTO_PRIZES[res[i]], el = t[i];
+    if(el){
+      el.querySelector('.lt-b').innerHTML = z ? `<b>${z.lbl}</b><small>${lottoAmt(z.amt)}</small>` : '<span>ハズレ</span>';
+      el.classList.add('open'); if(z) el.classList.add(z.cls);
+      if(res.length > 10) try { el.scrollIntoView({ block:'nearest' }); } catch(e){}
     }
+    if(z){ sum += z.amt; if(sumEl) sumEl.textContent = `当せん金 ${fmtM(sum)}`; }
+    i++;
+    const nx = LOTTO_PRIZES[res[i]];
+    setTimeout(flip, fx(nx && nx.amt >= 100000 ? 1100 : 420)); // 大当たりの前はためる
+  };
+  setTimeout(flip, fx(700));
+}
+// 最終清算：宝くじの当たりの発表（いちばん最後）
+async function settleLotto(p){
+  const n = p.lotto || 0; if(n <= 0) return;
+  const res = Array.from({length:n}, () => LOTTO_PRIZES.indexOf(lottoDraw()));
+  await new Promise(done => {
+    showModal({ type:'t-event', tag:`🎫 ${p.name}・宝くじ`, title:`宝くじ ${n}枚の結果は…？`, fullScreen:true, isFinal:true, suppressBroadcast:true, desc: lottoGridHtml(n), acts:[] });
+    broadcastLive({ type:'t-event', tag:`🎫 ${p.name}・宝くじ`, title:`宝くじ ${n}枚の結果は…？`, _final:true, _lotto: res }, true).catch(()=>{});
+    lottoFlip(document.getElementById('mdesc'), res, done);
   });
+  const zs = res.map(x => LOTTO_PRIZES[x]).filter(Boolean), won = zs.reduce((a, z) => a + z.amt, 0);
+  const best = zs.slice().sort((a, b) => b.amt - a.amt)[0] || null;
+  p.cash += won; p.lotto = 0; p.brk.lotto = won; p.lottoBest = Math.max(p.lottoBest || 0, best ? best.amt : 0); // 実績用
+  log(`<span style="color:${p.color.bg}">${p.name}</span> 🎫 宝くじ${n}枚 → 当せん金 <span class="lp">+${fmtM(won)}</span>`);
+  const cnt = LOTTO_PRIZES.map(z => [z, zs.filter(x => x === z).length]).filter(x => x[1]).map(([z, c]) => `${z.lbl}（${lottoAmt(z.amt)}）× ${c}枚`).concat(n - zs.length ? [`ハズレ × ${n - zs.length}枚`] : []);
+  await waitForSettleAction({
+    type: won > 0 ? 't-event' : 't-happen', tag:`🎫 ${p.name}・宝くじ`, fullScreen:true, isFinal:true,
+    title: best ? `${best.lbl}が当たった！` : 'ぜんぶハズレ…', desc: cnt.join('<br>'),
+    eff:`+${fmtM(won)}`, effc: won > 0 ? 'plus' : 'gold',
+    acts:[{lbl:'受け取る ✓', p:true, fn:()=>renderAll()}]
+  }, p.id, 'lotto');
 }
 // ─── ビットコイン（マス18）：いくら入れるか選ぶ → 値動きチャートを見守る → 結果 ───
 // 出目で倍率が決まる（期待値はプラスだが、半分の確率で元本割れ）
@@ -5315,7 +5326,7 @@ function botPickButton(btns){
                : lv === 'normal' ? _nisaY.find(b => p.cash - amtOf(b) >= 0) : null; // ボタンは多い順
     return pick || find(['しない', '今年はしない']) || btns[btns.length-1];
   }
-  // 宝くじ：かんたん=1口、ふつう=5口（なければ1口）、つよい=買わない（平均では損だと知っている）
+  // 宝くじ：かんたん=1口、ふつう=5口（なければ1口）、つよい=買わない（現実では平均で損だと知っている）
   const _lottoAll = btns.filter(b => /口買う/.test(L(b))), _lotto = _lottoAll.filter(b => !/借金あり/.test(L(b))); // CPUは現金の範囲だけ
   if(_lottoAll.length && !_lotto.length) return find(['買わない']) || _lottoAll[0];
   if(_lotto.length){
@@ -6083,14 +6094,14 @@ function jobArtHtml(j, w){ return `<div class="job-art" style="width:${w||'100%'
 // 持っている資産を小さなチップで（0のものは出さない）
 function holdingsChips(p){
   const b = pBonds(p).reduce((a,x)=>a+x.units,0), e = pEstates(p).length;
-  const items = [[p.stocks,'株',' 株','#dbeafe'],[b,'国債',' 口','#ccfbf1'],[e,'不動産',' 軒','#ffedd5'],[p.gold,'金',' 口','#fef9c3'],[p.ipo,'未上場',' 口','#f3e8ff'],[p.nisaAmt ? Math.round(p.nisaAmt/10000) : 0,'NISA','万','#d1fae5']].filter(x=>x[0]>0);
+  const items = [[p.stocks,'株',' 株','#dbeafe'],[b,'国債',' 口','#ccfbf1'],[e,'不動産',' 軒','#ffedd5'],[p.gold,'金',' 口','#fef9c3'],[p.ipo,'未上場',' 口','#f3e8ff'],[p.nisaAmt ? Math.round(p.nisaAmt/10000) : 0,'NISA','万','#d1fae5'],[p.lotto||0,'宝くじ',' 枚','#fce7f3']].filter(x=>x[0]>0);
   return items.length ? items.map(([n,l,u,c])=>`<span class="hchip" style="background:${c}">${l}${n}${u.trim()}</span>`).join('') : `<span class="hchip none">${p.isGoal ? 'ゴール済み' : 'まだ投資していない'}</span>`;
 }
 // ─── 豆知識：カードの結果画面に、現実のお金の制度・ことばを1つ添える ───
 const CARD_TIPS = {
   '銀行破綻':'<strong>ペイオフ（預金保険制度）</strong>：銀行がつぶれても、1つの銀行につき1人あたり<strong>元本1,000万円とその利息</strong>までは守られます。利息のつかない決済用預金は全額保護。',
   '確定申告を忘れた':'自分で申告が必要なのは、たとえば副業の所得が年20万円をこえる会社員、フリーランス、投資の利益が出た人（特定口座の「源泉徴収あり」なら原則不要）など。期限は毎年3月15日ごろです。',
-  '宝くじ':'法律（当せん金付証票法）で、当せん金の合計は売上の5割までと決まっていて、実際の還元率は約46%。1万円買っても平均で戻るのは約4,600円です。年末ジャンボの1等（7億円）は<strong>2,000万枚に1枚</strong>（このゲームの1等は5万枚に1枚なので、現実よりずっと当たりやすい）。なお、宝くじの当せん金に税金はかかりません。「夢を少しだけ買う」くらいがちょうどいいです。',
+  '宝くじ':'法律（当せん金付証票法）で、当せん金の合計は売上の5割までと決まっていて、実際の還元率は約46%。1万円買っても平均で戻るのは約4,600円です。年末ジャンボの1等（7億円）は<strong>2,000万枚に1枚</strong>（このゲームの1等は1万枚に1枚なので、現実よりずっと当たりやすい）。なお、宝くじの当せん金に税金はかかりません。「夢を少しだけ買う」くらいがちょうどいいです。',
   '金融危機':'国の借金が大きくなりすぎると、国債の値段が大きく下がることがあります（2010年ごろのギリシャ危機など）。国債にも「国の信用」というリスクがあります。',
   'インフレで現金が目減り':'物価が年2%上がり続けると、35年ほどで同じお金で買えるものは約半分に。現金だけでなく、いろいろな形でお金を持つ理由のひとつです。',
   '信用収縮':'2008年のリーマンショックでは、銀行がお金を貸すのを一気にしぶり、借金のある会社や人が苦しくなりました。これが<strong>信用収縮</strong>です。',
@@ -8186,7 +8197,7 @@ function checkTenMil(after){
   bigMomentAll({ who:p.name, title:`資産${m.lbl}円 突破！`, amt:v, tier:m.tier, mile:n, sub:p.isBot && !m.hidden ? 'ライバルが大台に乗った' : m.sub });
 }
 // 最終清算：資産が積み上がっていく棒（点線＝1,000万円）
-const SETTLE_SEG = [['start','現金','#fde047'],['stocks','株','#f87171'],['bonds','国債','#60a5fa'],['estates','不動産','#4ade80'],['ipo','未上場株','#c084fc'],['gold','金','#fbbf24'],['nisa','NISA','#2dd4bf']];
+const SETTLE_SEG = [['start','現金','#fde047'],['stocks','株','#f87171'],['bonds','国債','#60a5fa'],['estates','不動産','#4ade80'],['ipo','未上場株','#c084fc'],['gold','金','#fbbf24'],['nisa','NISA','#2dd4bf'],['lotto','宝くじ','#f472b6']];
 function settleBarHtml(p, key){
   const k = p.brk || {}, seg = SETTLE_SEG.filter(x => (k[x[0]]||0) > 0), sum = seg.reduce((a,x)=>a+k[x[0]],0);
   const now = p.cash, from = key ? now - (k[key]||0) : 0;
@@ -8212,9 +8223,9 @@ async function settlePlayer(p) {
   const c = p.color; window._settleP = p;
   const plan = (G.settlementPlan || {})[p.id] || {};
   // ふりかえり用の内訳（清算前の現金と、資産ごとの換金額）
-  p.brk = { start: p.cash, stocks: 0, bonds: 0, estates: 0, ipo: 0, ipoHad: p.ipo || 0, gold: 0, nisa: 0, interest: 0,
+  p.brk = { start: p.cash, stocks: 0, bonds: 0, estates: 0, ipo: 0, ipoHad: p.ipo || 0, gold: 0, nisa: 0, lotto: 0, interest: 0,
     // 買った値段（もうけ＝売った額−買った値段 を出すため）
-    cost: { stocks: p.stkCost || 0, estates: pEstates(p).reduce((a,e)=>a+(e.paid != null ? e.paid : (e.price||0)),0), ipo: p.ipoCost != null ? p.ipoCost : (p.ipo||0)*200000, gold: p.goldCost != null ? p.goldCost : (p.gold||0)*GOLD_UNIT, bonds: pBonds(p).reduce((a,b)=>a+(b.units||0),0)*BOND_UNIT, nisa: p.nisaAmt || 0 },
+    cost: { stocks: p.stkCost || 0, estates: pEstates(p).reduce((a,e)=>a+(e.paid != null ? e.paid : (e.price||0)),0), ipo: p.ipoCost != null ? p.ipoCost : (p.ipo||0)*200000, gold: p.goldCost != null ? p.goldCost : (p.gold||0)*GOLD_UNIT, bonds: pBonds(p).reduce((a,b)=>a+(b.units||0),0)*BOND_UNIT, nisa: p.nisaAmt || 0, lotto: p.lottoCost || 0 },
     stkPL: p.stkPL || 0 };
 
   // ① 手番の引き渡しカード（そのプレイヤーが操作）
@@ -8362,6 +8373,9 @@ async function settlePlayer(p) {
       acts:[{lbl:'受け取る ✓', p:true, fn:()=>renderAll()}]
     }, p.id, 'nisa');
   }
+
+  // ⑧-2 宝くじ（最後に1枚ずつ発表）
+  await settleLotto(p);
 
   // ⑨ 借金利子
   const preInterestCash = p.cash;
@@ -8581,11 +8595,11 @@ function reflectionTips(p){
   // もうけ＝（ゴールで売った額 − 買った値段）＋ゲーム中に売って確定したもうけ。売った額そのものではない
   const c0 = k.cost || {};
   const gain = (sold, cost) => (sold || 0) - (cost || 0);
-  const parts = [['不動産', gain(k.estates, c0.estates) + (p.estPL || 0)], ['株', gain(k.stocks, c0.stocks) + (k.stkPL || 0) + (p.divGot || 0)], ['未上場株', gain(k.ipo, c0.ipo)], ['金', gain(k.gold, c0.gold)], ['国債', gain(k.bonds, c0.bonds) + (p.bondPL || 0)], ['積立NISA', gain(k.nisa, c0.nisa)]].filter(x => (x[1]||0) > 0).sort((a,b)=>b[1]-a[1]);
+  const parts = [['不動産', gain(k.estates, c0.estates) + (p.estPL || 0)], ['株', gain(k.stocks, c0.stocks) + (k.stkPL || 0) + (p.divGot || 0)], ['未上場株', gain(k.ipo, c0.ipo)], ['金', gain(k.gold, c0.gold)], ['国債', gain(k.bonds, c0.bonds) + (p.bondPL || 0)], ['積立NISA', gain(k.nisa, c0.nisa)], ['宝くじ', gain(k.lotto, c0.lotto)]].filter(x => (x[1]||0) > 0).sort((a,b)=>b[1]-a[1]);
   if(p.isBankrupt) tips.push('💥 借金の上限を超えて脱落。支払いマスに備えて、現金や売りやすい資産を少し残しておくのが安全です。');
   if(parts.length){
     const [nm, v] = parts[0];
-    const why = { '不動産':'不動産はゴールで購入額の3倍。早めに買うほど効きます。', '株':'安い市場で買い、高い市場で売るのが株の基本。', '未上場株':'未上場株は当たれば大きい分、0円になる確率も高いハイリスク投資。', '金':'金はデフレ（不況）に強い資産。株と値動きが逆になりやすいのが特徴です。', '国債':'国債は値動きがない代わりに利子は控えめ。守りの資産です。', '積立NISA':'積立NISAは早く積むほど増える（1年目3倍〜3年目2倍）。コツコツ長く積み立てる力です。' }[nm];
+    const why = { '宝くじ':'これは運が良かっただけ。現実の宝くじは、平均すると買った額の半分くらいしか戻りません。', '不動産':'不動産はゴールで購入額の3倍。早めに買うほど効きます。', '株':'安い市場で買い、高い市場で売るのが株の基本。', '未上場株':'未上場株は当たれば大きい分、0円になる確率も高いハイリスク投資。', '金':'金はデフレ（不況）に強い資産。株と値動きが逆になりやすいのが特徴です。', '国債':'国債は値動きがない代わりに利子は控えめ。守りの資産です。', '積立NISA':'積立NISAは早く積むほど増える（1年目3倍〜3年目2倍）。コツコツ長く積み立てる力です。' }[nm];
     tips.push(`💰 いちばんもうかったのは<strong>${nm}（もうけ +${yen(v)}）</strong>。${why}<small style="display:block;color:var(--text2)">もうけ＝売った額 − 買った値段</small>`);
   } else if(!p.isBankrupt && ((k.estates||0)+(k.stocks||0)+(k.ipo||0)+(k.gold||0)+(k.bonds||0)+(k.nisa||0)) > 0) {
     tips.push('📉 投資したものは、買った値段より増えませんでした。安いときに買う・長く持つ・分けて持つ、を試してみよう。');
@@ -8661,6 +8675,7 @@ function moneyFlow(p){
     ['bonds', '国債', n((k.bonds||0) - (c.bonds||0) + (p.bondPL||0)), '#14b8a6'],
     ['nisa', 'NISA', n((k.nisa||0) - (c.nisa||0)), '#22c55e'],
     ['gold', '金', n((k.gold||0) - (c.gold||0)), '#eab308'],
+    ['lotto', '宝くじ', n((k.lotto||0) - (c.lotto||0)), '#f472b6'],
     ['fixed', '固定費', -n(p.fixedPaid), ''], ['int', '借金の利子', -n(k.interest), ''], ['ins', 'ハプニング保険', -n(p.insPaid), ''],
   ];
   const etc = n(p.cash) - 100000 - rows.reduce((a, r) => a + r[2], 0);
@@ -10986,8 +11001,9 @@ function showSpectatorCard(live) {
     if(dsc) {
       if(live.descHtml) dsc.innerHTML = icoMark(safeHtml(live.descHtml));
       else dsc.textContent = live.desc||'';
+      if(live._lotto){ const _r = _toArray(live._lotto).map(Number).slice(0, 60); dsc.innerHTML = icoMark(lottoGridHtml(_r.length)); lottoFlip(dsc, _r, null); }
       try { runCountUps(dsc); } catch(e){} // 清算の合計を、本人の画面と同じように数え上げる
-      dsc.style.display = (live.desc||live.descHtml)?'block':'none';
+      dsc.style.display = (live.desc||live.descHtml||live._lotto)?'block':'none';
     }
     if(eff) { eff.innerHTML = icoAll(escHtml(live.eff||'')); eff.className='lo-eff '+(live.effc||'gold'); eff.style.display=live.eff?'block':'none'; }
     // 操作中の人と同じボタンを、押せない状態で並べる
@@ -11127,7 +11143,7 @@ window.showPlayerAssets = function(idx) {
     </div>
     <div style="margin-top:6px;background:#f8fafc;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:900;color:#475569">
       🛡️ 保険: ${isInsured(p)?'<span style="color:var(--green)">✅ 加入中</span>':'<span style="color:var(--red)">❌ 未加入</span>'}
-      　💹 NISA: ${p.nisaAmt>0?fmtM(p.nisaAmt):'なし'}
+      　💹 NISA: ${p.nisaAmt>0?fmtM(p.nisaAmt):'なし'}${p.lotto>0?`　🎫 宝くじ: ${p.lotto}枚`:''}
     </div>
     ${(p.estDisc || p.estSell4 || (p.insCost && p.insCost < 30000)) ? `<div style="margin-top:6px;background:#fffbeb;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:900;color:#92400e;border:2px solid #fde047">
       🎫 保有カード：${[p.insCost&&p.insCost<30000?'①保険割引(1万円)':'', p.estDisc?'②不動産割引(-10万円)':'', p.estSell4?'不動産価格上昇(4倍売却)':''].filter(Boolean).join('　')}

@@ -1052,6 +1052,7 @@ body:has(#modal.show) #choice-res .cr-ev { display:none; }
 #live-overlay.sal .lo-tag { display:none; } #live-overlay.sal .lo-desc { padding:6px 8px; } #live-overlay.sal .sal-t { margin-top:6px; gap:4px; } #live-overlay.sal .sal-t span { padding:2px 4px; font-size:17px; }
 #live-overlay.sal #r-box-sync { font-size:42px !important; padding:4px !important; border-width:3px !important; } #live-overlay.sal .lo-eff { font-size:20px; margin-top:6px; }
 .sal-t b { font-size:14px; } .sal-t .hit { background:var(--gold); border-color:var(--border); }
+#live-overlay .lo-desc svg { max-width:100%; }
 #mv-dice { position:fixed; left:0; right:0; top:26%; z-index:950; pointer-events:none; display:flex; justify-content:center; }
 .mvd-card { background:#fff; border:4px solid var(--border); border-radius:20px; box-shadow:6px 6px 0 var(--border); padding:10px 24px 14px; text-align:center; font-weight:900; animation:bounceIn .3s ease both; }
 .mvd-who { font-size:14px; margin-bottom:4px; }
@@ -1387,7 +1388,9 @@ body.tab-land.sb-open #sb-toggle { top:14px; }
 .ins-cover>div{border:2px solid var(--border);border-radius:10px;padding:5px 7px;font-size:11px;font-weight:800;line-height:1.5}
 .ins-cover .ok{background:#ecfdf5}.ins-cover .ng{background:#fef2f2}
 .ins-cover b{display:block;font-size:12px;margin-bottom:2px}.ins-cover .ok b{color:#047857}.ins-cover .ng b{color:#b91c1c}
-.ins-cover span{display:inline-block;margin-right:6px;white-space:nowrap}
+.ins-cover span{display:inline-block;margin-right:6px}
+.iv-more{margin-top:6px;text-align:left}.iv-more summary{font-size:12px;font-weight:900;color:var(--text2);text-align:center;cursor:pointer;padding:5px;text-decoration:underline;list-style:none}
+.iv-more summary::-webkit-details-marker{display:none}
 .ins-cover .ok span::before{content:'○ ';color:#047857}.ins-cover .ng span::before{content:'× ';color:#b91c1c}
 .mg-anm small{display:block}
 .mg-anm small b{white-space:nowrap}
@@ -3107,14 +3110,28 @@ function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function sanitizeName(s){ return String(s == null ? '' : s).replace(/[<>&"'`]/g,'').slice(0,16).trim() || '???'; }
 // 観戦カードの descHtml（他端末が生成したHTML）をDOMで浄化して描画する。
 // 許可タグ以外は中身のテキストだけ残し、on* / src / href などの属性を全て除去（styleのみ許可）。
-const _SAFE_TAGS = { WBR:1, B:1, STRONG:1, I:1, EM:1, U:1, SMALL:1, SPAN:1, DIV:1, BR:1, P:1, TABLE:1, THEAD:1, TBODY:1, TR:1, TD:1, TH:1, UL:1, OL:1, LI:1, HR:1 };
+const _SAFE_TAGS = { WBR:1, B:1, STRONG:1, I:1, EM:1, U:1, SMALL:1, SPAN:1, DIV:1, BR:1, P:1, TABLE:1, THEAD:1, TBODY:1, TR:1, TD:1, TH:1, UL:1, OL:1, LI:1, HR:1, H3:1, H4:1, LABEL:1, DETAILS:1, SUMMARY:1 };
+// 図（SVG）は、形を描くタグと属性だけを通す。class は見た目（区切り・枠・折りたたみ）のために残す
+const _SAFE_SVG = { svg:1, g:1, path:1, circle:1, ellipse:1, rect:1, line:1, polyline:1, polygon:1, text:1, tspan:1, use:1 };
+const _SAFE_SVG_ATTR = /^(viewbox|d|x|y|x1|x2|y1|y2|dx|dy|cx|cy|r|rx|ry|width|height|points|fill|fill-opacity|fill-rule|stroke|stroke-width|stroke-linejoin|stroke-linecap|stroke-dasharray|stroke-opacity|opacity|transform|text-anchor|dominant-baseline|font-size|font-weight|font-family|preserveaspectratio)$/;
+// 送る前に軽くする：カードの絵は送らない。長すぎるときは、折りたたみの中身・図の順に省く（途中で切れて形が崩れないように）
+function liveHtml(html){
+  const tpl = document.createElement('template'); tpl.innerHTML = String(html || '');
+  const cut = sel => tpl.content.querySelectorAll(sel).forEach(x => x.remove());
+  cut('.card-art,script,style');
+  if(tpl.innerHTML.length > 6000) cut('details');
+  if(tpl.innerHTML.length > 6000) cut('svg');
+  return tpl.innerHTML.slice(0, 6000);
+}
 function safeHtml(html){
   const tpl = document.createElement('template');
   tpl.innerHTML = String(html == null ? '' : html);
   const walk = node => {
     [...node.childNodes].forEach(ch => {
       if(ch.nodeType === 1){ // element
-        if(!_SAFE_TAGS[ch.tagName]){
+        const isSvg = ch.namespaceURI === 'http://www.w3.org/2000/svg';
+        if(/^(script|style)$/i.test(ch.tagName)){ ch.remove(); return; }
+        if(isSvg ? !_SAFE_SVG[ch.tagName] : (ch.namespaceURI !== 'http://www.w3.org/1999/xhtml' || !_SAFE_TAGS[ch.tagName])){
           // 非許可タグ（script/img/iframe等）は中身のテキストに置換して除去
           ch.replaceWith(document.createTextNode(ch.textContent || ''));
           return;
@@ -3123,6 +3140,9 @@ function safeHtml(html){
           const nm = a.name.toLowerCase();
           if(nm === 'style'){
             if(/url\s*\(|expression|javascript:/i.test(a.value)) ch.removeAttribute(a.name); // 危険なstyleは捨てる
+          } else if(nm === 'class' && /^[\w\- ]{0,80}$/.test(a.value)) { // 見た目用のクラス名は残す
+          } else if(isSvg && _SAFE_SVG_ATTR.test(nm) && !/url\s*\(|javascript:/i.test(a.value)) { // 図の形
+          } else if(isSvg && ch.tagName === 'use' && nm === 'href' && /^#ic-[\w-]+$/.test(a.value)) { // ゲーム内のアイコンだけ
           } else {
             ch.removeAttribute(a.name); // on*・src・href 等は一律除去
           }
@@ -5743,7 +5763,7 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
   if(!suppressBroadcast) {
     // 他の人にも「操作している人と同じ画面」を映す（ボタンは押せない状態で表示）
     if(window._closeBcTimer){ clearTimeout(window._closeBcTimer); window._closeBcTimer = null; }
-    broadcastLive({ type, tag, title, desc: _descForBroadcast.replace(/<[^>]+>/g,'').slice(0,200), descHtml: _descForBroadcast.slice(0,6000), eff, effc, _final: isFinal,
+    broadcastLive({ type, tag, title, desc: _descForBroadcast.replace(/<[^>]+>/g,'').slice(0,200), descHtml: liveHtml(_descForBroadcast), eff, effc, _final: isFinal,
       _ev: _evRecord({ type, tag, title, desc: _descForBroadcast, eff, effc, acts, isFinal }), _modal: true, acts: (acts||[]).map(a => String(a.lbl||'').slice(0,40)).slice(0,8) }, true).catch(()=>{});
   }
 
@@ -6225,10 +6245,11 @@ function promptBuyEstateAsync(p, cell, options, _discChoice=null) {
 }
 
 // 保険で防げるもの・防げないものの一覧（入る前に見せる）。カードの定義から作るので、数字やカードを変えても自動でそろう
-function insCoverHtml(){
+function insCoverHtml(extra, more){
   const ok = HAPPS.filter(h => h.ins).map(h => h.name).concat(['スマホ故障（マス33）']);
   const ng = HAPPS.filter(h => !h.ins).map(h => h.name).concat(['株価が大下がり（マス41）','国の信用が下がった（マス40）','2年目終わりのハプニング']);
-  return `<div style="font-size:12px;font-weight:900;color:#0f766e;background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:6px 8px;margin-bottom:6px;text-align:left">🛡️ <b>1年間だけ有効</b>（次の決算で期限切れ・毎年入り直し）。防げる○のピンチ（最大30万円ほど）を0円にします。</div><div class="ins-cover"><div class="ok"><b>防げる ○</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない ×</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>`;
+  // 最初に見える文字は少なく。くわしい一覧はたたんでおく（2026-12-31ユーザー要望「もじおおい」）
+  return `<div style="font-size:15px;font-weight:900;color:#0f766e;background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:8px 10px;margin-bottom:6px;text-align:center">🛡️ 次の1年、じこ・入院などの<br>ピンチ（最大30万円ほど）が0円に</div><div style="font-size:12px;font-weight:800;color:var(--text2);text-align:center">株の値下がり・国や銀行のピンチは守れない</div>${extra||''}<details class="iv-more"><summary>くわしく見る</summary><div class="ins-cover"><div class="ok"><b>防げる ○</b>${ok.map(n=>`<span>${n}</span>`).join('')}</div><div class="ng"><b>防げない ×</b>${ng.map(n=>`<span>${n}</span>`).join('')}</div></div>${more||''}</details>`;
 }
 function promptInsurance(p, year, cell, descText) {
     const baseCost   = (p.job==='fre') ? 10000 : 30000; // フリーターは保険料半額以下（1万円）
@@ -6264,11 +6285,11 @@ function promptInsurance(p, year, cell, descText) {
     acts.push({lbl:'入らない', p:false, fn:()=> { promptYearlyNisa(p, year, cell); }});
 
     const discHint = hasInsDisc
-        ? `<br><span style="color:var(--orange);font-weight:900">🎫 株主優待①あり：1万円で加入できます（温存も可）</span>`
+        ? `<div style="margin-top:6px;text-align:center;color:var(--orange);font-weight:900">🎫 株主優待①あり：1万円で加入できます（温存も可）</div>`
         : '';
     showModal({
-        type:'t-forced', tag:'強制ストップ', title:`${year-1}年目終わり`,
-        desc: buildHint('insurance') + insCoverHtml() + buildDesc(cell, descText + discHint),
+        type:'t-forced', tag:'強制ストップ', title:`${year}年目の保険に入る？`,
+        desc: insCoverHtml(discHint, buildHint('insurance') + buildDesc(cell, descText)),
         acts
     });
 }
@@ -9989,7 +10010,7 @@ function _evRecord(m) {
   if(/資産確認|START|MARKET|警告|エラー/.test(m.tag||'')) return null;
   const p = window._botActorOverride || G.players[G.ci]; if(!p) return null;
   const box = document.createElement('div');
-  box.innerHTML = String(m.desc||'').replace(/<br\s*\/?>|<\/div>|<\/p>/gi, '$&\n');
+  box.innerHTML = String(m.desc||'').replace(/<br\s*\/?>|<\/div>|<\/p>|<\/tr>/gi, '$&\n').replace(/<\/(td|th|small|b)>/gi, '$& ');
   box.querySelectorAll('.sal-t,.card-art,.asset-strip,.hint-box,svg,details,.card-tip,button').forEach(x => x.remove());
   const desc = box.textContent.split(/💡|豆知識|[^\n]* の手持ち/)[0].replace(/[ \t]+/g,' ').split('\n').map(x => x.trim()).filter(x => x.length > 1).join('\n').slice(0, 300);
   const ev = { id:`${myId}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, name:p.name, color:p.color?.bg||'#888', type:m.type, tag:String(m.tag||'').slice(0,30), title:String(m.title||'').slice(0,50), desc, eff:String(m.eff||'').slice(0,40), effc:m.effc||'', turn:G.turn||0 };

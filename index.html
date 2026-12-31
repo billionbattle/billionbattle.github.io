@@ -1045,6 +1045,7 @@ body:has(#modal.show) #choice-res .cr-ev { display:none; }
 #live-overlay.sal .lo-tag { display:none; } #live-overlay.sal .lo-desc { padding:6px 8px; } #live-overlay.sal .sal-t { margin-top:6px; gap:4px; } #live-overlay.sal .sal-t span { padding:2px 4px; font-size:17px; }
 #live-overlay.sal #r-box-sync { font-size:42px !important; padding:4px !important; border-width:3px !important; } #live-overlay.sal .lo-eff { font-size:20px; margin-top:6px; }
 .sal-t b { font-size:14px; } .sal-t .hit { background:var(--gold); border-color:var(--border); }
+#live-overlay .lo-desc svg { max-width:100%; }
 #mv-dice { position:fixed; left:0; right:0; top:26%; z-index:950; pointer-events:none; display:flex; justify-content:center; }
 .mvd-card { background:#fff; border:4px solid var(--border); border-radius:20px; box-shadow:6px 6px 0 var(--border); padding:10px 24px 14px; text-align:center; font-weight:900; animation:bounceIn .3s ease both; }
 .mvd-who { font-size:14px; margin-bottom:4px; }
@@ -3146,14 +3147,28 @@ function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function sanitizeName(s){ return String(s == null ? '' : s).replace(/[<>&"'`]/g,'').slice(0,16).trim() || '???'; }
 // 観戦カードの descHtml（他端末が生成したHTML）をDOMで浄化して描画する。
 // 許可タグ以外は中身のテキストだけ残し、on* / src / href などの属性を全て除去（styleのみ許可）。
-const _SAFE_TAGS = { WBR:1, B:1, STRONG:1, I:1, EM:1, U:1, SMALL:1, SPAN:1, DIV:1, BR:1, P:1, TABLE:1, THEAD:1, TBODY:1, TR:1, TD:1, TH:1, UL:1, OL:1, LI:1, HR:1 };
+const _SAFE_TAGS = { WBR:1, B:1, STRONG:1, I:1, EM:1, U:1, SMALL:1, SPAN:1, DIV:1, BR:1, P:1, TABLE:1, THEAD:1, TBODY:1, TR:1, TD:1, TH:1, UL:1, OL:1, LI:1, HR:1, H3:1, H4:1, LABEL:1, DETAILS:1, SUMMARY:1 };
+// 図（SVG）は、形を描くタグと属性だけを通す。class は見た目（区切り・枠・折りたたみ）のために残す
+const _SAFE_SVG = { svg:1, g:1, path:1, circle:1, ellipse:1, rect:1, line:1, polyline:1, polygon:1, text:1, tspan:1, use:1 };
+const _SAFE_SVG_ATTR = /^(viewbox|d|x|y|x1|x2|y1|y2|dx|dy|cx|cy|r|rx|ry|width|height|points|fill|fill-opacity|fill-rule|stroke|stroke-width|stroke-linejoin|stroke-linecap|stroke-dasharray|stroke-opacity|opacity|transform|text-anchor|dominant-baseline|font-size|font-weight|font-family|preserveaspectratio)$/;
+// 送る前に軽くする：カードの絵は送らない。長すぎるときは、折りたたみの中身・図の順に省く（途中で切れて形が崩れないように）
+function liveHtml(html){
+  const tpl = document.createElement('template'); tpl.innerHTML = String(html || '');
+  const cut = sel => tpl.content.querySelectorAll(sel).forEach(x => x.remove());
+  cut('.card-art,script,style');
+  if(tpl.innerHTML.length > 6000) cut('details');
+  if(tpl.innerHTML.length > 6000) cut('svg');
+  return tpl.innerHTML.slice(0, 6000);
+}
 function safeHtml(html){
   const tpl = document.createElement('template');
   tpl.innerHTML = String(html == null ? '' : html);
   const walk = node => {
     [...node.childNodes].forEach(ch => {
       if(ch.nodeType === 1){ // element
-        if(!_SAFE_TAGS[ch.tagName]){
+        const isSvg = ch.namespaceURI === 'http://www.w3.org/2000/svg';
+        if(/^(script|style)$/i.test(ch.tagName)){ ch.remove(); return; }
+        if(isSvg ? !_SAFE_SVG[ch.tagName] : (ch.namespaceURI !== 'http://www.w3.org/1999/xhtml' || !_SAFE_TAGS[ch.tagName])){
           // 非許可タグ（script/img/iframe等）は中身のテキストに置換して除去
           ch.replaceWith(document.createTextNode(ch.textContent || ''));
           return;
@@ -3162,6 +3177,9 @@ function safeHtml(html){
           const nm = a.name.toLowerCase();
           if(nm === 'style'){
             if(/url\s*\(|expression|javascript:/i.test(a.value)) ch.removeAttribute(a.name); // 危険なstyleは捨てる
+          } else if(nm === 'class' && /^[\w\- ]{0,80}$/.test(a.value)) { // 見た目用のクラス名は残す
+          } else if(isSvg && _SAFE_SVG_ATTR.test(nm) && !/url\s*\(|javascript:/i.test(a.value)) { // 図の形
+          } else if(isSvg && ch.tagName === 'use' && nm === 'href' && /^#ic-[\w-]+$/.test(a.value)) { // ゲーム内のアイコンだけ
           } else {
             ch.removeAttribute(a.name); // on*・src・href 等は一律除去
           }
@@ -4685,15 +4703,16 @@ const BTC_OUTCOMES = [
 ];
 function playBitcoin(p, cell, nextFn){
   return new Promise(done => {
-    const stakes = [50000, 100000, 200000].filter(s => p.cash >= s);
-    const acts = stakes.map(s => ({ lbl:`${s/10000}万円入れる（${fmtM(s*0.2)}〜${fmtM(s*3)}）`, p: false, fn:()=>{ closeModal(); btcRun(p, s, nextFn).then(done); } }));
-    acts.push({ lbl: stakes.length ? '見送る（入れない）' : 'お金が足りないので見送る', p: false, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🪙 ビットコインは見送り`); nextFn(); done(); } });
+    // 足りない分は借金でも買える（ほかの買い物と同じ上限と利子。2026-12-31ユーザー決定）
+    const acts = [50000, 100000, 200000].map(s => ({ lbl:`${s/10000}万円入れる（${fmtM(s*0.2)}〜${fmtM(s*3)}）${p.cash < s ? '・借金あり' : ''}`, p: false, fn:()=>{ closeModal();
+      confirmPurchase(p, s, `ビットコインに${s/10000}万円入れます。`, () => { btcRun(p, s, nextFn).then(done); }, () => { playBitcoin(p, cell, nextFn).then(done); }); } }));
+    acts.push({ lbl: '見送る（入れない）', p: false, fn:()=>{ closeModal(); log(`<span style="color:${p.color.bg}">${p.name}</span> 🪙 ビットコインは見送り`); nextFn(); done(); } });
     const tbl = BTC_OUTCOMES.map((o,i)=>`<span style="display:inline-block;min-width:31%;margin:2px 0;padding:2px 4px;border:2px solid var(--border);border-radius:8px;background:${o.m<1?'#fee2e2':o.m>1?'#dcfce7':'#f1f5f9'};font-size:11px;font-weight:900">🎲${i+1} ${o.ic}×${o.m}</span>`).join(' ');
     showModal({
       type:'t-info', tag:'ビットコイン', title:'いくら入れる？', fullScreen:true,
       desc: buildDesc(cell, `値動きがとても激しい暗号資産。入れたお金が<strong style="color:var(--red)">5分の1</strong>になることも、<strong style="color:#16a34a">3倍</strong>になることもあります。<br>
         <div style="margin-top:8px;text-align:center">${tbl}</div>
-        <div style="margin-top:6px;font-size:12px">現金: <strong>${fmtM(p.cash)}</strong>　入れたお金 × 倍率 が戻ってくる</div>`),
+        <div style="margin-top:6px;font-size:12px">現金: <strong>${fmtM(p.cash)}</strong>　入れたお金 × 倍率 が戻ってくる${p.cash < 200000 ? `<br>足りない分は借金になる（利子${Math.round(debtRate(p)*100)}%・上限${-getMaxDebt(p)/10000}万円）` : ''}</div>`),
       acts
     });
   });
@@ -4753,7 +4772,7 @@ function btcRun(p, stake, nextFn){
     function finish(){
       const back = Math.round(stake * out.m / 1000) * 1000;
       const diff = back - stake;
-      p.cash += diff;
+      p.cash += back; // 代金は買うとき（confirmPurchase）に引いてある
       log(`<span style="color:${p.color.bg}">${p.name}</span> 🪙 ビットコイン ${fmtM(stake)} → ${out.ic}${out.lbl}×${out.m} <span class="${diff>=0?'lp':'lm'}">${diff>=0?'+':''}${fmtM(diff)}</span>`);
       renderAll();
       broadcastLive({ type: diff>=0?'t-event':'t-happen', tag:'ビットコインの結果', title:`${out.ic} ${out.lbl}（×${out.m}）`,
@@ -5301,7 +5320,8 @@ function botPickButton(btns){
     return _lotto.find(b => /5口/.test(L(b))) || _lotto[0];
   }
   // ビットコイン：かんたん=5万 or 見送る、ふつう=10万（なければ最小）、つよい=いちばん大きく
-  const _btc = btns.filter(b => /万円入れる/.test(L(b)));
+  const _btcAll = btns.filter(b => /万円入れる/.test(L(b))), _btc = _btcAll.filter(b => !/借金あり/.test(L(b))); // CPUは現金の範囲だけ
+  if(_btcAll.length && !_btc.length) return find(['見送る']) || _btcAll[0];
   if(_btc.length){
     if(lv === 'hard') return _btc[_btc.length-1];
     if(lv === 'easy') return Math.random() < 0.5 ? _btc[0] : (find(['見送る']) || _btc[0]);
@@ -6111,7 +6131,7 @@ function showModal({type, tag, title, desc='', extra='', eff='', effc='gold', ac
   if(!suppressBroadcast) {
     // 他の人にも「操作している人と同じ画面」を映す（ボタンは押せない状態で表示）
     if(window._closeBcTimer){ clearTimeout(window._closeBcTimer); window._closeBcTimer = null; }
-    broadcastLive({ type, tag, title, desc: _descForBroadcast.replace(/<[^>]+>/g,'').slice(0,200), descHtml: _descForBroadcast.slice(0,6000), eff, effc, _final: isFinal,
+    broadcastLive({ type, tag, title, desc: _descForBroadcast.replace(/<[^>]+>/g,'').slice(0,200), descHtml: liveHtml(_descForBroadcast), eff, effc, _final: isFinal,
       _ev: _evRecord({ type, tag, title, desc: _descForBroadcast, eff, effc, acts, isFinal }), _modal: true, acts: (acts||[]).map(a => String(a.lbl||'').slice(0,40)).slice(0,8) }, true).catch(()=>{});
   }
 
@@ -10768,7 +10788,7 @@ function _evRecord(m) {
   if(/資産確認|START|MARKET|警告|エラー/.test(m.tag||'')) return null;
   const p = window._botActorOverride || G.players[G.ci]; if(!p) return null;
   const box = document.createElement('div');
-  box.innerHTML = String(m.desc||'').replace(/<br\s*\/?>|<\/div>|<\/p>/gi, '$&\n');
+  box.innerHTML = String(m.desc||'').replace(/<br\s*\/?>|<\/div>|<\/p>|<\/tr>/gi, '$&\n').replace(/<\/(td|th|small|b)>/gi, '$& ');
   box.querySelectorAll('.sal-t,.card-art,.asset-strip,.hint-box,svg,details,.card-tip,button').forEach(x => x.remove());
   const desc = box.textContent.split(/💡|豆知識|[^\n]* の手持ち/)[0].replace(/[ \t]+/g,' ').split('\n').map(x => x.trim()).filter(x => x.length > 1).join('\n').slice(0, 300);
   const ev = { id:`${myId}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, name:p.name, color:p.color?.bg||'#888', type:m.type, tag:String(m.tag||'').slice(0,30), title:String(m.title||'').slice(0,50), desc, eff:String(m.eff||'').slice(0,40), effc:m.effc||'', turn:G.turn||0 };
